@@ -43,7 +43,7 @@ class RptTrendPenyakitController extends Controller
             'default_font' => 'Arial',
         ]);
 
-        $header = headerPdf($title, 'My Clinic', 'Srikaton Selatan No. 31', 'Semarang');
+        $header = headerPdf($title, 'My KSH Semarang', 'Jl. Puri Anjasmoro No.G1 / 28, Tawangsari', 'Semarang');
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
 
