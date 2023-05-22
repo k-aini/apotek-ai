@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\BarangKategori;
 use Exception;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
 
 class BarangKategoriController extends Controller
 {
@@ -69,10 +70,11 @@ class BarangKategoriController extends Controller
                     'response' => $errors,
                 ], $this->code);
             }
-            DB::beginTransaction();
+            DB::beginTransaction(); 
 
             $this->response = BarangKategori::create([
                 'nama'    => $request->nama_kategori_barang,
+                'user_input' => Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -119,6 +121,7 @@ class BarangKategoriController extends Controller
 
             $this->response = BarangKategori::where('id', '=', $request->id_kategori_barang)->update([
                 'nama'    => $request->nama_kategori_barang,
+                'user_edit' => Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil diupdate";
