@@ -438,7 +438,8 @@ class ReferenceController extends Controller
         $table = Registrasi::with(['pasien', 'pegawai', 'poli'])->select([
             'registrasi.*',
         ]);
-        $table->whereRaw("( date_format(registrasi.tgl_daftar, '%Y-%m-%d') BETWEEN '" . dateconvert($request->tgl_mulai) . "' AND '" . dateconvert($request->tgl_selesai) . "' )");
+        $table->whereRaw("( CONVERT(NVARCHAR, tgl_daftar, 112) BETWEEN '" . str_replace('-','',dateconvert($request->tgl_mulai)). "' AND '" . str_replace('-','',dateconvert($request->tgl_selesai)) . "' )");
+       // $table->whereRaw("( date_format(registrasi.tgl_daftar, '%Y-%m-%d') BETWEEN '" . dateconvert($request->tgl_mulai) . "' AND '" . dateconvert($request->tgl_selesai) . "' )");
         $table->where("registrasi.poli_id", $request->poli_id);
         $table->where("registrasi.stat_kunjungan", 'Konfirmasi');
         $table->where("registrasi.pegawai_id", Auth::user()->pegawai_id);
@@ -470,7 +471,8 @@ class ReferenceController extends Controller
         $table = Registrasi::with(['pasien', 'pegawai', 'poli'])->select([
             'registrasi.*',
         ]);
-        $table->whereRaw("( date_format(registrasi.tgl_daftar, '%Y-%m-%d') BETWEEN '" . dateconvert($request->tgl_mulai) . "' AND '" . dateconvert($request->tgl_selesai) . "' )");
+        $table->whereRaw("( CONVERT(NVARCHAR, tgl_daftar, 112) BETWEEN '" . str_replace('-','',dateconvert($request->tgl_mulai)). "' AND '" . str_replace('-','',dateconvert($request->tgl_selesai)) . "' )");
+        //$table->whereRaw("( date_format(registrasi.tgl_daftar, '%Y-%m-%d') BETWEEN '" . dateconvert($request->tgl_mulai) . "' AND '" . dateconvert($request->tgl_selesai) . "' )");
         $table->whereIn("registrasi.stat_kunjungan", ['Pemeriksaan', 'Selesai']);
         return DataTables::of($table)
             ->addColumn('btn', function ($data) {

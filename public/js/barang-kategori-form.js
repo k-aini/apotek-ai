@@ -6,7 +6,7 @@ $(function () {
 
 
 function submit() {
-    $("#form_add").ajaxForm({
+    $("#form_add").ajaxForm({ 
         type: "POST",
         url: $("#form_add").attr('action'),
         data: {

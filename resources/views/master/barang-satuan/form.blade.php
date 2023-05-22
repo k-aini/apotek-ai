@@ -4,7 +4,7 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Nama Satuan</label>
+                <label class="form-label">Nama satuan</label>
                 <input type="text" class="form-control" name="nama_satuan_barang" id="nama_satuan_barang" value="{{ isset($data['satuan']) ? $data['satuan'] : '' }}" required />
             </div>
         </div>

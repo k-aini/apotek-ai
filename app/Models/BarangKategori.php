@@ -12,6 +12,7 @@ class BarangKategori extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'nama',
+        'user_input',
     ];
 
     protected $hidden = [];
