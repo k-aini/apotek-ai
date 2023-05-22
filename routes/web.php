@@ -23,6 +23,7 @@ use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\InputasetController;
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
@@ -93,6 +94,12 @@ Route::group([
         Route::post('/getPoliRegistrasi', [ReferenceController::class, 'getPoliRegistrasi']);
         Route::post('/getKasir', [ReferenceController::class, 'getKasir']);
         
+        Route::get('/getKategoriaset', [ReferenceController::class, 'getKategoriaset']);
+        Route::get('/getGolonganaset', [ReferenceController::class, 'getGolonganaset']);
+        Route::get('/getJenisaset', [ReferenceController::class, 'getJenisaset']);
+        Route::get('/getUnit', [ReferenceController::class, 'getUnit']);
+        Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
+
     });
 
 
