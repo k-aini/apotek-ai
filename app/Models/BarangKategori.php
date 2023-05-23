@@ -13,6 +13,8 @@ class BarangKategori extends Model
     protected $fillable = [
         'nama',
         'user_input',
+        'user_edit',
+        
     ];
 
     protected $hidden = [];

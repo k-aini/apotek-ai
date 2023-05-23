@@ -4,6 +4,7 @@ use App\CustomClass\Clinic;
 use App\Http\Controllers\AsuransiController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\BarangKategoriController;
+use App\Http\Controllers\BarangSupplierController;
 use App\Http\Controllers\BarangGolonganController;
 use App\Http\Controllers\BarangJenisController;
 use App\Http\Controllers\BarangUnitController;
@@ -93,7 +94,10 @@ Route::group([
         Route::get('/getBaranggolongan', [ReferenceController::class, 'getBaranggolongan']);
         Route::get('/getBarangunit', [ReferenceController::class, 'getBarangunit']);
         Route::get('/getBarangSatuan', [ReferenceController::class, 'getBarangSatuan']);
+        Route::get('/getBarangsupplier', [ReferenceController::class, 'getBarangsupplier']);
         Route::get('/getBarang', [ReferenceController::class, 'getBarang']);
+        Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
+        Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
         
         Route::post('/getPoliRegistrasi', [ReferenceController::class, 'getPoliRegistrasi']);
         Route::post('/getKasir', [ReferenceController::class, 'getKasir']);
@@ -338,6 +342,7 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [BarangKategoriController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [BarangKategoriController::class, 'deleteData']);
     });
+
     Route::group([
         'prefix' => 'barang-golongan',
     ], function () {
@@ -372,6 +377,19 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [BarangJenisController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [BarangJenisController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [BarangJenisController::class, 'deleteData']);
+    });
+
+    // Route untuk modul barang-supplier
+    Route::group([
+        'prefix' => 'barang-supplier',
+    ], function () {
+        Route::get('/', [BarangSupplierController::class, 'index']);
+        Route::post('/tableMain', [BarangSupplierController::class, 'tableMain']);
+        Route::get('/formAdd', [BarangSupplierController::class, 'formAdd']);
+        Route::get('/formEdit', [BarangSupplierController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [BarangSupplierController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [BarangSupplierController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [BarangSupplierController::class, 'deleteData']);
     });
 
     // Route untuk modul barang

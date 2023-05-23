@@ -12,6 +12,9 @@ class BarangGolongan extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'nama',
+        'user_input',
+        'user_edit',
+        'kat_id',
     ];
 
     protected $hidden = [];

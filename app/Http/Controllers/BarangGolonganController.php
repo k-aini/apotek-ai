@@ -57,6 +57,7 @@ class BarangGolonganController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'nama_golongan_barang'     => 'required',
+                'kategori'                  =>'required',
             ]);
 
             if ($validator->fails()) {
@@ -74,6 +75,7 @@ class BarangGolonganController extends Controller
 
             $this->response = BarangGolongan::create([
                 'nama'    => $request->nama_golongan_barang,
+                'kat_id'    =>$request->kategori,
                 'user_input' => Auth::user()->name,
                 
             ]);
@@ -122,7 +124,8 @@ class BarangGolonganController extends Controller
 
             $this->response = BarangGolongan::where('id', '=', $request->id_golongan_barang)->update([
                 'nama'    => $request->nama_golongan_barang,
-                'user_update' => Auth::user()->name,
+                'kat_id'    =>$request->kategori,
+                'user_edit' => Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil diupdate";

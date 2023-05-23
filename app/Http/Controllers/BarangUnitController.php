@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\BarangUnit;
 use Exception;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
 
 class BarangUnitController extends Controller
 {
@@ -73,6 +74,7 @@ class BarangUnitController extends Controller
 
             $this->response = BarangUnit::create([
                 'nama'    => $request->nama_unit_barang,
+                'user_input'=>Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -119,6 +121,7 @@ class BarangUnitController extends Controller
 
             $this->response = BarangUnit::where('id', '=', $request->id_unit_barang)->update([
                 'nama'    => $request->nama_unit_barang,
+                'update_user'=>auth::user()->name,
             ]);
 
             $this->message = "Data berhasil diupdate";
