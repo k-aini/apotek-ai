@@ -26,6 +26,7 @@ use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\InputasetController;
+use App\Http\Controllers\MutasioutController;
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
@@ -467,10 +468,29 @@ Route::group([
     ], function () {
         Route::get('/', [InputasetController::class, 'index']);
         Route::post('/tableMain', [InputasetController::class, 'tableMain']);
+        Route::post('/tableValidasi', [InputasetController::class, 'tableValidasi']);
         Route::get('/formAdd', [InputasetController::class, 'formAdd']);
         Route::get('/formEdit', [InputasetController::class, 'formEdit']);
+        Route::get('/formValidasi', [InputasetController::class, 'formValidasi']);
+        Route::post('/validasiData', [InputasetController::class, 'validasiData']);
         Route::middleware('can:Insert')->post('/insertData', [InputasetController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [InputasetController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputasetController::class, 'deleteData']);
+    });
+
+    // Route untuk modul mutasi OUT
+    Route::group([
+        'prefix' => 'mutasiout',
+    ], function () {
+        Route::get('/', [MutasioutController::class, 'index']);
+        Route::post('/tableMain', [MutasioutController::class, 'tableMain']);
+        Route::post('/tableValidasi', [MutasioutController::class, 'tableValidasi']);
+        Route::get('/formAdd', [MutasioutController::class, 'formAdd']);
+        Route::get('/formEdit', [MutasioutController::class, 'formEdit']);
+        Route::get('/formValidasi', [MutasioutController::class, 'formValidasi']);
+        Route::post('/validasiData', [MutasioutController::class, 'validasiData']);
+        Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [MutasioutController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [MutasioutController::class, 'deleteData']);
     });
 });
