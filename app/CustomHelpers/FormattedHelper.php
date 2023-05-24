@@ -152,6 +152,6 @@ function getGolongan($kat_id)
             'message' => 'Data berhasil di proses',
             'code' => 200,
         ),
-        'response' => DB::table('barang_golongan')->where('kat_id', $prov_id)->orderBy('nama')->get(),
+        'response' => DB::table('barang_golongan')->where('kat_id', $kat_id)->orderBy('nama')->get(),
     ], 200);
 }

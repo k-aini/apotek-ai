@@ -5,7 +5,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Lokasi Cabang</label>
-                <select class="form-control" name="cabang_id" id="cabang_id">
+                <select class="form-control" name="cabang_id" id="cabang_id"> 
                     @foreach($cabang_id as $val)
                     <option value="{{$val->id}}" {{ isset($data['cabang_id']) && $data['cabang_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
                     @endforeach
