@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\BarangJenis;
 use Exception;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
 
 class BarangJenisController extends Controller
 {
@@ -56,6 +57,9 @@ class BarangJenisController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'nama_jenis_barang'     => 'required',
+                'user_input' => Auth::user()->name,
+                //'kat_id'       =>'required',
+               // 'gol_id'       =>'required',
             ]);
 
             if ($validator->fails()) {
@@ -73,6 +77,9 @@ class BarangJenisController extends Controller
 
             $this->response = BarangJenis::create([
                 'nama'    => $request->nama_jenis_barang,
+                'user_input'    =>auth::user()->name,
+                'kat_id'        =>$request->kategori,
+                'gol_id'        =>$request->golongan,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -102,6 +109,8 @@ class BarangJenisController extends Controller
             $validator = Validator::make($request->all(), [
                 'id_jenis_barang'      => 'required|numeric',
                 'nama_jenis_barang'    => 'required',
+                //'kat_id'                =>'required',
+                //'gol_id'                =>'golongan',
             ]);
 
             if ($validator->fails()) {
@@ -119,6 +128,9 @@ class BarangJenisController extends Controller
 
             $this->response = BarangJenis::where('id', '=', $request->id_jenis_barang)->update([
                 'nama'    => $request->nama_jenis_barang,
+                'user_edit' =>auth::user()->name,
+                'kat_id'    =>$request->kategori,
+                'gol_id'    =>$request->golongan,
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -146,7 +158,7 @@ class BarangJenisController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_jenis_barang' => 'required|string',
+                //'id_jenis_barang' => 'required|string',
             ]);
 
             if ($validator->fails()) {
