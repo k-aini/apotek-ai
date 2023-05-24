@@ -26,6 +26,7 @@
                             <th>Grup Pengguna</th>
                             <th>Nama Lengkap</th>
                             <th>Email</th>
+                            <th>Unit</th>
                             <th style="width: 100px;">Aksi</th>
                         </tr>
                     </thead>
@@ -34,6 +35,7 @@
                             <th>Grup Pengguna</th>
                             <th>Nama Lengkap</th>
                             <th>Email</th>
+                            <th>Unit</th>
                             <th>ID</th>
                         </tr>
                     </tfoot>
