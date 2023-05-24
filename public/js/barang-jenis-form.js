@@ -3,20 +3,11 @@ $(function () {
         submit();
     });
 
-    $("#prov_id").on("change", function () {
-        getKota();
+    $("#kategori").on("change", function () {
+        getGolongan();
     });
-
-    $("#kota_id").on("change", function () {
-        getKecamatan();
-    });
-
-    $("#kec_id").on("change", function () {
-        getKelurahan();
-    });
-
-    if ($("#prov_id").val()) {
-        getKota();
+    if ($("#kategori").val()) {
+        getGolongan();
     }
 });
 
@@ -25,6 +16,7 @@ $(function () {
     $(".btn-submit").click(function () {
         submit();
     });
+    
 
     $("#kategori").select2({
         placeholder: 'Masukkan Kode Kategori',
@@ -117,8 +109,8 @@ function getGolongan() {
                         text: element.nama
                     }));
                 });
-                $('#golongan').val(id);
-                getKecamatan();
+                // $('#golongan').val(id);
+                // getKecamatan();
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
