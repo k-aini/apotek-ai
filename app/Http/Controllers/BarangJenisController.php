@@ -158,7 +158,7 @@ class BarangJenisController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                //'id_jenis_barang' => 'required|string',
+                'id_jenis_barang' => 'required|string',
             ]);
 
             if ($validator->fails()) {
@@ -172,6 +172,7 @@ class BarangJenisController extends Controller
                     'response' => $errors,
                 ], $this->code);
             }
+            
             DB::beginTransaction();
             $this->response = BarangJenis::where('id', '=', $request->id_jenis_barang)->delete();
             $this->message = "Data berhasil dihapus";
