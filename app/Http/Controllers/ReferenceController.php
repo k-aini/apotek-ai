@@ -898,6 +898,7 @@ class ReferenceController extends Controller
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
+        $r = (isset($request->r)) ? $request->r : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
@@ -910,9 +911,9 @@ class ReferenceController extends Controller
         if (isset($request->id) && $request->id) {
             $num_data->where('golId', $request->id);
         } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(golId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(golNama) like '%" . strtolower($q) . "%'");
+            $num_data->where(function ($query) use ($q, $r) {
+                $query->where('golKatId', '=', $r)
+                      ->WhereRaw("lower(golNama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -921,9 +922,9 @@ class ReferenceController extends Controller
         if (isset($request->id) && $request->id) {
             $row_data->where('golId', $request->id);
         } else {
-            $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(golId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(golNama) like '%" . strtolower($q) . "%'");
+            $row_data->where(function ($query) use ($q, $r) {
+                $query->where('golKatId', '=', $r)
+                      ->WhereRaw("lower(golNama) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -961,6 +962,7 @@ class ReferenceController extends Controller
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
+        $r = (isset($request->r)) ? $request->r : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
@@ -973,9 +975,9 @@ class ReferenceController extends Controller
         if (isset($request->id) && $request->id) {
             $num_data->where('jeId', $request->id);
         } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(jeId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(jeNama) like '%" . strtolower($q) . "%'");
+            $num_data->where(function ($query) use ($q, $r) {
+                $query->where('jeGolId', '=', $r)
+                      ->WhereRaw("lower(jeNama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -984,9 +986,9 @@ class ReferenceController extends Controller
         if (isset($request->id) && $request->id) {
             $row_data->where('jeId', $request->id);
         } else {
-            $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(jeId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(jeNama) like '%" . strtolower($q) . "%'");
+            $row_data->where(function ($query) use ($q, $r) {
+                $query->where('jeGolId', '=', $r)
+                    ->WhereRaw("lower(jeNama) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -1077,6 +1079,7 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id' => $value->unId,
                 'text' => $value->unId . ' - ' . $value->unNama,
+                'name' => $value->unNama,
             );
         }
         return $res_array;
