@@ -4,21 +4,15 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Nama Tindakan</label>
+                <label class="form-label">Nama Permintaan</label>
                 <input type="text" class="form-control" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
             </div>
         </div>
+
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Kode ICD9 <small>(Opsional)</small></label> 
-                <select name="icd9" id="icd9" class="form-select ">
-                </select>
-            </div>
-        </div>
-        <div class="col-sm-12">
-            <div class="form-group mb-3">
-                <label class="form-label">Tarif</label>
-                <input type="text" class="form-control qty" name="tarif" id="tarif" value="{{ isset($data['tarif']) ? number_format($data['tarif'],0) : '' }}" />
+                <label class="form-label">Qty</label>
+                <input type="text" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-12">
