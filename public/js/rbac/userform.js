@@ -8,8 +8,72 @@ $(function () {
         $('#name').val(nama);
     });
 
+    $('#unit').on('select2:select', function (e) {
+        $('#unit_name').val(e.params.data.name);
+    });
+    
+    $("#unit").select2({
+        placeholder: 'Pilih Unit',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit/'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
     getUserGroup();
 });
+
+if($('#editable').val() == 1){
+    SetAutoSelect2("reference/getUnit/", $('#unit_name').val(), "unit");
+}
+
+function SetAutoSelect2(url, idx, field){
+    $.ajax({
+        type: "GET",
+        url: url,
+        data: ({
+          q: idx
+        }),
+        dataType: "json",
+        success: function(data) {
+            // console.log(data);
+          if (data.results[0].id) {
+            // Set selected
+            var $newOption = $("<option selected='selected'></option>").val(data.results[0].id).text(data.results[0].text);
+            $("#" + field).append($newOption).trigger('change');
+          } else {
+            $('#' + field).val(null).trigger('change');
+          }
+  
+        }
+      });
+}
 
 function submit() {
     $("#form_add").ajaxForm({

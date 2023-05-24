@@ -37,6 +37,10 @@ $(function () {
         }
     });
 
+    $('#brgKat').on('select2:select', function (e) {
+        $('#brgKat_hidden').val(e.params.data.id);
+    });
+
     $("#brgGol").select2({
         placeholder: 'Pilih Golongan',
         dropdownParent: $("#form-modal"),
@@ -50,6 +54,7 @@ $(function () {
             data: function (params) {
                 var query = {
                     q: params.term,
+                    r : $('#brgKat_hidden').val(),
                     page: params.page || 1,
                     limit: 10
                 };
@@ -71,6 +76,10 @@ $(function () {
         }
     });
 
+    $('#brgGol').on('select2:select', function (e) {
+        $('#brgGol_hidden').val(e.params.data.id);
+    });
+
     $("#brgJenis").select2({
         placeholder: 'Pilih Jenis',
         dropdownParent: $("#form-modal"),
@@ -84,6 +93,7 @@ $(function () {
             data: function (params) {
                 var query = {
                     q: params.term,
+                    r : $('#brgGol_hidden').val(),
                     page: params.page || 1,
                     limit: 10
                 };
@@ -173,7 +183,59 @@ $(function () {
         }
     });
 
+    tableMain = $('#tableValidasi').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            "orderable": false,
+            "targets": 1
+        }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [
+            {"data": "brgKode"},
+            {"data": "brgNama"},
+            {"data": "brgMerk"},
+            {"data": "brgTipe"},
+            {"data": "brgSN"},
+            {
+                "data": "brgHarga",
+                render: function (data, type, row) {
+                    return numeral(data).format('0,0');
+                },
+                className: 'text-center'
+            },
+            {"data": "brgGaransi"},
+            {"data": "checkbox"}
+        ],
+        order: [
+            [0, "asc"],
+        ],
+        ajax: {
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            beforeSend: function () {
+                if (tableMain.hasOwnProperty('settings')) {
+                    tableMain.settings()[0].jqXHR.abort();
+                }
+            },
+            url: base_url('inputaset/tableValidasi'),
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
 });
+
+if($('#editdata').val() == 1){
+    SetAutoSelect2("reference/getKategoriaset/", $('#brgKat_hidden').val(), "brgKat");
+    SetAutoSelect2("reference/getGolonganaset/", $('#brgGol_hidden').val(), "brgGol");
+    SetAutoSelect2("reference/getJenisaset/", $('#brgJenis_hidden').val(), "brgJenis");
+    SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
+    SetAutoSelect2("reference/getSupplier/", $('#brgSupp_hidden').val(), "brgSupp");
+}
+
 
 function addkodebrg(val){
     var kat     = document.getElementById('brgKat').value;
@@ -186,7 +248,29 @@ function addkodebrg(val){
     var tgl3    = tgl2.getDate();
     var thn     = tgl2.getFullYear();
 
-    document.getElementById('brgKode').value = kat + gol + jen + uni + '-' + bln + tgl3 + thn + '-' + val;
+    document.getElementById('brgKode').value = kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
+}
+
+function SetAutoSelect2(url, idx, field){
+    $.ajax({
+        type: "GET",
+        url: url,
+        data: ({
+          q: idx
+        }),
+        dataType: "json",
+        success: function(data) {
+            // console.log(data);
+          if (data.results[0].id) {
+            // Set selected
+            var $newOption = $("<option selected='selected'></option>").val(data.results[0].id).text(data.results[0].text);
+            $("#" + field).append($newOption).trigger('change');
+          } else {
+            $('#' + field).val(null).trigger('change');
+          }
+  
+        }
+      });
 }
 
 function submit() {
@@ -214,6 +298,44 @@ function submit() {
         error: function (event, textStatus, errorThrown) {
             enabled();
             pharseError(event, errorThrown);
+        }
+    });
+}
+
+function validasiData(id) {
+    swal({
+        title: "Konfirmasi Validasi",
+        // text: "Data yang dihapus, tidak dapat dikembalikan!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('inputaset/validasiData'),
+                data: {
+                    "id": id
+                    , "stat": "validate"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                beforeSend: function (result) {
+                    disabled();
+                },
+                success: function (obj) {
+                    enabled();
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        tableValidasi.ajax.reload();
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
         }
     });
 }
