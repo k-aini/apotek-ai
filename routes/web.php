@@ -97,7 +97,11 @@ Route::group([
         Route::get('/getBarangsupplier', [ReferenceController::class, 'getBarangsupplier']);
         Route::get('/getBarang', [ReferenceController::class, 'getBarang']);
         Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
-        Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
+        //Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
+
+        Route::get('/getGolongan', function (Request $request) {
+            return getGolongan($request->kat_id);
+        });
         
         Route::post('/getPoliRegistrasi', [ReferenceController::class, 'getPoliRegistrasi']);
         Route::post('/getKasir', [ReferenceController::class, 'getKasir']);
@@ -107,6 +111,7 @@ Route::group([
         Route::get('/getJenisaset', [ReferenceController::class, 'getJenisaset']);
         Route::get('/getUnit', [ReferenceController::class, 'getUnit']);
         Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
+
 
     });
 
@@ -491,4 +496,18 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [InputasetController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputasetController::class, 'deleteData']);
     });
+
+    Route::group([
+        'prefix' => 'permintaan-aset',
+    ], function () {
+        Route::get('/', [PermintaanAsetController::class, 'index']);
+        Route::post('/tableMain', [PermintaanAsetController::class, 'tableMain']);
+        Route::get('/formAdd', [PermintaanAsetController::class, 'formAdd']);
+        Route::get('/formEdit', [PermintaanAsetController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [PermintaanAsetController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [PermintaanAsetController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [PermintaanAsetController::class, 'deleteData']);
+    });
+
+
 });

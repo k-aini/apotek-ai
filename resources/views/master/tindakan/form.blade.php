@@ -10,7 +10,7 @@
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Kode ICD9 <small>(Opsional)</small></label>
+                <label class="form-label">Kode ICD9 <small>(Opsional)</small></label> 
                 <select name="icd9" id="icd9" class="form-select ">
                 </select>
             </div>
