@@ -113,6 +113,8 @@ function getKota($prov_id)
     ], 200);
 }
 
+
+
 function getKecamatan($kota_id)
 {
     return response()->json([
@@ -141,4 +143,15 @@ function getUrutDokter($pegawai_id, $tanggal)
                     ->where('pegawai_id', $pegawai_id)
                     ->max('dokter_urut');
     return $dokter_urut + 1;
+}
+
+function getGolongan($kat_id)
+{
+    return response()->json([
+        'metadata' => array(
+            'message' => 'Data berhasil di proses',
+            'code' => 200,
+        ),
+        'response' => DB::table('barang_golongan')->where('kat_id', $prov_id)->orderBy('nama')->get(),
+    ], 200);
 }
