@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\BarangSatuan;
 use Exception;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
 
 class BarangSatuanController extends Controller
 {
@@ -73,6 +74,7 @@ class BarangSatuanController extends Controller
 
             $this->response = BarangSatuan::create([
                 'satuan'    => $request->nama_satuan_barang,
+                'user_input' =>Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -102,6 +104,7 @@ class BarangSatuanController extends Controller
             $validator = Validator::make($request->all(), [
                 'id_satuan_barang'      => 'required|numeric',
                 'nama_satuan_barang'    => 'required',
+                'user_edit'           =>Auth::user()->name,
             ]);
 
             if ($validator->fails()) {

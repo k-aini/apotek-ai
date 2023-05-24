@@ -9,7 +9,14 @@
             </div>
         </div>
     </div>
-
+    <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">kode Kategori <small>(Opsional)</small></label>
+                <select name="kategori" id="kategori" class="form-select ">
+                </select>
+            </div>
+    </div>
+    
     <div class="form-group">
         <button type="submit" class="btn btn-primary btn-sm btn-submit">
             Simpan
@@ -18,5 +25,9 @@
             Tutup
         </button>
     </div>
+    
 </form>
-<script src="{{ asset('/js/barang-golongan-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ asset('/js/barang-golongan-form.js?v=') . rand(1,9) }}"></script> 
+<script>
+    var kategori = "{{ isset($data['kategori']) ? $data['kategori'] : '' }}";
+</script>
