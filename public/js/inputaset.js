@@ -68,6 +68,14 @@ $(function () {
     });
 });
 
+function clickedit(event){
+    var title = event.target.getAttribute('data-title');
+    var postId = event.target.getAttribute('data-post-id');
+    var actionUrl = event.target.getAttribute('data-action-url');
+    var target = event.target.getAttribute('data-bs-target');
+
+    $('#form-modal').modal('show');
+}
 
 function deleteData(id) {
     swal({
