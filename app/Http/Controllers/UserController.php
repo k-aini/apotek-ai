@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Yajra\DataTables\DataTables;
 
 use App\Models\User;
+use App\Models\Unit;
 use Exception;
 use Illuminate\Validation\Rule;
 
@@ -46,6 +47,7 @@ class UserController extends Controller
             'url' => url('/user/insertData'),
             'is_active' => $this->data['is_active'],
             'pegawai_id' => Pegawai::all(),
+            'editable' => 0,
         ]);
     }
 
@@ -60,6 +62,7 @@ class UserController extends Controller
             'is_active' => $this->data['is_active'],
             'pegawai_id' => Pegawai::all(),
             'data' => $data,
+            'editable' => 1,
         ]);
     }
 
@@ -73,18 +76,13 @@ class UserController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-info btn-sm"' .
+                    '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data : ' . $data->name . '"' .
                     ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="user/formEdit/"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Edit' .
-                    '</button>' .
-                    '<button class="btn btn-danger btn-sm"' .
-                    ' onclick="deleteData(\'' . $data->id . '\');">' .
-                    'Hapus' .
-                    '</button>' .
+                    ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
+                    '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .
                     '</center>';
                 return $btn;
@@ -117,6 +115,8 @@ class UserController extends Controller
                 'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
                 'username' => ['required', 'string', 'max:20', 'unique:users'],
                 'password' => ['required', 'string', 'min:4'],
+                'unit' => ['required', 'numeric'],
+                'unit_name' => ['required', 'string', 'max:255'],
             ]);
 
             if ($validator->fails()) {
@@ -141,7 +141,8 @@ class UserController extends Controller
                 'password'          => Hash::make($request->password),
                 'group_id'          => $request->group_id,
                 'pegawai_id'        => $request->pegawai_id,
-                
+                'unit'              => $request->unit,
+                'unit_name'         => $request->unit_name,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -175,6 +176,8 @@ class UserController extends Controller
 
                 'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->id)],
                 'username' => ['required', 'string', 'max:20', Rule::unique('users')->ignore($request->id)],
+                'unit' => ['required', 'numeric'],
+                'unit_name' => ['required', 'string', 'max:255'],
             ]);
 
             if ($validator->fails()) {
@@ -196,6 +199,8 @@ class UserController extends Controller
                 'email'     => $request->email,
                 'username'  => $request->username,
                 'pegawai_id'        => $request->pegawai_id,
+                'unit'              => $request->unit,
+                'unit_name'         => $request->unit_name,
             ]);
 
             if (isset($request->password) && $request->password) {

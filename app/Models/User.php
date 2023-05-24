@@ -31,6 +31,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'group_id',
         'pegawai_id',
+        'unit',
+        'unit_name',
     ];
 
     /**
