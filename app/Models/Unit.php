@@ -8,10 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class Unit extends Model
 {
     use HasFactory;
-    protected $table = 'unit';
-    protected $primaryKey = 'unId';
+    protected $table = 'barang_unit';
+    protected $primaryKey = 'id';
     protected $fillable = [
-        'unNama',
+        'nama',
     ];
 
     protected $hidden = [];

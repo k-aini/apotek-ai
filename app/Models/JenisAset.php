@@ -8,25 +8,24 @@ use Illuminate\Database\Eloquent\Model;
 class JenisAset extends Model
 {
     use HasFactory;
-    protected $table = 'jenisaset';
-    protected $primaryKey = 'jeId';
+    protected $table = 'barang_jenis';
+    protected $primaryKey = 'id';
     protected $fillable = [
-        'jeKode',
-        'jeNama',
-
-        'jeKatId',
-        'jeGolId',
+        'id',
+        'nama',
+        'kat_id',
+        'gol_id',
     ];
 
     protected $hidden = [];
 
     public function golongan()
     {
-        return $this->hasOne('App\Models\GolonganAset', 'golId', 'jeGolId');
+        return $this->hasOne('App\Models\GolonganAset', 'id', 'gol_id');
     }
     
     public function kategori()
     {
-        return $this->hasOne('App\Models\KategoriAset', 'katId', 'jeKatId');
+        return $this->hasOne('App\Models\KategoriAset', 'id', 'kat_id');
     }
 }

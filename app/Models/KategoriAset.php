@@ -8,10 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class KategoriAset extends Model
 {
     use HasFactory;
-    protected $table = 'kategoriaset';
-    protected $primaryKey = 'katId';
+    protected $table = 'barang_kategori';
+    protected $primaryKey = 'id';
     protected $fillable = [
-        'katNama',
+        'nama',
     ];
 
     protected $hidden = [];

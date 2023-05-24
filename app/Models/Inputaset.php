@@ -36,26 +36,26 @@ class Inputaset extends Model
 
     public function jenis()
     {
-        return $this->hasOne('App\Models\JenisAset', 'jeId', 'brgJenis');
+        return $this->hasOne('App\Models\JenisAset', 'id', 'brgJenis');
     }
     
     public function golongan()
     {
-        return $this->hasOne('App\Models\GolonganAset', 'golId', 'brgGol');
+        return $this->hasOne('App\Models\GolonganAset', 'id', 'brgGol');
     }
     
     public function kategori()
     {
-        return $this->hasOne('App\Models\KategoriAset', 'katId', 'brgKat');
+        return $this->hasOne('App\Models\KategoriAset', 'id', 'brgKat');
     }
 
     public function unit()
     {
-        return $this->hasOne('App\Models\Unit', 'unId', 'brgUnit');
+        return $this->hasOne('App\Models\Unit', 'id', 'brgUnit');
     }
 
     public function supplier()
     {
-        return $this->hasOne('App\Models\Supplier', 'supId', 'brgSupp');
+        return $this->hasOne('App\Models\Supplier', 'id', 'brgSupp');
     }
 }
