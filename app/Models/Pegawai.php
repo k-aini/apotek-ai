@@ -18,7 +18,7 @@ class Pegawai extends Model
         'foto',
         'jenis_pegawai_id',
         'poli_id',
-        'poli_sub_id',
+        'poli_sub_id', 
         'cabang_id',
     ];
 

@@ -8,12 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class GolonganAset extends Model
 {
     use HasFactory;
-    protected $table = 'golonganaset';
-    protected $primaryKey = 'golId';
+    protected $table = 'barang_golongan';
+    protected $primaryKey = 'id';
     protected $fillable = [
-        'golNama',
+        'nama',
 
-        'golKatId',
+        'kat_id',
     ];
 
     protected $hidden = [];
