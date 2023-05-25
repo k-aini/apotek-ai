@@ -11,22 +11,24 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                <button class="btn btn-primary" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="mutasiout/formValidasi" data-bs-target="#form-modal">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-title="History Data" data-post-id="" data-action-url="mutasiout/formValidasi" data-bs-target="#form-modal">
                         History Mutasi
                     </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
+                    @if($mutasiawal == 1)
+                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Mutasi Data" data-post-id="" data-action-url="mutasiout/formMutasiAwal" data-bs-target="#form-modal">
+                        Mutasi Awal
+                    </button>
+                    @endif
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th>Kode Barang</th>
-                                <th>Nama Barang</th>
-                                <th style="width: 100px;text-align: center;">Merk</th>
-                                <th style="width: 100px;text-align: center;">Tipe</th>
-                                <th style="width: 100px;text-align: center;">SN</th>
-                                <th style="width: 100px;text-align: center;">Harga</th>
-                                <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
+                                <th style="width: 150px;text-align: center;">Kode Barang</th>
+                                <th style="width: 150px;text-align: center;">Nama Barang</th>
+                                <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
+                                <th style="width: 100px;text-align: center;">Unit</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -34,9 +36,6 @@
                             <tr>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
-                                <th>Merk</th>
-                                <th>Tipe</th>
-                                <th>SN</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
