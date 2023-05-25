@@ -841,30 +841,30 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('kategoriaset')->select(['katId']);
+        $num_data = DB::table('barang_kategori')->select(['id']);
 
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('katId', $request->id);
+            $num_data->where('id', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(katId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(katNama) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('kategoriaset')->select('*');
+        $row_data = DB::table('barang_kategori')->select('*');
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('katId', $request->id);
+            $row_data->where('id', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(katId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(katNama) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
 
-        $row_data->orderBy('katId', 'ASC');
+        $row_data->orderBy('id', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -886,8 +886,8 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->katId,
-                'text' => $value->katId . ' - ' . $value->katNama,
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
             );
         }
         return $res_array;
@@ -905,30 +905,30 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('golonganaset')->select(['golId']);
+        $num_data = DB::table('barang_golongan')->select(['id']);
 
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('golId', $request->id);
+            $num_data->where('id', $request->id);
         } else {
             $num_data->where(function ($query) use ($q, $r) {
-                $query->where('golKatId', '=', $r)
-                      ->WhereRaw("lower(golNama) like '%" . strtolower($q) . "%'");
+                $query->where('kat_id', '=', $r)
+                      ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('golonganaset')->select('*');
+        $row_data = DB::table('barang_golongan')->select('*');
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('golId', $request->id);
+            $row_data->where('id', $request->id);
         } else {
             $row_data->where(function ($query) use ($q, $r) {
-                $query->where('golKatId', '=', $r)
-                      ->WhereRaw("lower(golNama) like '%" . strtolower($q) . "%'");
+                $query->where('kat_id', '=', $r)
+                      ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
 
-        $row_data->orderBy('golId', 'ASC');
+        $row_data->orderBy('id', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -950,8 +950,8 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->golId,
-                'text' => $value->golId . ' - ' . $value->golNama,
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
             );
         }
         return $res_array;
@@ -969,30 +969,30 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('jenisaset')->select(['jeId']);
+        $num_data = DB::table('barang_jenis')->select(['id']);
 
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('jeId', $request->id);
+            $num_data->where('id', $request->id);
         } else {
             $num_data->where(function ($query) use ($q, $r) {
-                $query->where('jeGolId', '=', $r)
-                      ->WhereRaw("lower(jeNama) like '%" . strtolower($q) . "%'");
+                $query->where('gol_id', '=', $r)
+                      ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('jenisaset')->select('*');
+        $row_data = DB::table('barang_jenis')->select('*');
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('jeId', $request->id);
+            $row_data->where('id', $request->id);
         } else {
             $row_data->where(function ($query) use ($q, $r) {
-                $query->where('jeGolId', '=', $r)
-                    ->WhereRaw("lower(jeNama) like '%" . strtolower($q) . "%'");
+                $query->where('gol_id', '=', $r)
+                    ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
 
-        $row_data->orderBy('jeId', 'ASC');
+        $row_data->orderBy('id', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -1014,8 +1014,8 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->jeId,
-                'text' => $value->jeId . ' - ' . $value->jeNama,
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
             );
         }
         return $res_array;
@@ -1032,30 +1032,30 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('unit')->select(['unId']);
+        $num_data = DB::table('barang_unit')->select(['id']);
 
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('unId', $request->id);
+            $num_data->where('id', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(unId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(unNama) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('unit')->select('*');
+        $row_data = DB::table('barang_unit')->select('*');
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('unId', $request->id);
+            $row_data->where('id', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(unId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(unNama) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
 
-        $row_data->orderBy('unId', 'ASC');
+        $row_data->orderBy('id', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -1077,9 +1077,9 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->unId,
-                'text' => $value->unId . ' - ' . $value->unNama,
-                'name' => $value->unNama,
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+                'name' => $value->nama,
             );
         }
         return $res_array;
@@ -1096,30 +1096,30 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('supplier')->select(['supId']);
+        $num_data = DB::table('barang_supplier')->select(['id']);
 
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('supId', $request->id);
+            $num_data->where('id', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(supId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(supNama) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('supplier')->select('*');
+        $row_data = DB::table('barang_supplier')->select('*');
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('supId', $request->id);
+            $row_data->where('id', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(supId) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(supNama) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
 
-        $row_data->orderBy('supId', 'ASC');
+        $row_data->orderBy('id', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -1141,8 +1141,8 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->supId,
-                'text' => $value->supId . ' - ' . $value->supNama,
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
             );
         }
         return $res_array;
