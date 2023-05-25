@@ -113,8 +113,7 @@ Route::group([
         Route::get('/getUnit', [ReferenceController::class, 'getUnit']);
         Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
 
-
-    });
+        Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);\
 
 
 
@@ -521,7 +520,7 @@ Route::group([
         Route::post('/tableValidasi', [MutasioutController::class, 'tableValidasi']);
         Route::get('/formAdd', [MutasioutController::class, 'formAdd']);
         Route::get('/formEdit', [MutasioutController::class, 'formEdit']);
-        Route::get('/formValidasi', [MutasioutController::class, 'formValidasi']);
+        Route::get('/formMutasiAwal', [MutasioutController::class, 'formMutasiAwal']);
         Route::post('/validasiData', [MutasioutController::class, 'validasiData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [MutasioutController::class, 'updateData']);

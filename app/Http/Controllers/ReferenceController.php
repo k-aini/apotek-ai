@@ -1269,5 +1269,67 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    public function getBarangformutasi(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barangaset')->select(['brgId'])->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('brgId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barangaset')->select('*')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('brgId', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('brgId', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarangformutasi($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarangformutasi($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->brgId,
+                'text' => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgKode,
+                'name' => $value->brgNama,
+                'kode' => $value->brgKode,
+            );
+        }
+        return $res_array;
+    }
 
 }

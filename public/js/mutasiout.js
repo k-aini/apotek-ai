@@ -13,19 +13,10 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "brgKode"},
-            {"data": "brgNama"},
-            {"data": "brgMerk"},
-            {"data": "brgTipe"},
-            {"data": "brgSN"},
-            {
-                "data": "brgHarga",
-                render: function (data, type, row) {
-                    return numeral(data).format('0,0');
-                },
-                className: 'text-center'
-            },
-            {"data": "brgGaransi"},
+            {"data": "mbBrgKodeMutasi"},
+            {"data": "mbBrgNama"},
+            {"data": "mbTanggalMutasi"},
+            {"data": "mbUnitNama"},
             {"data": "btn"}
         ],
         order: [
