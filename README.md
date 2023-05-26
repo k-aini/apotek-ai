@@ -1,18 +1,15 @@
 # README #
 
 Simple-Clinic
-Adalah aplikasi untuk manajemen kegiatan klinik, mulai dari registrasi pasien
+Adalah aplikasi untuk manajemen kegiatan RS, mulai dari registrasi pasien
 pencatatan rekam medis pasien, pemeberian obat dan pembayaran di kasir.
 
 ### Informasi Pengembang ###
 
 * My Clinic
 * Version:  1.0
-* Author: 	Pudyasto Adi Wibowo
-* Github: 	https://github.com/pudyasto
-* Contact: 	mr.pudyasto@gmail.com
-* Linkedin: https://www.linkedin.com/in/pudyastoadi/
-* Facebook:	https://www.facebook.com/mr.pudyasto
+* Author: 	Team IT
+
 
 ### Cara Setup Aplikasi ###
 
@@ -31,12 +28,4 @@ pencatatan rekam medis pasien, pemeberian obat dan pembayaran di kasir.
 * Laravel Framework - https://laravel.com/
 
 ### Penting ###
-Penggunaan aplikasi ini tidak dipungut biaya sepeserpun (Gratis).
-Namun aplikasi ini tidak berhak diperjual-belikan, anda boleh menggunakan untuk keperluan komersial
-seperti penggunaan di klinik. Jika ingin melakukan donasi untuk mendukung pengembangan aplikasi 
-ini silahkan hubungi pihak pengembang.
-Terima Kasih
-Salam Hangat
 
-Pudyasto Adi Wibowo
-mr.pudyasto@gmail.com
