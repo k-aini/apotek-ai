@@ -9,6 +9,7 @@ use App\Http\Controllers\BarangGolonganController;
 use App\Http\Controllers\BarangJenisController;
 use App\Http\Controllers\BarangUnitController;
 use App\Http\Controllers\BarangSatuanController;
+use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\CabangController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\HomeController;
@@ -113,9 +114,9 @@ Route::group([
         Route::get('/getUnit', [ReferenceController::class, 'getUnit']);
         Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
 
-        Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);\
+        Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);
 
-
+    });
 
     // Route untuk modul registrasi
     Route::group([
@@ -371,6 +372,18 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [BarangUnitController::class, 'deleteData']);
     });
 
+    Route::group([
+        'prefix' => 'ruangan',
+    ], function () {
+        Route::get('/', [RuanganController::class, 'index']);
+        Route::post('/tableMain', [RuanganController::class, 'tableMain']);
+        Route::get('/formAdd', [RuanganController::class, 'formAdd']);
+        Route::get('/formEdit', [RuanganController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [RuanganController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [RuanganController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [RuanganController::class, 'deleteData']);
+    });
+
     // Route untuk modul barang-jenis
     Route::group([
         'prefix' => 'barang-jenis',
@@ -396,6 +409,10 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [BarangSupplierController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [BarangSupplierController::class, 'deleteData']);
     });
+
+   
+ 
+  
 
     // Route untuk modul barang
     Route::group([
