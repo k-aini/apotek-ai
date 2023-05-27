@@ -12,6 +12,7 @@ class Ruangan extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'nama',
+        'unit_id',
         'user_input',
         'user_edit',
         

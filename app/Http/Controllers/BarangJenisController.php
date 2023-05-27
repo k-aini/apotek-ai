@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\BarangJenis;
 use Exception;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
 
 class BarangJenisController extends Controller
@@ -29,6 +30,7 @@ class BarangJenisController extends Controller
 
     public function formAdd(Request $request)
     {
+        
         if (!$request->ajax()) {
             return redirect('');
         }
@@ -51,17 +53,18 @@ class BarangJenisController extends Controller
 
     public function insertData(Request $request)
     {
+        
         try {
+            
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
                 'nama_jenis_barang'     => 'required',
                 'user_input' => Auth::user()->name,
-                //'kat_id'       =>'required',
-               // 'gol_id'       =>'required',
+                'image'       =>'image|file|max:1024',
             ]);
-
+ 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 $this->code = 202;
@@ -73,14 +76,20 @@ class BarangJenisController extends Controller
                     'response' => $errors,
                 ], $this->code);
             }
+ 
+            
             DB::beginTransaction();
-
+               
             $this->response = BarangJenis::create([
-                'nama'    => $request->nama_jenis_barang,
+                'nama'          => $request->nama_jenis_barang,
                 'user_input'    =>auth::user()->name,
                 'kat_id'        =>$request->kategori,
                 'gol_id'        =>$request->golongan,
+ 
             ]);
+            //dd($this->response->id);
+			// Insert / Upload image
+ 			$this->uploadImage($this->response->id, $request);
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -89,8 +98,8 @@ class BarangJenisController extends Controller
             $this->message = errorMessage($e->getMessage());
             $this->code = 202;
         }
-
-
+ 
+ 
         return response()->json([
             'metadata' => array(
                 'message' => $this->message,
@@ -98,6 +107,7 @@ class BarangJenisController extends Controller
             ),
             'response' => $this->response,
         ], $this->code);
+        
     }
 
     public function updateData(Request $request)
@@ -130,9 +140,10 @@ class BarangJenisController extends Controller
                 'nama'    => $request->nama_jenis_barang,
                 'user_edit' =>auth::user()->name,
                 'kat_id'    =>$request->kategori,
-                'gol_id'    =>$request->golongan,
             ]);
 
+			// Insert / Upload image
+            $this->uploadImage( $request->id_jenis_barang, $request);
             $this->message = "Data berhasil diupdate";
             DB::commit();
         } catch (Exception $e) {
@@ -198,8 +209,19 @@ class BarangJenisController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = BarangJenis::all();
+        $data = BarangJenis::select([
+            '*',
+        ]);
         return DataTables::of($data)
+        
+        ->addColumn('image', function ($data) {
+           // $url= asset('storage/'.$data->image);
+           $url=asset("storage/image/$data->image"); 
+            return '<img src="'.$url.'" border="0" width="40" class="img-rounded" align="center" />';
+        })
+
+       
+
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -221,5 +243,30 @@ class BarangJenisController extends Controller
             })
             ->rawColumns(['btn'])
             ->make(true);
+            
     }
+
+    protected function uploadImage($id, $request)
+    {
+        if ($request->hasFile('image')) {
+            if ($request->file('image')->isValid()) {
+
+                $avatar = storage_path('image');
+                if (!File::exists($avatar)) File::makeDirectory($avatar, 0777, true);
+
+                $file = $request->file('image');
+                $image = 'image-' . $id . '.' . $file->getClientOriginalExtension();
+
+                array_map('unlink', glob($avatar . "/image-$id*"));
+
+                $file->move($avatar, $image);
+
+                BarangJenis::where('id', '=', $id)->update([
+                    //'image' => $avatar . "/" . $image,
+                    'image' =>  $image,
+                ]);
+            }
+        }
+    }
+
 }
