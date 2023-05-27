@@ -22,6 +22,7 @@
                             <tr>
                                 <th>Nama Ruangan</th>
                                 <th>User input</th>
+                                <th>unit</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -29,6 +30,7 @@
                             <tr>
                                 <th>Nama Ruangan</th>
                                 <th>User input</th>
+                                <th>Unit</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>

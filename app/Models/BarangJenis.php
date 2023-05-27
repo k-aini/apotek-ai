@@ -12,6 +12,11 @@ class BarangJenis extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'nama',
+        'kat_id',
+        'gol_id',
+        'image',
+        'user_input',
+        'user_edit',
     ];
 
     protected $hidden = [];
