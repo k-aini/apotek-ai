@@ -79,7 +79,9 @@ class BarangJenisController extends Controller
  
             
             DB::beginTransaction();
-               
+               //if($request->file('image')){
+                //$validator['image']=$request->file('image')->store('post_image');
+               //}
             $this->response = BarangJenis::create([
                 'nama'          => $request->nama_jenis_barang,
                 'user_input'    =>auth::user()->name,
