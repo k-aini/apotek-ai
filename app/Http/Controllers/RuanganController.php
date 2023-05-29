@@ -75,6 +75,7 @@ class RuanganController extends Controller
             $this->response = Ruangan::create([
                 'nama'    => $request->nama_ruangan,
                 'user_input' => Auth::user()->name,
+                'unit_id'   =>$request->unit,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -122,6 +123,7 @@ class RuanganController extends Controller
             $this->response = Ruangan::where('id', '=', $request->id_ruangan)->update([
                 'nama'    => $request->nama_ruangan,
                 'user_edit' => Auth::user()->name,
+                'unit_id'   =>$request->unit,
             ]);
 
             $this->message = "Data berhasil diupdate";
