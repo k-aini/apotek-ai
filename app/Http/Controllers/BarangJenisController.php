@@ -10,6 +10,7 @@ use Exception;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
+use Storage;
 
 class BarangJenisController extends Controller
 {
@@ -218,8 +219,9 @@ class BarangJenisController extends Controller
         
         ->addColumn('image', function ($data) {
            // $url= asset('storage/'.$data->image);
-           $url=asset("storage/image/$data->image"); 
-            return '<img src="'.$url.'" border="0" width="40" class="img-rounded" align="center" />';
+           $url = !empty($data->image) ? asset("storage/image/$data->image") : asset("storage/image/image-14.png") ;
+           $image = '<img src="'.$url.'" border="0" width="40" class="img-rounded" align="center" />';
+            return $image;
         })
 
        
@@ -243,7 +245,7 @@ class BarangJenisController extends Controller
                     '</center>';
                 return $btn;
             })
-            ->rawColumns(['btn'])
+            ->rawColumns(['image','btn'])
             ->make(true);
             
     }
@@ -261,7 +263,8 @@ class BarangJenisController extends Controller
 
                 array_map('unlink', glob($avatar . "/image-$id*"));
 
-                $file->move($avatar, $image);
+                // $file->move($avatar, $image);
+                $file->storeAs('public/image', $image);
 
                 BarangJenis::where('id', '=', $id)->update([
                     //'image' => $avatar . "/" . $image,
