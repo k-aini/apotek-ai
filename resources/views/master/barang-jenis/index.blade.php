@@ -21,13 +21,16 @@
                         <thead>
                             <tr>
                                 <th>Nama Kategori</th>
+                                <th>gambar</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
                                 <th>Nama Kategori</th>
+                                <th>gambar</th>
                                 <th>ID</th>
+                                
                             </tr>
                         </tfoot>
                         <tbody>
