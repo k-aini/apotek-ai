@@ -85,8 +85,6 @@ class InputAsetController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'brgKat'            => 'required',
-                'brgGol'            => 'required',
                 'brgJenis'          => 'required',
                 'brgUnit'           => 'required',
                 'brgTanggalTerima'  => 'required',
@@ -124,8 +122,6 @@ class InputAsetController extends Controller
                 'brgSN'                    => $request->brgSN,
                 'brgGaransi'               => $request->brgGaransi,
 
-                'brgKat'                 => $request->brgKat,
-                'brgGol'                 => $request->brgGol,
                 'brgJenis'               => $request->brgJenis,
                 'brgUnit'                => $request->brgUnit,
                 'brgSupp'                => $request->brgSupp,
@@ -162,8 +158,6 @@ class InputAsetController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'brgId'             => 'required|numeric',
-                'brgKat'            => 'required',
-                'brgGol'            => 'required',
                 'brgJenis'          => 'required',
                 'brgUnit'           => 'required',
                 'brgTanggalTerima'  => 'required',
@@ -201,8 +195,6 @@ class InputAsetController extends Controller
                 'brgSN'                    => $request->brgSN,
                 'brgGaransi'               => $request->brgGaransi,
 
-                'brgKat'                 => $request->brgKat,
-                'brgGol'                 => $request->brgGol,
                 'brgJenis'               => $request->brgJenis,
                 'brgUnit'                => $request->brgUnit,
                 'brgSupp'                => $request->brgSupp,
@@ -321,7 +313,7 @@ class InputAsetController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Inputaset::with(['jenis','kategori', 'golongan', 'unit', 'supplier']);
+        $data = Inputaset::with(['jenis', 'unit', 'supplier']);
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
@@ -346,7 +338,7 @@ class InputAsetController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Inputaset::where('brgValidasi', '=', 0)->with(['jenis','kategori', 'golongan', 'unit', 'supplier']);
+        $data = Inputaset::where('brgValidasi', '=', 0)->with(['jenis', 'unit', 'supplier']);
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .

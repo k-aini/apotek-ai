@@ -99,7 +99,7 @@ Route::group([
         Route::get('/getBarangGolongan', [ReferenceController::class, 'getBarangGolongan']);
         Route::get('/getBarangUnit', [ReferenceController::class, 'getBarangUnit']);
         Route::get('/getBarangSatuan', [ReferenceController::class, 'getBarangSatuan']);
-        Route::get('/getBarangsupplier', [ReferenceController::class, 'getBarangsupplier']);
+        Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
         Route::get('/getBarang', [ReferenceController::class, 'getBarang']);
         Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
         // Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
@@ -536,6 +536,7 @@ Route::group([
         Route::post('/tableMain', [MutasioutController::class, 'tableMain']);
         Route::post('/tableListBarang', [MutasioutController::class, 'tableListBarang']);
         Route::get('/formMutasiAwal', [MutasioutController::class, 'formMutasiAwal']);
+        Route::get('/formListBarang', [MutasioutController::class, 'formListBarang']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [MutasioutController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutasioutController::class, 'deleteData']);
@@ -551,6 +552,7 @@ Route::group([
         Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
         Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
     });
+    
     Route::group([
         'prefix' => 'Rptaset',
     ], function () {
