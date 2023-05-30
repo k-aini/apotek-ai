@@ -17,10 +17,8 @@ class Inputaset extends Model
         'brgTipe',
         'brgMerk',
         'brgHarga',
-
         'brgTanggalTerima',
         'brgQr',
-
         'brgKat',
         'brgGol',
         'brgJenis',
@@ -29,7 +27,8 @@ class Inputaset extends Model
         'brgGaransi',
         'brgSupp',
         'brgValidasi',
-        'brgSudahMutasi',
+        'brgSudahMutasi', 
+        
     ];
 
     protected $hidden = [];

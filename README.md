@@ -6,7 +6,7 @@ pencatatan rekam medis pasien, pemeberian obat dan pembayaran di kasir.
 
 ### Informasi Pengembang ###
 
-* My Clinic
+* My RS
 * Version:  1.0
 * Author: 	Team IT
 

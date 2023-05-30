@@ -13,6 +13,8 @@ class BarangSupplier extends Model
     protected $fillable = [
         'nama',
         'no_tlp',
+        'user_input',
+        'user_edit',
     ];
 
     protected $hidden = [];

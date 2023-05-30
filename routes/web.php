@@ -23,6 +23,7 @@ use App\Http\Controllers\PoliUmumController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\RptKunjunganController;
+use App\Http\Controllers\RptAsetController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\TindakanController;
@@ -539,7 +540,6 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [MutasioutController::class, 'deleteData']);
     });
 
-    // Route untuk modul Approval Mutasi
     Route::group([
         'prefix' => 'approvalmutasiaset',
     ], function () {
@@ -549,5 +549,12 @@ Route::group([
         Route::post('/tableMain3', [ApprovalmutasiasetController::class, 'tableMain3']);
         Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
         Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
+      
+    Route::group([
+        'prefix' => 'Rptaset',
+    ], function () {
+        Route::get('/', [RptAsetController::class, 'index']);
+        Route::get('/previewData', [RptAsetController::class, 'previewData']);
+        Route::get('/printData', [RptAsetController::class, 'printData']);
     });
 });
