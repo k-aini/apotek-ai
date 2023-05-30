@@ -1,7 +1,7 @@
 $(function () {
     $(".btn-preview").click(function () {
         previewData();
-    });
+    }); 
 
     $(".btn-print").click(function () {
         
