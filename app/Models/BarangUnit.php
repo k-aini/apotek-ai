@@ -12,6 +12,8 @@ class BarangUnit extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'nama',
+        'user_input',
+        'user_edit',
     ];
 
     protected $hidden = [];

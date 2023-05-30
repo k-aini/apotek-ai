@@ -23,6 +23,7 @@ use App\Http\Controllers\PoliUmumController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\RptKunjunganController;
+use App\Http\Controllers\RptAsetController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\TindakanController;
@@ -542,5 +543,13 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [MutasioutController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutasioutController::class, 'deleteData']);
+    });
+
+    Route::group([
+        'prefix' => 'Rptaset',
+    ], function () {
+        Route::get('/', [RptAsetController::class, 'index']);
+        Route::get('/previewData', [RptAsetController::class, 'previewData']);
+        Route::get('/printData', [RptAsetController::class, 'printData']);
     });
 });
