@@ -17,4 +17,9 @@ class GolonganAset extends Model
     ];
 
     protected $hidden = [];
+
+    public function kategori()
+    {
+        return $this->hasOne('App\Models\BarangKategori', 'id', 'kat_id');
+    }
 }
