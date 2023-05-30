@@ -3,29 +3,16 @@
     <input type="hidden" name="brgId" id="brgId" value="{{ isset($data['brgId']) ? $data['brgId'] : '' }}">
     <div class="row">
         <div class="col-sm-3">
-            <div class="form-group mb-3">
-                <label class="form-label">Kategori</label>
-                <input type="hidden" id="editdata" value="{{$editdata}}">
-                <input type="hidden" id="brgKat_hidden" value="{{ isset($data['brgKat']) ? $data['brgKat'] : '' }}">
-                <select name="brgKat" id="brgKat" class="form-select "></select>
-            </div>
-        </div>
-        <div class="col-sm-3">
-            <div class="form-group mb-3">
-                <label class="form-label">Golongan</label>
-                <input type="hidden" id="brgGol_hidden" value="{{ isset($data['brgGol']) ? $data['brgGol'] : '' }}">
-                <select name="brgGol" id="brgGol" class="form-select "></select>
-            </div>
-        </div>
-        <div class="col-sm-3">
-            <div class="form-group mb-3">
+            <div class="form-group mb-6">
                 <label class="form-label">Jenis</label>
+                <input type="hidden" id="brgKat" >
+                <input type="hidden" id="brgGol" >
                 <input type="hidden" id="brgJenis_hidden" value="{{ isset($data['brgJenis']) ? $data['brgJenis'] : '' }}">
                 <select name="brgJenis" id="brgJenis" class="form-select "></select>
             </div>
         </div>
         <div class="col-sm-3">
-            <div class="form-group mb-3">
+            <div class="form-group mb-6">
                 <label class="form-label">Unit</label>
                 <input type="hidden" id="brgUnit_hidden" value="{{ isset($data['brgUnit']) ? $data['brgUnit'] : '' }}">
                 <select name="brgUnit" id="brgUnit" class="form-select "></select>
