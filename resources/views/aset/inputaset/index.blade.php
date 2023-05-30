@@ -25,6 +25,7 @@
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
+                                <th>Jenis</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Merk</th>
@@ -37,6 +38,7 @@
                         </thead>
                         <tfoot>
                             <tr>
+                                <th>Jenis</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Merk</th>

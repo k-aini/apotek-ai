@@ -20,7 +20,6 @@ $(function () {
             {"data": "mbAsalUnitNama"},
             {"data": "mbUnitNama"},
             {"data": "status"},
-            {"data": "btn"}
         ],
         order: [
             [0, "asc"],

@@ -65,6 +65,17 @@ class MutasioutController extends Controller
         ]);
     }
 
+    public function formListBarang(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        return view('aset.mutasiout.listbarang', [
+            'url' => url('/mutasiout/tableListBarang'),
+        ]);
+    }
+
     public function insertData(Request $request)
     {
         try {
@@ -187,15 +198,7 @@ class MutasioutController extends Controller
                 
                 return $status;
             })
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="printQR(\'' . $data->mbNoMutasi . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i></center></a>'.
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
-            ->rawColumns(['status','btn'])
+            ->rawColumns(['status'])
             ->make(true);
     }
 
@@ -204,8 +207,72 @@ class MutasioutController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Listbarangaset::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
+        $user    = Auth::user();
+        $group   = Groups::where('id', $user->group_id)->first();
+        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
+            $data    = Listbarangaset::with(['barang']);
+        }
+        else{
+            $data    = Listbarangaset::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
+        }
+       
         return DataTables::of($data)
-            ->make(true);
+        ->addColumn('btn', function ($data) {
+            $btn = '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                '<a onclick="printQR(\'' . $data->mbNoMutasi . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i></center></a>'.
+                '</div>' .
+                '</center>';
+            return $btn;
+        })
+        ->rawColumns(['btn'])
+        ->make(true);
+    }
+
+    public function printData(Request $request){
+        $data = $this->getData($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Srikaton Selatan No. 31', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-15.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('aset.mutasiout.pdf', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
+    private function getData($request){
+        $listbarang = Listbarangaset::with(['barang'])
+            ->where('lbId', '=', $request->id)
+            ->get();
+        return $listbarang;
     }
 }

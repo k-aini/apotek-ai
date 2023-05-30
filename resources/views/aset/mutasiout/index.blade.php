@@ -15,7 +15,7 @@
                         Mutasi Barang
                     </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
-                    <button class="btn btn-info" data-bs-toggle="modal" data-title="List Barang Per Unit" data-post-id="" data-action-url="mutasiout/listBarang" data-bs-target="#form-modal">
+                    <button class="btn btn-info" data-bs-toggle="modal" data-title="List Barang Per Unit" data-action-url="mutasiout/formListBarang" data-bs-target="#form-modal">
                         List Barang
                     </button>
                     @if($mutasiawal == 1)
@@ -32,10 +32,9 @@
                                 <th style="width: 150px;text-align: center;">Kode Barang</th>
                                 <th style="width: 150px;text-align: center;">Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
-                                <th style="width: 100px;text-align: center;">Asal Unit</th>
-                                <th style="width: 100px;text-align: center;">Unit Tujuan</th>
-                                <th style="width: 100px;text-align: center;">Status</th>
-                                <th style="width: 150px;text-align: center;">Aksi</th>
+                                <th style="width: 50px;text-align: center;">Asal Unit</th>
+                                <th style="width: 50px;text-align: center;">Unit Tujuan</th>
+                                <th style="width: 150px;text-align: center;">Status</th>
                             </tr>
                         </thead>
                         <tfoot>

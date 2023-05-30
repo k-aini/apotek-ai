@@ -14,6 +14,16 @@
                     <th style="width: 150px;text-align: center;">Aksi</th>
                 </tr>
             </thead>
+            <tfoot>
+                <tr>
+                    <th>Kode Barang</th>
+                    <th>Nama Barang</th>
+                    <th>Merk</th>
+                    <th>Tipe</th>
+                    <th>SN</th>
+                    <th>ID</th>
+                </tr>
+            </tfoot>
             <tbody>
             </tbody>
         </table>
