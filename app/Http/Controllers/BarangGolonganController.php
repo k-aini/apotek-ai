@@ -192,7 +192,20 @@ class BarangGolonganController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = BarangGolongan::all();
+
+        //DB::enableQueryLog();
+       
+        $data = BarangGolongan::with([])->select([
+            'barang_golongan.*'
+        ]);
+
+        // Misal 1 adalah group id administrator
+        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) ){
+            $data->whereRaw(" user_input  ='".Auth::user()->username."'");
+        }
+         
+       
+       // $data = BarangGolongan::all();
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
