@@ -13,10 +13,13 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
+            {"data": "mbNoMutasi"},
             {"data": "mbBrgKodeMutasi"},
             {"data": "mbBrgNama"},
             {"data": "mbTanggalMutasi"},
+            {"data": "mbAsalUnitNama"},
             {"data": "mbUnitNama"},
+            {"data": "status"},
             {"data": "btn"}
         ],
         order: [
