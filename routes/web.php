@@ -24,6 +24,7 @@ use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\RptKunjunganController;
 use App\Http\Controllers\RptAsetController;
+use App\Http\Controllers\RptLogistikController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\TindakanController;
@@ -551,7 +552,7 @@ Route::group([
         Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
         Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
     });
-      
+    
     Route::group([
         'prefix' => 'Rptaset',
     ], function () {
@@ -559,4 +560,13 @@ Route::group([
         Route::get('/previewData', [RptAsetController::class, 'previewData']);
         Route::get('/printData', [RptAsetController::class, 'printData']);
     });
+
+    Route::group([
+        'prefix' => 'Rptlogistik',
+    ], function () {
+        Route::get('/', [RptLogistikController::class, 'index']);
+        Route::get('/previewData', [RptLogistikController::class, 'previewData']);
+        Route::get('/printData', [RptLogistikController::class, 'printData']);
+    });
+
 });

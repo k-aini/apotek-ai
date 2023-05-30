@@ -3,6 +3,7 @@
 use App\Models\Registrasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 function terbilang($angka)
 {
@@ -147,11 +148,31 @@ function getUrutDokter($pegawai_id, $tanggal)
 
 function getGolongan($kat_id)
 {
-    return response()->json([
-        'metadata' => array(
-            'message' => 'Data berhasil di proses',
-            'code' => 200,
-        ),
-        'response' => DB::table('barang_golongan')->where('kat_id', $kat_id)->orderBy('nama')->get(),
-    ], 200);
+
+    if((Auth::user()->group_id==3)||(Auth::user()->group_id==4)||(Auth::user()->group_id==5)){
+        return response()->json([
+            'metadata' => array(
+                'message' => 'Data berhasil di proses',
+                'code' => 200,
+            ),
+
+        
+
+            'response' => DB::table('barang_golongan')
+            ->where('kat_id', $kat_id)
+            ->where('user_input', Auth::user()->username)
+            ->orderBy('nama')->get(),
+        ], 200);    
+    }
+    else{
+        return response()->json([
+            'metadata' => array(
+                'message' => 'Data berhasil di proses',
+                'code' => 200,
+            ),   
+            'response' => DB::table('barang_golongan')
+            ->where('kat_id', $kat_id)
+            ->orderBy('nama')->get(),
+        ], 200);
+    }
 }
