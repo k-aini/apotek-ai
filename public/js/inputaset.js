@@ -13,6 +13,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
+            {"data": "jenis.nama"},
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "brgMerk"},

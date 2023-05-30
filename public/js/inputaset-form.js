@@ -3,83 +3,6 @@ $(function () {
         submit();
     });
 
-    $("#brgKat").select2({
-        placeholder: 'Pilih Kategori',
-        dropdownParent: $("#form-modal"),
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getKategori/'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    page: params.page || 1,
-                    limit: 10
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
-
-    $('#brgKat').on('select2:select', function (e) {
-        $('#brgKat_hidden').val(e.params.data.id);
-    });
-
-    $("#brgGol").select2({
-        placeholder: 'Pilih Golongan',
-        dropdownParent: $("#form-modal"),
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getBarangGolongan/'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    r : $('#brgKat_hidden').val(),
-                    page: params.page || 1,
-                    limit: 10
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
-
-    $('#brgGol').on('select2:select', function (e) {
-        $('#brgGol_hidden').val(e.params.data.id);
-    });
-
     $("#brgJenis").select2({
         placeholder: 'Pilih Jenis',
         dropdownParent: $("#form-modal"),
@@ -93,7 +16,6 @@ $(function () {
             data: function (params) {
                 var query = {
                     q: params.term,
-                    r : $('#brgGol_hidden').val(),
                     page: params.page || 1,
                     limit: 10
                 };
@@ -113,6 +35,11 @@ $(function () {
         escapeMarkup: function (markup) {
             return markup;
         }
+    });
+
+    $('#brgJenis').on('select2:select', function (e) {
+        $('#brgKat').val(e.params.data.kat);
+        $('#brgGol').val(e.params.data.gol);
     });
 
     $("#brgUnit").select2({
@@ -155,7 +82,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangsupplier/'),
+            url: base_url('reference/getSupplier/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -183,7 +110,7 @@ $(function () {
         }
     });
 
-    tableMain = $('#tableValidasi').DataTable({
+    tableValidasi = $('#tableValidasi').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
@@ -215,8 +142,8 @@ $(function () {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
             beforeSend: function () {
-                if (tableMain.hasOwnProperty('settings')) {
-                    tableMain.settings()[0].jqXHR.abort();
+                if (tableValidasi.hasOwnProperty('settings')) {
+                    tableValidasi.settings()[0].jqXHR.abort();
                 }
             },
             url: base_url('inputaset/tableValidasi'),
@@ -229,8 +156,6 @@ $(function () {
 });
 
 if($('#editdata').val() == 1){
-    SetAutoSelect2("reference/getKategoriaset/", $('#brgKat_hidden').val(), "brgKat");
-    SetAutoSelect2("reference/getGolonganaset/", $('#brgGol_hidden').val(), "brgGol");
     SetAutoSelect2("reference/getJenisaset/", $('#brgJenis_hidden').val(), "brgJenis");
     SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
     SetAutoSelect2("reference/getSupplier/", $('#brgSupp_hidden').val(), "brgSupp");
