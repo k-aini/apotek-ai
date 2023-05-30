@@ -9,7 +9,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getKategoriaset/'),
+            url: base_url('reference/getKategori/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -47,7 +47,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getGolonganaset/'),
+            url: base_url('reference/getBarangGolongan/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -86,7 +86,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getJenisaset/'),
+            url: base_url('reference/getJenis/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -121,7 +121,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getBarangUnit/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -155,7 +155,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getSupplier/'),
+            url: base_url('reference/getBarangsupplier/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,

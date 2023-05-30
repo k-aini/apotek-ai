@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Mutasiaset;
+use App\Models\Listbarangaset;
 use App\Models\Historymutasiaset;
 use App\Models\Inputaset;
 use App\Models\JenisAset;
@@ -50,31 +51,6 @@ class MutasioutController extends Controller
         ]);
     }
 
-    public function formAdd(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        return view('aset.mutasiout.form', [
-            'url' => url('/mutasiout/insertData'),
-            'editdata' => 0,
-        ]);
-    }
-
-    public function formEdit(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $data = Inputaset::where('brgId', $request->id)->first();
-        return view('aset.mutasiout.form', [
-            'url' => url('/mutasiout/updateData'),
-            'data' => $data,
-            'editdata' => 1,
-        ]);
-    }
-
     public function formMutasiAwal(Request $request)
     {
         if (!$request->ajax()) {
@@ -83,7 +59,7 @@ class MutasioutController extends Controller
 
         return view('aset.mutasiout.mutasiawal', [
             'url' => url('/mutasiout/insertData'),
-            'username'     => Auth::user()->username,
+            'username'   => Auth::user()->username,
             'unitid'     => Auth::user()->unit,
             'unitname'   => Auth::user()->unit_name,
         ]);
@@ -112,7 +88,7 @@ class MutasioutController extends Controller
                     'mbUnitNama'        => $detailData['uniNm'],
 
                     'mbStatusMutasi'    => 1,
-                    'mbApproval'        => 0,
+                    'mbApproval'        => 1,
                     'mbApprovalKet'     => '-',
                     'created_by'        => $request->username,
                 ]);
@@ -135,8 +111,19 @@ class MutasioutController extends Controller
                     'hbUnitNama'        => $detailData['uniNm'],
 
                     'hbStatusMutasi'    => 1,
+                    'hbApproval'        => 1,
                     'created_by'        => $request->username,
                 ]);
+
+                // Listbarangaset::create([
+                //     'lbBrgKode'         => $detailData['kdBrg'],
+                //     'lbBrgKodeMutasi'   => $detailData['kdBrgLm'],
+                //     'lbBrgNama'         => $detailData['nmBrg'],
+                //     'lbUnit'            => $detailData['uniId'],
+                //     'lbUnitNama'        => $detailData['uniNm'],
+
+                //     'created_by'        => $request->username,
+                // ]);
             }
             
             $this->message = "Data berhasil disimpan";
@@ -163,47 +150,62 @@ class MutasioutController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        $varuser = User::where('id', $user->group_id)->first();
-        if($varuser->name == 'Admin' || $varuser->name == 'Administrator' || $varuser->name == 'Admin Aset' || $varuser->name == 'Aset & Logistik'){
-            $data    = Mutasiaset::with(['barang']);
+        $group   = Groups::where('id', $user->group_id)->first();
+        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
+            $data    = Mutasiaset::where('mbStatusMutasi', '=', 1)->with(['barang']);
         }
         else{
-            // $data    = Mutasiaset::where('mbUnit', '=', Auth::user()->unit)->with(['barang']);
-            $data    = Mutasiaset::with(['barang']);
+            $data    = Mutasiaset::where('mbStatusMutasi', '=', 1)->where('mbUnit', '=', Auth::user()->unit)->with(['barang']);
         }
         return DataTables::of($data)
+            ->addColumn('status', function ($data) {
+                if($data->mbApproval == 0){
+                    $status = '<center>' .
+                                '<td>Proses persetujuan aset</td>'.
+                             '</center>';
+                }
+                else if($data->mbApproval == 1){
+                    $status = '<center>' .
+                                '<td>Telah disetujui aset, proses persetujuan kepala aset</td>'.
+                            '</center>';
+                }
+                else if($data->mbApproval == 2){
+                    $status = '<center>' .
+                                '<td>Telah ditolak aset, alasan : '.$data->mbApprovalKet.'</td>'.
+                            '</center>';
+                }
+                else if($data->mbApproval == 3){
+                    $status = '<center>' .
+                                '<td>Telah disetujui kepala aset, barang sudah dimutasi</td>'.
+                            '</center>';
+                }
+                else if($data->mbApproval == 4){
+                    $status = '<center>' .
+                                '<td>Telah ditolak kepala aset, alasan : '.$data->mbApprovalKet.'</td>'.
+                            '</center>';
+                }
+                
+                return $status;
+            })
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data"' .
-                    ' data-post-id="' . $data->mbNoMutasi . '"' .
-                    ' data-action-url="mutasiout/formEdit/"' .
-                    ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
-                    '<a onclick="printQR(\'' . $data->mbNoMutasi . '\');" style="color:black;" title="Print QR"><center><i class="icofont icofont-qr-code"></i></center></a>'.
+                    '<a onclick="printQR(\'' . $data->mbNoMutasi . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i></center></a>'.
                     '</div>' .
                     '</center>';
                 return $btn;
             })
-            ->rawColumns(['btn'])
+            ->rawColumns(['status','btn'])
             ->make(true);
     }
 
-    public function tableValidasi(Request $request)
+    public function tableListBarang(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Inputaset::where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0)->with(['jenis','kategori', 'golongan', 'unit', 'supplier']);
+        $data = Listbarangaset::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
         return DataTables::of($data)
-            ->addColumn('checkbox', function ($data) {
-                $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->brgId . '\')" style="color:green;margin-right: 10px;"<i class="icofont icofont-checked"></i></a>'.
-                            '</center>';
-                return $checkbox;
-            })
-            ->rawColumns(['checkbox'])
             ->make(true);
     }
 }

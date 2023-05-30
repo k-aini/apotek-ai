@@ -25,6 +25,7 @@ class Historymutasiaset extends Model
         'hbUnit',
         'hbUnitNama',
         'hbStatusMutasi',
+        'hbApproval',
 
         'created_by',
         'updated_by',

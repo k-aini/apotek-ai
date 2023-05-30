@@ -30,6 +30,7 @@ use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\MutasioutController;
+use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
@@ -94,26 +95,21 @@ Route::group([
 
         Route::get('/getBarangJenis', [ReferenceController::class, 'getBarangJenis']);
         Route::get('/getBarangkategori', [ReferenceController::class, 'getBarangkategori']);
-        Route::get('/getBaranggolongan', [ReferenceController::class, 'getBaranggolongan']);
-        Route::get('/getBarangunit', [ReferenceController::class, 'getBarangunit']);
+        Route::get('/getBarangGolongan', [ReferenceController::class, 'getBarangGolongan']);
+        Route::get('/getBarangUnit', [ReferenceController::class, 'getBarangUnit']);
         Route::get('/getBarangSatuan', [ReferenceController::class, 'getBarangSatuan']);
         Route::get('/getBarangsupplier', [ReferenceController::class, 'getBarangsupplier']);
         Route::get('/getBarang', [ReferenceController::class, 'getBarang']);
         Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
-        //Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
+        // Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
 
         Route::get('/getGolongan', function (Request $request) {
             return getGolongan($request->kat_id);
         });
+        Route::get('/getJenis', [ReferenceController::class, 'getJenis']);
         
         Route::post('/getPoliRegistrasi', [ReferenceController::class, 'getPoliRegistrasi']);
         Route::post('/getKasir', [ReferenceController::class, 'getKasir']);
-        
-        Route::get('/getKategoriaset', [ReferenceController::class, 'getKategoriaset']);
-        Route::get('/getGolonganaset', [ReferenceController::class, 'getGolonganaset']);
-        Route::get('/getJenisaset', [ReferenceController::class, 'getJenisaset']);
-        Route::get('/getUnit', [ReferenceController::class, 'getUnit']);
-        Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
 
         Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);
 
@@ -518,6 +514,7 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [InputasetController::class, 'deleteData']);
     });
 
+    // Route untuk modul Permintaan aset
     Route::group([
         'prefix' => 'permintaan-aset',
     ], function () {
@@ -529,22 +526,30 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [PermintaanAsetController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [PermintaanAsetController::class, 'deleteData']);
     }); 
+    
     // Route untuk modul mutasi OUT
     Route::group([
         'prefix' => 'mutasiout',
     ], function () {
         Route::get('/', [MutasioutController::class, 'index']);
         Route::post('/tableMain', [MutasioutController::class, 'tableMain']);
-        Route::post('/tableValidasi', [MutasioutController::class, 'tableValidasi']);
-        Route::get('/formAdd', [MutasioutController::class, 'formAdd']);
-        Route::get('/formEdit', [MutasioutController::class, 'formEdit']);
+        Route::post('/tableListBarang', [MutasioutController::class, 'tableListBarang']);
         Route::get('/formMutasiAwal', [MutasioutController::class, 'formMutasiAwal']);
-        Route::post('/validasiData', [MutasioutController::class, 'validasiData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [MutasioutController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutasioutController::class, 'deleteData']);
     });
 
+    Route::group([
+        'prefix' => 'approvalmutasiaset',
+    ], function () {
+        Route::get('/', [ApprovalmutasiasetController::class, 'index']);
+        Route::post('/tableMain', [ApprovalmutasiasetController::class, 'tableMain']);
+        Route::post('/tableMain2', [ApprovalmutasiasetController::class, 'tableMain2']);
+        Route::post('/tableMain3', [ApprovalmutasiasetController::class, 'tableMain3']);
+        Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
+        Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
+      
     Route::group([
         'prefix' => 'Rptaset',
     ], function () {
