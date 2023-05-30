@@ -212,9 +212,20 @@ class BarangJenisController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+
+        
         $data = BarangJenis::select([
             '*',
         ]);
+                 if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+                 {
+                   $data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                }
+                else {
+                    
+                }
+                
+
         return DataTables::of($data)
         
         ->addColumn('image', function ($data) {
