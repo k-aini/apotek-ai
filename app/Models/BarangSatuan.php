@@ -12,6 +12,8 @@ class BarangSatuan extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'satuan',
+        'user_input',
+        'user_edit',
     ];
 
     protected $hidden = [];

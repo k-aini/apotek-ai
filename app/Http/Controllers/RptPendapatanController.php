@@ -43,7 +43,7 @@ class RptPendapatanController extends Controller
             'default_font' => 'Arial',
         ]);
 
-        $header = headerPdf($title, 'My Clinic', 'Srikaton Selatan No. 31', 'Semarang');
+        $header = headerPdf($title, 'My RS', 'Srikaton Selatan No. 31', 'Semarang');
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
 

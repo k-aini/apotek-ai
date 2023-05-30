@@ -12,8 +12,7 @@
     <div class="col-sm-12">
             <div class="mb-3">
                 <label for="formFile" class="form-label">File jenis barang</label>
-                <img class="img-preview img-fluid">
-                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image" onchange="previewImages()">
+                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image">
                 @error('image')
                 <div class="invalid-feedback">
                     {{$masage}}
@@ -49,17 +48,4 @@
 <script src="{{ asset('/js/barang-jenis-form.js?v=') . rand(1,9) }}"></script>
 <script>
     var kategori = "{{ isset($data['kategori']) ? $data['kategori'] : '' }}";
-</script>
-<script>
-    var kategori = "{{ isset($data['golongan']) ? $data['golongan'] : '' }}";
-function previewImages(){
-    const image=document.querySelector('#image');
-    const imgPreview= document.querySelector('.img-preview');
-        imgPreview.style.display='block';
-        const oFReader= new FileReader();
-        oFReader.readAsDataURL(image.file[0]);
-        oFReader.onload=function(oFREvent){
-        imgPreview.src=oFREvent.target.result;
-}
-}
 </script>
