@@ -59,7 +59,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getBarangUnit/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -202,7 +202,7 @@ function SetAutoSelect2(url, idx, field){
           }
   
         }
-      });
+    });
 }
 
 function submit() {
