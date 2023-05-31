@@ -104,7 +104,7 @@ Route::group([
         Route::get('/getBarangJenis', [ReferenceController::class, 'getBarangJenis']);
         Route::get('/getBarangkategori', [ReferenceController::class, 'getBarangkategori']);
         Route::get('/getBarangGolongan', [ReferenceController::class, 'getBarangGolongan']);
-        Route::get('/getBarangUnit', [ReferenceController::class, 'getBarangUnit']);
+        Route::get('/getUnit', [ReferenceController::class, 'getUnit']);
         Route::get('/getBarangSatuan', [ReferenceController::class, 'getBarangSatuan']);
         Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
         Route::get('/getBarang', [ReferenceController::class, 'getBarang']);

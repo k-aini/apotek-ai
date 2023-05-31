@@ -48,7 +48,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangUnit/'),
+            url: base_url('reference/getUnit/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
