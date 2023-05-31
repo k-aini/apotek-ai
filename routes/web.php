@@ -64,10 +64,17 @@ Route::group([
 ], function () {
 
     // Route untuk modul dashboard
+    //Route::group([
+    //    'prefix' => 'home',
+    //], function () {
+    //    Route::get('/', [HomeController::class, 'index'])->name('home');
+    //});
+
     Route::group([
         'prefix' => 'home',
     ], function () {
-        Route::get('/', [HomeController::class, 'index'])->name('home');
+//Route::get('/', [HomeController::class, 'index'])->name('grafik-aset');
+       Route::get('/', [HomeController::class, 'grafik']);
     });
 
     // Route untuk modul reference
@@ -116,12 +123,15 @@ Route::group([
 
     });
 
+
+    
     // Route untuk modul registrasi
     Route::group([
         'prefix' => 'registrasi',
     ], function () {
         Route::post('/tableRiwayat', [RegistrasiController::class, 'tableRiwayat']);
     });
+    
 
 
     // Route untuk modul assesment
