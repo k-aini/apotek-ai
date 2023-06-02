@@ -10,6 +10,9 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
+                <div class="ml-1 mb-4">
+                    <button class="btn btn-light btn-refresh">Refresh</button>
+                </div>
                 <h5>MUTASI OUT</h5>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
@@ -21,7 +24,6 @@
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
                                 <th style="width: 100px;text-align: center;">Asal Unit</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
-                                <th style="width: 100px;text-align: center;">Status</th>
                                 <th style="width: 100px;text-align: center;">Keterangan</th>
                                 <th style="width: 50px;text-align: center;">Admin</th>
                                 <th style="width: 50px;text-align: center;">Kepala</th>
@@ -54,7 +56,6 @@
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
                                 <th style="width: 100px;text-align: center;">Asal Unit</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
-                                <th style="width: 100px;text-align: center;">Status</th>
                                 <th style="width: 100px;text-align: center;">Keterangan</th>
                                 <th style="width: 50px;text-align: center;">Admin</th>
                                 <th style="width: 50px;text-align: center;">Kepala</th>
@@ -87,7 +88,6 @@
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
                                 <th style="width: 100px;text-align: center;">Asal Unit</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
-                                <th style="width: 100px;text-align: center;">Status</th>
                                 <th style="width: 100px;text-align: center;">Keterangan</th>
                                 <th style="width: 50px;text-align: center;">Admin</th>
                                 <th style="width: 50px;text-align: center;">Kepala</th>
