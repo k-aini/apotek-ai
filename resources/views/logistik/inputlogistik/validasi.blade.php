@@ -4,24 +4,28 @@
         <table id="tableValidasi" class="display">
             <thead>
                 <tr>
-                    <th>Kode Barang</th>
-                    <th>Nama Barang</th>
-                    <th style="width: 100px;text-align: center;">Merk</th>
-                    <th style="width: 100px;text-align: center;">Tipe</th>
-                    <th style="width: 100px;text-align: center;">SN</th>
-                    <th style="width: 100px;text-align: center;">Harga</th>
-                    <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
-                    <th style="width: 150px;text-align: center;">Aksi</th>
+                                <th>Jenis</th>
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
+                                <th style="width: 100px;text-align: center;">Merk</th>
+                                <th style="width: 100px;text-align: center;">Tipe</th>
+                                <th style="width: 100px;text-align: center;">Qty</th>
+                                <th style="width: 100px;text-align: center;">Harga</th>
+                                <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
+                                <th style="width: 150px;text-align: center;">Aksi</th>
                 </tr>
             </thead>
             <tfoot>
                 <tr>
-                    <th>Kode Barang</th>
-                    <th>Nama Barang</th>
-                    <th>Merk</th>
-                    <th>Tipe</th>
-                    <th>SN</th>
-                    <th>ID</th>
+                                <th>Jenis</th>
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
+                                <th>Merk</th>
+                                <th>Tipe</th>
+                                <th>Qty</th>
+                                <th>harga</th>
+                                <th>garansi</th>
+                                <th>Id</th>
                 </tr>
             </tfoot>
             <tbody>

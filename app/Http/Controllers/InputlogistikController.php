@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Inputlogistik;
+use App\Models\Pembelian_logistik;
 use App\Models\User;
 use App\Models\Groups;
 use Exception;
@@ -93,10 +94,10 @@ class InputlogistikController extends Controller
                 'brgTipe'           => 'required',
                 'brgSN'             => 'required',
                 'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',
-                'brgMasaSusut'      => 'required',
+                'brgHarga'          => 'required',               
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
+                'brgStok'           => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -115,19 +116,32 @@ class InputlogistikController extends Controller
             $this->response = Inputlogistik::create([
                 'brgKode'                  => $request->brgKode,
                 'brgNama'                  => $request->brgNama,
-                'brgTanggalTerima'         => $request->brgTanggalTerima,
-                'brgMasaSusut'             => $request->brgMasaSusut,
+                //'brgTanggalTerima'         => $request->brgTanggalTerima,
+                
                 'brgMerk'                  => $request->brgMerk,
                 'brgTipe'                  => $request->brgTipe,
                 'brgSN'                    => $request->brgSN,
-                'brgGaransi'               => $request->brgGaransi,
+                'brgStok'                  => $request->brgStok,
+                'brgSatuan'                  => $request->brgSatuan,
+                //'brgGaransi'               => $request->brgGaransi,
 
                 'brgJenis'               => $request->brgJenis,
                 'brgUnit'                => $request->brgUnit,
-                'brgSupp'                => $request->brgSupp,
+                //'brgSupp'                => $request->brgSupp,
 
                 'brgHarga'               => $request->brgHarga,
-                'brgSudahMutasi'         => 0,
+                //'brgSudahMutasi'         => 0,
+                'brgValidasi'            => 0,
+                'created_by'             => Auth::user()->username,
+            ]);
+
+            $this->response = Pembelian_logistik::create([
+                'brgKode'                  => $request->brgKode,
+                'brgTanggalTerima'         => $request->brgTanggalTerima,
+                'qty'                  => $request->brgStok,
+                'brgGaransi'               => $request->brgGaransi,
+                'brgSupp'                => $request->brgSupp,
+                'brgHarga'               => $request->brgHarga,
                 'brgValidasi'            => 0,
                 'created_by'             => Auth::user()->username,
             ]);
@@ -167,7 +181,7 @@ class InputlogistikController extends Controller
                 'brgSN'             => 'required',
                 'brgGaransi'        => 'required',
                 'brgHarga'          => 'required',
-                'brgMasaSusut'      => 'required',
+                
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
             ]);
@@ -189,10 +203,11 @@ class InputlogistikController extends Controller
                 'brgKode'                  => $request->brgKode,
                 'brgNama'                  => $request->brgNama,
                 'brgTanggalTerima'         => $request->brgTanggalTerima,
-                'brgMasaSusut'             => $request->brgMasaSusut,
+                
                 'brgMerk'                  => $request->brgMerk,
                 'brgTipe'                  => $request->brgTipe,
                 'brgSN'                    => $request->brgSN,
+                'brgStok'                    => $request->brgStok,
                 'brgGaransi'               => $request->brgGaransi,
 
                 'brgJenis'               => $request->brgJenis,
@@ -313,7 +328,7 @@ class InputlogistikController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Inputlogistik::with(['jenis', 'unit', 'supplier']);
+        $data = Inputlogistik::with(['jenis', 'unit', 'supplier','pembelian_logistik']);
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
@@ -338,7 +353,7 @@ class InputlogistikController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Inputlogistik::where('brgValidasi', '=', 0)->with(['jenis', 'unit', 'supplier']);
+        $data = Inputlogistik::where('brgValidasi', '=', 0)->with(['jenis', 'unit', 'supplier','pembelian_logistik']);
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
