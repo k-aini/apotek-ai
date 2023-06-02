@@ -21,7 +21,6 @@ $(function () {
             {"data": "mbTanggalMutasi"},
             {"data": "mbAsalUnitNama"},
             {"data": "mbUnitNama"},
-            {"data": "status"},
             {"data": "valueket"},
             {"data": "btn"},
             {"data": "btn2"}
@@ -60,7 +59,6 @@ $(function () {
             {"data": "mbTanggalMutasi"},
             {"data": "mbAsalUnitNama"},
             {"data": "mbUnitNama"},
-            {"data": "status"},
             {"data": "valueket"},
             {"data": "btn"},
             {"data": "btn2"}
@@ -99,7 +97,6 @@ $(function () {
             {"data": "mbTanggalMutasi"},
             {"data": "mbAsalUnitNama"},
             {"data": "mbUnitNama"},
-            {"data": "status"},
             {"data": "valueket"},
             {"data": "btn"},
             {"data": "btn2"}
@@ -183,7 +180,7 @@ $(function () {
 });
 
 
-function approvedata(id, status) {
+function approvedata(id, status, role) {
     swal({
         title: "Konfirmasi Approved",
         text: "Pastikan data sudah sesuai sebelum approve!",
@@ -196,15 +193,24 @@ function approvedata(id, status) {
                 type: "POST",
                 url: base_url('approvalmutasiaset/approveData'),
                 data: {
-                    "id": id
+                    "id": id,
+                    "role": role
                     , "stat": "delete"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
-                        tableMain.ajax.reload();
-                        tableMain2.ajax.reload();
-                        tableMain3.ajax.reload();
+                        switch (status) {
+                            case 1:
+                                tableMain.ajax.reload();
+                              break;
+                            case 2:
+                                tableMain2.ajax.reload();
+                              break;
+                            case 3:
+                                tableMain3.ajax.reload();
+                              break;
+                          }
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -218,34 +224,50 @@ function approvedata(id, status) {
     });
 }
 
-function rejectdata(id, status) {
-    swal({
-        title: "Konfirmasi Reject",
-        text: "Pastikan alasan sudah diberikan sebelum klik ok!",
-        icon: "warning",
-        buttons: true,
-    }).then((result) => {
-        if (result) {
-            $.ajax({
-                type: "POST",
-                url: base_url('approvalmutasiaset/rejectData'),
-                data: {
-                    "id": id
-                    , "stat": "delete"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (obj) {
-                    if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+function rejectdata(id, status, role) {
+    if($('#valueket'+id).val() == ''){
+        toastbs('Harap diisi keterangan reject sebelum klik tombol', 'Kesalahan', 'error');
+    }else{
+        swal({
+            title: "Konfirmasi Reject",
+            text: "Pastikan alasan sudah diberikan sebelum klik ok!",
+            icon: "warning",
+            buttons: true,
+        }).then((result) => {
+            if (result) {
+                $.ajax({
+                    type: "POST",
+                    url: base_url('approvalmutasiaset/rejectData'),
+                    data: {
+                        "id"  : id,
+                        "role": role,
+                        "ket" : $('#valueket'+id).val()
+                        , "stat": "delete"
+                        , '_token': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (obj) {
+                        if (obj.metadata.code === 200) {
+                            switch (status) {
+                                case 1:
+                                    tableMain.ajax.reload();
+                                  break;
+                                case 2:
+                                    tableMain2.ajax.reload();
+                                  break;
+                                case 3:
+                                    tableMain3.ajax.reload();
+                                  break;
+                              }
+                            toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        } else {
+                            toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                        }
+                    },
+                    error: function (event, textStatus, errorThrown) {
+                        pharseError(event, errorThrown);
                     }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
-                }
-            });
-        }
-    });
+                }); 
+            }
+        });
+    }
 }

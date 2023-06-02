@@ -17,6 +17,7 @@ class Listbarangaset extends Model
 
         'lbUnit',
         'lbUnitNama',
+        'lbQr',
 
         'created_by',
         'updated_by',
