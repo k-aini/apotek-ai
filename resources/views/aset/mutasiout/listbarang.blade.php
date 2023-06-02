@@ -1,5 +1,6 @@
-<form name="form_listbarang" id="form_listbarang" autocomplete="off" method="POST" action="{{$url}}">
+<form name="form_listbarang" id="form_listbarang" autocomplete="off" autocomplete="off" target="_blank" method="GET" action="{{url('mutasiout/printData')}}">
     @csrf
+    <input type="hidden" id="idbarang" name="idbarang">
     <div class="table-responsive">
         <table id="tableListBarang" class="display">
             <thead>
@@ -17,7 +18,6 @@
                     <th>Nama Barang</th>
                     <th>Tanggal Terima</th>
                     <th>Unit</th>
-                    <th>SN</th>
                     <th>ID</th>
                 </tr>
             </tfoot>
@@ -25,6 +25,7 @@
             </tbody>
         </table>
     </div>
+    <button type="submit" hidden id="printqr" class="btn btn-danger btn-print">Cetak</button>
 </form>
 <script>
     // var barang_jenis_id = "{{ isset($data['barang_jenis_id']) ? $data['barang_jenis_id'] : '' }}";

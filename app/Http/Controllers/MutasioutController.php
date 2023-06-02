@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\CustomClass\CodeGenerator;
-use BaconQrCode\Encoder\QrCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,16 +10,12 @@ use App\Models\Mutasiaset;
 use App\Models\Listbarangaset;
 use App\Models\Historymutasiaset;
 use App\Models\Inputaset;
-use App\Models\JenisAset;
-use App\Models\GolonganAset;
-use App\Models\KategoriAset;
-use App\Models\Unit;
-use App\Models\Supplier;
-use App\Models\User;
 use App\Models\Groups;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\File;
+use Mpdf\Mpdf;
 
 class MutasioutController extends Controller
 {
@@ -71,9 +65,7 @@ class MutasioutController extends Controller
             return redirect('');
         }
 
-        return view('aset.mutasiout.listbarang', [
-            'url' => url('/mutasiout/tableListBarang'),
-        ]);
+        return view('aset.mutasiout.listbarang', []);
     }
 
     public function insertData(Request $request)
@@ -89,8 +81,8 @@ class MutasioutController extends Controller
                 $this->response = Mutasiaset::create([
                     'mbNoMutasi'        => $detailData['mutasi'],
                     'mbBrgId'           => $detailData['idBrg'],
-                    'mbBrgKode'         => $detailData['kdBrg'],
-                    'mbBrgKodeMutasi'   => $detailData['kdBrgLm'],
+                    'mbBrgKode'         => $detailData['kdBrgLm'],
+                    'mbBrgKodeMutasi'   => $detailData['kdBrg'],
                     'mbBrgNama'         => $detailData['nmBrg'],
                     'mbTanggalMutasi'   => $detailData['tglMut'],
                     'mbAsalUnit'        => $detailData['aUniId'],
@@ -99,7 +91,7 @@ class MutasioutController extends Controller
                     'mbUnitNama'        => $detailData['uniNm'],
 
                     'mbStatusMutasi'    => 1,
-                    'mbApproval'        => 1,
+                    'mbApproval'        => 0,
                     'mbApprovalKet'     => '-',
                     'created_by'        => $request->username,
                 ]);
@@ -108,33 +100,6 @@ class MutasioutController extends Controller
                     'brgSudahMutasi'    => 1,
                     'updated_by'        => $request->username
                 ]);
-
-                Historymutasiaset::create([
-                    'hbNoMutasi'        => $detailData['mutasi'],
-                    'hbBrgId'           => $detailData['idBrg'],
-                    'hbBrgKode'         => $detailData['kdBrg'],
-                    'hbBrgKodeMutasi'   => $detailData['kdBrgLm'],
-                    'hbBrgNama'         => $detailData['nmBrg'],
-                    'hbTanggalMutasi'   => $detailData['tglMut'],
-                    'hbAsalUnit'        => $detailData['aUniId'],
-                    'hbAsalUnitNama'    => $detailData['aUniNm'],
-                    'hbUnit'            => $detailData['uniId'],
-                    'hbUnitNama'        => $detailData['uniNm'],
-
-                    'hbStatusMutasi'    => 1,
-                    'hbApproval'        => 1,
-                    'created_by'        => $request->username,
-                ]);
-
-                // Listbarangaset::create([
-                //     'lbBrgKode'         => $detailData['kdBrg'],
-                //     'lbBrgKodeMutasi'   => $detailData['kdBrgLm'],
-                //     'lbBrgNama'         => $detailData['nmBrg'],
-                //     'lbUnit'            => $detailData['uniId'],
-                //     'lbUnitNama'        => $detailData['uniNm'],
-
-                //     'created_by'        => $request->username,
-                // ]);
             }
             
             $this->message = "Data berhasil disimpan";
@@ -220,7 +185,7 @@ class MutasioutController extends Controller
         ->addColumn('btn', function ($data) {
             $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<a onclick="printQR(\'' . $data->mbNoMutasi . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i></center></a>'.
+                '<a onclick="printQR(\'' . $data->lbId . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i></center></a>'.
                 '</div>' .
                 '</center>';
             return $btn;
@@ -234,7 +199,7 @@ class MutasioutController extends Controller
         if (!$data) {
             return redirect('');
         }
-        $title = 'Invoice';
+        $title = 'Barcode QR';
         $mpdf = new Mpdf([
             'tempDir' =>  storage_path('framework'),
             'default_font' => 'Arial',
@@ -244,7 +209,7 @@ class MutasioutController extends Controller
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
 
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-15.png'), 0.1,);
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
         $mpdf->showWatermarkImage = true;
 
         $mpdf->SetHTMLFooter('
@@ -259,19 +224,20 @@ class MutasioutController extends Controller
         $margin_right = 5;
         $margin_top = 25;
         $margin_bottom = 5;
-        $paper_type = 'Legal';
+        $paper_type = 'A7';
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->WriteHTML(view('aset.mutasiout.pdf', [
-            'data' => $data,
-        ]));
+        // $mpdf->WriteHTML(view('aset.mutasiout.pdf', [
+        //     'data' => $data,
+        // ]));
+        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 30, 10, 50, 50);
 
         $mpdf->Output();
     }
 
     private function getData($request){
         $listbarang = Listbarangaset::with(['barang'])
-            ->where('lbId', '=', $request->id)
+            ->where('lbId', '=', $request->idbarang)
             ->get();
         return $listbarang;
     }
