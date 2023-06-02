@@ -13,12 +13,13 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "jenis.nama"},
+           
+            {"data": "nama"},
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
-            
+            {"data": "qty"},         
             {
                 "data": "brgHarga",
                 render: function (data, type, row) {
@@ -26,7 +27,7 @@ $(function () {
                 },
                 className: 'text-center'
             },
-            {"data": "brgGaransi"},
+            {"data": "brgGaransi"},  
             {"data": "btn"}
         ],
         order: [

@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\BarangJenis;
 use App\Models\BarangKategori;
 use App\Models\BarangSatuan;
+use App\Models\Supplier;
 use App\Models\Pasien;
 use App\Models\Pegawai;
 use App\Models\Poli;
@@ -16,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
+
 
 class ReferenceController extends Controller
 {
@@ -1207,7 +1209,7 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
-
+    
 
     public function getGolongan(Request $request)
     {
@@ -1269,7 +1271,7 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
-    public function getJenis(Request $request)
+    public function getJenis(Request $request) 
     {
         $d_arr = [];
         $incomplete_results = false;
@@ -1280,8 +1282,17 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('barang_jenis')->select(['id']);
-
+        //$num_data = DB::table('barang_jenis')->select(['id']);
+             if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+                 {
+                    $num_data = DB::table('barang_jenis')->select(['id']);
+                   $num_data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                }
+                else {
+                    $num_data = DB::table('barang_jenis')->select(['id']);
+                 }
+               
+//dd($num_data);
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -1291,7 +1302,14 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
+        
         $row_data = DB::table('barang_jenis')->select('*');
+
+        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+                 {
+                    //$num_data = DB::table('barang_jenis')->select(['id']);
+                   $row_data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                }
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);
@@ -1394,5 +1412,9 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
+
+
+    
+
 
 }

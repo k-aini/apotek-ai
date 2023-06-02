@@ -12,6 +12,9 @@ class Supplier extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'nama',
+        'no_tlp',
+        'user_input',
+        'user_edit',
     ];
 
     protected $hidden = [];

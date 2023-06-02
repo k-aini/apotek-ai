@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Inputlogistik extends Model
 {
     use HasFactory;
-    protected $table = 'baranglogistik';
+    protected $table = 'vwBaranglogistik';
     protected $primaryKey = 'brgId';
     protected $fillable = [
         'brgKode',
@@ -22,12 +22,14 @@ class Inputlogistik extends Model
         'brgKat',
         'brgGol',
         'brgJenis',
+        'brgStok',
         'brgUnit',
         'brgMasaSusut',
         'brgGaransi',
         'brgSupp',
         'brgValidasi',
         'brgSudahMutasi', 
+        'brgSatuan',
         
     ];
 
@@ -46,5 +48,9 @@ class Inputlogistik extends Model
     public function supplier()
     {
         return $this->hasOne('App\Models\Supplier', 'id', 'brgSupp');
+    }
+    public function pembelian_logistik()
+    {
+        return $this->hasOne('App\Models\pembelian_logistik', 'brgkode', 'brgkode');
     }
 }

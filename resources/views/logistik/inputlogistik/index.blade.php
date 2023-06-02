@@ -44,6 +44,8 @@
                                 <th>Merk</th>
                                 <th>Tipe</th>
                                 <th>Qty</th>
+                                <th>Harga</th>
+                                <th>garansi</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
