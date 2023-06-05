@@ -121,7 +121,7 @@ Route::group([
         Route::post('/getKasir', [ReferenceController::class, 'getKasir']);
 
         Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);
-
+        Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
     });
 
 
@@ -537,7 +537,10 @@ Route::group([
         Route::get('/formEdit', [InputlogistikController::class, 'formEdit']);
         Route::get('/formValidasi', [InputlogistikController::class, 'formValidasi']);
         Route::post('/validasiData', [InputlogistikController::class, 'validasiData']);
+        //Route::post('/insertQty', [InputlogistikController::class, 'insertQty']);
+
         Route::middleware('can:Insert')->post('/insertData', [InputlogistikController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertQty', [InputlogistikController::class, 'insertQty']);
         Route::middleware('can:Update')->post('/updateData', [InputlogistikController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
     });

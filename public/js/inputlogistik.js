@@ -3,6 +3,9 @@ $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
+    $(".btn-submit-inputlogistik").click(function () {
+        submit();
+    });
 
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
@@ -19,15 +22,16 @@ $(function () {
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
-            {"data": "qty"},         
-            {
+            {"data": "brgStok"},        
+            {"data": "image"},          
+            /*{
                 "data": "brgHarga",
                 render: function (data, type, row) {
                     return numeral(data).format('0,0');
                 },
                 className: 'text-center'
-            },
-            {"data": "brgGaransi"},  
+            },*/
+            {"data": "status"},
             {"data": "btn"}
         ],
         order: [
@@ -68,6 +72,41 @@ $(function () {
             //}
         });
     });
+});
+
+$("#logistik_id").select2({
+    placeholder: 'Masukkan Nomor/Nama Barang',
+    allowClear: true,
+    width: 'resolve',
+    ajax: {
+        url: base_url('reference/getLogistik/'),
+        type: 'GET',
+        dataType: 'json',
+        delay: 500,
+        data: function (params) {
+            var query = {
+                q: params.term,
+                page: params.page || 1,
+                limit: 10
+            };
+            return query;
+        },
+        processResults: function (data, params) {
+            params.page = params.page || 1;
+            return {
+                results: data.results,
+                pagination: {
+                    more: (params.page * 10) < data.total_count
+                }
+            };
+        },
+        cache: true,
+    },
+    escapeMarkup: function (markup) {
+        return markup;
+    },
+    templateResult: formatResultLogistik, 
+    templateSelection: formatSelection
 });
 
 function clickedit(event){
@@ -111,3 +150,99 @@ function deleteData(id) {
         }
     });
 }
+
+$("#brgSupp").select2({
+        placeholder: 'Pilih Supplier',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getSupplier/'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#supplier").select2({
+        placeholder: 'Pilih Supplier',
+        
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getSupplier/'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    function submit() {
+        getMoney();
+        $("#form_logistik").ajaxForm({
+            type: "POST",
+            url: $("#form_logistik").attr('action'),
+            data: {
+                "request": true
+            },
+            beforeSend: function (result) {
+                disabled();
+            },
+            success: function (obj) {
+                enabled();
+                if (obj.metadata.code === 200) {
+                    toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    tableMain.ajax.reload();
+                } else {
+                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                }
+                setMoney();
+            },
+            error: function (event, textStatus, errorThrown) {
+                enabled();
+                pharseError(event, errorThrown);
+            }
+        });
+    }
