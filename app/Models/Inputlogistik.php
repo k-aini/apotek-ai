@@ -11,25 +11,24 @@ class Inputlogistik extends Model
     protected $table = 'vwBaranglogistik';
     protected $primaryKey = 'brgId';
     protected $fillable = [
+        'brgId',
+        'brgJenis',
+        'brgUnit',
         'brgKode',
         'brgNama',
         'brgSN',
         'brgTipe',
-        'brgMerk',
-        'brgHarga',
-        'brgTanggalTerima',
-        'brgQr',
-        'brgKat',
-        'brgGol',
-        'brgJenis',
         'brgStok',
-        'brgUnit',
-        'brgMasaSusut',
-        'brgGaransi',
-        'brgSupp',
-        'brgValidasi',
-        'brgSudahMutasi', 
         'brgSatuan',
+        'brgMerk',
+        'brgValidasi',
+        'created_at',
+        'created_by',
+        'updated_at',
+        'updated_by',
+        'id',
+        'image',
+        'nama',
         
     ];
 
@@ -49,8 +48,8 @@ class Inputlogistik extends Model
     {
         return $this->hasOne('App\Models\Supplier', 'id', 'brgSupp');
     }
-    public function pembelian_logistik()
+    public function logistik_masuk()
     {
-        return $this->hasOne('App\Models\pembelian_logistik', 'brgkode', 'brgkode');
+        return $this->hasOne('App\Models\logistik_masuk', 'brgkode', 'brgkode');
     }
 }

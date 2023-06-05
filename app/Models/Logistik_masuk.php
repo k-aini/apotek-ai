@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Pembelian_logistik extends Model
+class Logistik_masuk extends Model
 {
     use HasFactory;
-    protected $table = 'pembelian_logistik';
+    protected $table = 'logistik_masuk';
     protected $primaryKey = 'id';
     protected $fillable = [
         'brgKode',

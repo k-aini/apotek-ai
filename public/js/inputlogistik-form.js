@@ -124,8 +124,7 @@ $(function () {
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
-            {"data": "qty"}, 
-            
+            {"data": "brgStok"},             
             {
                 "data": "brgHarga",
                 render: function (data, type, row) {
@@ -133,7 +132,7 @@ $(function () {
                 },
                 className: 'text-center'
             },
-            {"data": "brgGaransi"},
+            
             {"data": "checkbox"}
         ],
         order: [
@@ -311,7 +310,7 @@ function submit() {
     });
 }
 
-function validasiData(id) {
+function validasiData(id,id2) {
     swal({
         title: "Konfirmasi Validasi",
         // text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -324,7 +323,8 @@ function validasiData(id) {
                 type: "POST",
                 url: base_url('inputlogistik/validasiData'),
                 data: {
-                    "id": id
+                    "id": id,
+                    "id2": id2
                     , "stat": "validate"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
