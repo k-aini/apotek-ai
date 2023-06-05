@@ -59,7 +59,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangUnit/'),
+            url: base_url('reference/getUnit/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -92,49 +92,6 @@ $(function () {
         $('#mbUnitNama').val(e.params.data.name);
         
         $('#mbUnit').prop('disabled', true);
-    });
-
-    tableMain = $('#tableValidasi').DataTable({
-        bProcessing: true,
-        bServerSide: true,
-        columnDefs: [{
-            "orderable": false,
-            "targets": 1
-        }],
-        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
-        columns: [
-            {"data": "brgKode"},
-            {"data": "brgNama"},
-            {"data": "brgMerk"},
-            {"data": "brgTipe"},
-            {"data": "brgSN"},
-            {
-                "data": "brgHarga",
-                render: function (data, type, row) {
-                    return numeral(data).format('0,0');
-                },
-                className: 'text-center'
-            },
-            {"data": "brgGaransi"},
-            {"data": "checkbox"}
-        ],
-        order: [
-            [0, "asc"],
-        ],
-        ajax: {
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            beforeSend: function () {
-                if (tableMain.hasOwnProperty('settings')) {
-                    tableMain.settings()[0].jqXHR.abort();
-                }
-            },
-            url: base_url('mutasiout/tableValidasi'),
-            method: 'POST'
-        },
-        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
-        oLanguage: datatableLang
     });
 
     tableListBarang = $('#tableListBarang').DataTable({
@@ -257,6 +214,11 @@ function SetAutoSelect2(url, idx, field){
   
         }
     });
+}
+
+function printQR(id){
+    $('#idbarang').val(id);
+    document.getElementById('printqr').click();
 }
 
 function submit() {

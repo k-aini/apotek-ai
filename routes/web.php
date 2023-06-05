@@ -568,6 +568,7 @@ Route::group([
         Route::post('/tableListBarang', [MutasioutController::class, 'tableListBarang']);
         Route::get('/formMutasiAwal', [MutasioutController::class, 'formMutasiAwal']);
         Route::get('/formListBarang', [MutasioutController::class, 'formListBarang']);
+        Route::get('/printData', [MutasioutController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [MutasioutController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutasioutController::class, 'deleteData']);
