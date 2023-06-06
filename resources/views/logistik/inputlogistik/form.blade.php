@@ -46,6 +46,7 @@
 
         <div class="col-sm-3">
             <div class="form-group mb-3">
+
                 <label class="form-label">Qty</label> 
                 <input type="text" class="form-control" name="brgStok" id="brgStok" value="{{ isset($data['brgStok']) ? $data['brgStok'] : '' }}" required />
             </div>
@@ -55,10 +56,12 @@
                 <label class="form-label">Satuan</label>
                 <input type="hidden" id="brgSatuan_hidden" value="{{ isset($data['brgSatuan']) ? $data['brgSatuan'] : '' }}">
                 <select name="brgSatuan" id="brgSatuan" class="form-select "></select>
+
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
+
                 <label class="form-label">Serial Number</label>
                 <input type="text" class="form-control" name="brgSN" id="brgSN" value="{{ isset($data['brgSN']) ? $data['brgSN'] : '' }}" required onkeyup="addkodebrg(this.value)"/>
             </div>
@@ -68,14 +71,17 @@
             <div class="form-group mb-3">
                 <label class="form-label">Garansi (Bulan)</label>
                 <input type="number" class="form-control" name="brgGaransi" id="brgGaransi" value="{{ isset($data['brgGaransi']) ? $data['brgGaransi'] : '' }}" required />
+
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
+
                 <label class="form-label">Harga</label>
                 <input type="text" class="form-control money" name="brgHarga" id="brgHarga" value="{{ isset($data['brgHarga']) ? $data['brgHarga'] : '' }}" required />
             </div>
         </div>
+
         <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Supplier</label>

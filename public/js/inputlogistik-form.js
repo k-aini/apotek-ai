@@ -48,7 +48,9 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
+
             url: base_url('reference/getUnit/'),
+
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -119,11 +121,14 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
+
             {"data": "nama"},
+
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
+
             {"data": "brgStok"},             
             {
                 "data": "brgHarga",
@@ -204,6 +209,7 @@ $(function () {
             {"data": "brgTipe"},
             {"data": "qty"},
             
+
             {
                 "data": "brgHarga",
                 render: function (data, type, row) {
@@ -234,9 +240,6 @@ $(function () {
     });
 
 });
-
-
-
 
 if($('#editdata').val() == 1){
     SetAutoSelect2("reference/getJenisaset/", $('#brgJenis_hidden').val(), "brgJenis");
@@ -311,6 +314,7 @@ function submit() {
 }
 
 function validasiData(id,id2) {
+
     swal({
         title: "Konfirmasi Validasi",
         // text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -323,8 +327,10 @@ function validasiData(id,id2) {
                 type: "POST",
                 url: base_url('inputlogistik/validasiData'),
                 data: {
+
                     "id": id,
                     "id2": id2
+
                     , "stat": "validate"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },

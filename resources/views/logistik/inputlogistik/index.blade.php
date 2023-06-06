@@ -22,6 +22,7 @@
                     @endif
                 </div>
 
+
                 <div class="card">
             <div class="card-body">
                 <div class="alert alert-info">
@@ -89,8 +90,6 @@
             </div>
         </div>
 
-        
-
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
@@ -101,8 +100,10 @@
                                 <th style="width: 100px;text-align: center;">Merk</th>
                                 <th style="width: 100px;text-align: center;">Tipe</th>
                                 <th style="width: 100px;text-align: center;">Qty</th>
+
                                 <th style="width: 100px;text-align: center;">Gambar</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
+
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -114,8 +115,10 @@
                                 <th>Merk</th>
                                 <th>Tipe</th>
                                 <th>Qty</th>
+
                                 <th>Gambar</th>
                                 <th>Status</th>
+
                                 <th>ID</th>
                             </tr>
                         </tfoot>
