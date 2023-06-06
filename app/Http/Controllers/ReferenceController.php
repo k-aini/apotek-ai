@@ -6,7 +6,9 @@ use App\Models\Barang;
 use App\Models\BarangJenis;
 use App\Models\BarangKategori;
 use App\Models\BarangSatuan;
+use App\Models\Supplier;
 use App\Models\Pasien;
+use App\Models\Inputlogistik;
 use App\Models\Pegawai;
 use App\Models\Poli;
 use App\Models\PoliSub;
@@ -17,9 +19,76 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 
+
 class ReferenceController extends Controller
 {
     //
+    public function getLogistik(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('baranglogistik')->select(['brgId']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('brgId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(brgid) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(brgkode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("brgnama like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('baranglogistik')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('brgId', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(brgid) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(brgKode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("brgnama like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('brgId', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLogistik($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLogistik($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->brgKode,
+                'text' => $value->brgId . ' - ' . $value->brgKode.'-'.$value->brgNama,
+            );
+        }
+        return $res_array;
+    }
+
 
     public function getIcd9(Request $request)
     {
@@ -1207,7 +1276,7 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
-
+    
 
     public function getGolongan(Request $request)
     {
@@ -1269,7 +1338,7 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
-    public function getJenis(Request $request)
+    public function getJenis(Request $request) 
     {
         $d_arr = [];
         $incomplete_results = false;
@@ -1280,8 +1349,17 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('barang_jenis')->select(['id']);
-
+        //$num_data = DB::table('barang_jenis')->select(['id']);
+             if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+                 {
+                    $num_data = DB::table('barang_jenis')->select(['id']);
+                   $num_data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                }
+                else {
+                    $num_data = DB::table('barang_jenis')->select(['id']);
+                 }
+               
+//dd($num_data);
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -1291,7 +1369,14 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
+        
         $row_data = DB::table('barang_jenis')->select('*');
+
+        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+                 {
+                    //$num_data = DB::table('barang_jenis')->select(['id']);
+                   $row_data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                }
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);
@@ -1394,5 +1479,14 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
+
+
+    
+
+    
+
+
+    
+
 
 }

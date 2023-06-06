@@ -8,26 +8,31 @@ use Illuminate\Database\Eloquent\Model;
 class Inputlogistik extends Model
 {
     use HasFactory;
-    protected $table = 'baranglogistik';
+
+    protected $table = 'vwBaranglogistik';
     protected $primaryKey = 'brgId';
     protected $fillable = [
+        'brgId',
+        'brgJenis',
+        'brgUnit',
+
         'brgKode',
         'brgNama',
         'brgSN',
         'brgTipe',
+
+        'brgStok',
+        'brgSatuan',
         'brgMerk',
-        'brgHarga',
-        'brgTanggalTerima',
-        'brgQr',
-        'brgKat',
-        'brgGol',
-        'brgJenis',
-        'brgUnit',
-        'brgMasaSusut',
-        'brgGaransi',
-        'brgSupp',
         'brgValidasi',
-        'brgSudahMutasi', 
+        'created_at',
+        'created_by',
+        'updated_at',
+        'updated_by',
+        'id',
+        'image',
+        'nama',
+
         
     ];
 
@@ -47,4 +52,10 @@ class Inputlogistik extends Model
     {
         return $this->hasOne('App\Models\Supplier', 'id', 'brgSupp');
     }
+
+    public function logistik_masuk()
+    {
+        return $this->hasOne('App\Models\logistik_masuk', 'brgkode', 'brgkode');
+    }
+
 }

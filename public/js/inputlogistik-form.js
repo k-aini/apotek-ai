@@ -48,7 +48,9 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangUnit/'),
+
+            url: base_url('reference/getUnit/'),
+
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -119,11 +121,95 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
+
+            {"data": "nama"},
+
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
-            {"data": "brgSN"},
+
+            {"data": "brgStok"},             
+            {
+                "data": "brgHarga",
+                render: function (data, type, row) {
+                    return numeral(data).format('0,0');
+                },
+                className: 'text-center'
+            },
+            
+            {"data": "checkbox"}
+        ],
+        order: [
+            [0, "asc"],
+        ],
+        ajax: {
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            beforeSend: function () {
+                if (tableValidasi.hasOwnProperty('settings')) {
+                    tableValidasi.settings()[0].jqXHR.abort();
+                }
+            },
+            url: base_url('inputlogistik/tableValidasi'),
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
+    $("#brgSatuan").select2({
+        placeholder: 'Pilih Satuan',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getBarangSatuan/'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    tableValidasi = $('#tableValidasi').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            "orderable": false,
+            "targets": 1
+        }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [
+            {"data": "nama"},
+            {"data": "brgKode"},
+            {"data": "brgNama"},
+            {"data": "brgMerk"},
+            {"data": "brgTipe"},
+            {"data": "qty"},
+            
+
             {
                 "data": "brgHarga",
                 render: function (data, type, row) {
@@ -227,7 +313,8 @@ function submit() {
     });
 }
 
-function validasiData(id) {
+function validasiData(id,id2) {
+
     swal({
         title: "Konfirmasi Validasi",
         // text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -240,7 +327,10 @@ function validasiData(id) {
                 type: "POST",
                 url: base_url('inputlogistik/validasiData'),
                 data: {
-                    "id": id
+
+                    "id": id,
+                    "id2": id2
+
                     , "stat": "validate"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
