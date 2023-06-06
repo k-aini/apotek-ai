@@ -3,9 +3,11 @@ $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
+
     $(".btn-submit-inputlogistik").click(function () {
         submit();
     });
+
 
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
@@ -16,22 +18,28 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
+
            
             {"data": "nama"},
+
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
+
             {"data": "brgStok"},        
             {"data": "image"},          
             /*{
+
                 "data": "brgHarga",
                 render: function (data, type, row) {
                     return numeral(data).format('0,0');
                 },
                 className: 'text-center'
+
             },*/
             {"data": "status"},
+
             {"data": "btn"}
         ],
         order: [
@@ -74,6 +82,7 @@ $(function () {
     });
 });
 
+
 $("#logistik_id").select2({
     placeholder: 'Masukkan Nomor/Nama Barang',
     allowClear: true,
@@ -108,6 +117,7 @@ $("#logistik_id").select2({
     templateResult: formatResultLogistik, 
     templateSelection: formatSelection
 });
+
 
 function clickedit(event){
     var title = event.target.getAttribute('data-title');
@@ -149,6 +159,7 @@ function deleteData(id) {
             });
         }
     });
+
 }
 
 $("#brgSupp").select2({
@@ -246,3 +257,4 @@ $("#brgSupp").select2({
             }
         });
     }
+
