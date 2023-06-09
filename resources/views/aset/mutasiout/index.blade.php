@@ -11,7 +11,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Mutasi Barang" data-post-id="" data-action-url="mutasiout/mutasiBarang" data-bs-target="#form-modal">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Mutasi Barang" data-post-id="" data-action-url="mutasiout/formMutasiOut" data-bs-target="#form-modal">
                         Mutasi Barang
                     </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
