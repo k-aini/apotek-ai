@@ -9,30 +9,22 @@ class Inputlogistik extends Model
 {
     use HasFactory;
 
-    protected $table = 'vwBaranglogistik';
+    protected $table = 'Baranglogistik';
     protected $primaryKey = 'brgId';
     protected $fillable = [
-        'brgId',
-        'brgJenis',
-        'brgUnit',
-
-        'brgKode',
-        'brgNama',
-        'brgSN',
-        'brgTipe',
-
-        'brgStok',
-        'brgSatuan',
-        'brgMerk',
-        'brgValidasi',
-        'created_at',
-        'created_by',
-        'updated_at',
-        'updated_by',
-        'id',
-        'image',
-        'nama',
-
+        'brgId'
+      ,'brgJenis'
+      ,'brgUnit'
+      ,'brgKode'
+      ,'brgNama'
+      ,'brgSN'
+      ,'brgTipe'
+      ,'brgStok'
+      ,'brgSatuan'
+      ,'brgMerk'
+      ,'brgValidasi'
+      ,'created_at'
+      ,'created_by'
         
     ];
 

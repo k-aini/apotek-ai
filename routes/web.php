@@ -32,7 +32,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
+use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
+use App\Http\Controllers\ApprovalmutasiLogistikController;
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
@@ -584,6 +586,33 @@ Route::group([
         Route::post('/tableMain3', [ApprovalmutasiasetController::class, 'tableMain3']);
         Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
         Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
+    });
+
+
+    // Route untuk modul mutasi OUT Logistik
+    Route::group([
+        'prefix' => 'mutasioutLogistik',
+    ], function () {
+        Route::get('/', [MutasioutLogistikController::class, 'index']);
+        Route::post('/tableMain', [MutasioutLogistikController::class, 'tableMain']);
+        Route::post('/tableListBarang', [MutasioutLogistikController::class, 'tableListBarang']);
+        Route::get('/formMutasiAwal', [MutasioutLogistikController::class, 'formMutasiAwal']);
+        Route::get('/formListBarang', [MutasioutLogistikController::class, 'formListBarang']);
+        Route::get('/printData', [MutasioutLogistikController::class, 'printData']);
+        Route::middleware('can:Insert')->post('/insertData', [MutasioutLogistikController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [MutasioutLogistikController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [MutasioutLogistikController::class, 'deleteData']);
+    });
+
+    Route::group([
+        'prefix' => 'approvalmutasilogistik',
+    ], function () {
+        Route::get('/', [ApprovalmutasiLogistikController::class, 'index']);
+        Route::post('/tableMain', [ApprovalmutasiLogistikController::class, 'tableMain']);
+        Route::post('/tableMain2', [ApprovalmutasiLogistikController::class, 'tableMain2']);
+        Route::post('/tableMain3', [ApprovalmutasiLogistikController::class, 'tableMain3']);
+        Route::post('/approveData', [ApprovalmutasiLogistikController::class, 'approveData']);
+        Route::post('/rejectData', [ApprovalmutasiLogistikController::class, 'rejectData']);
     });
     
     Route::group([
