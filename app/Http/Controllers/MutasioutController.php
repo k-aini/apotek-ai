@@ -16,6 +16,7 @@ use Session;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\File;
 use Mpdf\Mpdf;
+use Carbon\Carbon;
 
 class MutasioutController extends Controller
 {
@@ -68,7 +69,73 @@ class MutasioutController extends Controller
         return view('aset.mutasiout.listbarang', []);
     }
 
+    public function formMutasiOut(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        return view('aset.mutasiout.mutasiout', [
+            'url' => url('/mutasiout/insertMutasi'),
+            'username'   => Auth::user()->username,
+            'unitid'     => Auth::user()->unit,
+            'unitname'   => Auth::user()->unit_name,
+        ]);
+    }
+
     public function insertData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $requestData = json_decode($request->input('data'), true);
+
+            DB::beginTransaction();
+            foreach ($requestData['detail'] as $detailData) {
+                $this->response = Mutasiaset::create([
+                    'mbNoMutasi'        => $detailData['mutasi'],
+                    'mbBrgId'           => $detailData['idBrg'],
+                    'mbBrgKode'         => $detailData['kdBrgLm'],
+                    'mbBrgKodeMutasi'   => $detailData['kdBrg'],
+                    'mbBrgNama'         => $detailData['nmBrg'],
+                    'mbTanggalMutasi'   => $detailData['tglMut'],
+                    'mbAsalUnit'        => $detailData['aUniId'],
+                    'mbAsalUnitNama'    => $detailData['aUniNm'],
+                    'mbUnit'            => $detailData['uniId'],
+                    'mbUnitNama'        => $detailData['uniNm'],
+
+                    'mbStatusMutasi'    => 1,
+                    'mbApproval'        => 0,
+                    'mbApprovalKet'     => '-',
+                    'created_by'        => $request->username,
+                ]);
+
+                Inputaset::where('brgId', '=', $detailData['idBrg'])->update([
+                    'brgSudahMutasi'    => 1,
+                    'updated_by'        => $request->username
+                ]);
+            }
+            
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function insertMutasi(Request $request)
     {
         try {
             if (!$request->ajax()) {
@@ -128,10 +195,12 @@ class MutasioutController extends Controller
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
         if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
-            $data    = Mutasiaset::where('mbStatusMutasi', '=', 1)->with(['barang']);
+            $tgllalu = Carbon::now()->subDays(3);
+            $data    = Mutasiaset::where('mbStatusMutasi', '=', 1)->where('mbTanggalMutasi', '>=', $tgllalu)->with(['barang']);
         }
         else{
-            $data    = Mutasiaset::where('mbStatusMutasi', '=', 1)->where('mbUnit', '=', Auth::user()->unit)->with(['barang']);
+            $tgllalu = Carbon::now()->subDays(3);
+            $data    = Mutasiaset::where('mbStatusMutasi', '=', 1)->where('mbTanggalMutasi', '>=', $tgllalu)->where('mbUnit', '=', Auth::user()->unit)->with(['barang']);
         }
         return DataTables::of($data)
             ->addColumn('status', function ($data) {

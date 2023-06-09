@@ -50,25 +50,6 @@ class ApprovalmutasiasetController extends Controller
                         'mbApprovalTanggal' => date('Y-m-d'),
                         'updated_by'        => Auth::user()->username,
                     ]);
-
-                    $getmutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
-    
-                    Historymutasiaset::create([
-                        'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                        'hbBrgId'           => $getmutasi->mbBrgId,
-                        'hbBrgKode'         => $getmutasi->mbBrgKode,
-                        'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                        'hbBrgNama'         => $getmutasi->mbBrgNama,
-                        'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                        'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                        'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                        'hbUnit'            => $getmutasi->mbUnit,
-                        'hbUnitNama'        => $getmutasi->mbUnitNama,
-    
-                        'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                        'hbApproval'        => $getmutasi->mbApproval,
-                        'created_by'        => Auth::user()->username,
-                    ]);
     
                 }
                 else{
@@ -80,23 +61,6 @@ class ApprovalmutasiasetController extends Controller
                     ]);
     
                     $getmutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
-    
-                    Historymutasiaset::create([
-                        'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                        'hbBrgId'           => $getmutasi->mbBrgId,
-                        'hbBrgKode'         => $getmutasi->mbBrgKode,
-                        'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                        'hbBrgNama'         => $getmutasi->mbBrgNama,
-                        'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                        'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                        'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                        'hbUnit'            => $getmutasi->mbUnit,
-                        'hbUnitNama'        => $getmutasi->mbUnitNama,
-    
-                        'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                        'hbApproval'        => $getmutasi->mbApproval,
-                        'created_by'        => Auth::user()->username,
-                    ]);
     
                     Listbarangaset::create([
                         'lbBrgKode'         => $getmutasi->mbBrgKode,
@@ -151,25 +115,6 @@ class ApprovalmutasiasetController extends Controller
                     'updated_by'        => Auth::user()->username,
                 ]);
 
-                $getmutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
-
-                Historymutasiaset::create([
-                    'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                    'hbBrgId'           => $getmutasi->mbBrgId,
-                    'hbBrgKode'         => $getmutasi->mbBrgKode,
-                    'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                    'hbBrgNama'         => $getmutasi->mbBrgNama,
-                    'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                    'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                    'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                    'hbUnit'            => $getmutasi->mbUnit,
-                    'hbUnitNama'        => $getmutasi->mbUnitNama,
-
-                    'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                    'hbApproval'        => $getmutasi->mbApproval,
-                    'created_by'        => Auth::user()->username,
-                ]);
-
             }
             else{
                 $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
@@ -177,25 +122,6 @@ class ApprovalmutasiasetController extends Controller
                     'mbApprovalKet'     => '-',
                     'mbApprovalTanggal' => date('Y-m-d'),
                     'updated_by'        => Auth::user()->username,
-                ]);
-
-                $getmutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
-
-                Historymutasiaset::create([
-                    'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                    'hbBrgId'           => $getmutasi->mbBrgId,
-                    'hbBrgKode'         => $getmutasi->mbBrgKode,
-                    'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                    'hbBrgNama'         => $getmutasi->mbBrgNama,
-                    'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                    'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                    'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                    'hbUnit'            => $getmutasi->mbUnit,
-                    'hbUnitNama'        => $getmutasi->mbUnitNama,
-
-                    'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                    'hbApproval'        => $getmutasi->mbApproval,
-                    'created_by'        => Auth::user()->username,
                 ]);
             }
             
