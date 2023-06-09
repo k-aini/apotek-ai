@@ -12,6 +12,7 @@ use App\Models\Poli;
 use App\Models\PoliSub;
 use App\Models\Registrasi;
 use App\Models\Tindakan;
+use App\Models\Groups;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -1390,6 +1391,81 @@ class ReferenceController extends Controller
                 'text' => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgKode,
                 'name' => $value->brgNama,
                 'kode' => $value->brgKode,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBarangperunit(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)->first();
+        if($group->name == 'Admin' || $group->name == 'Administrator'){
+            $num_data = DB::table('listbarangaset')->select(['lbId']);
+        }
+        else{
+            $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbUnit', '=', $user->unit);
+        }
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('lbId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+        if($group->name == 'Admin' || $group->name == 'Administrator'){
+            $row_data = DB::table('listbarangaset')->select('*');
+        }
+        else{
+            $row_data = DB::table('listbarangaset')->select('*')->where('lbUnit', '=', $user->unit);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('lbId', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('lbId', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarangperunit($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarangperunit($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->lbId,
+                'text' => $value->lbId . ' - ' . $value->lbBrgNama . ' - ' . $value->lbBrgKodeMutasi,
+                'name' => $value->lbBrgNama,
+                'kode' => $value->lbBrgKodeMutasi,
             );
         }
         return $res_array;
