@@ -129,7 +129,8 @@ $(function () {
             {"data": "brgMerk"},
             {"data": "brgTipe"},
 
-            {"data": "brgStok"},             
+            {"data": "qty"}, 
+                       
             {
                 "data": "brgHarga",
                 render: function (data, type, row) {
@@ -248,17 +249,19 @@ if($('#editdata').val() == 1){
 }
 
 
-function addkodebrg(val){
+function addkodebrg(val){ 
     var kat     = document.getElementById('brgKat').value;
     var gol     = document.getElementById('brgGol').value;
     var jen     = document.getElementById('brgJenis').value;
     var uni     = document.getElementById('brgUnit').value;
-    var tgl     = document.getElementById('brgTanggalTerima').value;
+    var tgl     = document.getElementById('brgTerima').value;
+   
     var tgl2    = new Date(tgl);
     var bln     = tgl2.getMonth() + 1;
     var tgl3    = tgl2.getDate();
     var thn     = tgl2.getFullYear();
 
+    //console.log(tgltest);
     document.getElementById('brgKode').value = kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
 }
 

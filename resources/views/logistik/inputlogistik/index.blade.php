@@ -100,6 +100,7 @@
                                 <th style="width: 100px;text-align: center;">Merk</th>
                                 <th style="width: 100px;text-align: center;">Tipe</th>
                                 <th style="width: 100px;text-align: center;">Qty</th>
+                                <th style="width: 100px;text-align: center;">Qty blm Val</th>
 
                                 <th style="width: 100px;text-align: center;">Gambar</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
@@ -115,6 +116,7 @@
                                 <th>Merk</th>
                                 <th>Tipe</th>
                                 <th>Qty</th>
+                                <th>Qty blm Val</th>
 
                                 <th>Gambar</th>
                                 <th>Status</th>
