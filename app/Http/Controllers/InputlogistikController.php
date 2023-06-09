@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use App\Models\VwInputlogistik;
 use App\Models\Inputlogistik;
-
 use App\Models\Logistik_masuk;
 
 use App\Models\User;
@@ -33,12 +33,13 @@ class InputlogistikController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Aset & Logistik' || $group->name == 'Admin' || $group->name == 'Administrator'){
+        if($group->name == 'LOGISTIK' || $group->name == 'Admin' || $group->name == 'Administrator'){
             $validasi = 1;
         }
         else{
             $validasi = 0;
         }
+        
 
         return view('logistik.inputlogistik.index', [
             'validasi' => $validasi,
@@ -66,7 +67,7 @@ class InputlogistikController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Inputlogistik::where('brgId', $request->id)->first();
+        $data = VwInputlogistik::where('brgId', $request->id)->first();
         return view('logistik.inputlogistik.form', [
             'url' => url('/inputaset/updateData'),
             'data' => $data,
@@ -79,7 +80,7 @@ class InputlogistikController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Inputlogistik::where('brgValidasi', '=', 0)->get();
+        $data = VwInputlogistik::where('brgValidasi', '=', 0)->get();
         return view('logistik.inputlogistik.validasi', [
             'url' => url('/inputlogistik/validasiData'),
         ]);
@@ -94,7 +95,7 @@ class InputlogistikController extends Controller
             $validator = Validator::make($request->all(), [
                 'brgJenis'          => 'required',
                 'brgUnit'           => 'required',
-                'brgTanggalTerima'  => 'required',
+                'brgTerima'  => 'required',
                 'brgNama'           => 'required',
                 'brgMerk'           => 'required',
                 'brgTipe'           => 'required',
@@ -123,33 +124,26 @@ class InputlogistikController extends Controller
 
             $this->response = Inputlogistik::create([
                 'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,
-
-                //'brgTanggalTerima'         => $request->brgTanggalTerima,
-                
+                'brgNama'                  => $request->brgNama,               
                 'brgMerk'                  => $request->brgMerk,
                 'brgTipe'                  => $request->brgTipe,
                 'brgSN'                    => $request->brgSN,
-                'brgStok'                  => $request->brgStok,
+                //'brgStok'                  => $request->brgStok,
+                'brgStok'                  => 0,
                 'brgSatuan'                  => $request->brgSatuan,
-                //'brgGaransi'               => $request->brgGaransi,
-
                 'brgJenis'               => $request->brgJenis,
                 'brgUnit'                => $request->brgUnit,
-                //'brgSupp'                => $request->brgSupp,
-
                 'brgHarga'               => $request->brgHarga,
-                //'brgSudahMutasi'         => 0,
                 'brgValidasi'            => 0,
                 'created_by'             => Auth::user()->username,
             ]);
 
             $this->response = Logistik_masuk::create([
                 'brgKode'                  => $request->brgKode,
-                'brgTanggalTerima'         => $request->brgTanggalTerima,
-                'qty'                  => $request->brgStok,
+                'brgTanggalTerima'         => $request->brgTerima,
+                'qty'                      =>  $request->brgStok,
                 'brgGaransi'               => $request->brgGaransi,
-                'brgSupp'                => $request->brgSupp,
+                'brgSupp'                  => $request->brgSupp,
                 'brgHarga'               => $request->brgHarga,
 
                 'brgValidasi'            => 0,
@@ -184,7 +178,7 @@ class InputlogistikController extends Controller
                 'brgId'             => 'required|numeric',
                 'brgJenis'          => 'required',
                 'brgUnit'           => 'required',
-                'brgTanggalTerima'  => 'required',
+                'brgTerima'  => 'required',
                 'brgNama'           => 'required',
                 'brgMerk'           => 'required',
                 'brgTipe'           => 'required',
@@ -212,7 +206,7 @@ class InputlogistikController extends Controller
             $this->response = Inputlogistik::where('brgId', '=', $request->brgId)->update([
                 'brgKode'                  => $request->brgKode,
                 'brgNama'                  => $request->brgNama,
-                'brgTanggalTerima'         => $request->brgTanggalTerima,
+                'brgTanggalTerima'         => $request->brgTerima,
                
                 'brgMerk'                  => $request->brgMerk,
                 'brgTipe'                  => $request->brgTipe,
@@ -362,13 +356,19 @@ class InputlogistikController extends Controller
             return redirect('');
         }
 
-        $data = Inputlogistik::with(['jenis', 'unit', 'supplier','logistik_masuk']);
+        /**$data = VwInputlogistik::with(['jenis', 'unit', 'supplier','logistik_masuk']);
         if((Auth::user()->group_id==6)  )
         {
             $data->whereRaw(" brgValidasi  ='1'");
        }
-
-        //$data->whereRaw(" brgValidasi  ='1'");
+       */
+         $data = VwInputlogistik::select('brgvalidasi','nama','brgKode','brgNama','brgMerk','brgTipe',
+                        DB::raw('SUM(brgStok) as brgStok'),'image', 
+                        DB::raw('SUM(brgHarga) as brgHarga'),
+                        DB::raw('SUM(qty) as qty')) 
+                        ->with(['jenis', 'unit', 'supplier', 'logistik_masuk'])
+                        ->groupBy('brgKode', 'brgvalidasi','nama','brgNama','brgMerk','brgTipe','image'); 
+     
         return DataTables::of($data)
 
         
@@ -383,12 +383,12 @@ class InputlogistikController extends Controller
         })
 
         ->addColumn('status', function ($data) {
-            if($data->brgValidasi == 0){
+            if($data->brgvalidasi == 0){
                 $status = '<center>' .
-                            '<td>Belum di validasi kepala aset</td>'.
+                            '<td>Belum di validasi K.Unit</td>'.
                          '</center>';
             }
-            else if($data->brgValidasi == 1){
+            else if($data->brgvalidasi == 1){
                 $status = '<center>' .
                             '<td>Sudah Validasi</td>'.
                         '</center>';
@@ -428,7 +428,10 @@ class InputlogistikController extends Controller
             return redirect('');
         }
 
-        $data = Inputlogistik::where('brgValidasi', '=', 0)->with(['jenis', 'unit', 'supplier','logistik_masuk']);
+
+        $data = VwInputlogistik::where('brgValidasi', '=', 0)
+                ->with(['jenis', 'unit', 'supplier','logistik_masuk']);
+
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
@@ -449,11 +452,11 @@ class InputlogistikController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'logistik_id'          => 'required',
-                'qty'           => 'required',
-                'brgTanggalTerima'  => 'required',
+                'logistik_id'       => 'required',
+                'qty'               => 'required',
+                'brgTanggalTerima'         => 'required',
                 'garansi'           => 'required',
-                'supplier'           => 'required',
+                'supplier'          => 'required',
                 
             ]);
 

@@ -11,8 +11,7 @@
                                 <th style="width: 100px;text-align: center;">Merk</th>
                                 <th style="width: 100px;text-align: center;">Tipe</th>
                                 <th style="width: 100px;text-align: center;">Qty</th> 
-                                <th style="width: 100px;text-align: center;">Harga</th> 
-                               
+                                <th style="width: 100px;text-align: center;">Harga</th>                                
                                 <th style="width: 150px;text-align: center;">Aksi</th>
 
                 </tr>
@@ -25,10 +24,8 @@
                                 <th>Nama Barang</th>
                                 <th>Merk</th>
                                 <th>Tipe</th>
-                                <th>Qty</th>
-                                
-                                <th>harga</th>
-                                
+                                <th>Qty</th>                                
+                                <th>harga</th>                               
                                 <th>Id</th>
 
                 </tr>

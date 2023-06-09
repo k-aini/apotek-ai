@@ -22,12 +22,13 @@ $(function () {
            
             {"data": "nama"},
 
-            {"data": "brgKode"},
+            {"data": "brgKode"}, 
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
 
-            {"data": "brgStok"},        
+            {"data": "brgStok"}, 
+            {"data": "qty"},        
             {"data": "image"},          
             /*{
 

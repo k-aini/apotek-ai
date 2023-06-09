@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Inputlogistik;
+use App\Models\VwInputlogistik;
 use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
@@ -15,13 +15,13 @@ class HomeController extends Controller
     }
     public function grafik()
     {
-        $harga= Inputlogistik::select(DB::raw("CAST(SUM(brgHarga) as int) as harga"))
+        $harga= VwInputlogistik::select(DB::raw("CAST(SUM(brgHarga) as int) as harga"))
         ->GroupBy(DB::raw("Month(brgTanggalTerima)"))
         
         ->pluck('harga');
         //dd($harga);
 
-        $bulan=Inputlogistik::select(DB::raw("DATENAME(month ,brgTanggalTerima) as bulan"))
+        $bulan=VwInputlogistik::select(DB::raw("DATENAME(month ,brgTanggalTerima) as bulan"))
         ->groupBy(DB::raw("DATENAME(month ,brgTanggalTerima)"))
         ->pluck('bulan');
         //dd($bulan);
