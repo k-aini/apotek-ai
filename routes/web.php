@@ -30,6 +30,7 @@ use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\InputasetController;
+use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Models\Pasien;
@@ -121,7 +122,7 @@ Route::group([
 
         Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);
         Route::get('/getBarangperunit', [ReferenceController::class, 'getBarangperunit']);
-
+        Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
     });
 
 
@@ -525,6 +526,26 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [InputasetController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputasetController::class, 'deleteData']);
     });
+
+    // Route untuk modul input aset
+    Route::group([
+        'prefix' => 'inputlogistik',
+    ], function () {
+        Route::get('/', [InputlogistikController::class, 'index']);
+        Route::post('/tableMain', [InputlogistikController::class, 'tableMain']);
+        Route::post('/tableValidasi', [InputlogistikController::class, 'tableValidasi']);
+        Route::get('/formAdd', [InputlogistikController::class, 'formAdd']);
+        Route::get('/formEdit', [InputlogistikController::class, 'formEdit']);
+        Route::get('/formValidasi', [InputlogistikController::class, 'formValidasi']);
+        Route::post('/validasiData', [InputlogistikController::class, 'validasiData']);
+        //Route::post('/insertQty', [InputlogistikController::class, 'insertQty']);
+
+        Route::middleware('can:Insert')->post('/insertData', [InputlogistikController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertQty', [InputlogistikController::class, 'insertQty']);
+        Route::middleware('can:Update')->post('/updateData', [InputlogistikController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
+    });
+
 
     // Route untuk modul Permintaan aset
     Route::group([

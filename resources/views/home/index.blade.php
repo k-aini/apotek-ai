@@ -22,6 +22,9 @@
 <script src="https://code.highcharts.com/modules/accessibility.js"></script>
 <script type="text/javascript">
     var harga=<?php echo json_encode($harga)?>;
+
+    console.log(harga);
+
     var bulan=<?php echo json_encode($bulan)?>;
     
     Highcharts.chart('grafik',{
