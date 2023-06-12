@@ -1547,10 +1547,13 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->lbId,
-                'text' => $value->lbId . ' - ' . $value->lbBrgNama . ' - ' . $value->lbBrgKodeMutasi,
-                'name' => $value->lbBrgNama,
-                'kode' => $value->lbBrgKodeMutasi,
+                'id'      => $value->lbId,
+                'text'    => $value->lbId . ' - ' . $value->lbBrgNama . ' - ' . $value->lbBrgKodeMutasi,
+                'name'    => $value->lbBrgNama,
+                'kdlm'    => $value->lbBrgKode,
+                'kode'    => $value->lbBrgKodeMutasi,
+                'idunit'  => $value->lbUnit,
+                'nmunit'  => $value->lbUnitNama,
             );
         }
         return $res_array;

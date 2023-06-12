@@ -85,6 +85,7 @@ class MutasiinController extends Controller
                     'mbUnitNama'        => $detailData['uniNm'],
 
                     'mbStatusMutasi'    => 2,
+                    'mbStatusAwal'      => 0,
                     'mbApproval'        => 0,
                     'mbApprovalKet'     => '-',
                     'created_by'        => $request->username,
