@@ -126,6 +126,7 @@ Route::group([
         Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);
         Route::get('/getBarangperunit', [ReferenceController::class, 'getBarangperunit']);
         Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
+        Route::get('/getLogistikformutasi', [ReferenceController::class, 'getLogistikformutasi']);
     });
 
 
@@ -612,11 +613,11 @@ Route::group([
         Route::post('/tableMain', [MutasioutLogistikController::class, 'tableMain']);
         Route::post('/tableListBarang', [MutasioutLogistikController::class, 'tableListBarang']);
         Route::get('/formMutasiAwal', [MutasioutLogistikController::class, 'formMutasiAwal']);
+        Route::get('/formMutasiOut', [MutasioutLogistikController::class, 'formMutasiOut']);
         Route::get('/formListBarang', [MutasioutLogistikController::class, 'formListBarang']);
         Route::get('/printData', [MutasioutLogistikController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutLogistikController::class, 'insertData']);
-        Route::middleware('can:Update')->post('/updateData', [MutasioutLogistikController::class, 'updateData']);
-        Route::middleware('can:Delete')->post('/deleteData', [MutasioutLogistikController::class, 'deleteData']);
+        Route::middleware('can:Insert')->post('/insertMutasi', [MutasioutLogistikController::class, 'insertMutasi']);
     });
 
     Route::group([
