@@ -16,6 +16,7 @@ use Session;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\File;
 use Mpdf\Mpdf;
+use Carbon\Carbon;
 
 class MutasioutLogistikController extends Controller
 {
@@ -52,7 +53,7 @@ class MutasioutLogistikController extends Controller
         }
 
         return view('logistik.mutasiout.mutasiawal', [
-            'url' => url('/mutasiout/insertData'),
+            'url' => url('/mutasioutLogistik/insertData'),
             'username'   => Auth::user()->username,
             'unitid'     => Auth::user()->unit,
             'unitname'   => Auth::user()->unit_name,
@@ -68,7 +69,73 @@ class MutasioutLogistikController extends Controller
         return view('logistik.mutasiout.listbarang', []);
     }
 
+    public function formMutasiOut(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        return view('logistik.mutasiout.mutasiout', [
+            'url' => url('/mutasiout/insertMutasi'),
+            'username'   => Auth::user()->username,
+            'unitid'     => Auth::user()->unit,
+            'unitname'   => Auth::user()->unit_name,
+        ]);
+    }
+
     public function insertData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $requestData = json_decode($request->input('data'), true);
+
+            DB::beginTransaction();
+            foreach ($requestData['detail'] as $detailData) {
+                $this->response = Mutasilogistik::create([
+                    'mbNoMutasi'        => $detailData['mutasi'],
+                    'mbBrgId'           => $detailData['idBrg'],
+                    'mbBrgKode'         => $detailData['kdBrgLm'],
+                    'mbBrgKodeMutasi'   => $detailData['kdBrg'],
+                    'mbBrgNama'         => $detailData['nmBrg'],
+                    'mbTanggalMutasi'   => $detailData['tglMut'],
+                    'mbAsalUnit'        => $detailData['aUniId'],
+                    'mbAsalUnitNama'    => $detailData['aUniNm'],
+                    'mbUnit'            => $detailData['uniId'],
+                    'mbUnitNama'        => $detailData['uniNm'],
+
+                    'mbStatusMutasi'    => 1,
+                    'mbApproval'        => 0,
+                    'mbApprovalKet'     => '-',
+                    'created_by'        => $request->username,
+                ]);
+
+                Inputlogistik::where('brgId', '=', $detailData['idBrg'])->update([
+                    'brgSudahMutasi'    => 1,
+                    'updated_by'        => $request->username
+                ]);
+            }
+            
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function insertMutasi(Request $request)
     {
         try {
             if (!$request->ajax()) {
@@ -127,44 +194,19 @@ class MutasioutLogistikController extends Controller
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->username == 'Admin' || $group->username == 'Administrator' || $group->username == 'adminaset' || $group->username == 'Aset & Logistik'){
-            $data    = Mutasilogistik::where('mbStatusMutasi', '=', 1)->with(['barang']);
+        if($group->username == 'Admin' || $group->username == 'Administrator' || $group->username == 'adminset' || $group->username == 'asetlogistik'){
+            $tgllalu = Carbon::now()->subDays(3);
+            $data    = Mutasilogistik::where('status1', '=', 1)->where('created_at', '>=', $tgllalu)
+            ->with(['barang']);
         }
         else{
-            $data    = Mutasilogistik::where('mbStatusMutasi', '=', 1)->where('mbUnit', '=', Auth::user()->unit)->with(['barang']);
+            $tgllalu = Carbon::now()->subDays(3);
+            $data    = Mutasilogistik::where('status1', '=', 1)->where('created_at', '>=', $tgllalu)->where('unitAwal', '=', Auth::user()->unit)
+            ->with(['barang']);
         }
         return DataTables::of($data)
-            ->addColumn('status', function ($data) {
-                if($data->mbApproval == 0){
-                    $status = '<center>' .
-                                '<td>Proses persetujuan Logistik</td>'.
-                             '</center>';
-                }
-                else if($data->mbApproval == 1){
-                    $status = '<center>' .
-                                '<td>Telah disetujui logistik, proses persetujuan K.Logistik</td>'.
-                            '</center>';
-                }
-                else if($data->mbApproval == 2){
-                    $status = '<center>' .
-                                '<td>Telah ditolak logistik, alasan : '.$data->mbApprovalKet.'</td>'.
-                            '</center>';
-                }
-                else if($data->mbApproval == 3){
-                    $status = '<center>' .
-                                '<td>Telah disetujui K.Logistik, barang sudah dimutasi</td>'.
-                            '</center>';
-                }
-                else if($data->mbApproval == 4){
-                    $status = '<center>' .
-                                '<td>Telah ditolak K.Logistik, alasan : '.$data->mbApprovalKet.'</td>'.
-                            '</center>';
-                }
-                
-                return $status;
-            })
-            ->rawColumns(['status'])
             ->make(true);
+        
     }
 
     public function tableListBarang(Request $request)
@@ -174,7 +216,7 @@ class MutasioutLogistikController extends Controller
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->username == 'Admin' || $group->username == 'Administrator' || $group->username == 'adminaset' || $group->username == 'Aadminlogistik'){
+        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
             $data    = Listbaranglogistik::with(['barang']);
         }
         else{

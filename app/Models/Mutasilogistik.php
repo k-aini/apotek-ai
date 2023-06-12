@@ -8,35 +8,26 @@ use Illuminate\Database\Eloquent\Model;
 class Mutasilogistik extends Model
 {
     use HasFactory;
-    protected $table = 'mutasibaranglogistik';
-    protected $primaryKey = 'mbId';
+    protected $table = 'vwHistoriLogistik';
+    protected $primaryKey = 'id';
     protected $fillable = [
-        'mbBrgId',
-        'mbNoMutasi',
-        'mbBrgKode',
-        'mbBrgKodeMutasi',
-        'mbBrgNama',
-
-        'mbTanggalMutasi',
-        'mbQr',
-
-        'mbAsalUnit',
-        'mbAsalUnitNama',
-        'mbUnit',
-        'mbUnitNama',
-        'mbStatusMutasi',
-        'mbApproval',
-        'mbApprovalKet',
-        'mbApprovalTangagl',
-
-        'created_by',
-        'updated_by',
+        
+        'unitAwal',
+        'unitTujuan',
+        'brgNama',
+        'id',
+        'status',
+        'approval',
+        'appAdmin',
+        'appKadmin',
+        'qty',
+        'brgKode',
     ];
 
     protected $hidden = [];
 
     public function barang()
     {
-        return $this->hasOne('App\Models\Inputlogistik', 'brgId', 'mbBrgId');
+        return $this->hasOne('App\Models\Inputlogistik', 'brgId', 'brgId');
     }
 }
