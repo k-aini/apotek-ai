@@ -11,37 +11,35 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="inputaset/formAdd" data-bs-target="#form-modal">
-                        Tambah
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Mutasi Barang" data-post-id="" data-action-url="pindahlokasi/formMutasiIn" data-bs-target="#form-modal">
+                        Mutasi Barang
                     </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
-                    @if($validasi == 1)
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="inputaset/formValidasi" data-bs-target="#form-modal">
-                        Validasi Barang
+                    <button class="btn btn-info" data-bs-toggle="modal" data-title="List Barang Per Unit" data-action-url="pindahlokasi/formListBarang" data-bs-target="#form-modal">
+                        List Barang
                     </button>
-                    @endif
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th>Kode Barang</th>
-                                <th>Nama Barang</th>
-                                <th style="width: 100px;text-align: center;">Merk</th>
-                                <th style="width: 100px;text-align: center;">Tipe</th>
-                                <th style="width: 100px;text-align: center;">SN</th>
-                                <th style="width: 100px;text-align: center;">Harga</th>
-                                <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
-                                <th style="width: 150px;text-align: center;">Aksi</th>
+                                <th style="width: 150px;text-align: center;">Nomor Mutasi</th>
+                                <th style="width: 150px;text-align: center;">Kode Barang</th>
+                                <th style="width: 150px;text-align: center;">Nama Barang</th>
+                                <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
+                                <th style="width: 50px;text-align: center;">Asal Unit</th>
+                                <th style="width: 50px;text-align: center;">Unit Tujuan</th>
+                                <th style="width: 150px;text-align: center;">Status</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
+                                <th>Nomor Mutasi</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
-                                <th>Merk</th>
-                                <th>Tipe</th>
-                                <th>SN</th>
+                                <th>Tanggal Mutasi</th>
+                                <th>Asal Unit</th>
+                                <th>Tujuan Unit</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
@@ -57,5 +55,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('/js/inputaset.js') }}"></script>
+<script src="{{ asset('/js/pindahlokasi.js') }}"></script>
 @endpush

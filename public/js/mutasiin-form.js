@@ -42,8 +42,10 @@ $(function () {
     $('#mbiBrgId').on('select2:select', function (e) {
         $('#mbiBrgId_hidden').val(e.params.data.id);
         $('#mbiBrgNama').val(e.params.data.name);
-        $('#mbiBrgKode').val(e.params.data.kode);
+        $('#mbiBrgKode').val(e.params.data.kdlm);
         $('#mbiBrgKodeMutasi').val(e.params.data.kode);
+        $('#mbiAsalUnit').val(e.params.data.idunit);
+        $('#mbiAsalUnitNama').val(e.params.data.nmunit);
 
         var idmutasi  = $('#mbiUnit_hidden').val();
         var tgl2      = new Date();
@@ -52,7 +54,8 @@ $(function () {
         var thn       = tgl2.getFullYear();
 
         document.getElementById('mbiNoMutasi').value = idmutasi + '-' + bln + tgl3 + thn;
-        document.getElementById('mbiBrgKodeMutasi').value = e.params.data.kode + '-' + idmutasi;
+        // document.getElementById('mbiBrgKodeMutasi').value = e.params.data.kdlm + '-' + idmutasi;
+        document.getElementById('mbiBrgKodeMutasi').value = e.params.data.kdlm;
     });
 
     $("#mbiUnit").select2({

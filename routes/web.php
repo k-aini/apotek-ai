@@ -33,6 +33,8 @@ use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
+use App\Http\Controllers\PindahlokasiController;
+use App\Http\Controllers\PenempatanruanganController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
@@ -590,6 +592,33 @@ Route::group([
         Route::get('/formListBarang', [MutasiinController::class, 'formListBarang']);
         Route::get('/printData', [MutasiinController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasiinController::class, 'insertData']);
+    });
+
+    // Route untuk modul Pindah Lokasi
+    Route::group([
+        'prefix' => 'pindahlokasi',
+    ], function () {
+        Route::get('/', [PindahlokasiController::class, 'index']);
+        Route::post('/tableMain', [PindahlokasiController::class, 'tableMain']);
+        Route::post('/tableListBarang', [PindahlokasiController::class, 'tableListBarang']);
+        Route::get('/formMutasiIn', [PindahlokasiController::class, 'formMutasiIn']);
+        Route::get('/formListBarang', [PindahlokasiController::class, 'formListBarang']);
+        Route::get('/printData', [PindahlokasiController::class, 'printData']);
+        Route::middleware('can:Insert')->post('/insertData', [PindahlokasiController::class, 'insertData']);
+    });
+
+    // Route untuk modul penempatan ruangan
+    Route::group([
+        'prefix' => 'penempatanruang',
+    ], function () {
+        Route::get('/', [PenempatanruanganController::class, 'index']);
+        Route::post('/tableMain', [PenempatanruanganController::class, 'tableMain']);
+        Route::get('/formAdd', [PenempatanruanganController::class, 'formAdd']);
+        Route::get('/formEdit', [PenempatanruanganController::class, 'formEdit']);
+
+        Route::middleware('can:Insert')->post('/insertData', [PenempatanruanganController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [PenempatanruanganController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [PenempatanruanganController::class, 'deleteData']);
     });
 
     // Route untuk approval mutasi aset
