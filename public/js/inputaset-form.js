@@ -153,6 +153,25 @@ $(function () {
         oLanguage: datatableLang
     });
 
+    $('#tableValidasi tfoot th').each(function () {
+        var title = $('#tableValidasi tfoot th').eq($(this).index()).text();
+        if (title !== "ID") {
+            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+        } else {
+            $(this).html('');
+        }
+    });
+    tableValidasi.columns().every(function () {
+        var that = this;
+        $('input', this.footer()).on('keyup change', function (ev) {
+            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
+            that
+                .search(this.value)
+                .draw();
+            //}
+        });
+    });
+
 });
 
 if($('#editdata').val() == 1){
