@@ -13,13 +13,14 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "mbNoMutasi"},
-            {"data": "mbBrgKodeMutasi"},
-            {"data": "mbBrgNama"},
-            {"data": "mbTanggalMutasi"},
-            {"data": "mbAsalUnitNama"},
-            {"data": "mbUnitNama"},
-            {"data": "status"},
+            {"data": "id"},
+            {"data": "brgKode"},
+            {"data": "brgNama"},
+            {"data": "qty"},
+            {"data": "created_at"},
+            {"data": "unitAwal"},
+            {"data": "unitTujuan"},
+            {"data": "approval"},
         ],
         order: [
             [0, "asc"],
@@ -33,7 +34,7 @@ $(function () {
                     tableMain.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('mutasiout/tableMain'),
+            url: base_url('mutasioutLogistik/tableMain'),
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",

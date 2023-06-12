@@ -50,25 +50,6 @@ class ApprovalmutasiLogistikController extends Controller
                         'mbApprovalTanggal' => date('Y-m-d'),
                         'updated_by'        => Auth::user()->username,
                     ]);
-
-                    $getmutasi = Mutasilogistik::where('mbId', '=', $request->id)->first();
-    
-                    Historymutasilogistik::create([
-                        'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                        'hbBrgId'           => $getmutasi->mbBrgId,
-                        'hbBrgKode'         => $getmutasi->mbBrgKode,
-                        'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                        'hbBrgNama'         => $getmutasi->mbBrgNama,
-                        'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                        'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                        'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                        'hbUnit'            => $getmutasi->mbUnit,
-                        'hbUnitNama'        => $getmutasi->mbUnitNama,
-    
-                        'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                        'hbApproval'        => $getmutasi->mbApproval,
-                        'created_by'        => Auth::user()->username,
-                    ]);
     
                 }
                 else{
@@ -80,23 +61,6 @@ class ApprovalmutasiLogistikController extends Controller
                     ]);
     
                     $getmutasi = Mutasilogistik::where('mbId', '=', $request->id)->first();
-    
-                    Historymutasilogistik::create([
-                        'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                        'hbBrgId'           => $getmutasi->mbBrgId,
-                        'hbBrgKode'         => $getmutasi->mbBrgKode,
-                        'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                        'hbBrgNama'         => $getmutasi->mbBrgNama,
-                        'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                        'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                        'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                        'hbUnit'            => $getmutasi->mbUnit,
-                        'hbUnitNama'        => $getmutasi->mbUnitNama,
-    
-                        'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                        'hbApproval'        => $getmutasi->mbApproval,
-                        'created_by'        => Auth::user()->username,
-                    ]);
     
                     Listbaranglogistik::create([
                         'lbBrgKode'         => $getmutasi->mbBrgKode,
@@ -151,25 +115,6 @@ class ApprovalmutasiLogistikController extends Controller
                     'updated_by'        => Auth::user()->username,
                 ]);
 
-                $getmutasi = Mutasilogistik::where('mbId', '=', $request->id)->first();
-
-                Historymutasilogistik::create([
-                    'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                    'hbBrgId'           => $getmutasi->mbBrgId,
-                    'hbBrgKode'         => $getmutasi->mbBrgKode,
-                    'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                    'hbBrgNama'         => $getmutasi->mbBrgNama,
-                    'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                    'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                    'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                    'hbUnit'            => $getmutasi->mbUnit,
-                    'hbUnitNama'        => $getmutasi->mbUnitNama,
-
-                    'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                    'hbApproval'        => $getmutasi->mbApproval,
-                    'created_by'        => Auth::user()->username,
-                ]);
-
             }
             else{
                 $this->response = Mutasilogistik::where('mbId', '=', $request->id)->update([
@@ -177,25 +122,6 @@ class ApprovalmutasiLogistikController extends Controller
                     'mbApprovalKet'     => '-',
                     'mbApprovalTanggal' => date('Y-m-d'),
                     'updated_by'        => Auth::user()->username,
-                ]);
-
-                $getmutasi = Mutasilogistik::where('mbId', '=', $request->id)->first();
-
-                Historymutasilogistik::create([
-                    'hbNoMutasi'        => $getmutasi->mbNoMutasi,
-                    'hbBrgId'           => $getmutasi->mbBrgId,
-                    'hbBrgKode'         => $getmutasi->mbBrgKode,
-                    'hbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                    'hbBrgNama'         => $getmutasi->mbBrgNama,
-                    'hbTanggalMutasi'   => $getmutasi->mbTanggalMutasi,
-                    'hbAsalUnit'        => $getmutasi->mbAsalUnit,
-                    'hbAsalUnitNama'    => $getmutasi->mbAsalUnitNama,
-                    'hbUnit'            => $getmutasi->mbUnit,
-                    'hbUnitNama'        => $getmutasi->mbUnitNama,
-
-                    'hbStatusMutasi'    => $getmutasi->mbStatusMutasi,
-                    'hbApproval'        => $getmutasi->mbApproval,
-                    'created_by'        => Auth::user()->username,
                 ]);
             }
             
@@ -296,7 +222,7 @@ class ApprovalmutasiLogistikController extends Controller
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->username == 'Administrator' || $group->username == 'adminaset' || $group->username == 'adminlogistik'){
+        if($group->username == 'Admin' || $group->username == 'Administrator' || $group->username == 'adminaset' || $group->username == 'adminlogistik'){
             $data    = Mutasilogistik::where('mbStatusMutasi', '=', 3)->whereIn('mbApproval', [0,1])->with(['barang']);
         }
         else{
@@ -331,6 +257,5 @@ class ApprovalmutasiLogistikController extends Controller
             ->make(true);
     }
 
-    
     
 }
