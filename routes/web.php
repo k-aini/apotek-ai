@@ -32,6 +32,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
+use App\Http\Controllers\MutasiinController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
@@ -577,6 +578,20 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertMutasi', [MutasioutController::class, 'insertMutasi']);
     });
 
+    // Route untuk modul mutasi IN
+    Route::group([
+        'prefix' => 'mutasiin',
+    ], function () {
+        Route::get('/', [MutasiinController::class, 'index']);
+        Route::post('/tableMain', [MutasiinController::class, 'tableMain']);
+        Route::post('/tableListBarang', [MutasiinController::class, 'tableListBarang']);
+        Route::get('/formMutasiIn', [MutasiinController::class, 'formMutasiIn']);
+        Route::get('/formListBarang', [MutasiinController::class, 'formListBarang']);
+        Route::get('/printData', [MutasiinController::class, 'printData']);
+        Route::middleware('can:Insert')->post('/insertData', [MutasiinController::class, 'insertData']);
+    });
+
+    // Route untuk approval mutasi aset
     Route::group([
         'prefix' => 'approvalmutasiaset',
     ], function () {
@@ -615,6 +630,7 @@ Route::group([
         Route::post('/rejectData', [ApprovalmutasiLogistikController::class, 'rejectData']);
     });
     
+    // Route untuk report aset
     Route::group([
         'prefix' => 'Rptaset',
     ], function () {
@@ -623,6 +639,7 @@ Route::group([
         Route::get('/printData', [RptAsetController::class, 'printData']);
     });
 
+    // Route untuk report logistik
     Route::group([
         'prefix' => 'Rptlogistik',
     ], function () {
