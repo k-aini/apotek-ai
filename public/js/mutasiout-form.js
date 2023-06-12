@@ -298,10 +298,10 @@ function tambahdetailout(){
                 '<td><center>'+nmunit+'</center><input type="hidden" id="idunit'+idx+'" value="'+idunit+'"><input type="hidden" id="nmunit'+idx+'" value="'+nmunit+'"></td>'+
                 '<td class="deleterow2" style="color:red;"><center><i class="icon-close"></i></center></td>'+
               '</tr>';
-    $('#tableDetail').append(row);
+    $('#tableDetail2').append(row);
     idx++;
     $('#idx').val(idx);
-    $('#mbBrgId').val('').trigger('change');
+    $('#mboBrgId').val('').trigger('change');
 
 }
 
@@ -460,7 +460,7 @@ function submitout() {
     };
     $("#form_mutasiout").ajaxForm({
         type: "POST",
-        url: $("#form_mutasiawal").attr('action'),
+        url: $("#form_mutasiout").attr('action'),
         data: ajaxData,
         beforeSend: function (result) {
             disabled();
@@ -480,44 +480,6 @@ function submitout() {
         error: function (event, textStatus, errorThrown) {
             enabled();
             pharseError(event, errorThrown);
-        }
-    });
-}
-
-function validasiData(id) {
-    swal({
-        title: "Konfirmasi Validasi",
-        // text: "Data yang dihapus, tidak dapat dikembalikan!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((result) => {
-        if (result) {
-            $.ajax({
-                type: "POST",
-                url: base_url('mutasiout/validasiData'),
-                data: {
-                    "id": id
-                    , "stat": "validate"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
-                },
-                beforeSend: function (result) {
-                    disabled();
-                },
-                success: function (obj) {
-                    enabled();
-                    if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                        tableValidasi.ajax.reload();
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                    }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
-                }
-            });
         }
     });
 }
