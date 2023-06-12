@@ -22,7 +22,8 @@
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Tanggal terima</label>
-                <input type="date" class="form-control" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
+                <input type="hidden" class="form-control calendar" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
+                <input type="text" class="form-control calendar" name="brgTerima" id="brgTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-3">
@@ -90,7 +91,7 @@
             </div>
         </div>
         <div class="col-sm-6">
-            <div class="form-group mb-3">
+            <div class="form-group mb-3"> 
                 <label class="form-label">Kode Barang</label>
                 <input type="text" readonly class="form-control" name="brgKode" id="brgKode" value="{{ isset($data['brgKode']) ? $data['brgKode'] : '' }}" required />
             </div>
