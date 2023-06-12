@@ -94,17 +94,19 @@ $(function () {
     $('#mboBrgId').on('select2:select', function (e) {
         $('#mboBrgId_hidden').val(e.params.data.id);
         $('#mboBrgNama').val(e.params.data.name);
-        $('#mboBrgKode').val(e.params.data.kode);
+        $('#mboBrgKode').val(e.params.data.kdlm);
         $('#mboBrgKodeMutasi').val(e.params.data.kode);
+        $('#mboAsalUnit').val(e.params.data.idunit);
+        $('#mboAsalUnitNama').val(e.params.data.nmunit);
 
-        var idmutasi  = $('#mbUnit_hidden').val();
+        var idmutasi  = $('#mboUnit_hidden').val();
         var tgl2      = new Date();
         var bln       = tgl2.getMonth() + 1;
         var tgl3      = tgl2.getDate();
         var thn       = tgl2.getFullYear();
 
         document.getElementById('mboNoMutasi').value = idmutasi + '-' + bln + tgl3 + thn;
-        document.getElementById('mboBrgKodeMutasi').value = e.params.data.kode + '-' + idmutasi;
+        document.getElementById('mboBrgKodeMutasi').value = e.params.data.kdlm + '-' + idmutasi;
     });
 
     $("#mbUnit").select2({
@@ -277,16 +279,16 @@ function tambahdetail(){
 
 function tambahdetailout(){
     var idx         = ($('#idx').val() != '') ? $('#idx').val() : 1;
-    var idbarang    = document.getElementById('mbBrgId_hidden').value;
-    var nomutasi    = document.getElementById('mbNoMutasi').value;
-    var kdbarang    = document.getElementById('mbBrgKodeMutasi').value;
-    var kdbaranglm  = document.getElementById('mbBrgKode').value;
-    var nmbarang    = document.getElementById('mbBrgNama').value;
-    var tglmutasi   = document.getElementById('mbTanggalMutasi').value;
-    var asalunitid  = document.getElementById('mbAsalUnit').value;
-    var asalunitnm  = document.getElementById('mbAsalUnitNama').value;
-    var idunit      = document.getElementById('mbUnit_hidden').value;
-    var nmunit      = document.getElementById('mbUnitNama').value;
+    var idbarang    = document.getElementById('mboBrgId_hidden').value;
+    var nomutasi    = document.getElementById('mboNoMutasi').value;
+    var kdbarang    = document.getElementById('mboBrgKodeMutasi').value;
+    var kdbaranglm  = document.getElementById('mboBrgKode').value;
+    var nmbarang    = document.getElementById('mboBrgNama').value;
+    var tglmutasi   = document.getElementById('mboTanggalMutasi').value;
+    var asalunitid  = document.getElementById('mboAsalUnit').value;
+    var asalunitnm  = document.getElementById('mboAsalUnitNama').value;
+    var idunit      = document.getElementById('mboUnit_hidden').value;
+    var nmunit      = document.getElementById('mboUnitNama').value;
 
     var row = '<tr class="trdetail2'+idx+'">'+
                 '<td hidden>'+idx+'</td>'+

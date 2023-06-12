@@ -106,6 +106,7 @@ class MutasioutController extends Controller
                     'mbUnitNama'        => $detailData['uniNm'],
 
                     'mbStatusMutasi'    => 1,
+                    'mbStatusAwal'      => 1,
                     'mbApproval'        => 0,
                     'mbApprovalKet'     => '-',
                     'created_by'        => $request->username,
@@ -158,6 +159,7 @@ class MutasioutController extends Controller
                     'mbUnitNama'        => $detailData['uniNm'],
 
                     'mbStatusMutasi'    => 1,
+                    'mbStatusAwal'      => 0,
                     'mbApproval'        => 0,
                     'mbApprovalKet'     => '-',
                     'created_by'        => $request->username,

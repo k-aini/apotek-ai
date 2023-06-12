@@ -12,6 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use App\Models\Mutasiaset;
 use App\Models\Listbarangaset;
+use App\Models\Inputaset;
 use App\Models\Historymutasiaset;
 use App\Models\Groups;
 use Exception;
@@ -61,24 +62,55 @@ class ApprovalmutasiasetController extends Controller
                     ]);
     
                     $getmutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
-    
-                    Listbarangaset::create([
-                        'lbBrgKode'         => $getmutasi->mbBrgKode,
-                        'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                        'lbBrgNama'         => $getmutasi->mbBrgNama,
-                        'lbUnit'            => $getmutasi->mbUnit,
-                        'lbUnitNama'        => $getmutasi->mbUnitNama,
-    
-                        'created_by'        => Auth::user()->username,
-                    ]);
 
-                    $getidList = Listbarangaset::select('*')->orderBy('lbId', 'desc')->first();
-                    $generateqr = $this->generateQR($getmutasi->mbBrgKode);
+                    switch ($getmutasi->mbStatusMutasi) {
+                        case 1:
+                            switch ($getmutasi->mbStatusAwal) {
+                                case 1:
+                                    Listbarangaset::create([
+                                        'lbBrgKode'         => $getmutasi->mbBrgKode,
+                                        'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
+                                        'lbBrgNama'         => $getmutasi->mbBrgNama,
+                                        'lbUnit'            => $getmutasi->mbUnit,
+                                        'lbUnitNama'        => $getmutasi->mbUnitNama,
+                    
+                                        'created_by'        => Auth::user()->username,
+                                    ]);
+                                    break;
+                                default:
+                                    Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->update([
+                                        'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
+                                        'lbUnit'            => $getmutasi->mbUnit,
+                                        'lbUnitNama'        => $getmutasi->mbUnitNama,
+                    
+                                        'updated_by'        => Auth::user()->username,
+                                    ]);
+                                    break;
+                            }
 
-                    Listbarangaset::where('lbId', '=', $getidList->lbId)->update([
-                        'lbQr'         => $generateqr,
-                        'updated_by'   => Auth::user()->username,
-                    ]);
+                            $getidList = Listbarangaset::select('*')->orderBy('lbId', 'desc')->first();
+                            $generateqr = $this->generateQR($getmutasi->mbBrgKode);
+
+                            Listbarangaset::where('lbId', '=', $getidList->lbId)->update([
+                                'lbQr'         => $generateqr,
+                                'updated_by'   => Auth::user()->username,
+                            ]);
+                            break;
+                        case 2:
+                            Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->delete();
+                            Inputaset::where('brgKode', '=', $getmutasi->mbBrgKode)->update([
+                                'brgSudahMutasi'   => 0,
+            
+                                'updated_by'        => Auth::user()->username,
+                            ]);
+                            break;
+                        case 3:
+                            
+                            break;
+                        default:
+
+                            break;
+                    }
                 }
             
             $this->message = "Data berhasil diterima";
