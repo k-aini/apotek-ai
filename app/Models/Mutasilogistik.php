@@ -9,7 +9,7 @@ class Mutasilogistik extends Model
 {
     use HasFactory;
     protected $table = 'vwHistoriLogistik';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id'; 
     protected $fillable = [
         
         'unitAwal',
@@ -17,6 +17,8 @@ class Mutasilogistik extends Model
         'brgNama',
         'id',
         'status',
+        'statusid',
+        'statusid',
         'approval',
         'appAdmin',
         'appKadmin',

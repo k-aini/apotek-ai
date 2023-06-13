@@ -1570,9 +1570,10 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('baranglogistik')
+        $num_data = DB::table('vwBaranglogistik')
                     ->select(['brgId'])
-                    ->where('brgStok', '>', 0);
+                    ->where('qty', '>', 0);
+                    
 
 
         if (isset($request->id) && $request->id) {
@@ -1583,8 +1584,10 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('baranglogistik')->select('*')
-                    ->where('brgStok', '>', 0);
+
+        $row_data = DB::table('vwBaranglogistik')->select('*')
+                    ->where('qty', '>', 0)
+                    ->where('brgvalidasi','=',1 );
 
         if (isset($request->id) && $request->id) {
             $row_data->where('brgId', $request->id);
@@ -1617,10 +1620,12 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id' => $value->brgId,
-                'text' => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgKode . ' - Stock=' . $value->brgStok,
+                'text' => $value->brgNama . ' - ' . $value->brgHarga . ' - Stock=' . $value->qty,
                 'name' => $value->brgNama,
                 'kode' => $value->brgKode,
-                'qty' => $value->brgStok,
+                'qty' => $value->qty,
+                'brgStok' => $value->brgStok,
+                'harga' => $value->brgHarga,
             );
         }
         return $res_array;
