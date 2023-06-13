@@ -15,7 +15,7 @@ $(function () {
         columns: [
             {"data": "nama"},
             {"data": "user_input"},
-            {"data": "unit_id"},
+            {"data": "namaunit"},
             {"data": "btn"}
         ],
         order: [
