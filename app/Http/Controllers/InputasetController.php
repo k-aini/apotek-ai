@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Inputaset;
+use App\Models\BarangUnit;
 use App\Models\User;
 use App\Models\Groups;
 use Exception;
@@ -48,9 +49,11 @@ class InputAsetController extends Controller
             return redirect('');
         }
 
+        $aset = BarangUnit::where('nama', 'LIKE', '%ASET%')->first();
         return view('aset.inputaset.form', [
             'url' => url('/inputaset/insertData'),
-            'editdata' => 0,
+            'idaset'     => $aset->id, 
+            'editdata'   => 0,
         ]);
     }
 
