@@ -18,6 +18,11 @@ class Listbarangaset extends Model
         'lbUnit',
         'lbUnitNama',
         'lbQr',
+        'lbRuangan',
+
+        'lbApproval',
+        'lbApprovalKet',
+        'lbApprovalTanggal',
 
         'created_by',
         'updated_by',

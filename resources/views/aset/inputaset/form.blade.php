@@ -14,7 +14,7 @@
         <div class="col-sm-3">
             <div class="form-group mb-6">
                 <label class="form-label">Unit</label>
-                <input type="hidden" id="brgUnit_hidden" value="{{ isset($data['brgUnit']) ? $data['brgUnit'] : '' }}">
+                <input type="hidden" id="brgUnit_hidden" value="{{ isset($data['brgUnit']) ? $data['brgUnit'] : $idaset }}">
                 <select name="brgUnit" id="brgUnit" class="form-select "></select>
             </div>
         </div>
