@@ -3,6 +3,8 @@ $(function () {
         submit();
     });
 
+    SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
+
     $("#brgJenis").select2({
         placeholder: 'Pilih Jenis',
         dropdownParent: $("#form-modal"),
@@ -74,6 +76,12 @@ $(function () {
         escapeMarkup: function (markup) {
             return markup;
         }
+    });
+
+    $('#brgUnit').on('select2:select', function (e) {
+        $('#brgUnit_hidden').val(e.params.data.id);
+        
+        $('#brgUnit').prop('disabled', true);
     });
 
     $("#brgSupp").select2({
