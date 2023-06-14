@@ -31,18 +31,6 @@ class PenempatanruanganController extends Controller
         return view('aset.penempatanruang.index', []);
     }
 
-    public function formAdd(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        return view('aset.penempatanruang.form', [
-            'url' => url('/penempatanruang/insertData'),
-            'editdata' => 0,
-        ]);
-    }
-
     public function formEdit(Request $request)
     {
         if (!$request->ajax()) {
@@ -56,78 +44,6 @@ class PenempatanruanganController extends Controller
         ]);
     }
 
-    public function insertData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'brgJenis'          => 'required',
-                'brgUnit'           => 'required',
-                'brgTanggalTerima'  => 'required',
-                'brgNama'           => 'required',
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',
-                'brgMasaSusut'      => 'required',
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-
-            $this->response = Listbarangaset::create([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,
-                'brgTanggalTerima'         => $request->brgTanggalTerima,
-                'brgMasaSusut'             => $request->brgMasaSusut,
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                'brgGaransi'               => $request->brgGaransi,
-
-                'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => $request->brgUnit,
-                'brgSupp'                => $request->brgSupp,
-
-                'brgHarga'               => $request->brgHarga,
-                'brgSudahMutasi'         => 0,
-                'brgValidasi'            => 0,
-                'created_by'             => Auth::user()->username,
-            ]);
-
-            $this->message = "Data berhasil disimpan";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
     public function updateData(Request $request)
     {
         try {
@@ -136,18 +52,8 @@ class PenempatanruanganController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'lbId'              => 'required|numeric',
-                'brgJenis'          => 'required',
-                'brgUnit'           => 'required',
-                'brgTanggalTerima'  => 'required',
-                'brgNama'           => 'required',
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',
-                'brgMasaSusut'      => 'required',
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
+                'lbUnit_hidden'     => 'required',
+                'lbRuangan_hidden'  => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -163,68 +69,16 @@ class PenempatanruanganController extends Controller
             }
             DB::beginTransaction();
 
-            $this->response = Listbarangaset::where('lbId', '=', $request->brgId)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,
-                'brgTanggalTerima'         => $request->brgTanggalTerima,
-                'brgMasaSusut'             => $request->brgMasaSusut,
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                'brgGaransi'               => $request->brgGaransi,
-
-                'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => $request->brgUnit,
-                'brgSupp'                => $request->brgSupp,
-
-                'brgHarga'               => $request->brgHarga,
-                'brgSudahMutasi'         => 0,
-                'brgValidasi'            => 0,
-                'updated_by'             => Auth::user()->username,
+            $this->response = Listbarangaset::where('lbId', '=', $request->lbId)->update([
+                'lbRuangan'         => $request->lbRuangan,
+                'lbRuanganNama'     => $request->lbRuanganNama,
+                'lbApproval'        => 0,
+                'lbApprovalKet'     => '-',
+                'lbApprovalTanggal' => date('Y-m-d'),
+                'updated_by'        => Auth::user()->username,
             ]);
 
             $this->message = "Data berhasil diupdate";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function deleteData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'id' => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-            $this->response = Listbarangaset::where('lbId', '=', $request->id)->delete();
-            $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
@@ -247,8 +101,51 @@ class PenempatanruanganController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Listbarangaset::with(['barang']);
+
+        $user    = Auth::user();
+        $group   = Groups::where('id', $user->group_id)->first();
+        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
+            $data    = Listbarangaset::with(['barang']);
+        }
+        else{
+            $data    = Listbarangaset::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
+        }
+
         return DataTables::of($data)
+            ->addColumn('status', function ($data) {
+                if($data->lbApproval == 0){
+                    $status = '<center>' .
+                                '<td>Proses persetujuan aset</td>'.
+                            '</center>';
+                }
+                else if($data->lbApproval == 1){
+                    $status = '<center>' .
+                                '<td>Telah disetujui aset, proses persetujuan kepala aset</td>'.
+                            '</center>';
+                }
+                else if($data->lbApproval == 2){
+                    $status = '<center>' .
+                                '<td>Telah ditolak aset, alasan : '.$data->lbApprovalKet.'</td>'.
+                            '</center>';
+                }
+                else if($data->lbApproval == 3){
+                    $status = '<center>' .
+                                '<td>Telah disetujui kepala aset, barang sudah ditempatkan di ruangan</td>'.
+                            '</center>';
+                }
+                else if($data->lbApproval == 4){
+                    $status = '<center>' .
+                                '<td>Telah ditolak kepala aset, alasan : '.$data->lbApprovalKet.'</td>'.
+                            '</center>';
+                }
+                else{
+                    $status = '<center>' .
+                                '<td>-</td>'.
+                            '</center>';
+                }
+                
+                return $status;
+            })
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -258,12 +155,12 @@ class PenempatanruanganController extends Controller
                     ' data-post-id="' . $data->lbId . '"' .
                     ' data-action-url="penempatanruang/formEdit/"' .
                     ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
-                    '<a onclick="deleteData(\'' . $data->lbId . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
+                    // '<a onclick="deleteData(\'' . $data->lbId . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .
                     '</center>';
                 return $btn;
             })
-            ->rawColumns(['btn'])
+            ->rawColumns(['status','btn'])
             ->make(true);
     }
 }
