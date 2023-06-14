@@ -190,7 +190,12 @@ class RuanganController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Ruangan::all();
+       // $data = Ruangan::all();
+
+        $data = Ruangan::join('barang_unit', 'ruangan.unit_id', '=', 'barang_unit.id')
+                ->select('ruangan.*', 'barang_unit.nama as namaunit');
+                
+
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
