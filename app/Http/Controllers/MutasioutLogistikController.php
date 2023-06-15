@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Mutasilogistik;
-use App\Models\Listbaranglogistik;
 use App\Models\Logistik_keluar;
 use App\Models\Logistik_masuk;
 use App\Models\Inputlogistik;
@@ -99,9 +98,10 @@ class MutasioutLogistikController extends Controller
                     'idMutasi'          => $detailData['mutasi'],
                     'brgKode'           => $detailData['kdBrg'],
                     'qty'               => $detailData['qty'],  
-                    'tg_mutasi'         => $detailData['tglMut'],
+                    'tgl_mutasi'         => $detailData['tglMut'],
                     'unitAwal'          => $detailData['aUniId'],
                     'unitTujuan'        => $detailData['uniId'],
+                    //'unitTujuan'        => $detailData['aUniId'],
                     'brgHarga'        => $detailData['harga'],
                     'status'            => 1,
                     'approval'          => 0,
@@ -177,9 +177,10 @@ class MutasioutLogistikController extends Controller
                     'idMutasi'          => $detailData['mutasi'],
                     'brgKode'           => $detailData['kdBrg'],
                     'qty'               => $detailData['qty'],  
-                    'tg_mutasi'         => $detailData['tglMut'],
+                    'tgl_mutasi'        => $detailData['tglMut'],
                     'unitAwal'          => $detailData['aUniId'],
                     'unitTujuan'        => $detailData['uniId'],
+                    'brgHarga'          => $detailData['harga'],
                     'status'            => 1,
                     'approval'          => 0,
                     'ApprovalKet'       => '-',
@@ -229,14 +230,14 @@ class MutasioutLogistikController extends Controller
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->username == 'Admin' || $group->username == 'Administrator' || $group->username == 'adminset' || $group->username == 'asetlogistik'){
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 || $group->id == 7){
             $tgllalu = Carbon::now()->subDays(3);
-            $data    = Mutasilogistik::where('statusid', '=', 1)->where('created_at', '>=', $tgllalu)
+            $data    = Mutasilogistik::where('statusid', '=', 1)->where('tgl_mutasi', '>=', $tgllalu)
             ->with(['barang']);
-        }
+       }
         else{
-            $tgllalu = Carbon::now()->subDays(3);
-            $data    = Mutasilogistik::where('statusid', '=', 1)->where('created_at', '>=', $tgllalu)->where('unitAwal', '=', Auth::user()->unit)
+           $tgllalu = Carbon::now()->subDays(3);
+            $data    = Mutasilogistik::where('statusid', '=', 1)->where('tgl_mutasi', '>=', $tgllalu)->where('unitAwal', '=', Auth::user()->unit)
             ->with(['barang']);
         }
         return DataTables::of($data)
@@ -252,22 +253,14 @@ class MutasioutLogistikController extends Controller
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
         if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
-            $data    = Listbaranglogistik::with(['barang']);
+            $data    = Mutasilogistik::with(['barang']);
         }
         else{
-            $data    = Listbaranglogistik::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
+            $data    = Mutasilogistik::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
         }
        
         return DataTables::of($data)
-        ->addColumn('btn', function ($data) {
-            $btn = '<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<a onclick="printQR(\'' . $data->lbId . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i></center></a>'.
-                '</div>' .
-                '</center>';
-            return $btn;
-        })
-        ->rawColumns(['btn'])
+
         ->make(true);
     }
 
@@ -312,10 +305,5 @@ class MutasioutLogistikController extends Controller
         $mpdf->Output();
     }
 
-    private function getData($request){
-        $listbarang = Listbaranglogistik::with(['barang'])
-            ->where('lbId', '=', $request->idbarang)
-            ->get();
-        return $listbarang;
-    }
+  
 }

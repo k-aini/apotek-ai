@@ -1708,4 +1708,97 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+
+    public function getLogistikperunit(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)
+        ->first();
+        if($group->id == 1 || $group->id == 2){
+            $num_data = DB::table('vwHistoriLogistik')->select(['id'])
+            ->where('statusid', '=', 1 )
+            ->where('approvalid', '=', 3 );
+        }
+        else{
+            $num_data = DB::table('vwHistoriLogistik')->select(['id'])
+            ->where('unitTujuanId', '=', $user->unit)
+            ->where('status', '=', 1 )
+            ->where('approval', '=', 3 );
+        }
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+        if($group->id == 1 || $group->id == 2){
+            $row_data = DB::table('vwHistoriLogistik')->select('*')
+            ->where('statusid', '=', 1 )
+            ->where('approvalid', '=', 3 );
+        }
+        else{
+            $row_data = DB::table('vwHistoriLogistik')->select('*')->where('unitTujuanId', '=', $user->unit)
+            ->where('statusid', '=', 1 )
+            ->where('approvalid', '=', 3 );
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLogistikperunit($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    
+    // cari barang mutasi in logistik
+    protected function pharseLogistikperunit($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'      => $value->id,
+                'text'    => $value->id . ' - ' . $value->brgNama . ' - ' . $value->qty,
+                'name'    => $value->brgNama,
+                'kode'    => $value->brgKode,
+                'idunit'  => $value->unitTujuanId,
+                'nmunit'  => $value->unitTujuan,
+                'qtyawal' => $value->qty,
+                'harga'   => $value->brgHarga,
+            );
+        }
+        return $res_array;
+    }
+
 }
