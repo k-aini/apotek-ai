@@ -46,6 +46,8 @@ $(function () {
         $('#mbBrgNama').val(e.params.data.name);
         $('#mbBrgKode').val(e.params.data.kode);
         $('#mbBrgKodeMutasi').val(e.params.data.kode);
+        $('#mbAsalUnit').val(e.params.data.idunit);
+        $('#mbAsalUnitNama').val(e.params.data.nmunit);
 
         var idmutasi  = $('#mbUnit_hidden').val();
         var tgl2      = new Date();

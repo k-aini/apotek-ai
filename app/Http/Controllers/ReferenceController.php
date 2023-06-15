@@ -15,6 +15,7 @@ use App\Models\PoliSub;
 use App\Models\Registrasi;
 use App\Models\Tindakan;
 use App\Models\Groups;
+use App\Models\Inputaset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -1155,6 +1156,80 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    public function getRuangan(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $r = (isset($request->r)) ? $request->r : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        if($r == ''){
+            $num_data = DB::table('ruangan')->select(['id']);
+        }
+        else{
+            $num_data = DB::table('ruangan')->select(['id'])->where('unit_id', '=', $r);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q, $r) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        if($r == ''){
+            $row_data = DB::table('ruangan')->select('*');
+        }
+        else{
+            $row_data = DB::table('ruangan')->select('*')->where('unit_id', '=', $r);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q, $r) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseRuangan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseRuangan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'     => $value->id,
+                'text'   => $value->id . ' - ' . $value->nama,
+                'idunit' => $value->unit_id,
+                'name'   => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
     public function getSupplier(Request $request)
     {
         $d_arr = [];
@@ -1429,7 +1504,7 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('barangaset')->select(['brgId'])->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
+        $num_data = Inputaset::select(['brgId'])->leftjoin('barang_unit', 'id', '=', 'brgUnit')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
 
 
         if (isset($request->id) && $request->id) {
@@ -1440,7 +1515,7 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('barangaset')->select('*')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
+        $row_data = Inputaset::leftjoin('barang_unit', 'id', '=', 'brgUnit')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
 
         if (isset($request->id) && $request->id) {
             $row_data->where('brgId', $request->id);
@@ -1472,10 +1547,12 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->brgId,
-                'text' => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgKode,
-                'name' => $value->brgNama,
-                'kode' => $value->brgKode,
+                'id'      => $value->brgId,
+                'text'    => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgKode,
+                'name'    => $value->brgNama,
+                'kode'    => $value->brgKode,
+                'idunit'  => $value->brgUnit,
+                'nmunit'  => $value->nama,
             );
         }
         return $res_array;

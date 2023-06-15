@@ -13,20 +13,13 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "jenis.nama"},
-            {"data": "brgKode"},
-            {"data": "brgNama"},
-            {"data": "brgMerk"},
-            {"data": "brgTipe"},
-            {"data": "brgSN"},
-            {
-                "data": "brgHarga",
-                render: function (data, type, row) {
-                    return numeral(data).format('0,0');
-                },
-                className: 'text-center'
-            },
-            {"data": "brgGaransi"},
+            {"data": "lbBrgKodeMutasi"},
+            {"data": "lbBrgNama"},
+            {"data": "barang.brgMerk"},
+            {"data": "barang.brgTipe"},
+            {"data": "lbUnitNama"},
+            {"data": "lbRuanganNama"},
+            {"data": "status"},
             {"data": "btn"}
         ],
         order: [
@@ -76,37 +69,4 @@ function clickedit(event){
     var target = event.target.getAttribute('data-bs-target');
 
     $('#form-modal').modal('show');
-}
-
-function deleteData(id) {
-    swal({
-        title: "Konfirmasi Hapus",
-        text: "Data yang dihapus, tidak dapat dikembalikan!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((result) => {
-        if (result) {
-            $.ajax({
-                type: "POST",
-                url: base_url('penempatanruang/deleteData'),
-                data: {
-                    "id": id
-                    , "stat": "delete"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (obj) {
-                    if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                    }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
-                }
-            });
-        }
-    });
 }

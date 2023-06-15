@@ -3,46 +3,8 @@ $(function () {
         submit();
     });
 
-    $("#brgJenis").select2({
-        placeholder: 'Pilih Jenis',
-        dropdownParent: $("#form-modal"),
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getJenis/'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    page: params.page || 1,
-                    limit: 10
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
 
-    $('#brgJenis').on('select2:select', function (e) {
-        $('#brgKat').val(e.params.data.kat);
-        $('#brgGol').val(e.params.data.gol);
-    });
-
-    $("#brgUnit").select2({
+    $("#lbUnit").select2({
         placeholder: 'Pilih Unit',
         dropdownParent: $("#form-modal"),
         allowClear: true,
@@ -76,19 +38,26 @@ $(function () {
         }
     });
 
-    $("#brgSupp").select2({
-        placeholder: 'Pilih Supplier',
+    $('#lbUnit').on('select2:select', function (e) {
+        $('#lbUnit_hidden').val(e.params.data.id);
+
+        $('#lbUnit_hidden').prop('disabled', true);
+    });
+
+    $("#lbRuangan").select2({
+        placeholder: 'Pilih Ruangan',
         dropdownParent: $("#form-modal"),
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getSupplier/'),
+            url: base_url('reference/getRuangan/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
             data: function (params) {
                 var query = {
                     q: params.term,
+                    r: $('#lbUnit_hidden').val(),
                     page: params.page || 1,
                     limit: 10
                 };
@@ -110,12 +79,16 @@ $(function () {
         }
     });
 
+    $('#lbRuangan').on('select2:select', function (e) {
+        $('#lbRuangan_hidden').val(e.params.data.id);
+        $('#lbRuanganNama').val(e.params.data.name);
+    });
+
 });
 
 if($('#editdata').val() == 1){
-    SetAutoSelect2("reference/getJenisaset/", $('#brgJenis_hidden').val(), "brgJenis");
-    SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
-    SetAutoSelect2("reference/getSupplier/", $('#brgSupp_hidden').val(), "brgSupp");
+    SetAutoSelect2("reference/getUnit/", $('#lbUnit_hidden').val(), "lbUnit");
+    SetAutoSelect2("reference/getRuangan/", $('#lbRuangan_hidden').val(), "lbRuangan");
 }
 
 
