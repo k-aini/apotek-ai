@@ -11,19 +11,24 @@ class Mutasilogistik extends Model
     protected $table = 'vwHistoriLogistik';
     protected $primaryKey = 'id'; 
     protected $fillable = [
-        
+        'idMutasi',
         'unitAwal',
         'unitTujuan',
         'brgNama',
         'id',
         'status',
-        'statusid',
-        'statusid',
+        'statusid',      
         'approval',
         'appAdmin',
         'appKadmin',
         'qty',
         'brgKode',
+        'approvalid',
+        'approvalKet',
+        'unitTujuanId',
+        'unitAwalId',
+        'kondisi',
+        'kondisiId'
     ];
 
     protected $hidden = [];

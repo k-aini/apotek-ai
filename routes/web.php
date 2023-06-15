@@ -33,6 +33,7 @@ use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
+use App\Http\Controllers\MutasiinLogistikController;
 use App\Http\Controllers\PindahlokasiController;
 use App\Http\Controllers\PenempatanruanganController;
 use App\Http\Controllers\MutasioutLogistikController;
@@ -128,8 +129,10 @@ Route::group([
 
         Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);
         Route::get('/getBarangperunit', [ReferenceController::class, 'getBarangperunit']);
+
         Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
         Route::get('/getLogistikformutasi', [ReferenceController::class, 'getLogistikformutasi']);
+        Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
     });
 
 
@@ -645,6 +648,19 @@ Route::group([
         Route::get('/printData', [MutasioutLogistikController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutLogistikController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertMutasi', [MutasioutLogistikController::class, 'insertMutasi']);
+    });
+
+    // Route untuk modul mutasi IN Logistik
+    Route::group([
+        'prefix' => 'mutasiinlogistik',
+    ], function () {
+        Route::get('/', [MutasiinLogistikController::class, 'index']);
+        Route::post('/tableMain', [MutasiinLogistikController::class, 'tableMain']);
+        Route::post('/tableListBarang', [MutasiinLogistikController::class, 'tableListBarang']);
+        Route::get('/formMutasiIn', [MutasiinLogistikController::class, 'formMutasiIn']);
+        Route::get('/formListBarang', [MutasiinLogistikController::class, 'formListBarang']);
+        Route::get('/printData', [MutasiinLogistikController::class, 'printData']);
+        Route::middleware('can:Insert')->post('/insertData', [MutasiinLogistikController::class, 'insertData']);
     });
 
     Route::group([

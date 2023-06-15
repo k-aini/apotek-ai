@@ -327,8 +327,9 @@ class InputlogistikController extends Controller
                     $datastockbaru = $datastocklama->brgStok + $datastockmasuk->qty;
 
             $this->response = Inputlogistik::where('brgId', '=', $request->id)->update([
-                'brgStok' => $datastockbaru ,
-                'updated_by'  => Auth::user()->username,
+                'qty'           => $datastockbaru,
+                'brgStok'       => $datastockbaru ,
+                'updated_by'    => Auth::user()->username,
             ]);
 
 
@@ -369,7 +370,7 @@ class InputlogistikController extends Controller
                         ->with(['jenis', 'unit', 'supplier', 'logistik_masuk'])
                         ->groupBy('brgKode', 'brgvalidasi','nama','brgNama','brgMerk','brgTipe','image'); 
      
-        return DataTables::of($data)
+        return DataTables::of($data) 
 
         
         
