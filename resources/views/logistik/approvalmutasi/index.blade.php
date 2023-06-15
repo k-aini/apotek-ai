@@ -15,10 +15,11 @@
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th style="width: 100px;text-align: center;">Nomor Mutasi</th>
+                            <th style="width: 100px;text-align: center;">Nomor Mutasi</th>
                                 <th style="width: 150px;text-align: center;">Kode Barang</th>
                                 <th style="width: 150px;text-align: center;">Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
+                                <th style="width: 100px;text-align: center;">Jumlah</th>
                                 <th style="width: 100px;text-align: center;">Asal Unit</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
@@ -33,8 +34,11 @@
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Tanggal Mutasi</th>
+                                <th>Jumlah</th>
                                 <th>Asal Unit</th>
                                 <th>Tujuan Unit</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
@@ -48,10 +52,11 @@
                     <table id="tableMain2" class="display">
                         <thead>
                             <tr>
-                                <th style="width: 100px;text-align: center;">Nomor Mutasi</th>
+                            <th style="width: 100px;text-align: center;">Nomor Mutasi</th>
                                 <th style="width: 150px;text-align: center;">Kode Barang</th>
                                 <th style="width: 150px;text-align: center;">Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
+                                <th style="width: 100px;text-align: center;">Jumlah</th>
                                 <th style="width: 100px;text-align: center;">Asal Unit</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
@@ -66,8 +71,11 @@
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Tanggal Mutasi</th>
+                                <th>Jumlah</th>
                                 <th>Asal Unit</th>
                                 <th>Tujuan Unit</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
@@ -85,6 +93,7 @@
                                 <th style="width: 150px;text-align: center;">Kode Barang</th>
                                 <th style="width: 150px;text-align: center;">Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
+                                <th style="width: 100px;text-align: center;">Jumlah</th>
                                 <th style="width: 100px;text-align: center;">Asal Unit</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
@@ -99,8 +108,11 @@
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Tanggal Mutasi</th>
+                                <th>Jumlah</th>
                                 <th>Asal Unit</th>
                                 <th>Tujuan Unit</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
@@ -108,7 +120,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> 
         </div>
     </div>
 </div>

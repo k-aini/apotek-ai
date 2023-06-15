@@ -207,11 +207,12 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "lbBrgKodeMutasi"},
-            {"data": "lbBrgNama"},
-            {"data": "barang.brgTanggalTerima"},
-            {"data": "lbUnitNama"},
-            {"data": "btn"},
+            {"data": "brgKode"},
+            {"data": "brgNama"},
+            {"data": "tgl_mutasi"},
+            {"data": "unitTujuan"}, 
+            {"data": "qty"},
+            
         ],
         order: [
             [0, "asc"],
@@ -225,7 +226,7 @@ $(function () {
                     tableListBarang.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('mutasiout/tableListBarang'),
+            url: base_url('mutasioutLogistik/tableListBarang'),
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
