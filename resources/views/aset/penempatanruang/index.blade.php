@@ -11,34 +11,32 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="penempatanruang/formAdd" data-bs-target="#form-modal">
+                    <!-- <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="penempatanruang/formAdd" data-bs-target="#form-modal">
                         Tambah
-                    </button>
+                    </button> -->
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th>Jenis</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Merk</th>
                                 <th style="width: 100px;text-align: center;">Tipe</th>
-                                <th style="width: 100px;text-align: center;">SN</th>
-                                <th style="width: 100px;text-align: center;">Harga</th>
-                                <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
+                                <th style="width: 100px;text-align: center;">Unit</th>
+                                <th style="width: 100px;text-align: center;">Ruangan</th>
+                                <th style="width: 100px;text-align: center;">Status</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
-                                <th>Jenis</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Merk</th>
                                 <th>Tipe</th>
-                                <th>SN</th>
+                                <th>Unit</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>

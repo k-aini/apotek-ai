@@ -116,6 +116,7 @@ Route::group([
         Route::get('/getSupplier', [ReferenceController::class, 'getSupplier']);
         Route::get('/getBarang', [ReferenceController::class, 'getBarang']);
         Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
+        Route::get('/getRuangan', [ReferenceController::class, 'getRuangan']);
         // Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
 
         Route::get('/getGolongan', function (Request $request) {
@@ -616,12 +617,9 @@ Route::group([
     ], function () {
         Route::get('/', [PenempatanruanganController::class, 'index']);
         Route::post('/tableMain', [PenempatanruanganController::class, 'tableMain']);
-        Route::get('/formAdd', [PenempatanruanganController::class, 'formAdd']);
         Route::get('/formEdit', [PenempatanruanganController::class, 'formEdit']);
-
-        Route::middleware('can:Insert')->post('/insertData', [PenempatanruanganController::class, 'insertData']);
+        
         Route::middleware('can:Update')->post('/updateData', [PenempatanruanganController::class, 'updateData']);
-        Route::middleware('can:Delete')->post('/deleteData', [PenempatanruanganController::class, 'deleteData']);
     });
 
     // Route untuk approval mutasi aset
