@@ -18,7 +18,7 @@ class Logistik_keluar extends Model
         'status',
         'unitAwal',
         'unitTujuan',
-        'tg_mutasi',
+        'tgl_mutasi',
         'approval',
         'brgHarga',
         'approval_at',
@@ -28,6 +28,8 @@ class Logistik_keluar extends Model
         'updated_at',
         'updated_by',
         'ApprovalKet',
+        'kondisi'
+    
     ];
 
     protected $hidden = [];

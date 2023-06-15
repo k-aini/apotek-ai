@@ -20,6 +20,8 @@ class Inputlogistik extends Model
       ,'brgSN'
       ,'brgTipe'
       ,'brgStok'
+      ,'qty'
+      ,'qtyKeluar'
       ,'brgSatuan'
       ,'brgMerk'
       ,'brgValidasi'
