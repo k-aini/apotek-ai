@@ -253,16 +253,35 @@ function addkodebrg(val){
     var kat     = document.getElementById('brgKat').value;
     var gol     = document.getElementById('brgGol').value;
     var jen     = document.getElementById('brgJenis').value;
-    var uni     = document.getElementById('brgUnit').value;
+    var uni     = document.getElementById('unitid').value;
     var tgl     = document.getElementById('brgTerima').value;
+
    
     var tgl2    = new Date(tgl);
     var bln     = tgl2.getMonth() + 1;
     var tgl3    = tgl2.getDate();
     var thn     = tgl2.getFullYear();
 
-    //console.log(tgltest);
-    document.getElementById('brgKode').value = kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
+    var nma     = document.getElementById('brgNama').value;
+    var kataArray = nma.split(" ");
+    var has = "";
+
+    if(kataArray.length === 1){
+        has = nma.replace(/([AEIOU])/gi, '');
+        has = has.substring(0, 3);
+    }
+    else{
+        for (var i = 0; i < kataArray.length; i++) {
+            if (i < 3) {
+                has += kataArray[i][0];
+            }
+        }
+    }
+
+    console.log(tgl);
+    console.log(tgl2);
+    console.log(tgl3);
+    document.getElementById('brgKode').value = has + '-' +kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
 }
 
 function SetAutoSelect2(url, idx, field){
