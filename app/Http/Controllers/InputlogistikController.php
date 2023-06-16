@@ -94,7 +94,7 @@ class InputlogistikController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'brgJenis'          => 'required',
-                'brgUnit'           => 'required',
+                'unit'           => 'required',
                 'brgTerima'  => 'required',
                 'brgNama'           => 'required',
                 'brgMerk'           => 'required',
@@ -132,7 +132,7 @@ class InputlogistikController extends Controller
                 'brgStok'                  => 0,
                 'brgSatuan'                  => $request->brgSatuan,
                 'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => $request->brgUnit,
+                'brgUnit'                => 0,
                 'brgHarga'               => $request->brgHarga,
                 'brgValidasi'            => 0,
                 'created_by'             => Auth::user()->username,
