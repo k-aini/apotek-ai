@@ -123,13 +123,14 @@ $("#logistik_id").select2({
 function clickedit(event){
     var title = event.target.getAttribute('data-title');
     var postId = event.target.getAttribute('data-post-id');
+    var postId2 = event.target.getAttribute('data-post-id2');
     var actionUrl = event.target.getAttribute('data-action-url');
     var target = event.target.getAttribute('data-bs-target');
 
     $('#form-modal').modal('show');
 }
 
-function deleteData(id) {
+function deleteData(id,id2) {
     swal({
         title: "Konfirmasi Hapus",
         text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -142,7 +143,8 @@ function deleteData(id) {
                 type: "POST",
                 url: base_url('inputlogistik/deleteData'),
                 data: {
-                    "id": id
+                    "id": id,
+                    "id2":id2
                     , "stat": "delete"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
