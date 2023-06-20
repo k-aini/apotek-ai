@@ -4,7 +4,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
 @endpush
 
-@section('content')
+@section('content') 
 
 <div class="row">
     <div class="col-12">

@@ -44,7 +44,7 @@ class RuanganController extends Controller
         }
         $data = Ruangan::where('id', $request->id)->first();
         return view('master.ruangan.form', [
-            'url' => url('/ruanganupdateData'),
+            'url' => url('ruangan/updateData'),
             'data' => $data,
         ]);
     }
@@ -103,7 +103,7 @@ class RuanganController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_ruangan'      => 'required|numeric',
+                'id'      => 'required|numeric',
                 'nama_ruangan'    => 'required',
             ]);
 
@@ -120,7 +120,7 @@ class RuanganController extends Controller
             }
             DB::beginTransaction();
 
-            $this->response = Ruangan::where('id', '=', $request->id_ruangan)->update([
+            $this->response = Ruangan::where('id', '=', $request->id)->update([
                 'nama'    => $request->nama_ruangan,
                 'user_edit' => Auth::user()->name,
                 'unit_id'   =>$request->unit,

@@ -194,6 +194,10 @@ $(function () {
         }
     });
 
+    // if ($.fn.DataTable.isDataTable('#tableValidasi')) {
+    //     $('#tableValidasi').DataTable().destroy();
+    // }
+
     tableValidasi = $('#tableValidasi').DataTable({
         bProcessing: true,
         bServerSide: true,
@@ -256,11 +260,17 @@ function addkodebrg(val){
     var uni     = document.getElementById('unitid').value;
     var tgl     = document.getElementById('brgTerima').value;
 
-   
-    var tgl2    = new Date(tgl);
-    var bln     = tgl2.getMonth() + 1;
-    var tgl3    = tgl2.getDate();
-    var thn     = tgl2.getFullYear();
+    var parts = tgl.split('-');
+    var formattedTgl = parts[2] + '-' + parts[1] + '-' + parts[0];
+    var tgl2 = new Date(formattedTgl);
+    
+    var bln = tgl2.getMonth() + 1;
+    var tgl3 = tgl2.getDate();
+    var thn = tgl2.getFullYear();
+    // var tgl2    = new Date(Date.parse(tgl));
+    // var bln     = tgl2.getMonth() + 1;
+    // var tgl3    = tgl2.getDate();
+    // var thn     = tgl2.getFullYear();
 
     var nma     = document.getElementById('brgNama').value;
     var kataArray = nma.split(" ");
@@ -278,9 +288,9 @@ function addkodebrg(val){
         }
     }
 
-    console.log(tgl);
-    console.log(tgl2);
-    console.log(tgl3);
+    // console.log(tgl);
+    // console.log(tgl2);
+    // console.log(tgl3);
     document.getElementById('brgKode').value = has + '-' +kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
 }
 
