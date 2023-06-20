@@ -49,7 +49,7 @@ class ApprovalmutasiasetController extends Controller
                         'mbApproval'        => 1,
                         'mbApprovalKet'     => '-',
                         'mbApprovalTanggal' => date('Y-m-d'),
-                        'updated_by'        => Auth::user()->username,
+                        'updated_by'        => Auth::user()->username, 
                     ]);
     
                 }

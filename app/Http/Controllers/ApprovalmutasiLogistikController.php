@@ -14,6 +14,7 @@ use App\Models\Inputlogistik;
 
 use App\Models\Groups;
 use App\Models\Logistik_keluar;
+use App\Models\Logistik_rusak;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
@@ -60,24 +61,39 @@ class ApprovalmutasiLogistikController extends Controller
                         'updated_by'        => Auth::user()->username,
                     ]);
     
-                    $getmutasi = logistik_keluar::where('id', '=', $request->id)->first();
-
+                    $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
+                    $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
+                    $qtykeluar  =($getstock->qtyKeluar) - ($getmutasi->qty);
+                    $brgStok    =($getstock->brgStok) + ($getmutasi->qty);
                     switch ($getmutasi->status) {
                         case 1:
 
-                                $getqty = Inputlogistik::where('brgKode', '=', $getmutasi->brgKode)->first();
 
-                                Inputlogistik::where('brgKode', '=', $getmutasi->brgKode)->update([
-                                    'qtyKeluar'        => $getmutasi->qty + $getqty->qtyKeluar,
+                                    logistik_keluar::where('id', '=', $request->id)->update([
                                     'updated_by'        => Auth::user()->username,
                                 ]);
 
                             break;
                         case 2:
-                            Inputlogistik::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->delete();
-                            Inputlogistik::where('brgKode', '=', $getmutasi->mbBrgKode)->update([
-                                'brgSudahMutasi'   => 0,
-            
+                            if($getmutasi->kondisiId=0){
+                            Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
+                                'qtyKeluar' => $qtykeluar,
+                                'brgStok'   => $brgStok,
+                                ]);
+                            }
+                            else{
+                                Logistik_rusak::create([
+                                    'idMutasi'          => $getmutasi->idMutasi,
+                                    'brgKode'           => $getmutasi->brgKode,
+                                    'qty'               => $getmutasi->qty,
+                                    'unitAwal'          => $getmutasi->unitAwal,
+                                    'unitTujuan'        => $getmutasi->unitTujuan,
+                                    'tgl_mutasi'        => $getmutasi->tgl_mutasi,
+                                    'brgHarga'          => $getmutasi->brgHarga,
+                                    'created_by'        => Auth::user()->username,
+                                ]);
+                            }
+                            logistik_keluar::where('id', '=', $request->id)->update([
                                 'updated_by'        => Auth::user()->username,
                             ]);
                             break;
@@ -229,11 +245,11 @@ class ApprovalmutasiLogistikController extends Controller
     public function tableMain3(Request $request)
     {
         if (!$request->ajax()) {
-            return redirect('');
+            return redirect(''); 
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->username == 'Admin' || $group->username == 'Administrator' || $group->username == 'adminaset' || $group->username == 'adminlogistik'){
+        if($user->unit == 1 || $user->unit == 5 || $user->unit == 6) {
             $data    = Mutasilogistik::where('statusid', '=', 3)->whereIn('approvalid', [0,1])->with(['barang']);
         }
         else{

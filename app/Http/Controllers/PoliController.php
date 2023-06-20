@@ -18,6 +18,7 @@ class PoliController extends Controller
     protected $message = 'Data berhasil di proses';
     protected $res_code = 200;
     protected $response = array();
+    protected $stat;
 
     public function __construct()
     {
@@ -317,6 +318,7 @@ class PoliController extends Controller
             if($exist){
                 $this->response = PoliSub::where('id', $request->id)
                 ->update([
+                    'poli_id'       => $request->poli_id,
                     'kode'          => $request->kode,
                     'nama'          => $request->nama,
                     'stat'          => $request->stat,
@@ -324,6 +326,7 @@ class PoliController extends Controller
                 $this->message = "Data berhasil diupdate";
             }else{
                 $this->response = PoliSub::create([
+                    'poli_id'       => $request->poli_id,
                     'kode'          => $request->kode,
                     'nama'          => $request->nama,
                     'stat'          => $request->stat,
@@ -373,6 +376,7 @@ class PoliController extends Controller
             DB::beginTransaction();
             $this->response = PoliSub::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
+            
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();

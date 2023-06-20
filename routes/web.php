@@ -35,6 +35,7 @@ use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
 use App\Http\Controllers\MutasiinLogistikController;
 use App\Http\Controllers\PindahlokasiController;
+use App\Http\Controllers\PenempatanruanganLogistikController;
 use App\Http\Controllers\PenempatanruanganController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
@@ -650,6 +651,16 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertMutasi', [MutasioutLogistikController::class, 'insertMutasi']);
     });
 
+    // Route untuk modul penempatan ruangan Logistik
+    Route::group([
+        'prefix' => 'penempatanruanglogistik',
+    ], function () {
+        Route::get('/', [PenempatanruanganLogistikController::class, 'index']);
+        Route::post('/tableMain', [PenempatanruanganLogistikController::class, 'tableMain']);
+        Route::get('/formEdit', [PenempatanruanganLogistikController::class, 'formEdit']);    
+        Route::middleware('can:Update')->post('/updateData', [PenempatanruanganLogistikController::class, 'updateData']);
+    });
+
     // Route untuk modul mutasi IN Logistik
     Route::group([
         'prefix' => 'mutasiinlogistik',
@@ -679,8 +690,11 @@ Route::group([
         'prefix' => 'Rptaset',
     ], function () {
         Route::get('/', [RptAsetController::class, 'index']);
+        Route::get('/mutasi_inout', [RptAsetController::class, 'mutasi_inout']);
         Route::get('/previewData', [RptAsetController::class, 'previewData']);
+        Route::get('/previewDataInOut', [RptAsetController::class, 'previewDataInOut']);
         Route::get('/printData', [RptAsetController::class, 'printData']);
+        Route::get('/printDataInOut', [RptAsetController::class, 'printDataInOut']);
     });
 
     // Route untuk report logistik
@@ -688,8 +702,11 @@ Route::group([
         'prefix' => 'Rptlogistik',
     ], function () {
         Route::get('/', [RptLogistikController::class, 'index']);
+        Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']);
         Route::get('/previewData', [RptLogistikController::class, 'previewData']);
+        Route::get('/previewDataInOut', [RptLogistikController::class, 'previewDataInOut']);
         Route::get('/printData', [RptLogistikController::class, 'printData']);
+        Route::get('/printDataInOut', [RptLogistikController::class, 'printDataInOut']);
     });
 
 });
