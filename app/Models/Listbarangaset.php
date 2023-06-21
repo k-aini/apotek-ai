@@ -19,6 +19,9 @@ class Listbarangaset extends Model
         'lbUnitNama',
         'lbQr',
         'lbRuangan',
+        'lbRuanganNama',
+        'lbRuanganTemp',
+        'lbRuanganTempNama',
 
         'lbApproval',
         'lbApprovalKet',

@@ -3,6 +3,63 @@ $(function () {
         submit();
     });
 
+    tableApproval = $('#tableApproval').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            "orderable": false,
+            "targets": 1
+        }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [
+            {"data": "lbBrgKodeMutasi"},
+            {"data": "lbBrgNama"},
+            {"data": "barang.brgMerk"},
+            {"data": "barang.brgTipe"},
+            {"data": "lbUnitNama"},
+            {"data": "lbRuanganTempNama"},
+            {"data": "checkbox"},
+            {"data": "checkbox2"}
+        ],
+        order: [
+            [0, "asc"],
+        ],
+        ajax: {
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            beforeSend: function () {
+                if (tableApproval.hasOwnProperty('settings')) {
+                    tableApproval.settings()[0].jqXHR.abort();
+                }
+            },
+            url: base_url('penempatanruang/tableApproval'),
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
+
+    $('#tableApproval tfoot th').each(function () {
+        var title = $('#tableApproval tfoot th').eq($(this).index()).text();
+        if (title !== "ID") {
+            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+        } else {
+            $(this).html('');
+        }
+    });
+    tableApproval.columns().every(function () {
+        var that = this;
+        $('input', this.footer()).on('keyup change', function (ev) {
+            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
+            that
+                .search(this.value)
+                .draw();
+            //}
+        });
+    });
+
 
     $("#lbUnit").select2({
         placeholder: 'Pilih Unit',
@@ -81,45 +138,16 @@ $(function () {
 
     $('#lbRuangan').on('select2:select', function (e) {
         $('#lbRuangan_hidden').val(e.params.data.id);
-        $('#lbRuanganNama').val(e.params.data.name);
+        $('#lbRuanganNama').val(e.params.data.nmunit);
     });
 
 });
 
 if($('#editdata').val() == 1){
     SetAutoSelect2("reference/getUnit/", $('#lbUnit_hidden').val(), "lbUnit");
-    SetAutoSelect2("reference/getRuangan/", $('#lbRuangan_hidden').val(), "lbRuangan");
-}
-
-
-function addkodebrg(val){
-    var kat     = document.getElementById('brgKat').value;
-    var gol     = document.getElementById('brgGol').value;
-    var jen     = document.getElementById('brgJenis').value;
-    var uni     = document.getElementById('brgUnit').value;
-    var tgl     = document.getElementById('brgTanggalTerima').value;
-    var tgl2    = new Date(tgl);
-    var bln     = tgl2.getMonth() + 1;
-    var tgl3    = tgl2.getDate();
-    var thn     = tgl2.getFullYear();
-    var nma     = document.getElementById('brgNama').value;
-    
-    var kataArray = nma.split(" ");
-    var has = "";
-
-    if(kataArray.length === 1){
-        has = nma.replace(/([AEIOU])/gi, '');
-        has = has.substring(0, 3);
+    if($('#lbRuangan_hidden').val() != ''){
+        SetAutoSelect2("reference/getRuangan/", $('#lbRuangan_hidden').val(), "lbRuangan");
     }
-    else{
-        for (var i = 0; i < kataArray.length; i++) {
-            if (i < 3) {
-                has += kataArray[i][0];
-            }
-        }
-    }
-   
-    document.getElementById('brgKode').value = has + '-' + kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
 }
 
 function SetAutoSelect2(url, idx, field){
@@ -127,7 +155,7 @@ function SetAutoSelect2(url, idx, field){
         type: "GET",
         url: url,
         data: ({
-          q: idx
+          id: idx
         }),
         dataType: "json",
         success: function(data) {

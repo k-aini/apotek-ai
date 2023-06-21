@@ -11,7 +11,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getJenis/'),
+            url: base_url('reference/getJenisaset/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -184,8 +184,56 @@ $(function () {
 
 if($('#editdata').val() == 1){
     SetAutoSelect2("reference/getJenisaset/", $('#brgJenis_hidden').val(), "brgJenis");
-    SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
     SetAutoSelect2("reference/getSupplier/", $('#brgSupp_hidden').val(), "brgSupp");
+}
+
+function tambahdetail(){
+    var idx         = ($('#idx').val() != '') ? $('#idx').val() : 1;
+    var jnsbrg      = document.getElementById('brgJenis').value;
+    var unibrg      = document.getElementById('brgUnit').value;
+    var tglbrg      = document.getElementById('brgTanggalTerima').value;
+    var nmabrg      = document.getElementById('brgNama').value;
+    var mrkbrg      = document.getElementById('brgMerk').value;
+    var tipbrg      = document.getElementById('brgTipe').value;
+    var snbrg       = document.getElementById('brgSN').value;
+    var grsbrg      = document.getElementById('brgGaransi').value;
+    var hrgbrg      = document.getElementById('brgHarga').value;
+    var sstbrg      = document.getElementById('brgMasaSusut').value;
+    var supbrg      = document.getElementById('brgSupp').value;
+    var kdebrg      = document.getElementById('brgKode').value;
+
+    var harga       = parseFloat(hrgbrg.replace(/,/g, ""));
+    var hrg         = harga.toFixed(2);
+
+    var form = document.getElementById("form_add");
+    var inputs = form.querySelectorAll("input, select");
+
+    for (var i = 0; i < inputs.length; i++) {
+        if(inputs[i].id != 'brgId'){
+            if(inputs[i].type != "hidden"){
+                if (inputs[i].value === "") {
+                    toastbs("Silahkan isi semua inputan", 'Kesalahan', 'error');
+                    inputs[i].style.border = "2px solid red";
+                    return false;
+                }
+            }
+        }
+    }
+
+    var row = '<tr class="trdetail'+idx+'">'+
+                '<td hidden>'+idx+'</td>'+
+                '<td><center>'+kdebrg+'</center><input type="hidden" id="jnsbrg'+idx+'" value="'+jnsbrg+'"><input type="hidden" id="kdebrg'+idx+'" value="'+kdebrg+'"></td>'+
+                '<td><center>'+nmabrg+'</center><input type="hidden" id="unibrg'+idx+'" value="'+unibrg+'"><input type="hidden" id="nmabrg'+idx+'" value="'+nmabrg+'"></td>'+
+                '<td><center>'+mrkbrg+'</center><input type="hidden" id="tglbrg'+idx+'" value="'+tglbrg+'"><input type="hidden" id="mrkbrg'+idx+'" value="'+mrkbrg+'"></td>'+
+                '<td><center>'+tipbrg+'</center><input type="hidden" id="hrgbrg'+idx+'" value="'+hrg+'"><input type="hidden" id="tipbrg'+idx+'" value="'+tipbrg+'"></td>'+
+                '<td><center>'+snbrg+'</center><input type="hidden" id="sstbrg'+idx+'" value="'+sstbrg+'"><input type="hidden" id="supbrg'+idx+'" value="'+supbrg+'"><input type="hidden" id="grsbrg'+idx+'" value="'+grsbrg+'"><input type="hidden" id="snbrg'+idx+'" value="'+snbrg+'"></td>'+
+                '<td class="deleterow" style="color:red;"><center><i class="icon-close"></i></center></td>'+
+              '</tr>';
+    $('#tableDetail').append(row);
+    idx++;
+    $('#idx').val(idx);
+    $('#brgSN').val('').trigger('change');
+
 }
 
 
@@ -215,8 +263,16 @@ function addkodebrg(val){
             }
         }
     }
+
+    if (val.length > 4) {
+        var v = val.substring(val.length - 4);
+    }
+    else{
+        var v = val;
+
+    }
    
-    document.getElementById('brgKode').value = has + '-' + kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
+    document.getElementById('brgKode').value = has + '-' + kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + v;
 }
 
 function SetAutoSelect2(url, idx, field){
@@ -224,7 +280,7 @@ function SetAutoSelect2(url, idx, field){
         type: "GET",
         url: url,
         data: ({
-          q: idx
+          id: idx
         }),
         dataType: "json",
         success: function(data) {
@@ -243,31 +299,118 @@ function SetAutoSelect2(url, idx, field){
 
 function submit() {
     getMoney();
-    $("#form_add").ajaxForm({
-        type: "POST",
-        url: $("#form_add").attr('action'),
-        data: {
-            "request": true
-        },
-        beforeSend: function (result) {
-            disabled();
-        },
-        success: function (obj) {
-            enabled();
-            if (obj.metadata.code === 200) {
-                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                tableMain.ajax.reload();
-                $('#form-modal').modal("hide");
-            } else {
-                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+    var edit = $('#editdata').val();
+    if(edit == 1){
+        $("#form_add").ajaxForm({
+            type: "POST",
+            url: $("#form_add").attr('action'),
+            data: {
+                "request": true
+            },
+            beforeSend: function (result) {
+                disabled();
+            },
+            success: function (obj) {
+                enabled();
+                if (obj.metadata.code === 200) {
+                    toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    tableMain.ajax.reload();
+                    $('#form-modal').modal("hide");
+                } else {
+                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                }
+                setMoney();
+            },
+            error: function (event, textStatus, errorThrown) {
+                enabled();
+                pharseError(event, errorThrown);
             }
-            setMoney();
-        },
-        error: function (event, textStatus, errorThrown) {
-            enabled();
-            pharseError(event, errorThrown);
+        });
+    }
+    else{
+        var tabel = document.getElementById('tableDetail');
+        var nrow = tabel.rows.length;
+    
+        var requestData = {
+            "request": true,
+            "detail": [] 
+        };
+    
+        var idxidx=[];
+        for(var i=1;i<nrow;i++){
+            var jns     = 'jnsbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valjns  = $('#'+jns).val();
+            var kdb     = 'kdebrg'+tabel.rows[i].cells[0].innerHTML;
+            var valkdb  = $('#'+kdb).val();
+            var uni     = 'unibrg'+tabel.rows[i].cells[0].innerHTML;
+            var valuni  = $('#'+uni).val();
+            var nma     = 'nmabrg'+tabel.rows[i].cells[0].innerHTML;
+            var valnma  = $('#'+nma).val();
+            var tgl     = 'tglbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valtgl  = $('#'+tgl).val();
+            var mrk     = 'mrkbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valmrk  = $('#'+mrk).val();
+            var hrg     = 'hrgbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valhrg  = $('#'+hrg).val();
+            var tip     = 'tipbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valtip  = $('#'+tip).val();
+            var sst     = 'sstbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valsst  = $('#'+sst).val();
+            var sup     = 'supbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valsup  = $('#'+sup).val();
+            var grs     = 'grsbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valgrs  = $('#'+grs).val();
+            var snu     = 'snbrg'+tabel.rows[i].cells[0].innerHTML;
+            var valsnu  = $('#'+snu).val();
+    
+            idxidx[i] = tabel.rows[i].cells[0].innerHTML;
+    
+            var detail = {
+                'brgJenis'      : valjns,
+                'brgKode'       : valkdb,
+                'brgUnit'       : valuni,
+                'brgNama'       : valnma,
+                'brgTglTerima'  : valtgl,
+                'brgMerk'       : valmrk,
+                'brgHarga'      : valhrg,
+                'brgTipe'       : valtip,
+                'brgMasaSusut'  : valsst,
+                'brgSupp'       : valsup,
+                'brgGaransi'    : valgrs,
+                'brgSN'         : valsnu
+            };
+    
+            requestData.detail.push(detail);
         }
-    });
+    
+        var ajaxData = {
+            "data": JSON.stringify(requestData)
+        };
+        $("#form_add").ajaxForm({
+            type: "POST",
+            url: $("#form_add").attr('action'),
+            data: ajaxData,
+            beforeSend: function (result) {
+                disabled();
+            },
+            success: function (obj) {
+                enabled();
+                if (obj.metadata.code === 200) {
+                    toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    tableMain.ajax.reload();
+                    $('#form-modal').modal("hide");
+                } else {
+                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                }
+                setMoney();
+            },
+            error: function (event, textStatus, errorThrown) {
+                enabled();
+                pharseError(event, errorThrown);
+            }
+        });
+    }
+    
 }
 
 function validasiData(id) {

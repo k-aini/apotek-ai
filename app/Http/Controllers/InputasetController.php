@@ -87,53 +87,30 @@ class InputAsetController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $validator = Validator::make($request->all(), [
-                'brgJenis'          => 'required',
-                'brgUnit'           => 'required',
-                'brgTanggalTerima'  => 'required',
-                'brgNama'           => 'required',
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',
-                'brgMasaSusut'      => 'required',
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
+            
+            $requestData = json_decode($request->input('data'), true);
             DB::beginTransaction();
+            foreach ($requestData['detail'] as $detailData) {
+                $this->response = Inputaset::create([
+                    'brgKode'                  => $detailData['brgKode'],
+                    'brgNama'                  => $detailData['brgNama'],
+                    'brgTanggalTerima'         => $detailData['brgTglTerima'],
+                    'brgMasaSusut'             => $detailData['brgMasaSusut'],
+                    'brgMerk'                  => $detailData['brgMerk'],
+                    'brgTipe'                  => $detailData['brgTipe'],
+                    'brgSN'                    => $detailData['brgSN'],
+                    'brgGaransi'               => $detailData['brgGaransi'],
 
-            $this->response = Inputaset::create([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,
-                'brgTanggalTerima'         => $request->brgTanggalTerima,
-                'brgMasaSusut'             => $request->brgMasaSusut,
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                'brgGaransi'               => $request->brgGaransi,
+                    'brgJenis'               => $detailData['brgJenis'],
+                    'brgUnit'                => $detailData['brgUnit'],
+                    'brgSupp'                => $detailData['brgSupp'],
 
-                'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => $request->brgUnit,
-                'brgSupp'                => $request->brgSupp,
-
-                'brgHarga'               => $request->brgHarga,
-                'brgSudahMutasi'         => 0,
-                'brgValidasi'            => 0,
-                'created_by'             => Auth::user()->username,
-            ]);
+                    'brgHarga'               => $detailData['brgHarga'],
+                    'brgSudahMutasi'         => 0,
+                    'brgValidasi'            => 0,
+                    'created_by'             => Auth::user()->username,
+                ]);
+            }
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -162,7 +139,6 @@ class InputAsetController extends Controller
             $validator = Validator::make($request->all(), [
                 'brgId'             => 'required|numeric',
                 'brgJenis'          => 'required',
-                'brgUnit'           => 'required',
                 'brgTanggalTerima'  => 'required',
                 'brgNama'           => 'required',
                 'brgMerk'           => 'required',
@@ -199,7 +175,6 @@ class InputAsetController extends Controller
                 'brgGaransi'               => $request->brgGaransi,
 
                 'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => $request->brgUnit,
                 'brgSupp'                => $request->brgSupp,
 
                 'brgHarga'               => $request->brgHarga,
