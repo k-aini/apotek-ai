@@ -5,19 +5,19 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Supplier</label>
-                <input type="text" class="form-control" name="nama_supplier_barang" id="nama_supplier_barang" value="{{ isset($data['supplier']) ? $data['supplier'] : '' }}" required />
+                <input type="text" class="form-control" name="nama_supplier_barang" id="nama_supplier_barang" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">No Tlp Supplier</label>
-                <input type="text" class="form-control" name="no_supplier" id="no_supplier" value="{{ isset($data['no_supplier']) ? $data['no_supplier'] : '' }}"/>
+                <input type="text" class="form-control" name="no_supplier" id="no_supplier" value="{{ isset($data['no_tlp']) ? $data['no_tlp'] : '' }}"required/>
             </div>
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Alamat Supplier</label>
-                <textarea rows="3" class="form-control" name="alamat" id="alamat">{{ isset($data['alamat']) ? $data['alamat'] : '' }}</textarea>
+                <textarea rows="3" class="form-control" name="alamat" id="alamat"> {{ isset($data['alamat']) ? $data['alamat'] : '' }}</textarea>
             </div>
         </div>
     </div>
