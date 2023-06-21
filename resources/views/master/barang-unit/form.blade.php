@@ -4,8 +4,8 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Nama Satuan</label>
-                <input type="text" class="form-control" name="nama_unit_barang" id="nama_unit_barang" value="{{ isset($data['unit']) ? $data['unit'] : '' }}" required />
+                <label class="form-label">Nama Unit</label>
+                <input type="text" class="form-control" name="nama_unit_barang" id="nama_unit_barang" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
             </div>
         </div>
     </div>

@@ -14,6 +14,7 @@ class BarangKategori extends Model
         'nama',
         'user_input',
         'user_edit',
+        'created_unit',
         
     ];
 

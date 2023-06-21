@@ -15,6 +15,7 @@ class Supplier extends Model
         'no_tlp',
         'user_input',
         'user_edit',
+        'created_unit',
     ];
 
     protected $hidden = [];

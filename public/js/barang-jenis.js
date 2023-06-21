@@ -3,6 +3,10 @@ $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
+    lightbox.option({
+        'resizeDuration': 200,
+        'wrapAround': true
+    });
 
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
@@ -14,7 +18,8 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             {"data": "nama"},
-            {"data": "image"},
+            {"data": "image",},
+
             {"data": "btn"}
         ],
         order: [
@@ -90,3 +95,5 @@ function deleteData(id) {
         }
     });
 }
+
+

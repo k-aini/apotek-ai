@@ -15,6 +15,7 @@ class Ruangan extends Model
         'unit_id',
         'user_input',
         'user_edit',
+        'created_unit',
         
     ];
 
