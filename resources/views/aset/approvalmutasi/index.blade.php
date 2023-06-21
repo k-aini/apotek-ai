@@ -77,17 +77,15 @@
                     </table>
                 </div>
 
-                <h5>PINDAH LOKASI</h5>
+                <h5>PINDAH LOKASI / PENEMPATAN RUANGAN</h5>
                 <div class="table-responsive">
                     <table id="tableMain3" class="display">
                         <thead>
                             <tr>
-                                <th style="width: 100px;text-align: center;">Nomor Mutasi</th>
                                 <th style="width: 150px;text-align: center;">Kode Barang</th>
                                 <th style="width: 150px;text-align: center;">Nama Barang</th>
-                                <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
-                                <th style="width: 100px;text-align: center;">Asal Unit</th>
-                                <th style="width: 100px;text-align: center;">Unit Tujuan</th>
+                                <th style="width: 100px;text-align: center;">Unit</th>
+                                <th style="width: 100px;text-align: center;">Ruangan</th>
                                 <th style="width: 100px;text-align: center;">Keterangan</th>
                                 <th style="width: 50px;text-align: center;">Admin</th>
                                 <th style="width: 50px;text-align: center;">Kepala</th>
@@ -95,12 +93,10 @@
                         </thead>
                         <tfoot>
                             <tr>
-                                <th>Nomor Mutasi</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
-                                <th>Tanggal Mutasi</th>
-                                <th>Asal Unit</th>
-                                <th>Tujuan Unit</th>
+                                <th>Unit</th>
+                                <th>Ruangan</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>

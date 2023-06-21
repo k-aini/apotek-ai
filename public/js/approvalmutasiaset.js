@@ -91,12 +91,10 @@ $(function () {
         }],
         lengthMenu: [[3], [3]],
         columns: [
-            {"data": "mbNoMutasi"},
-            {"data": "mbBrgKodeMutasi"},
-            {"data": "mbBrgNama"},
-            {"data": "mbTanggalMutasi"},
-            {"data": "mbAsalUnitNama"},
-            {"data": "mbUnitNama"},
+            {"data": "lbBrgKodeMutasi"},
+            {"data": "lbBrgNama"},
+            {"data": "lbUnitNama"},
+            {"data": "lbRuanganTempNama"},
             {"data": "valueket"},
             {"data": "btn"},
             {"data": "btn2"}
@@ -194,7 +192,8 @@ function approvedata(id, status, role) {
                 url: base_url('approvalmutasiaset/approveData'),
                 data: {
                     "id": id,
-                    "role": role
+                    "role": role,
+                    "status": status
                     , "stat": "delete"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
@@ -241,6 +240,7 @@ function rejectdata(id, status, role) {
                     data: {
                         "id"  : id,
                         "role": role,
+                        "status": status,
                         "ket" : $('#valueket'+id).val()
                         , "stat": "delete"
                         , '_token': $('meta[name="csrf-token"]').attr('content')

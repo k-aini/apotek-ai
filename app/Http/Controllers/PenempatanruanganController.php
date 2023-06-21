@@ -28,7 +28,16 @@ class PenempatanruanganController extends Controller
 
     public function index()
     {
-        return view('aset.penempatanruang.index', []);
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)->first();
+        if($group->name == 'Admin' || $group->name == 'Administrator'){
+            $mutasiawal = 1;
+        }
+        else{
+            $mutasiawal = 0;
+        }
+
+        return view('aset.penempatanruang.index', ['mutasiawal' => $mutasiawal,]);
     }
 
     public function formEdit(Request $request)
@@ -43,7 +52,7 @@ class PenempatanruanganController extends Controller
             'editdata' => 1,
         ]);
     }
-
+    
     public function updateData(Request $request)
     {
         try {
@@ -51,9 +60,9 @@ class PenempatanruanganController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'lbId'              => 'required|numeric',
-                'lbUnit_hidden'     => 'required',
-                'lbRuangan_hidden'  => 'required',
+                'lbId'                  => 'required|numeric',
+                'lbUnit_hidden'         => 'required',
+                'lbRuangan_hidden'      => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -70,12 +79,12 @@ class PenempatanruanganController extends Controller
             DB::beginTransaction();
 
             $this->response = Listbarangaset::where('lbId', '=', $request->lbId)->update([
-                'lbRuangan'         => $request->lbRuangan,
-                'lbRuanganNama'     => $request->lbRuanganNama,
-                'lbApproval'        => 0,
-                'lbApprovalKet'     => '-',
-                'lbApprovalTanggal' => date('Y-m-d'),
-                'updated_by'        => Auth::user()->username,
+                'lbRuanganTemp'         => $request->lbRuangan,
+                'lbRuanganTempNama'     => $request->lbRuanganNama,
+                'lbApproval'            => 0,
+                'lbApprovalKet'         => '-',
+                'lbApprovalTanggal'     => date('Y-m-d'),
+                'updated_by'            => Auth::user()->username,
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -112,6 +121,19 @@ class PenempatanruanganController extends Controller
         }
 
         return DataTables::of($data)
+            ->addColumn('ruangan', function ($data) {
+                if($data->lbRuangan == ''){
+                    $ruangan = '<center>' .
+                                '<td>'.$data->lbRuanganTempNama.'</td>'.
+                            '</center>';
+                }
+                else{
+                    $ruangan = '<center>' .
+                                '<td>'.$data->lbRuanganNama.'</td>'.
+                            '</center>';
+                }
+                return $ruangan;
+            })
             ->addColumn('status', function ($data) {
                 if($data->lbApproval == 0){
                     $status = '<center>' .
@@ -160,7 +182,7 @@ class PenempatanruanganController extends Controller
                     '</center>';
                 return $btn;
             })
-            ->rawColumns(['status','btn'])
+            ->rawColumns(['ruangan','status','btn'])
             ->make(true);
     }
 }
