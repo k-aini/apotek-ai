@@ -1,6 +1,7 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
     <input type="hidden" name="brgId" id="brgId" value="{{ isset($data['brgId']) ? $data['brgId'] : '' }}">
+    <input type="hidden" name="id_masuk" id="id_masuk" value="{{ isset($data['id_masuk']) ? $data['id_masuk'] : '' }}">
     <div class="row">
         <div class="col-sm-3">
             <div class="form-group mb-6">
@@ -15,15 +16,17 @@
             <div class="form-group mb-6">
                 <label class="form-label">Unit</label>
                 <input type="hidden" id="brgUnit_hidden" value="{{ isset($data['brgUnit']) ? $data['brgUnit'] : '' }}">
-                <select name="brgUnit" id="brgUnit" class="form-select "></select>
+                <input type="hidden"  name="unitid" id="unitid" value="0" readonly />
+                <input type="text" class="form-control" name="unit" id="unit" value="GUDANG" readonly />
             </div>
         </div>
 
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Tanggal terima</label>
-                <input type="hidden" class="form-control calendar" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
-                <input type="text" class="form-control calendar" name="brgTerima" id="brgTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
+            
+                <!-- <input type="date" class="form-control calendar" name="brgTerima" id="brgTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />     -->
+                <input type="text" class="form-control calendar" name="brgTerima" id="brgTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />    
             </div>
         </div>
         <div class="col-sm-3">
@@ -49,7 +52,7 @@
             <div class="form-group mb-3">
 
                 <label class="form-label">Qty</label> 
-                <input type="text" class="form-control" name="brgStok" id="brgStok" value="{{ isset($data['brgStok']) ? $data['brgStok'] : '' }}" required />
+                <input type="text" class="form-control" name="brgStok" id="brgStok" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-3">

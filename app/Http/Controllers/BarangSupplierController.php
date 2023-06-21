@@ -73,10 +73,11 @@ class BarangSupplierController extends Controller
             DB::beginTransaction();
 
             $this->response = BarangSupplier::create([
-                'nama'    => $request->nama_supplier_barang,
-                'no_tlp'    =>$request->no_supplier,
-                'alamat'    =>$request->alamat,
-                'user_input'=>Auth::user()->name,
+                'nama'          => $request->nama_supplier_barang,
+                'no_tlp'        =>$request->no_supplier,
+                'alamat'        =>$request->alamat,
+                'user_input'    =>Auth::user()->name,
+                'created_unit'  =>auth::user()->unit,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -123,9 +124,9 @@ class BarangSupplierController extends Controller
 
             $this->response = BarangSupplier::where('id', '=', $request->id_supplier_barang)->update([
                 'nama'          => $request->nama_supplier_barang,
-                'no_supplier'   =>$request->no_supplier,
-                'alamat'        =>$_REQUEST->alamat,
-                'update_user'   =>auth::user()->name,
+                'no_tlp'   =>$request->no_supplier,
+                'alamat'        =>$request->alamat,
+                'user_edit'   =>auth::user()->name,
                 
             ]);
 
@@ -154,7 +155,7 @@ class BarangSupplierController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_supplier_barang' => 'required|string',
+                'id' => 'required|string',
             ]);
 
             if ($validator->fails()) {
@@ -169,7 +170,7 @@ class BarangSupplierController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = BarangSupplier::where('id', '=', $request->id_supplier_barang)->delete();
+            $this->response = BarangSupplier::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {

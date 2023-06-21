@@ -20,7 +20,7 @@
                 <input type="hidden" id="qtyawal" value="{{ isset($data['qty']) ? $data['qty'] : '' }}">
                 <input type="hidden" id="brgqtyawal" value="{{ isset($data['brgStok']) ? $data['brgStok'] : '' }}">
                 <input type="hidden" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}">
-                <select name="brgKode" id="brgKode" class="form-select "></select>
+                <select name="brgKode" id="brgKode" class="form-select "></select> 
             </div>
         </div>
 

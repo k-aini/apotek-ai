@@ -63,7 +63,7 @@ $(function () {
             {"data": "unitAwal"},
             {"data": "unitTujuan"},
             {"data": "status"},
-            {"data": "ApprovalKet"},
+            {"data": "kondisi"},
             {"data": "btn"},
             {"data": "btn2"}
         ],
@@ -95,7 +95,7 @@ $(function () {
         }],
         lengthMenu: [[3], [3]],
         columns: [
-            {"data": "idMutasi"},
+            {"data": "idMutasi"}, 
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "tgl_mutasi"},

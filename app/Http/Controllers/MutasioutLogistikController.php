@@ -76,7 +76,7 @@ class MutasioutLogistikController extends Controller
         }
 
         return view('logistik.mutasiout.mutasiout', [
-            'url' => url('/mutasiout/insertMutasi'),
+            'url' => url('/mutasioutLogistik/insertMutasi'),
             'username'   => Auth::user()->username,
             'unitid'     => Auth::user()->unit,
             'unitname'   => Auth::user()->unit_name,
@@ -99,7 +99,7 @@ class MutasioutLogistikController extends Controller
                     'brgKode'           => $detailData['kdBrg'],
                     'qty'               => $detailData['qty'],  
                     'tgl_mutasi'         => $detailData['tglMut'],
-                    'unitAwal'          => $detailData['aUniId'],
+                    'unitAwal'          => 0,
                     'unitTujuan'        => $detailData['uniId'],
                     //'unitTujuan'        => $detailData['aUniId'],
                     'brgHarga'        => $detailData['harga'],
@@ -173,7 +173,8 @@ class MutasioutLogistikController extends Controller
             DB::beginTransaction();
             foreach ($requestData['detail'] as $detailData) {
                 $this->response = Logistik_keluar::create([
-                    //'id'                => $detailData['mutasi'], 
+                 
+
                     'idMutasi'          => $detailData['mutasi'],
                     'brgKode'           => $detailData['kdBrg'],
                     'qty'               => $detailData['qty'],  
@@ -188,17 +189,19 @@ class MutasioutLogistikController extends Controller
                 ]);
                  
         
-                $qtylogistik = ($detailData['brgqtyawal']) - ($detailData['qty']);
-                $qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
+                // $qtylogistik = ($detailData['brgqtyawal']) - ($detailData['qty']);
+                 $qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
+                 $hargalama = ($detailData['hargaawal']) - ($detailData['harga']);
 
               
-                Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])->update([
-                    'brgStok'    => $qtylogistik,
-                    'updated_by'        => $request->username
-                ]);
+                // Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])->update([
+                //     'brgStok'    => $qtylogistik,
+                //     'updated_by'        => $request->username
+                // ]);
 
-                Logistik_masuk::where('id', '=', $detailData['idBrg'])->update([
-                        'brgStok'    => $qtymasuk,
+                Logistik_keluar::where('id', '=', $detailData['id_keluar'])->update([
+                        'qty'               => $qtymasuk,
+                        'brgHarga'          => $hargalama,
                         'updated_by'        => $request->username
                    
 
@@ -225,19 +228,19 @@ class MutasioutLogistikController extends Controller
 
     public function tableMain(Request $request)
     {
-        if (!$request->ajax()) {
+        if (!$request->ajax()) { 
             return redirect('');
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->id == 1|| $group->id == 5 || $group->id == 6 || $group->id == 7){
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
             $tgllalu = Carbon::now()->subDays(3);
             $data    = Mutasilogistik::where('statusid', '=', 1)->where('tgl_mutasi', '>=', $tgllalu)
             ->with(['barang']);
        }
         else{
            $tgllalu = Carbon::now()->subDays(3);
-            $data    = Mutasilogistik::where('statusid', '=', 1)->where('tgl_mutasi', '>=', $tgllalu)->where('unitAwal', '=', Auth::user()->unit)
+            $data    = Mutasilogistik::where('statusid', '=', 1)->where('tgl_mutasi', '>=', $tgllalu)->where('unitAwal', '=', Auth::user()->unit_name)
             ->with(['barang']);
         }
         return DataTables::of($data)
@@ -252,11 +255,11 @@ class MutasioutLogistikController extends Controller
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
             $data    = Mutasilogistik::with(['barang']);
         }
         else{
-            $data    = Mutasilogistik::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
+            $data    = Mutasilogistik::where('unitTujuan', '=', Auth::user()->unit_name)->with(['barang']);
         }
        
         return DataTables::of($data)
@@ -264,46 +267,7 @@ class MutasioutLogistikController extends Controller
         ->make(true);
     }
 
-    public function printData(Request $request){
-        $data = $this->getData($request);
-        if (!$data) {
-            return redirect('');
-        }
-        $title = 'Barcode QR';
-        $mpdf = new Mpdf([
-            'tempDir' =>  storage_path('framework'),
-            'default_font' => 'Arial',
-        ]);
-
-        $header = headerPdf($title, 'My RS', 'Srikaton Selatan No. 31', 'Semarang');
-        $mpdf->setTitle($title);
-        $mpdf->SetHTMLHeader($header);
-
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
-
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
-
-        $margin_left = 5;
-        $margin_right = 5;
-        $margin_top = 25;
-        $margin_bottom = 5;
-        $paper_type = 'A7';
-
-        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        // $mpdf->WriteHTML(view('aset.mutasiout.pdf', [
-        //     'data' => $data,
-        // ]));
-        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 30, 10, 50, 50);
-
-        $mpdf->Output();
-    }
+    
 
   
 }
