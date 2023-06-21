@@ -299,7 +299,7 @@ function SetAutoSelect2(url, idx, field){
         type: "GET",
         url: url,
         data: ({
-          q: idx
+          id: idx
         }),
         dataType: "json",
         success: function(data) {

@@ -45,72 +45,101 @@ class ApprovalmutasiasetController extends Controller
 
             DB::beginTransaction();
                 if($request->role == 1){
-                    $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
-                        'mbApproval'        => 1,
-                        'mbApprovalKet'     => '-',
-                        'mbApprovalTanggal' => date('Y-m-d'),
-                        'updated_by'        => Auth::user()->username, 
-                    ]);
-    
+                    switch ($request->status) {
+                        case 3:
+                            $this->response = Listbarangaset::where('lbId', '=', $request->id)->update([
+                                'lbApproval'        => 1,
+                                'lbApprovalKet'     => '-',
+                                'lbApprovalTanggal' => date('Y-m-d'),
+                                'updated_by'        => Auth::user()->username,
+                            ]);
+                        break;
+                        default:
+                            $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
+                                'mbApproval'        => 1,
+                                'mbApprovalKet'     => '-',
+                                'mbApprovalTanggal' => date('Y-m-d'),
+                                'updated_by'        => Auth::user()->username,
+                            ]);
+                        break;
+                    }
                 }
                 else{
-                    $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
-                        'mbApproval'        => 3,
-                        'mbApprovalKet'     => '-',
-                        'mbApprovalTanggal' => date('Y-m-d'),
-                        'updated_by'        => Auth::user()->username,
-                    ]);
-    
-                    $getmutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
+                    switch ($request->status) {
+                        case 3:
+                            $getlistbarang = Listbarangaset::where('lbId', '=', $request->id)->first();
 
-                    switch ($getmutasi->mbStatusMutasi) {
-                        case 1:
-                            switch ($getmutasi->mbStatusAwal) {
+                            $this->response = Listbarangaset::where('lbId', '=', $request->id)->update([
+                                'lbApproval'        => 3,
+                                'lbApprovalKet'     => '-',
+                                'lbApprovalTanggal' => date('Y-m-d'),
+                                'lbRuangan'         => $getlistbarang->lbRuanganTemp,
+                                'lbRuanganNama'     => $getlistbarang->lbRuanganTempNama,
+                                'lbRuanganTemp'     => NULL,
+                                'lbRuanganTempNama' => NULL,
+                                'updated_by'        => Auth::user()->username,
+                            ]);
+
+                        break;
+                        
+                        default:
+                            $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
+                                'mbApproval'        => 3,
+                                'mbApprovalKet'     => '-',
+                                'mbApprovalTanggal' => date('Y-m-d'),
+                                'updated_by'        => Auth::user()->username,
+                            ]);
+
+                            $getmutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
+                            switch ($getmutasi->mbStatusMutasi) {
                                 case 1:
-                                    Listbarangaset::create([
-                                        'lbBrgKode'         => $getmutasi->mbBrgKode,
-                                        'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                                        'lbBrgNama'         => $getmutasi->mbBrgNama,
-                                        'lbUnit'            => $getmutasi->mbUnit,
-                                        'lbUnitNama'        => $getmutasi->mbUnitNama,
-                    
-                                        'created_by'        => Auth::user()->username,
+                                    switch ($getmutasi->mbStatusAwal) {
+                                        case 1:
+                                            Listbarangaset::create([
+                                                'lbBrgKode'         => $getmutasi->mbBrgKode,
+                                                'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
+                                                'lbBrgNama'         => $getmutasi->mbBrgNama,
+                                                'lbUnit'            => $getmutasi->mbUnit,
+                                                'lbUnitNama'        => $getmutasi->mbUnitNama,
+                            
+                                                'created_by'        => Auth::user()->username,
+                                            ]);
+                                        break;
+                                        default:
+                                            Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->update([
+                                                'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
+                                                'lbUnit'            => $getmutasi->mbUnit,
+                                                'lbUnitNama'        => $getmutasi->mbUnitNama,
+                            
+                                                'updated_by'        => Auth::user()->username,
+                                            ]);
+                                        break;
+                                    }
+        
+                                    $getidList = Listbarangaset::select('*')->orderBy('lbId', 'desc')->first();
+                                    $generateqr = $this->generateQR($getmutasi->mbBrgKode);
+        
+                                    Listbarangaset::where('lbId', '=', $getidList->lbId)->update([
+                                        'lbQr'         => $generateqr,
+                                        'updated_by'   => Auth::user()->username,
                                     ]);
-                                    break;
-                                default:
-                                    Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->update([
-                                        'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
-                                        'lbUnit'            => $getmutasi->mbUnit,
-                                        'lbUnitNama'        => $getmutasi->mbUnitNama,
+                                break;
+                                case 2:
+                                    Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->delete();
+                                    Inputaset::where('brgKode', '=', $getmutasi->mbBrgKode)->update([
+                                        'brgSudahMutasi'   => 0,
                     
                                         'updated_by'        => Auth::user()->username,
                                     ]);
-                                    break;
+                                break;
+                                default:
+        
+                                break;
                             }
 
-                            $getidList = Listbarangaset::select('*')->orderBy('lbId', 'desc')->first();
-                            $generateqr = $this->generateQR($getmutasi->mbBrgKode);
-
-                            Listbarangaset::where('lbId', '=', $getidList->lbId)->update([
-                                'lbQr'         => $generateqr,
-                                'updated_by'   => Auth::user()->username,
-                            ]);
-                            break;
-                        case 2:
-                            Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->delete();
-                            Inputaset::where('brgKode', '=', $getmutasi->mbBrgKode)->update([
-                                'brgSudahMutasi'   => 0,
-            
-                                'updated_by'        => Auth::user()->username,
-                            ]);
-                            break;
-                        case 3:
-                            
-                            break;
-                        default:
-
-                            break;
+                        break;
                     }
+                    
                 }
             
             $this->message = "Data berhasil diterima";
@@ -140,21 +169,46 @@ class ApprovalmutasiasetController extends Controller
 
             DB::beginTransaction();
             if($request->role == 1){
-                $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
-                    'mbApproval'        => 4,
-                    'mbApprovalKet'     => '-',
-                    'mbApprovalTanggal' => date('Y-m-d'),
-                    'updated_by'        => Auth::user()->username,
-                ]);
-
+                switch ($request->status) {
+                    case 3:
+                        $this->response = Listbarangaset::where('lbId', '=', $request->id)->update([
+                            'lbApproval'        => 2,
+                            'lbApprovalKet'     => '-',
+                            'lbApprovalTanggal' => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    break;
+                    default:
+                        $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
+                            'mbApproval'        => 2,
+                            'mbApprovalKet'     => '-',
+                            'mbApprovalTanggal' => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    break;
+                }
+        
             }
             else{
-                $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
-                    'mbApproval'        => 4,
-                    'mbApprovalKet'     => '-',
-                    'mbApprovalTanggal' => date('Y-m-d'),
-                    'updated_by'        => Auth::user()->username,
-                ]);
+                switch ($request->status) {
+                    case 3:
+                        $this->response = Listbarangaset::where('lbId', '=', $request->id)->update([
+                            'lbApproval'        => 4,
+                            'lbApprovalKet'     => '-',
+                            'lbApprovalTanggal' => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    break;
+                    default:
+                        $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
+                            'mbApproval'        => 4,
+                            'mbApprovalKet'     => '-',
+                            'mbApprovalTanggal' => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    break;
+                }
+                
             }
             
             $this->message = "Data berhasil ditolak";
@@ -255,23 +309,23 @@ class ApprovalmutasiasetController extends Controller
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
         if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
-            $data    = Mutasiaset::where('mbStatusMutasi', '=', 3)->whereIn('mbApproval', [0,1])->with(['barang']);
+            $data    = Listbarangaset::whereIn('lbApproval', [0,1])->with(['barang']);
         }
         else{
-            $data    = Mutasiaset::where('mbUnit', '=', Auth::user()->unit)->where('mbStatusMutasi', '=', 3)->whereIn('mbApproval', [0,1])->with(['barang']);
+            $data    = Listbarangaset::where('lbUnit', '=', Auth::user()->unit)->whereIn('lbApproval', [0,1])->with(['barang']);
         }
         return DataTables::of($data)
             ->addColumn('valueket', function ($data) {
                 $valueket = '<center>' .
-                            '<td><input type="text" class="form-control" id="valueket'.$data->mbId.'" name="valueket'.$data->mbId.'" placeholder="Alasan reject"></td>'.
+                            '<td><input type="text" class="form-control" id="valueket'.$data->lbId.'" name="valueket'.$data->lbId.'" placeholder="Alasan reject"></td>'.
                         '</center>';
                 return $valueket;
             })
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->mbId . '\', 3, 1);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->mbId . '\', 3, 1);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->lbId . '\', 3, 1);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->lbId . '\', 3, 1);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;
@@ -279,8 +333,8 @@ class ApprovalmutasiasetController extends Controller
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->mbId . '\', 3, 2);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->mbId . '\', 3, 2);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->lbId . '\', 3, 2);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->lbId . '\', 3, 2);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;
