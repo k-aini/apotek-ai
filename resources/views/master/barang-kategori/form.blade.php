@@ -5,7 +5,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Satuan</label>
-                <input type="text" class="form-control" name="nama_kategori_barang" id="nama_kategori_barang" value="{{ isset($data['kategori']) ? $data['kategori'] : '' }}" required />
+                <input type="text" class="form-control" name="nama_kategori_barang" id="nama_kategori_barang" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
             </div>
         </div>
     </div>

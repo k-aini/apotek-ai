@@ -75,6 +75,7 @@ class BarangSatuanController extends Controller
             $this->response = BarangSatuan::create([
                 'satuan'    => $request->nama_satuan_barang,
                 'user_input' =>Auth::user()->name,
+                'created_unit'  =>auth::user()->unit,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -104,7 +105,7 @@ class BarangSatuanController extends Controller
             $validator = Validator::make($request->all(), [
                 'id_satuan_barang'      => 'required|numeric',
                 'nama_satuan_barang'    => 'required',
-                'user_edit'           =>Auth::user()->name,
+                'user_edit'             =>Auth::user()->name,
             ]);
 
             if ($validator->fails()) {
@@ -149,7 +150,7 @@ class BarangSatuanController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_satuan_barang' => 'required|string',
+                'id' => 'required|string',
             ]);
 
             if ($validator->fails()) {
@@ -164,7 +165,7 @@ class BarangSatuanController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = BarangSatuan::where('id', '=', $request->id_satuan_barang)->delete();
+            $this->response = BarangSatuan::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {

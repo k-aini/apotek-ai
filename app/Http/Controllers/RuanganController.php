@@ -76,6 +76,7 @@ class RuanganController extends Controller
                 'nama'    => $request->nama_ruangan,
                 'user_input' => Auth::user()->name,
                 'unit_id'   =>$request->unit,
+                'created_unit'  =>auth::user()->unit,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -103,7 +104,7 @@ class RuanganController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id'      => 'required|numeric',
+                'id_ruangan'      => 'required|numeric',
                 'nama_ruangan'    => 'required',
             ]);
 
@@ -120,7 +121,7 @@ class RuanganController extends Controller
             }
             DB::beginTransaction();
 
-            $this->response = Ruangan::where('id', '=', $request->id)->update([
+            $this->response = Ruangan::where('id', '=', $request->id_ruangan)->update([
                 'nama'    => $request->nama_ruangan,
                 'user_edit' => Auth::user()->name,
                 'unit_id'   =>$request->unit,

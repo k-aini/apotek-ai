@@ -15,6 +15,7 @@ class BarangGolongan extends Model
         'user_input',
         'user_edit',
         'kat_id',
+        'created_unit',
     ];
 
     protected $hidden = [];

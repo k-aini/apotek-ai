@@ -77,6 +77,7 @@ class BarangGolonganController extends Controller
                 'nama'    => $request->nama_golongan_barang,
                 'kat_id'    =>$request->kategori,
                 'user_input' => Auth::user()->name,
+                'created_unit'  =>auth::user()->unit,
                 
             ]);
 
@@ -153,7 +154,7 @@ class BarangGolonganController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_golongan_barang' => 'required|string',
+                'id' => 'required|string',
             ]);
 
             if ($validator->fails()) {
@@ -168,7 +169,7 @@ class BarangGolonganController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = BarangGolongan::where('id', '=', $request->id_golongan_barang)->delete();
+            $this->response = BarangGolongan::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -200,8 +201,8 @@ class BarangGolonganController extends Controller
         ]);
 
         // Misal 1 adalah group id administrator
-        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) ){
-            $data->whereRaw(" user_input  ='".Auth::user()->username."'");
+        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) ){
+            $data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
         }
          
        

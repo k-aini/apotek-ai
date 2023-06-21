@@ -88,6 +88,7 @@ class BarangJenisController extends Controller
                 'user_input'    =>auth::user()->name,
                 'kat_id'        =>$request->kategori,
                 'gol_id'        =>$request->golongan,
+                'created_unit'  =>auth::user()->unit,
  
             ]);
             //dd($this->response->id);
@@ -143,6 +144,7 @@ class BarangJenisController extends Controller
                 'nama'    => $request->nama_jenis_barang,
                 'user_edit' =>auth::user()->name,
                 'kat_id'    =>$request->kategori,
+                
             ]);
 
 			// Insert / Upload image
@@ -172,7 +174,7 @@ class BarangJenisController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_jenis_barang' => 'required|string',
+                'id' => 'required|string',
             ]);
 
             if ($validator->fails()) {
@@ -188,7 +190,7 @@ class BarangJenisController extends Controller
             }
             
             DB::beginTransaction();
-            $this->response = BarangJenis::where('id', '=', $request->id_jenis_barang)->delete();
+            $this->response = BarangJenis::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -217,9 +219,9 @@ class BarangJenisController extends Controller
         $data = BarangJenis::select([
             '*',
         ]);
-                 if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+                 if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) )
                  {
-                   $data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                   $data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
                 }
                 else {
                     
