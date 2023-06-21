@@ -60,7 +60,7 @@
                                 <th style="width: 100px;text-align: center;">Asal Unit</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
-                                <th style="width: 100px;text-align: center;">Keterangan</th>
+                                <th style="width: 100px;text-align: center;">Kondisi</th>
                                 <th style="width: 50px;text-align: center;">Admin</th>
                                 <th style="width: 50px;text-align: center;">Kepala</th>
                             </tr>
@@ -75,7 +75,7 @@
                                 <th>Asal Unit</th>
                                 <th>Tujuan Unit</th>
                                 <th>Status</th>
-                                <th>Keterangan</th>
+                                <th>Kondisi</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
@@ -129,6 +129,6 @@
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 
-<script src="{{ asset('/js/approvalmutasilogistik.js') }}"></script>
+<script src="{{ asset('/js/approvalmutasilogistik.js') }}"></script> 
 
 @endpush

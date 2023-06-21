@@ -1644,11 +1644,25 @@ class ReferenceController extends Controller
         $page = (isset($request->page)) ? $request->page : '1';
 
         $offset = ($page - 1) * $limit;
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)
+                    ->first();
+          
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
+            $num_data = DB::table('vwBaranglogistik')
+                        ->select(['brgId'])
+                        ->where('qty', '>', 0);
+            }
+        else{
+            $num_data = DB::table('vwHistoriLogistik')
+                        ->select(['brgId'])
+                        ->where('qty', '>', 0)
+                        ->where('unitTujuanId', '=', Auth::user()->unit)
+                        ->where('approvalId', '=', 3 );
+                        
+            }
 
-
-        $num_data = DB::table('vwBaranglogistik')
-                    ->select(['brgId'])
-                    ->where('qty', '>', 0);
+       
                     
 
 
@@ -1661,10 +1675,19 @@ class ReferenceController extends Controller
         }
         $total_count = $num_data->count();
 
+        if
+        ($group->id == 1|| $group->id == 5 || $group->id == 6 )
+        {
         $row_data = DB::table('vwBaranglogistik')->select('*')
                     ->where('qty', '>', 0)
                     ->where('brgvalidasi','=',1 );
-
+        }
+        else{
+            $row_data = DB::table('vwHistoriLogistik')->select(['*'])
+            ->where('unitTujuanId', '=',  Auth::user()->unit)
+            ->where('qty', '>', 0)
+            ->where('approvalid', '=', 3 );
+        }
         if (isset($request->id) && $request->id) {
             $row_data->where('brgId', $request->id);
         } else {
@@ -1696,6 +1719,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id' => $value->brgId,
+                'id_keluar' => $value->id,
                 'text' => $value->brgNama . ' - ' . $value->brgHarga . ' - Stock=' . $value->qty,
                 'name' => $value->brgNama,
                 'kode' => $value->brgKode,
@@ -1721,16 +1745,16 @@ class ReferenceController extends Controller
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)
         ->first();
-        if($group->id == 1 || $group->id == 2){
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
             $num_data = DB::table('vwHistoriLogistik')->select(['id'])
             ->where('statusid', '=', 1 )
             ->where('approvalid', '=', 3 );
         }
         else{
             $num_data = DB::table('vwHistoriLogistik')->select(['id'])
-            ->where('unitTujuanId', '=', $user->unit)
+            ->where('unitTujuanId', '=', $group->id)
             ->where('status', '=', 1 )
-            ->where('approval', '=', 3 );
+            ->where('approvalid', '=', 3 );
         }
 
 
@@ -1743,13 +1767,14 @@ class ReferenceController extends Controller
         }
         $total_count = $num_data->count();
 
-        if($group->id == 1 || $group->id == 2){
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
             $row_data = DB::table('vwHistoriLogistik')->select('*')
             ->where('statusid', '=', 1 )
             ->where('approvalid', '=', 3 );
         }
         else{
-            $row_data = DB::table('vwHistoriLogistik')->select('*')->where('unitTujuanId', '=', $user->unit)
+            $row_data = DB::table('vwHistoriLogistik')->select('*')->where('unitTujuanId', '=', $user->unit
+            ->where('unitTujuanId', '=', $group->id))
             ->where('statusid', '=', 1 )
             ->where('approvalid', '=', 3 );
         }

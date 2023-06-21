@@ -44,7 +44,7 @@ class RuanganController extends Controller
         }
         $data = Ruangan::where('id', $request->id)->first();
         return view('master.ruangan.form', [
-            'url' => url('/ruanganupdateData'),
+            'url' => url('ruangan/updateData'),
             'data' => $data,
         ]);
     }
@@ -76,6 +76,7 @@ class RuanganController extends Controller
                 'nama'    => $request->nama_ruangan,
                 'user_input' => Auth::user()->name,
                 'unit_id'   =>$request->unit,
+                'created_unit'  =>auth::user()->unit,
             ]);
 
             $this->message = "Data berhasil disimpan";

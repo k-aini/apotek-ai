@@ -17,7 +17,7 @@ $(function () {
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "qty"},
-            {"data": "created_at"},
+            {"data": "tgl_mutasi"}, 
             {"data": "unitAwal"},
             {"data": "unitTujuan"},
             {"data": "approval"},

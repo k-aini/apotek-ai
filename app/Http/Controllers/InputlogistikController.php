@@ -67,10 +67,13 @@ class InputlogistikController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = VwInputlogistik::where('brgId', $request->id)->first();
+        // $data = VwInputlogistik::where('id_masuk', $request->id)->first();
+        $data = VwInputlogistik::where('id_masuk', $request->id)->first();
+        $data2 = Inputlogistik::where('brgId', $request->id2)->first();
         return view('logistik.inputlogistik.form', [
-            'url' => url('/inputaset/updateData'),
+            'url' => url('/inputlogistik/updateData'),
             'data' => $data,
+            'data2' => $data2,
             'editdata' => 1,
         ]);
     }
@@ -94,7 +97,7 @@ class InputlogistikController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'brgJenis'          => 'required',
-                'brgUnit'           => 'required',
+                'unit'           => 'required',
                 'brgTerima'  => 'required',
                 'brgNama'           => 'required',
                 'brgMerk'           => 'required',
@@ -121,6 +124,12 @@ class InputlogistikController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+            $brgTerima1 = $request->brgTerima;
+
+            $parts = explode('-', $brgTerima1);
+            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+
 
             $this->response = Inputlogistik::create([
                 'brgKode'                  => $request->brgKode,
@@ -132,15 +141,15 @@ class InputlogistikController extends Controller
                 'brgStok'                  => 0,
                 'brgSatuan'                  => $request->brgSatuan,
                 'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => $request->brgUnit,
-                'brgHarga'               => $request->brgHarga,
-                'brgValidasi'            => 0,
+                'brgUnit'                => 0,
+                
+                // 'brgValidasi'            => 0,
                 'created_by'             => Auth::user()->username,
             ]);
 
             $this->response = Logistik_masuk::create([
                 'brgKode'                  => $request->brgKode,
-                'brgTanggalTerima'         => $request->brgTerima,
+                'brgTanggalTerima'         => $tgl,
                 'qty'                      =>  $request->brgStok,
                 'brgGaransi'               => $request->brgGaransi,
                 'brgSupp'                  => $request->brgSupp,
@@ -175,19 +184,19 @@ class InputlogistikController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'brgId'             => 'required|numeric',
                 'brgJenis'          => 'required',
-                'brgUnit'           => 'required',
+                'unit'           => 'required',
                 'brgTerima'  => 'required',
                 'brgNama'           => 'required',
                 'brgMerk'           => 'required',
                 'brgTipe'           => 'required',
                 'brgSN'             => 'required',
                 'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',
 
+                'brgHarga'          => 'required',               
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
+                'brgStok'           => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -203,26 +212,49 @@ class InputlogistikController extends Controller
             }
             DB::beginTransaction();
 
+            $brgTerima1 = $request->brgTerima;
+                        $parts = explode('-', $brgTerima1);
+                        if (count($parts) === 3) {
+                            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+                            if ($tgl !== false) {
+                                
+                            } else {
+                                
+                                $tgl = $request->brgTerima; 
+                                // ...
+                            }
+                        } else {
+                            $tgl = $request->brgTerima; 
+                            
+                        }
+
             $this->response = Inputlogistik::where('brgId', '=', $request->brgId)->update([
                 'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,
-                'brgTanggalTerima'         => $request->brgTerima,
-               
+                'brgNama'                  => $request->brgNama,               
                 'brgMerk'                  => $request->brgMerk,
                 'brgTipe'                  => $request->brgTipe,
                 'brgSN'                    => $request->brgSN,
-                'brgStok'                    => $request->brgStok,
-
-                'brgGaransi'               => $request->brgGaransi,
-
+                //'brgStok'                  => $request->brgStok,
+                
+                'brgSatuan'                  => $request->brgSatuan,
                 'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => $request->brgUnit,
-                'brgSupp'                => $request->brgSupp,
+                'brgUnit'                => 0,
+               
+                // 'brgValidasi'            => 0,
+                'created_by'             => Auth::user()->username,
+            ]);
 
+            $this->response = Logistik_masuk::where('id', '=', $request->id_masuk)->update([
+                'brgKode'                  => $request->brgKode,
+                'brgTanggalTerima'         => $tgl,
+                'qty'                      =>  $request->brgStok,
+                'brgGaransi'               => $request->brgGaransi,
+                'brgSupp'                  => $request->brgSupp,
                 'brgHarga'               => $request->brgHarga,
-                'brgSudahMutasi'         => 0,
+
                 'brgValidasi'            => 0,
-                'updated_by'             => Auth::user()->username,
+                'created_by'             => Auth::user()->username,
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -265,7 +297,7 @@ class InputlogistikController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = Inputlogistik::where('brgId', '=', $request->id)->delete();
+            $this->response = Logistik_masuk::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -316,7 +348,7 @@ class InputlogistikController extends Controller
             ]);
    
             //update stock di tabel logistik
-                    $datastocklama = Inputlogistik::select('brgStok')
+                    $datastocklama = Inputlogistik::select('brgStok','qty')
                     ->whereRaw(" brgId  ='".$request->id."'")
                     ->first();
                    // $a=$datastocklama;
@@ -325,9 +357,10 @@ class InputlogistikController extends Controller
                     ->first(); 
             
                     $datastockbaru = $datastocklama->brgStok + $datastockmasuk->qty;
+                    $dataqtybaru   = $datastocklama->qty+$datastockmasuk->qty;
 
             $this->response = Inputlogistik::where('brgId', '=', $request->id)->update([
-                'qty'           => $datastockbaru,
+                'qty'           => $dataqtybaru,
                 'brgStok'       => $datastockbaru ,
                 'updated_by'    => Auth::user()->username,
             ]);
@@ -363,12 +396,13 @@ class InputlogistikController extends Controller
             $data->whereRaw(" brgValidasi  ='1'");
        }
        */
-         $data = VwInputlogistik::select('brgvalidasi','nama','brgKode','brgNama','brgMerk','brgTipe',
+         $data = VwInputlogistik::select('id_masuk','brgId','brgvalidasi','nama','brgKode','brgNama','brgMerk','brgTipe',
                         DB::raw('SUM(brgStok) as brgStok'),'image', 
                         DB::raw('SUM(brgHarga) as brgHarga'),
                         DB::raw('SUM(qty) as qty')) 
+                        ->where('brgValidasi', '=', 0)
                         ->with(['jenis', 'unit', 'supplier', 'logistik_masuk'])
-                        ->groupBy('brgKode', 'brgvalidasi','nama','brgNama','brgMerk','brgTipe','image'); 
+                        ->groupBy('id_masuk','brgId','brgKode', 'brgvalidasi','nama','brgNama','brgMerk','brgTipe','image'); 
      
         return DataTables::of($data) 
 
@@ -406,11 +440,12 @@ class InputlogistikController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
 
-                    ' data-post-id="' . $data->brgId . '"' .    
+                    ' data-post-id="' . $data->id_masuk . '"' . 
+                    ' data-post-id2="' . $data->brgId . '"' .   
 
                     ' data-action-url="inputlogistik/formEdit/"' .
                     ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
-                    '<a onclick="deleteData(\'' . $data->brgId . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
+                    '<a onclick="deleteData(\'' . $data->id_masuk . '\',\''.$data->brgId.'\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .
                     '</center>';
 
@@ -431,7 +466,8 @@ class InputlogistikController extends Controller
 
 
         $data = VwInputlogistik::where('brgValidasi', '=', 0)
-                ->with(['jenis', 'unit', 'supplier','logistik_masuk']);
+                ->with(['jenis', 'unit', 'supplier','logistik_masuk'])
+                ->get();
 
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
@@ -455,7 +491,7 @@ class InputlogistikController extends Controller
             $validator = Validator::make($request->all(), [
                 'logistik_id'       => 'required',
                 'qty'               => 'required',
-                'brgTanggalTerima'         => 'required',
+                'brgTanggalTerima'  => 'required',
                 'garansi'           => 'required',
                 'supplier'          => 'required',
                 
@@ -474,9 +510,15 @@ class InputlogistikController extends Controller
             }
             DB::beginTransaction();
 
+            $brgTerima1 = $request->brgTanggalTerima;
+
+            $parts = explode('-', $brgTerima1);
+            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+
                     $this->response = Logistik_masuk::create([
                         'brgKode'                  => $request->logistik_id,
-                        'brgTanggalTerima'         => $request->brgTanggalTerima,
+                        'brgTanggalTerima'         => $tgl,
                         'qty'                       => $request->qty,
                         'brgGaransi'               => $request->garansi,
                         'brgSupp'                => $request->supplier,
