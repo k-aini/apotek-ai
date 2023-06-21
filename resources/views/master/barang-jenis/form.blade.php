@@ -12,7 +12,7 @@
     <div class="col-sm-12">
             <div class="mb-3">
                 <label for="formFile" class="form-label">File jenis barang</label>
-                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image">
+                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" required >
                 @error('image')
                 <div class="invalid-feedback">
                     {{$masage}}
@@ -23,7 +23,7 @@
     <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">kode Kategori </label>
-                <select name="kategori" id="kategori" class="form-select ">
+                <select name="kategori" id="kategori" class="form-select " value="{{ isset($data['kat_id']) ? $data['kat_id'] : '' }}" required>
                 </select>
             </div>
     </div>
@@ -31,7 +31,7 @@
     <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">kode Golongan </label>
-                <select name="golongan" id="golongan" class="form-select ">
+                <select name="golongan" id="golongan" class="form-select " value="{{ isset($data['gol_id']) ? $data['gol_id'] : '' }}" required>
                 </select>
             </div>
     </div>

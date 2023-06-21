@@ -75,6 +75,7 @@ class BarangKategoriController extends Controller
             $this->response = BarangKategori::create([
                 'nama'    => $request->nama_kategori_barang,
                 'user_input' => Auth::user()->name,
+                'created_unit'  =>auth::user()->unit,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -149,7 +150,7 @@ class BarangKategoriController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_kategori_barang' => 'required|string',
+                'id' => 'required|string',
             ]);
 
             if ($validator->fails()) {
@@ -164,7 +165,7 @@ class BarangKategoriController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = BarangKategori::where('id', '=', $request->id_kategori_barang)->delete();
+            $this->response = BarangKategori::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {

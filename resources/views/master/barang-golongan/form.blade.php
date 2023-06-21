@@ -5,14 +5,14 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Golongan</label>
-                <input type="text" class="form-control" name="nama_golongan_barang" id="nama_golongan_barang" value="{{ isset($data['golongan']) ? $data['golongan'] : '' }}" required />
+                <input type="text" class="form-control" name="nama_golongan_barang" id="nama_golongan_barang" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
             </div>
         </div>
     </div>
     <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">kode Kategori <small>(Opsional)</small></label>
-                <select name="kategori" id="kategori" class="form-select ">
+                <label class="form-label">kode Kategori <small>(wajib)</small></label>
+                <select name="kategori" id="kategori" class="form-select " value="{{ isset($data['kat_id']) ? $data['kat_id'] : '' }}" required>
                 </select>
             </div>
     </div>

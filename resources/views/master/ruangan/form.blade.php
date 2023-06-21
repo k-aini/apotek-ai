@@ -5,7 +5,8 @@
     <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">kode Unit </label>
-                <select name="unit" id="unit" class="form-select ">
+                <input type="hidden" name="unit_hidden" id="unit_hidden" value="{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}">
+                <select name="unit" id="unit" class="form-select " required >
                 </select>
             </div>
         </div>

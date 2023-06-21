@@ -17,6 +17,7 @@ class BarangJenis extends Model
         'image',
         'user_input',
         'user_edit',
+        'created_unit',
     ];
 
     protected $hidden = [];
