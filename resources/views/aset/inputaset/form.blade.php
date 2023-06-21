@@ -1,8 +1,9 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
     <input type="hidden" name="brgId" id="brgId" value="{{ isset($data['brgId']) ? $data['brgId'] : '' }}">
+    <input type="hidden" name="editdata" id="editdata" value="{{$editdata}}">
     <div class="row">
-        <div class="col-sm-3">
+        <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Jenis</label>
                 <input type="hidden" id="brgKat" >
@@ -11,61 +12,61 @@
                 <select name="brgJenis" id="brgJenis" class="form-select "></select>
             </div>
         </div>
-        <div class="col-sm-3">
+        <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Unit</label>
                 <input type="hidden" id="brgUnit_hidden" value="{{ isset($data['brgUnit']) ? $data['brgUnit'] : $idaset }}">
-                <select name="brgUnit" id="brgUnit" class="form-select "></select>
+                <select name="brgUnit" id="brgUnit" class="form-select " disabled></select>
             </div>
         </div>
 
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Tanggal terima</label>
-                <input type="date" class="form-control" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
+                <input type="date" class="form-control" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Barang</label>
-                <input type="text" class="form-control" name="brgNama" id="brgNama" value="{{ isset($data['brgNama']) ? $data['brgNama'] : '' }}" required />
+                <input type="text" class="form-control" name="brgNama" id="brgNama" value="{{ isset($data['brgNama']) ? $data['brgNama'] : '' }}" />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Merk</label>
-                <input type="text" class="form-control" name="brgMerk" id="brgMerk" value="{{ isset($data['brgMerk']) ? $data['brgMerk'] : '' }}" required />
+                <input type="text" class="form-control" name="brgMerk" id="brgMerk" value="{{ isset($data['brgMerk']) ? $data['brgMerk'] : '' }}" />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Tipe</label>
-                <input type="text" class="form-control" name="brgTipe" id="brgTipe" value="{{ isset($data['brgTipe']) ? $data['brgTipe'] : '' }}" required />
+                <input type="text" class="form-control" name="brgTipe" id="brgTipe" value="{{ isset($data['brgTipe']) ? $data['brgTipe'] : '' }}" />
             </div>
         </div>
 
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Serial Number</label>
-                <input type="text" class="form-control" name="brgSN" id="brgSN" value="{{ isset($data['brgSN']) ? $data['brgSN'] : '' }}" required onkeyup="addkodebrg(this.value)"/>
+                <input type="text" class="form-control" name="brgSN" id="brgSN" value="{{ isset($data['brgSN']) ? $data['brgSN'] : '' }}" onkeyup="addkodebrg(this.value)"/>
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Garansi (Bulan)</label>
-                <input type="number" class="form-control" name="brgGaransi" id="brgGaransi" value="{{ isset($data['brgGaransi']) ? $data['brgGaransi'] : '' }}" required />
+                <input type="number" class="form-control" name="brgGaransi" id="brgGaransi" value="{{ isset($data['brgGaransi']) ? $data['brgGaransi'] : '' }}" />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Harga</label>
-                <input type="text" class="form-control money" name="brgHarga" id="brgHarga" value="{{ isset($data['brgHarga']) ? $data['brgHarga'] : '' }}" required />
+                <input type="text" class="form-control money" name="brgHarga" id="brgHarga" value="{{ isset($data['brgHarga']) ? $data['brgHarga'] : '' }}" />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Masa Pakai</label>
-                <input type="number" class="form-control" name="brgMasaSusut" id="brgMasaSusut" value="{{ isset($data['brgMasaSusut']) ? $data['brgMasaSusut'] : '' }}" required />
+                <input type="number" class="form-control" name="brgMasaSusut" id="brgMasaSusut" value="{{ isset($data['brgMasaSusut']) ? $data['brgMasaSusut'] : '' }}" />
             </div>
         </div>
 
@@ -79,11 +80,39 @@
         <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Kode Barang</label>
-                <input type="text" readonly class="form-control" name="brgKode" id="brgKode" value="{{ isset($data['brgKode']) ? $data['brgKode'] : '' }}" required />
+                <input type="text" readonly class="form-control" name="brgKode" id="brgKode" value="{{ isset($data['brgKode']) ? $data['brgKode'] : '' }}" />
             </div>
         </div>
     </div>
 
+    @if($editdata == 0)
+    <div class="col-sm-3">
+        <div class="form-group mb-3">
+            <input type="hidden" name="idx" id="idx" />
+            <button type="button" class="btn btn-primary" onclick="tambahdetail()">Tambah</button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="tableDetail" class="table">
+            <thead>
+                <tr>
+                    <th style="width: 150px;text-align: center;">Kode Barang</th>
+                    <th style="width: 200px;text-align: center;">Nama Barang</th>
+                    <th style="width: 150px;text-align: center;">Merk</th>
+                    <th style="width: 150px;text-align: center;">Tipe</th>
+                    <th style="width: 50px;text-align: center;">Serial Number</th>
+                    <th style="width: 50px;text-align: center;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+    @else
+    @endif
+
+    <br>
     <div class="form-group">
         <button type="submit" class="btn btn-primary btn-sm btn-submit">
             Simpan

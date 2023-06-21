@@ -123,6 +123,7 @@ Route::group([
             return getGolongan($request->kat_id);
         });
         Route::get('/getJenis', [ReferenceController::class, 'getJenis']);
+        Route::get('/getJenisaset', [ReferenceController::class, 'getJenisaset']);
         
         Route::post('/getPoliRegistrasi', [ReferenceController::class, 'getPoliRegistrasi']);
         Route::post('/getKasir', [ReferenceController::class, 'getKasir']);
@@ -598,25 +599,13 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [MutasiinController::class, 'insertData']);
     });
 
-    // Route untuk modul Pindah Lokasi
-    Route::group([
-        'prefix' => 'pindahlokasi',
-    ], function () {
-        Route::get('/', [PindahlokasiController::class, 'index']);
-        Route::post('/tableMain', [PindahlokasiController::class, 'tableMain']);
-        Route::post('/tableListBarang', [PindahlokasiController::class, 'tableListBarang']);
-        Route::get('/formMutasiIn', [PindahlokasiController::class, 'formMutasiIn']);
-        Route::get('/formListBarang', [PindahlokasiController::class, 'formListBarang']);
-        Route::get('/printData', [PindahlokasiController::class, 'printData']);
-        Route::middleware('can:Insert')->post('/insertData', [PindahlokasiController::class, 'insertData']);
-    });
-
     // Route untuk modul penempatan ruangan
     Route::group([
         'prefix' => 'penempatanruang',
     ], function () {
         Route::get('/', [PenempatanruanganController::class, 'index']);
         Route::post('/tableMain', [PenempatanruanganController::class, 'tableMain']);
+        Route::post('/tableApproval', [PenempatanruanganController::class, 'tableApproval']);
         Route::get('/formEdit', [PenempatanruanganController::class, 'formEdit']);
         
         Route::middleware('can:Update')->post('/updateData', [PenempatanruanganController::class, 'updateData']);

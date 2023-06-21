@@ -1033,7 +1033,6 @@ class ReferenceController extends Controller
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
-        $r = (isset($request->r)) ? $request->r : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
@@ -1046,9 +1045,8 @@ class ReferenceController extends Controller
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
         } else {
-            $num_data->where(function ($query) use ($q, $r) {
-                $query->where('gol_id', '=', $r)
-                      ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -1057,9 +1055,8 @@ class ReferenceController extends Controller
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);
         } else {
-            $row_data->where(function ($query) use ($q, $r) {
-                $query->where('gol_id', '=', $r)
-                    ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -1087,6 +1084,8 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id' => $value->id,
                 'text' => $value->id . ' - ' . $value->nama,
+                'kat' =>  $value->kat_id,
+                'gol' =>  $value->gol_id,
             );
         }
         return $res_array;
@@ -1224,7 +1223,7 @@ class ReferenceController extends Controller
                 'id'     => $value->id,
                 'text'   => $value->id . ' - ' . $value->nama,
                 'idunit' => $value->unit_id,
-                'name'   => $value->nama,
+                'nmunit' => $value->nama,
             );
         }
         return $res_array;

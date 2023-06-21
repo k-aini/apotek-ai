@@ -6,16 +6,16 @@
         <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Unit</label>
-                <input type="hidden" id="lbUnit_hidden" value="{{ isset($data['lbUnit']) ? $data['lbUnit'] : '' }}">
+                <input type="hidden" id="lbUnit_hidden" name="lbUnit_hidden" value="{{ isset($data['lbUnit']) ? $data['lbUnit'] : '' }}">
                 <select name="lbUnit" id="lbUnit" class="form-select " disabled></select>
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Ruangan</label>
-                <input type="hidden" id="lbRuanganNama" value="{{ isset($data['lbRuanganNama']) ? $data['lbRuanganNama'] : '' }}">
-                <input type="hidden" id="lbRuangan_hidden" value="{{ isset($data['lbRuangan']) ? $data['lbRuangan'] : '' }}">
-                <select name="lbRuangan" id="lbRuangan" class="form-select "></select>
+                <input type="hidden" id="lbRuanganNama" name="lbRuanganNama" value="{{ isset($data['lbRuanganNama']) ? $data['lbRuanganNama'] : '' }}">
+                <input type="hidden" id="lbRuangan_hidden" name="lbRuangan_hidden" value="{{ isset($data['lbRuangan']) ? $data['lbRuangan'] : '' }}">
+                <select name="lbRuangan" id="lbRuangan" class="form-select " required></select>
             </div>
         </div>
     </div>

@@ -11,8 +11,8 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                    <!-- <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="penempatanruang/formAdd" data-bs-target="#form-modal">
-                        Tambah
+                    <!-- <button class="btn btn-primary" data-bs-toggle="modal" data-title="Approval Penempatan" data-post-id="" data-action-url="penempatanruang/formApproval" data-bs-target="#form-modal">
+                        Approval Penempatan
                     </button> -->
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
