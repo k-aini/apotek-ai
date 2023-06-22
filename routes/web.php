@@ -34,9 +34,8 @@ use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
 use App\Http\Controllers\MutasiinLogistikController;
-use App\Http\Controllers\PindahlokasiController;
-use App\Http\Controllers\PenempatanLogistikController;
 use App\Http\Controllers\PenempatanruanganController;
+use App\Http\Controllers\PenempatanLogistikController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
@@ -642,12 +641,13 @@ Route::group([
 
     // Route untuk modul penempatan ruangan Logistik
     Route::group([
-        'prefix' => 'penempatanruang',
+        'prefix' => 'penempatanlogistik',
     ], function () {
-        Route::get('/', [PenempatanruanganController::class, 'index']);
-        Route::post('/tableMain', [PenempatanruanganController::class, 'tableMain']);
-        Route::get('/formEdit', [PenempatanruanganController::class, 'formEdit']);
-        Route::middleware('can:Update')->post('/updateData', [PenempatanruanganController::class, 'updateData']);
+        Route::get('/', [PenempatanLogistikController::class, 'index']);
+        Route::post('/tableMain', [PenempatanLogistikController::class, 'tableMain']);
+        Route::post('/tableApproval', [PenempatanLogistikController::class, 'tableApproval']);
+        Route::get('/formEdit', [PenempatanLogistikController::class, 'formEdit']);
+        Route::middleware('can:Update')->post('/updateData', [PenempatanLogistikController::class, 'updateData']);
     });
 
     // Route untuk modul mutasi IN Logistik
