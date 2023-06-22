@@ -28,7 +28,8 @@ class Logistik_keluar extends Model
         'updated_at',
         'updated_by',
         'ApprovalKet',
-        'kondisi'
+        'kondisi',
+        'ruangan'
     
     ];
 

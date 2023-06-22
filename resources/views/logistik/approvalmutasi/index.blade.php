@@ -84,7 +84,7 @@
                     </table>
                 </div>
 
-                <h5>PINDAH LOKASI</h5>
+                <h5>PINDAH RUANG</h5>
                 <div class="table-responsive">
                     <table id="tableMain3" class="display">
                         <thead>
