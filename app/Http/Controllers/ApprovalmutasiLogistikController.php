@@ -133,21 +133,91 @@ class ApprovalmutasiLogistikController extends Controller
 
             DB::beginTransaction();
             if($request->role == 1){
-                $this->response = Mutasilogistik::where('id', '=', $request->id)->update([
-                    'mbApproval'        => 4,
-                    'mbApprovalKet'     => '-',
-                    'mbApprovalTanggal' => date('Y-m-d'),
-                    'updated_by'        => Auth::user()->username,
-                ]);
-
+                switch ($request->status) {
+                    case 3:
+                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                            'approval'          => 2,
+                            'lbApprovalKett'     => '-',
+                            'approval_at'       => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    break;
+                    default:
+                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                            'approval'          => 2,
+                            'ApprovalKet'     => '-',
+                            'approval_at'       => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                       
+                    break;
+                }
+        
             }
             else{
-                $this->response = Mutasilogistik::where('id', '=', $request->id)->update([
-                    'mbApproval'        => 4,
-                    'mbApprovalKet'     => '-',
-                    'mbApprovalTanggal' => date('Y-m-d'),
-                    'updated_by'        => Auth::user()->username,
-                ]);
+                switch ($request->status) {
+                    case 3:
+                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                            'approval'          => 4,
+                            'lbApprovalKet'     => '-',
+                            'approval2_at'      => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    break;
+                    default:
+                        $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
+                        $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
+                        $getstock2  =logistik_keluar::where('brgKode', '=', $getmutasi->brgKode)
+                                                    ->where('unitTujuan', '=', $getmutasi->unitAwal)
+                                                    ->first();
+                                                
+
+                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                            'approval'          => 4,
+                            'ApprovalKet'     => '-',
+                            'approval_at'       => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                        if($getmutasi->status=1){
+                                    if($getmutasi->unitAwal=0){
+                                        $this->response = Inputlogistik::where('brgKode', '=', $getmutasi->brgKode)->update([
+                                            'qtyKeluar'          => ($getstock->brgStock)+($getmutasi->qty),
+                                            'brgStockk'           => ($getstock->qtyKeluar)+($getmutasi->qty),
+                                            'updated_by'         => Auth::user()->username,
+                                        ]);
+                                    }
+                                    else{
+                                   
+                                    $this->response = logistik_keluar::where('id', '=', $getstock2->id)->update([
+                                        'qty'                => ($getmutasi->qty)+($getstock2->qty),
+                                        'updated_by'         => Auth::user()->username,
+                                    ]);           
+
+                                }
+                            }
+                         if($getmutasi->status=2 and $getmutasi->kondisi=0)
+                                {
+                                    $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                                        'approval'          => 0,
+                                        'status'            => 1,
+                                        'updated_by'         => Auth::user()->username,
+                                    ]);
+                                
+                                }
+                                else{
+                                    $this->response = Logistik_rusak::where('idMutasi', $getmutasi->idMutasi)->delete();
+                                    $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                                        'approval'          => 4,
+                                        'status'            => 1,
+                                        'updated_by'         => Auth::user()->username,
+                                    ]);
+
+                                }
+                
+                        
+                    break;
+                }
+                
             }
             
             $this->message = "Data berhasil ditolak";
@@ -174,7 +244,7 @@ class ApprovalmutasiLogistikController extends Controller
             return redirect('');
         }
 
-        $data    = Mutasilogistik::where('statusid', '=', 1)->whereIn('approvalid', [0,1])->with(['barang']);
+        $data    = Mutasilogistik::where('statusid', '=', 1)->whereIn('approvalid', [0,1,2])->with(['barang']);
         return DataTables::of($data)
             ->addColumn('valueket', function ($data) {
                 $valueket = '<center>' .
@@ -212,7 +282,7 @@ class ApprovalmutasiLogistikController extends Controller
             return redirect('');
         }
 
-        $data    = Mutasilogistik::where('statusid', '=', 2)->whereIn('approvalid', [0,1])->with(['barang']);
+        $data    = Mutasilogistik::where('statusid', '=', 2)->whereIn('approvalid', [0,1,2])->with(['barang']);
         return DataTables::of($data)
             ->addColumn('valueket', function ($data) {
                 $valueket = '<center>' .
@@ -248,9 +318,9 @@ class ApprovalmutasiLogistikController extends Controller
             return redirect(''); 
         }
         $user    = Auth::user();
-        $group   = Groups::where('id', $user->group_id)->first();
-        if($user->unit == 1 || $user->unit == 5 || $user->unit == 6) {
-            $data    = Mutasilogistik::where('statusid', '=', 3)->whereIn('approvalid', [0,1])->with(['barang']);
+        if($user->unit == 1 || $user->unit == 3 || $user->unit == 6) {
+            $data    = Mutasilogistik::whereNotNull('ruangan')
+                                    ->whereIn('approvalid', [0,1,2]);
         }
         else{
             $data    = Mutasilogistik::where('unitTujuan', '=', Auth::user()->unit)->where('statusid', '=', 3)->whereIn('approvalid', [0,1])->with(['barang']);
