@@ -33,8 +33,7 @@ class MutasioutController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator'){
+        if($user->group_id == 1 || $user->group_id == 2){
             $mutasiawal = 1;
         }
         else{
@@ -195,8 +194,7 @@ class MutasioutController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        $group   = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
             $tgllalu = Carbon::now()->subDays(3);
             $data    = Mutasiaset::where('mbStatusMutasi', '=', 1)->where('mbTanggalMutasi', '>=', $tgllalu)->with(['barang']);
         }
@@ -244,8 +242,7 @@ class MutasioutController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        $group   = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
             $data    = Listbarangaset::with(['barang']);
         }
         else{

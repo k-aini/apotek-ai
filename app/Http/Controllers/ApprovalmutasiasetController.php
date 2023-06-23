@@ -306,14 +306,7 @@ class ApprovalmutasiasetController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $user    = Auth::user();
-        $group   = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
-            $data    = Listbarangaset::whereIn('lbApproval', [0,1])->with(['barang']);
-        }
-        else{
-            $data    = Listbarangaset::where('lbUnit', '=', Auth::user()->unit)->whereIn('lbApproval', [0,1])->with(['barang']);
-        }
+        $data    = Listbarangaset::whereIn('lbApproval', [0,1])->with(['barang']);
         return DataTables::of($data)
             ->addColumn('valueket', function ($data) {
                 $valueket = '<center>' .
