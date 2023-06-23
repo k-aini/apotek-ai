@@ -30,8 +30,7 @@ class InputAsetController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Aset & Logistik' || $group->name == 'Admin' || $group->name == 'Administrator'){
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3){
             $validasi = 1;
         }
         else{
