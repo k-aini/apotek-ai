@@ -114,8 +114,7 @@ class MutasiinLogistikController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        $group   = Groups::where('id', $user->group_id)->first();
-        if($group->id == 1|| $group->id == 5 || $group->id == 6 || $group->id == 7){
+        if($user->group_id == 1 || $user->group_id == 3 || $user->group_id == 6 || $user->group_id == 4){
             $tgllalu = Carbon::now()->subDays(3);
             $data    = Mutasilogistik::where('statusid', '=', 2)->where('tgl_mutasi', '>=', $tgllalu)->with(['barang']);
         }
