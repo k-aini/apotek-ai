@@ -120,7 +120,7 @@ class PenempatanLogistikController extends Controller
         }
 
         $user    = Auth::user();
-        if($user->group_id == 1 || $user->group_id == 5 || $user->group_id == 3|| $user->group_id == 4 || $user->group_id == 6){
+        if($user->group_id == 1 || $user->group_id == 3|| $user->group_id == 4 || $user->group_id == 6){
             $data    = Mutasilogistik::select('*')
                         ->where('statusid','=',1)
                         // ->where('approvalid','=',3)

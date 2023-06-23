@@ -33,7 +33,7 @@ class InputlogistikController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'LOGISTIK' || $group->name == 'Admin' || $group->name == 'Administrator'){
+        if($group->id == 3 || $group->id == 4 || $group->id == 1 ||$group->id == 6){
             $validasi = 1;
         }
         else{
