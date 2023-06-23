@@ -318,7 +318,7 @@ class ApprovalmutasiLogistikController extends Controller
             return redirect(''); 
         }
         $user    = Auth::user();
-        if($user->unit == 1 || $user->unit == 3 || $user->unit == 6) {
+        if($user->group_id == 1 || $user->group_id == 3 || $user->group_id == 6 || $user->group_id == 4) {
             $data    = Mutasilogistik::whereNotNull('ruangan')
                                     ->whereIn('approvalid', [0,1,2]);
         }

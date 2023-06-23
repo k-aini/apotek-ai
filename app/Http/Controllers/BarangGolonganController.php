@@ -201,7 +201,8 @@ class BarangGolonganController extends Controller
         ]);
 
         // Misal 1 adalah group id administrator
-        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) ){
+        $user    = Auth::user();
+        if(($user->group_id == 1 || $user->group_id == 3 || $user->group_id == 6 || $user->group_id == 4) ){
             $data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
         }
          
