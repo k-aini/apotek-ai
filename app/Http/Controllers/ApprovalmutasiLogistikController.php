@@ -49,60 +49,70 @@ class ApprovalmutasiLogistikController extends Controller
                         'approval'          => 1,
                         'approval_at'       => date('Y-m-d'),
                         'approval_by'       => Auth::user()->username,
+                        'updated_by'        => Auth::user()->username,
                     ]);
     
                 }
                 else{
                     $this->response = logistik_keluar::where('id', '=', $request->id)->update([
                         'approval'          => 3,
-                        'ApprovalKet'     => '-',
-                        'approval2_at'       => date('Y-m-d'),
-                        'approval2_by'       => Auth::user()->username,
+                        'ApprovalKet'       => '-',
+                        'approval2_at'      => date('Y-m-d'),
+                        'approval2_by'      => Auth::user()->username,
                         'updated_by'        => Auth::user()->username,
                     ]);
     
                     $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
                     $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
+
                     $qtykeluar  =($getstock->qtyKeluar) - ($getmutasi->qty);
                     $brgStok    =($getstock->brgStok) + ($getmutasi->qty);
+             
                     switch ($getmutasi->status) {
-                        case 1:
-
-
-                                    logistik_keluar::where('id', '=', $request->id)->update([
-                                    'updated_by'        => Auth::user()->username,
-                                ]);
-
+                        case 1:     
+                            switch ($getmutasi->unitAwal){
+                                case 0:
+                                        Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
+                                            'qtyKeluar' => $brgStok,
+                                            
+                                    ]);
+                                break;
+                                    default:
+                            
+                                        logistik_keluar::where('id',  $request->id)->update([
+                                            'updated_by'        => Auth::user()->name,
+                                        ]);
+                                break;
                             break;
+                             }
                         case 2:
-                            if($getmutasi->kondisiId=0){
-                            Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
-                                'qtyKeluar' => $qtykeluar,
-                                'brgStok'   => $brgStok,
-                                ]);
-                            }
-                            else{
-                                Logistik_rusak::create([
-                                    'idMutasi'          => $getmutasi->idMutasi,
-                                    'brgKode'           => $getmutasi->brgKode,
-                                    'qty'               => $getmutasi->qty,
-                                    'unitAwal'          => $getmutasi->unitAwal,
-                                    'unitTujuan'        => $getmutasi->unitTujuan,
-                                    'tgl_mutasi'        => $getmutasi->tgl_mutasi,
-                                    'brgHarga'          => $getmutasi->brgHarga,
-                                    'created_by'        => Auth::user()->username,
-                                ]);
+                            switch ($getmutasi->kondisiId){
+                                case 0:
+                                    Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
+                                        'qtyKeluar' => $qtykeluar,
+                                        'brgStok'   => $brgStok,
+                                        ]);
+                                break;
+                            
+                            default:
+                                    Logistik_rusak::create([
+                                        'idMutasi'          => $getmutasi->idMutasi,
+                                        'brgKode'           => $getmutasi->brgKode,
+                                        'qty'               => $getmutasi->qty,
+                                        'unitAwal'          => $getmutasi->unitAwal,
+                                        'unitTujuan'        => $getmutasi->unitTujuan,
+                                        'tgl_mutasi'        => $getmutasi->tgl_mutasi,
+                                        'brgHarga'          => $getmutasi->brgHarga,
+                                        'created_by'        => Auth::user()->username,
+                                        'aktif'             => 1,
+                                    ]);
+                                break;
                             }
                             logistik_keluar::where('id', '=', $request->id)->update([
                                 'updated_by'        => Auth::user()->username,
                             ]);
                             break;
-                        case 3:
-                            
-                            break;
-                        default:
-
-                            break;
+                        
                     }
                 }
             
@@ -133,88 +143,74 @@ class ApprovalmutasiLogistikController extends Controller
 
             DB::beginTransaction();
             if($request->role == 1){
-                switch ($request->status) {
-                    case 3:
+                
                         $this->response = logistik_keluar::where('id', '=', $request->id)->update([
                             'approval'          => 2,
-                            'lbApprovalKett'     => '-',
+                            'ApprovalKet'       => '-',
                             'approval_at'       => date('Y-m-d'),
+                            'approval_by'       => Auth::user()->name,
                             'updated_by'        => Auth::user()->username,
                         ]);
-                    break;
-                    default:
-                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
-                            'approval'          => 2,
-                            'ApprovalKet'     => '-',
-                            'approval_at'       => date('Y-m-d'),
-                            'updated_by'        => Auth::user()->username,
-                        ]);
+
                        
-                    break;
-                }
-        
             }
             else{
-                switch ($request->status) {
-                    case 3:
-                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
-                            'approval'          => 4,
-                            'lbApprovalKet'     => '-',
-                            'approval2_at'      => date('Y-m-d'),
-                            'updated_by'        => Auth::user()->username,
-                        ]);
+                $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                    'approval'          => 4,
+                    'ApprovalKet'       => '-',
+                    'approval2_at'      => date('Y-m-d'),
+                    'approval2_by'      => Auth::user()->name,
+                    'updated_by'        => Auth::user()->username,
+                ]);
+
+                $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
+                $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
+                $getstock2  =logistik_keluar::where ('idMutasi', '=', $getmutasi->id_asal)->where ('brgKode', '=', $getmutasi->brgKode)->first();
+                //dd($getstock2->qty);
+                switch ($getmutasi->status) {
+                    case 1:
+                        switch ($getmutasi->unitAwal){
+                            case 0:
+                            
+                                $this->response = Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
+                                    'qtyKeluar'         => ($getstock->brgStok) - ($getmutasi->qty),
+                                    'brgStok'           => ($getstock->brgStok) + ($getmutasi->qty)
+                                ]);
+                            break;
+                          
+                        default:
+                                $this->response = logistik_keluar::where('idMutasi', $getmutasi->id_asal)
+                                                ->where('brgKode', $getmutasi->brgKode)
+                                                ->update([
+                                    'qty' => ($getmutasi->qty) + ($getstock2->qty)
+                                                ]);
+                            break;
+                        }
                     break;
-                    default:
-                        $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
-                        $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
-                        $getstock2  =logistik_keluar::where('brgKode', '=', $getmutasi->brgKode)
-                                                    ->where('unitTujuan', '=', $getmutasi->unitAwal)
-                                                    ->first();
-                                                
-
-                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
-                            'approval'          => 4,
-                            'ApprovalKet'     => '-',
-                            'approval_at'       => date('Y-m-d'),
-                            'updated_by'        => Auth::user()->username,
-                        ]);
-                        if($getmutasi->status=1){
-                                    if($getmutasi->unitAwal=0){
-                                        $this->response = Inputlogistik::where('brgKode', '=', $getmutasi->brgKode)->update([
-                                            'qtyKeluar'          => ($getstock->brgStock)+($getmutasi->qty),
-                                            'brgStockk'           => ($getstock->qtyKeluar)+($getmutasi->qty),
-                                            'updated_by'         => Auth::user()->username,
-                                        ]);
-                                    }
-                                    else{
-                                   
-                                    $this->response = logistik_keluar::where('id', '=', $getstock2->id)->update([
-                                        'qty'                => ($getmutasi->qty)+($getstock2->qty),
-                                        'updated_by'         => Auth::user()->username,
-                                    ]);           
-
-                                }
-                            }
-                         if($getmutasi->status=2 and $getmutasi->kondisi=0)
-                                {
-                                    $this->response = logistik_keluar::where('id', '=', $request->id)->update([
-                                        'approval'          => 0,
-                                        'status'            => 1,
-                                        'updated_by'         => Auth::user()->username,
-                                    ]);
+                    case 2:
+                        switch($getmutasi->kondisi){
+                            case 0:
                                 
-                                }
-                                else{
-                                    $this->response = Logistik_rusak::where('idMutasi', $getmutasi->idMutasi)->delete();
-                                    $this->response = logistik_keluar::where('id', '=', $request->id)->update([
-                                        'approval'          => 4,
-                                        'status'            => 1,
-                                        'updated_by'         => Auth::user()->username,
+                                    $this->response = Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
+                                        'qtyKeluar'         => ($getstock->brgStok) - ($getmutasi->qty),
+                                        'brgStok'           => ($getstock->brgStok) + ($getmutasi->qty)
                                     ]);
+                                    $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
+                                        'aktif'             => 0,
+                                    ]);
+                            break; 
+                            default :
+                                    $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
+                                        'aktif'             => 0,
+                                    ]);
+                            break;
+                        }
+                    break;
+                    
 
-                                }
-                
-                        
+                   
+
+                    default:    
                     break;
                 }
                 
@@ -255,19 +251,26 @@ class ApprovalmutasiLogistikController extends Controller
 
 
             ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 1, 1);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 1, 1);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
-                        '</div>' .
-                    '</center>';
-                return $btn;
+                if($data->approvalid < 1){
+                    // Jika belum di approve
+                    $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata(\'' . $data->id . '\', 1, 1);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                                '<a onclick="rejectdata(\'' . $data->id . '\', 1, 1);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '</div>' .
+                        '</center>';
+                    return $btn;
+                }else{
+                    // Jika lebih dari sama dengan 1 maka sudah di approve dan tombol hilang
+                    return '';
+                }
+                
             })
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 1, 2);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 1, 2);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->id . '\', 1, 2);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->id . '\', 1, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;
@@ -291,19 +294,23 @@ class ApprovalmutasiLogistikController extends Controller
                 return $valueket;
             })
             ->addColumn('btn', function ($data) {
+                if($data->approvalid < 1){
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 2, 1);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 2, 1);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->id . '\', 2, 1);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->id . '\', 2, 1);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;
+            }else{
+                return '';
+            }
             })
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 2, 2);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 2, 2);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->id . '\', 2, 2);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->id . '\', 2, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;
@@ -333,19 +340,23 @@ class ApprovalmutasiLogistikController extends Controller
                 return $valueket;
             })
             ->addColumn('btn', function ($data) {
+                if($data->approvalid < 1){
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 3, 1);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 3, 1);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->id . '\', 3, 1);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->id . '\', 3, 1);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;
+            }else{
+                return '';
+            }
             })
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 3, 2);" style="color:green;margin-right:10px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 3, 2);" style="color:red;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->id . '\', 3, 2);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->id . '\', 3, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;

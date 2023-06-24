@@ -33,7 +33,7 @@ class InputlogistikController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 3 || $group->id == 4 || $group->id == 1 ||$group->id == 6){
+        if($group->id == 3 || $group->id == 4 || $group->id == 1 ||$group->id == 6){ 
             $validasi = 1;
         }
         else{
@@ -104,7 +104,6 @@ class InputlogistikController extends Controller
                 'brgTipe'           => 'required',
                 'brgSN'             => 'required',
                 'brgGaransi'        => 'required',
-
                 'brgHarga'          => 'required',               
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
@@ -132,31 +131,27 @@ class InputlogistikController extends Controller
 
 
             $this->response = Inputlogistik::create([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,               
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                //'brgStok'                  => $request->brgStok,
-                'brgStok'                  => 0,
-                'brgSatuan'                  => $request->brgSatuan,
-                'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => 0,
-                
-                // 'brgValidasi'            => 0,
-                'created_by'             => Auth::user()->username,
+                'brgKode'                   => $request->brgKode,
+                'brgNama'                   => $request->brgNama,               
+                'brgMerk'                   => $request->brgMerk,
+                'brgTipe'                   => $request->brgTipe,
+                'brgSN'                     => $request->brgSN,
+                'brgStok'                   => 0,
+                'brgSatuan'                 => $request->brgSatuan,
+                'brgJenis'                  => $request->brgJenis,
+                'brgUnit'                   => 0,
+                'created_by'                => Auth::user()->username,
             ]);
 
             $this->response = Logistik_masuk::create([
-                'brgKode'                  => $request->brgKode,
-                'brgTanggalTerima'         => $tgl,
-                'qty'                      =>  $request->brgStok,
-                'brgGaransi'               => $request->brgGaransi,
-                'brgSupp'                  => $request->brgSupp,
-                'brgHarga'               => $request->brgHarga,
-
-                'brgValidasi'            => 0,
-                'created_by'             => Auth::user()->username,
+                'brgKode'                   => $request->brgKode,
+                'brgTanggalTerima'          => $tgl,
+                'qty'                       =>  $request->brgStok,
+                'brgGaransi'                => $request->brgGaransi,
+                'brgSupp'                   => $request->brgSupp,
+                'brgHarga'                  => $request->brgHarga,
+                'brgValidasi'               => 0,
+                'created_by'                => Auth::user()->username,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -185,14 +180,13 @@ class InputlogistikController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'brgJenis'          => 'required',
-                'unit'           => 'required',
-                'brgTerima'  => 'required',
+                'unit'              => 'required',
+                'brgTerima'         => 'required',
                 'brgNama'           => 'required',
                 'brgMerk'           => 'required',
                 'brgTipe'           => 'required',
                 'brgSN'             => 'required',
                 'brgGaransi'        => 'required',
-
                 'brgHarga'          => 'required',               
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
@@ -235,14 +229,10 @@ class InputlogistikController extends Controller
                 'brgMerk'                  => $request->brgMerk,
                 'brgTipe'                  => $request->brgTipe,
                 'brgSN'                    => $request->brgSN,
-                //'brgStok'                  => $request->brgStok,
-                
-                'brgSatuan'                  => $request->brgSatuan,
-                'brgJenis'               => $request->brgJenis,
-                'brgUnit'                => 0,
-               
-                // 'brgValidasi'            => 0,
-                'created_by'             => Auth::user()->username,
+                'brgSatuan'                => $request->brgSatuan,
+                'brgJenis'                 => $request->brgJenis,
+                'brgUnit'                  => 0,
+                'created_by'               => Auth::user()->username,
             ]);
 
             $this->response = Logistik_masuk::where('id', '=', $request->id_masuk)->update([
@@ -251,10 +241,9 @@ class InputlogistikController extends Controller
                 'qty'                      =>  $request->brgStok,
                 'brgGaransi'               => $request->brgGaransi,
                 'brgSupp'                  => $request->brgSupp,
-                'brgHarga'               => $request->brgHarga,
-
-                'brgValidasi'            => 0,
-                'created_by'             => Auth::user()->username,
+                'brgHarga'                 => $request->brgHarga,
+                'brgValidasi'              => 0,
+                'created_by'               => Auth::user()->username,
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -472,7 +461,7 @@ class InputlogistikController extends Controller
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->brgId . '\',\''.$data->id_masuk.'\')" style="color:green;margin-right: 10px;"<i class="icofont icofont-checked"></i></a>'.
+                                '<a onclick="validasiData(\'' . $data->brgId . '\',\''.$data->id_masuk.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i></center></a>'.
 
                             '</center>';
                 return $checkbox;

@@ -5,7 +5,7 @@ $(function () {
     });
 
     $(".btn-submit-inputlogistik").click(function () {
-        submit();
+        submitDepan();
     });
 
 
@@ -233,7 +233,7 @@ $("#brgSupp").select2({
         }
     });
 
-    function submit() {
+    function submitDepan() {
         getMoney();
         $("#form_logistik").ajaxForm({
             type: "POST",
