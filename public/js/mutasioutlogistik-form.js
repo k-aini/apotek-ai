@@ -64,13 +64,13 @@ $(function () {
         
     });
 
-    $("#mboBrgId").select2({
+    $("#brgKode2").select2({
         placeholder: 'Pilih Barang',
         dropdownParent: $("#form-modal"),
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangperunit/'),
+            url: base_url('reference/getLogistikperunit/'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -96,6 +96,31 @@ $(function () {
         escapeMarkup: function (markup) {
             return markup;
         }
+    });
+
+    $('#brgKode2').on('select2:select', function (e) {
+        $('#mbAsalUnit').val(e.params.data.unit);
+        $('#mbAsalUnitNama').val(e.params.data.namaunit);
+        $('#mutasilama').val(e.params.data.mutasilama);
+        $('#mbBrgId_hidden').val(e.params.data.id);
+        $('#mbBrgNama').val(e.params.data.name);
+        $('#qtyawal').val(e.params.data.qty);
+        $('#mbBrgKodeMutasi').val(e.params.data.kode);
+        $('#harga').val(e.params.data.harga);
+        $('#brgqtyawal').val(e.params.data.brgStok);
+        $('#id_keluar').val(e.params.data.id_keluar);
+
+        var idmutasi  = $('#mbUnit_hidden').val();
+        //var qty       =$('#qty').val();
+        var tgl2      = new Date();
+        var bln       = tgl2.getMonth() + 1;
+        var tgl3      = tgl2.getDate();
+        var thn       = tgl2.getFullYear();
+
+        document.getElementById('mbNoMutasi').value = idmutasi + '-' + bln + tgl3 + thn;
+        document.getElementById('mbBrgKodeMutasi').value = e.params.data.kode ;
+        //document.getElementById('hargaBarang').value = ( (e.params.data.harga)/ (e.params.data.qty) )* qty;
+        
     });
 
     
@@ -254,13 +279,14 @@ function tambahdetailout(){
     var brgqtyawal  = document.getElementById('brgqtyawal').value;
     var hargaBarang = document.getElementById('hargaBarang').value;
     var hargaawal   = document.getElementById('harga').value;
+    var mutasilama  = document.getElementById('mutasilama').value;
 
     var row = '<tr class="trdetail'+idx+'">'+
                 '<td hidden>'+idx+'</td>'+
                 '<td><center>'+nomutasi+'</center><input type="hidden" id="idbarang'+idx+'" value="'+idbarang+'"><input type="hidden" id="nomutasi'+idx+'" value="'+nomutasi+'"></td>'+
                 '<td><center>'+kdbarang+'</center><input type="hidden" id="id_keluar'+idx+'" value="'+id_keluar+'"><input type="hidden" id="kdbarang'+idx+'" value="'+kdbarang+'"></td>'+
                 '<td><center>'+nmbarang+'</center><input type="hidden" id="nmbarang'+idx+'" value="'+nmbarang+'"></td>'+
-                '<td><center>'+tglmutasi+'</center><input type="hidden" id="tglmutasi'+idx+'" value="'+tglmutasi+'"></td>'+
+                '<td><center>'+tglmutasi+'</center><input type="hidden" id="tglmutasi'+idx+'" value="'+tglmutasi+'"><input type="hidden" id="mutasilama'+idx+'" value="'+mutasilama+'"></td>'+
                 '<td><center>'+asalunitnm+'</center><input type="hidden" id="asalunitid'+idx+'" value="'+asalunitid+'"><input type="hidden" id="asalunitnm'+idx+'" value="'+asalunitnm+'"></td>'+
                 '<td><center>'+nmunit+'</center><input type="hidden" id="idunit'+idx+'" value="'+idunit+'"><input type="hidden" id="nmunit'+idx+'" value="'+nmunit+'"></td>'+
                 '<td><center>'+qty+'</center><input type="hidden" id="brgqtyawal'+idx+'" value="'+brgqtyawal+'"><input type="hidden" id="qtyawal'+idx+'" value="'+qtyawal+'"></td><input type="hidden" id="idunit'+idx+'" value="'+qty+'"><input type="hidden" id="qty'+idx+'" value="'+qty+'"></td>'+
@@ -301,131 +327,41 @@ function submit() {
 
     var idxidx=[];
     for(var i=1;i<nrow;i++){
-        var nmut       = 'nomutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valnmut    = $('#'+nmut).val();
-        var idbrg      = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
-        var validbrg   = $('#'+idbrg).val();
-        var kdbrglm    = 'kdbaranglm'+tabel.rows[i].cells[0].innerHTML;
-        var valkdbrglm = $('#'+kdbrglm).val();
-        var kdbrg      = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valkdbrg   = $('#'+kdbrg).val();
-        var nmbrg      = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valnmbrg   = $('#'+nmbrg).val();
-        var tglmt      = 'tglmutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valtglmt   = $('#'+tglmt).val();
-        var auniid     = 'asalunitid'+tabel.rows[i].cells[0].innerHTML;
-        var valauniid  = $('#'+auniid).val();
-        var auninm     = 'asalunitnm'+tabel.rows[i].cells[0].innerHTML;
-        var valauninm  = $('#'+auninm).val();
-        var idunit     = 'idunit'+tabel.rows[i].cells[0].innerHTML;
-        var validunit  = $('#'+idunit).val();
-        var nmunit     = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
-        var valnmunit  = $('#'+nmunit).val();
-
-        idxidx[i] = tabel.rows[i].cells[0].innerHTML;
-
-        var detail = {
-            'mutasi'    : valnmut,
-            'idBrg'     : validbrg,
-            'kdBrg'     : valkdbrg,
-            'kdBrgLm'   : valkdbrglm,
-            'nmBrg'     : valnmbrg,
-            'tglMut'    : valtglmt,
-            'aUniId'    : valauniid,
-            'aUniNm'    : valauninm,
-            'uniId'     : validunit,
-            'uniNm'     : valnmunit
-        };
-
-        requestData.detail.push(detail);
-    }
-
-    var ajaxData = {
-        "data": JSON.stringify(requestData)
-    };
-    $("#form_mutasiawal").ajaxForm({
-        type: "POST",
-        url: $("#form_mutasiawal").attr('action'),
-        data: ajaxData,
-        beforeSend: function (result) {
-            disabled();
-        },
-        success: function (obj) {
-            // console.log(obj);
-            enabled();
-            if (obj.metadata.code === 200) {
-                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                tableMain.ajax.reload();
-                $('#form-modal').modal("hide");
-            } else {
-                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-            }
-            setMoney();
-        },
-        error: function (event, textStatus, errorThrown) {
-            enabled();
-            pharseError(event, errorThrown);
-        }
-    });
-}
-
-function submit() {
-    getMoney();
-
-    var tabel = document.getElementById('tableDetail');
-    var nrow = tabel.rows.length;
-
-    var requestData = {
-        "request": true,
-        "detail": [] 
-    };
-
-    var idxidx=[];
-    for(var i=1;i<nrow;i++){
-        var nmut        = 'nomutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valnmut     = $('#'+nmut).val();
-        var idbrg       = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
-        var validbrg    = $('#'+idbrg).val();  
-        var kdbrg       = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valkdbrg    = $('#'+kdbrg).val();
-        var nmbrg       = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valnmbrg    = $('#'+nmbrg).val();
-        var tglmt       = 'tglmutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valtglmt    = $('#'+tglmt).val();
-        var auniid      = 'asalunitid'+tabel.rows[i].cells[0].innerHTML;
-        var valauniid   = $('#'+auniid).val();
-        var auninm      = 'asalunitnm'+tabel.rows[i].cells[0].innerHTML;
-        var valauninm   = $('#'+auninm).val();
-        var idunit      = 'idunit'+tabel.rows[i].cells[0].innerHTML;
-        var validunit   = $('#'+idunit).val();
-        var nmunit      = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
-        var valnmunit   = $('#'+nmunit).val();
-        var qtyawal     = 'qtyawal'+tabel.rows[i].cells[0].innerHTML;
-        var valqtyawal  = $('#'+qtyawal).val();
-        var brgqtyawal  = 'brgqtyawal'+tabel.rows[i].cells[0].innerHTML;
-        var valbrgqtyawal = $('#'+brgqtyawal).val();
-        var qty         = 'qty'+tabel.rows[i].cells[0].innerHTML;
-        var valqty      = $('#'+qty).val();
-        var harga       = 'hargabarang'+tabel.rows[i].cells[0].innerHTML;
-        var valharga    = $('#'+harga).val();
+        var nmut            = 'nomutasi'+tabel.rows[i].cells[0].innerHTML;
+        var valnmut         = $('#'+nmut).val();
+        var idbrg           = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
+        var validbrg        = $('#'+idbrg).val();
+        var kdbrglm         = 'kdbaranglm'+tabel.rows[i].cells[0].innerHTML;
+        var valkdbrglm      = $('#'+kdbrglm).val();
+        var kdbrg           = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
+        var valkdbrg        = $('#'+kdbrg).val();
+        var nmbrg           = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
+        var valnmbrg        = $('#'+nmbrg).val();
+        var tglmt           = 'tglmutasi'+tabel.rows[i].cells[0].innerHTML;
+        var valtglmt        = $('#'+tglmt).val();
+        var auniid          = 'asalunitid'+tabel.rows[i].cells[0].innerHTML;
+        var valauniid       = $('#'+auniid).val();
+        var auninm          = 'asalunitnm'+tabel.rows[i].cells[0].innerHTML;
+        var valauninm       = $('#'+auninm).val();
+        var idunit          = 'idunit'+tabel.rows[i].cells[0].innerHTML;
+        var validunit       = $('#'+idunit).val();
+        var nmunit          = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
+        var valnmunit       = $('#'+nmunit).val();
         
 
         idxidx[i] = tabel.rows[i].cells[0].innerHTML;
 
         var detail = {
-            'mutasi'    : valnmut,
-            'idBrg'     : validbrg,
-            'kdBrg'     : valkdbrg,
-            'nmBrg'     : valnmbrg,
-            'tglMut'    : valtglmt,
-            'aUniId'    : valauniid,
-            'aUniNm'    : valauninm,
-            'uniId'     : validunit,
-            'uniNm'     : valnmunit,
-            'qty'       : valqty,
-            'qtyawal'   : valqtyawal,
-            'brgqtyawal': valbrgqtyawal,
-            'harga'     : valharga,
+            'mutasi'        : valnmut,
+            'idBrg'         : validbrg,
+            'kdBrg'         : valkdbrg,
+            'kdBrgLm'       : valkdbrglm,
+            'nmBrg'         : valnmbrg,
+            'tglMut'        : valtglmt,
+            'aUniId'        : valauniid,
+            'aUniNm'        : valauninm,
+            'uniId'         : validunit,
+            'uniNm'         : valnmunit,
             
         };
 
@@ -461,6 +397,8 @@ function submit() {
     });
 }
 
+
+
 function submitout() {
     getMoney();
 
@@ -478,51 +416,54 @@ function submitout() {
         var valnmut     = $('#'+nmut).val();
         var idbrg       = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
         var validbrg    = $('#'+idbrg).val();  
-        var kdbrg       = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valkdbrg    = $('#'+kdbrg).val();
-        var nmbrg       = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valnmbrg    = $('#'+nmbrg).val();
-        var tglmt       = 'tglmutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valtglmt    = $('#'+tglmt).val();
-        var auniid      = 'asalunitid'+tabel.rows[i].cells[0].innerHTML;
-        var valauniid   = $('#'+auniid).val();
-        var auninm      = 'asalunitnm'+tabel.rows[i].cells[0].innerHTML;
-        var valauninm   = $('#'+auninm).val();
-        var idunit      = 'idunit'+tabel.rows[i].cells[0].innerHTML;
-        var validunit   = $('#'+idunit).val();
-        var nmunit      = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
-        var valnmunit   = $('#'+nmunit).val();
-        var qtyawal     = 'qtyawal'+tabel.rows[i].cells[0].innerHTML;
-        var valqtyawal  = $('#'+qtyawal).val();
-        var brgqtyawal  = 'brgqtyawal'+tabel.rows[i].cells[0].innerHTML;
-        var valbrgqtyawal = $('#'+brgqtyawal).val();
-        var qty         = 'qty'+tabel.rows[i].cells[0].innerHTML;
-        var valqty      = $('#'+qty).val();
-        var hargaawal   = 'hargaawal'+tabel.rows[i].cells[0].innerHTML;
-        var valhargaawal = $('#'+hargaawal).val();
-        var harga       = 'hargabarang'+tabel.rows[i].cells[0].innerHTML;
-        var valharga    = $('#'+harga).val();
-        var id_keluar   = 'id_keluar'+tabel.rows[i].cells[0].innerHTML;
-        var valid_keluar= $('#'+id_keluar).val();
+        var kdbrg           = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
+        var valkdbrg        = $('#'+kdbrg).val();
+        var nmbrg           = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
+        var valnmbrg        = $('#'+nmbrg).val();
+        var tglmt           = 'tglmutasi'+tabel.rows[i].cells[0].innerHTML;
+        var valtglmt        = $('#'+tglmt).val();
+        var auniid          = 'asalunitid'+tabel.rows[i].cells[0].innerHTML;
+        var valauniid       = $('#'+auniid).val();
+        var auninm          = 'asalunitnm'+tabel.rows[i].cells[0].innerHTML;
+        var valauninm       = $('#'+auninm).val();
+        var idunit          = 'idunit'+tabel.rows[i].cells[0].innerHTML;
+        var validunit       = $('#'+idunit).val();
+        var nmunit          = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
+        var valnmunit       = $('#'+nmunit).val();
+        var qtyawal         = 'qtyawal'+tabel.rows[i].cells[0].innerHTML;
+        var valqtyawal      = $('#'+qtyawal).val();
+        var brgqtyawal      = 'brgqtyawal'+tabel.rows[i].cells[0].innerHTML;
+        var valbrgqtyawal   = $('#'+brgqtyawal).val();
+        var qty             = 'qty'+tabel.rows[i].cells[0].innerHTML;
+        var valqty          = $('#'+qty).val();
+        var hargaawal       = 'hargaawal'+tabel.rows[i].cells[0].innerHTML;
+        var valhargaawal    = $('#'+hargaawal).val();
+        var harga           = 'hargabarang'+tabel.rows[i].cells[0].innerHTML;
+        var valharga        = $('#'+harga).val();
+        var id_keluar       = 'id_keluar'+tabel.rows[i].cells[0].innerHTML;
+        var valid_keluar    = $('#'+id_keluar).val();
+        var mutasilama      = 'mutasilama'+tabel.rows[i].cells[0].innerHTML;
+        var valmutasilama   = $('#'+mutasilama).val();
 
         idxidx[i] = tabel.rows[i].cells[0].innerHTML;
 
         var detail = {
-            'mutasi'    : valnmut,
-            'idBrg'     : validbrg,
-            'kdBrg'     : valkdbrg,
-            'nmBrg'     : valnmbrg,
-            'tglMut'    : valtglmt,
-            'aUniId'    : valauniid,
-            'aUniNm'    : valauninm,
-            'uniId'     : validunit,
-            'uniNm'     : valnmunit,
-            'qty'       : valqty,
-            'qtyawal'   : valqtyawal,
-            'brgqtyawal': valbrgqtyawal,
-            'hargaawal' : valhargaawal,
-            'harga'     : valharga,
-            'id_keluar' : valid_keluar
+            'mutasi'        : valnmut,
+            'idBrg'         : validbrg,
+            'kdBrg'         : valkdbrg,
+            'nmBrg'         : valnmbrg,
+            'tglMut'        : valtglmt,
+            'aUniId'        : valauniid,
+            'aUniNm'        : valauninm,
+            'uniId'         : validunit,
+            'uniNm'         : valnmunit,
+            'qty'           : valqty,
+            'qtyawal'       : valqtyawal,
+            'brgqtyawal'    : valbrgqtyawal,
+            'hargaawal'     : valhargaawal,
+            'harga'         : valharga,
+            'id_keluar'     : valid_keluar,
+            'mutasilama'    : valmutasilama
         };
 
         requestData.detail.push(detail);

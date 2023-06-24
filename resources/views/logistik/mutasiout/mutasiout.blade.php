@@ -1,7 +1,7 @@
 <form name="form_mutasiout" id="form_mutasiout" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="hidden" name="mbId" id="mbId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
-    <input type="hidden" name="username" id="username" value="{{ $username }}">
+    <input type="text" name="mbId" id="mbId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
+    <input type="text" name="username" id="username" value="{{ $username }}">
     <div class="row">
         <div class="col-sm-4">
             <div class="form-group mb-4">
@@ -14,14 +14,14 @@
         <div class="col-sm-4">
             <div class="form-group mb-4">
                 <label class="form-label">Nama Barang</label>
-                <input type="hidden" id="mbAsalUnit" value="{{ isset($data['mbAsalUnit']) ? $data['mbAsalUnit'] : $unitid }}">
-                <input type="hidden" id="mbAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
+                <input type="hidden" id="mbAsalUnit" value="{{ isset($data['unitTujuanId']) ? $data['unitTujuanId'] : '' }}">
+                <input type="hidden" id="mbAsalUnitNama" value="{{ isset($data['unitTujuan']) ? $data['unitTujuan'] : '' }}">
                 <input type="hidden" id="mbBrgId_hidden" value="{{ isset($data['mbBrgId']) ? $data['mbBrgId'] : '' }}">
                 <input type="hidden" id="id_keluar" value="{{ isset($data['id_keluar']) ? $data['id_keluar'] : '' }}">
                 <input type="hidden" id="qtyawal" value="{{ isset($data['qty']) ? $data['qty'] : '' }}">
                 <input type="hidden" id="brgqtyawal" value="{{ isset($data['brgStok']) ? $data['brgStok'] : '' }}">
                 <input type="hidden" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}">
-                <select name="brgKode" id="brgKode" class="form-select "></select> 
+                <select name="brgKode2" id="brgKode2" class="form-select "></select> 
             </div>
         </div>
 
@@ -42,6 +42,7 @@
         <div class="col-sm-2">
             <div class="form-group mb-2">
                 <label class="form-label">No. Mutasi</label>
+                <input type="hidden" id="mutasilama" value="{{ isset($data['mutasilama']) ? $data['mutasilama'] : '' }}">
                 <input type="text" readonly class="form-control" name="mbNoMutasi" id="mbNoMutasi" value="{{ isset($data['mbNoMutasi']) ? $data['mbNoMutasi'] : '' }}" required />
             </div>
         </div>
