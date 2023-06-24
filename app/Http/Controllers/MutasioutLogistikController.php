@@ -98,23 +98,24 @@ class MutasioutLogistikController extends Controller
                     'idMutasi'          => $detailData['mutasi'],
                     'brgKode'           => $detailData['kdBrg'],
                     'qty'               => $detailData['qty'],  
-                    'tgl_mutasi'         => $detailData['tglMut'],
+                    'tgl_mutasi'        => $detailData['tglMut'],
                     'unitAwal'          => 0,
                     'unitTujuan'        => $detailData['uniId'],
                     //'unitTujuan'        => $detailData['aUniId'],
-                    'brgHarga'        => $detailData['harga'],
+                    'brgHarga'          => $detailData['harga'],
                     'status'            => 1,
                     'approval'          => 0,
                     'ApprovalKet'       => '-',
                     'created_by'        => $request->username,
+                    'id_asal'           =>0
                 ]);
 
                 $qtylogistik = $detailData['brgqtyawal'] - $detailData['qty'];
 
                 Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])
                     ->update([
-                        'brgStok' => $qtylogistik,
-                        'updated_by' => $request->username
+                        'brgStok'       => $qtylogistik,
+                        'updated_by'    => $request->username,  
                     ]);
                 
                 /*
@@ -173,8 +174,6 @@ class MutasioutLogistikController extends Controller
             DB::beginTransaction();
             foreach ($requestData['detail'] as $detailData) {
                 $this->response = Logistik_keluar::create([
-                 
-
                     'idMutasi'          => $detailData['mutasi'],
                     'brgKode'           => $detailData['kdBrg'],
                     'qty'               => $detailData['qty'],  
@@ -186,25 +185,16 @@ class MutasioutLogistikController extends Controller
                     'approval'          => 0,
                     'ApprovalKet'       => '-',
                     'created_by'        => $request->username,
+                    'id_asal'           => $detailData['mutasilama'],
                 ]);
                  
-        
-                // $qtylogistik = ($detailData['brgqtyawal']) - ($detailData['qty']);
                  $qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
                  $hargalama = ($detailData['hargaawal']) - ($detailData['harga']);
-
-              
-                // Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])->update([
-                //     'brgStok'    => $qtylogistik,
-                //     'updated_by'        => $request->username
-                // ]);
 
                 Logistik_keluar::where('id', '=', $detailData['id_keluar'])->update([
                         'qty'               => $qtymasuk,
                         'brgHarga'          => $hargalama,
                         'updated_by'        => $request->username
-                   
-
                 ]);
             }
             
