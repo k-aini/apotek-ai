@@ -220,7 +220,7 @@ class BarangJenisController extends Controller
             '*',
         ]);
                 $user    = Auth::user();
-                if($user->group_id == 1 || $user->group_id == 3 || $user->group_id == 6 || $user->group_id == 4) 
+                if( $user->group_id == 3 ||  $user->group_id == 4) 
                  {
                    $data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
                 }
