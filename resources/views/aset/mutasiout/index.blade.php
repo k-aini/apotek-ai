@@ -44,7 +44,7 @@
                                 <th>Nama Barang</th>
                                 <th>Tanggal Mutasi</th>
                                 <th>Asal Unit</th>
-                                <th>Tujuan Unit</th>
+                                <th>Unit Tujuan</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
@@ -60,5 +60,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('/js/mutasioutlogistik.js') }}"></script>
+<script src="{{ asset('/js/mutasiout.js?v='.rand(1,9)) }}"></script>
 @endpush
