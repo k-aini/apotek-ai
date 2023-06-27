@@ -29,8 +29,8 @@ class PenempatanruanganController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator'){
+        $user    = Auth::user();
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
             $mutasiawal = 1;
         }
         else{
@@ -112,8 +112,7 @@ class PenempatanruanganController extends Controller
         }
 
         $user    = Auth::user();
-        $group   = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator' || $group->name == 'Admin Aset' || $group->name == 'Aset & Logistik'){
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
             $data    = Listbarangaset::with(['barang']);
         }
         else{
