@@ -330,9 +330,7 @@ function submit() {
         var nmut            = 'nomutasi'+tabel.rows[i].cells[0].innerHTML;
         var valnmut         = $('#'+nmut).val();
         var idbrg           = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
-        var validbrg        = $('#'+idbrg).val();
-        var kdbrglm         = 'kdbaranglm'+tabel.rows[i].cells[0].innerHTML;
-        var valkdbrglm      = $('#'+kdbrglm).val();
+        var validbrg        = $('#'+idbrg).val();  
         var kdbrg           = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
         var valkdbrg        = $('#'+kdbrg).val();
         var nmbrg           = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
@@ -347,6 +345,20 @@ function submit() {
         var validunit       = $('#'+idunit).val();
         var nmunit          = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
         var valnmunit       = $('#'+nmunit).val();
+        var qtyawal         = 'qtyawal'+tabel.rows[i].cells[0].innerHTML;
+        var valqtyawal      = $('#'+qtyawal).val();
+        var brgqtyawal      = 'brgqtyawal'+tabel.rows[i].cells[0].innerHTML;
+        var valbrgqtyawal   = $('#'+brgqtyawal).val();
+        var qty             = 'qty'+tabel.rows[i].cells[0].innerHTML;
+        var valqty          = $('#'+qty).val();
+        var hargaawal       = 'hargaawal'+tabel.rows[i].cells[0].innerHTML;
+        var valhargaawal    = $('#'+hargaawal).val();
+        var harga           = 'hargabarang'+tabel.rows[i].cells[0].innerHTML;
+        var valharga        = $('#'+harga).val();
+        var id_keluar       = 'id_keluar'+tabel.rows[i].cells[0].innerHTML;
+        var valid_keluar    = $('#'+id_keluar).val();
+        var mutasilama      = 'mutasilama'+tabel.rows[i].cells[0].innerHTML;
+        var valmutasilama   = $('#'+mutasilama).val();
         
 
         idxidx[i] = tabel.rows[i].cells[0].innerHTML;
@@ -355,13 +367,19 @@ function submit() {
             'mutasi'        : valnmut,
             'idBrg'         : validbrg,
             'kdBrg'         : valkdbrg,
-            'kdBrgLm'       : valkdbrglm,
             'nmBrg'         : valnmbrg,
             'tglMut'        : valtglmt,
             'aUniId'        : valauniid,
             'aUniNm'        : valauninm,
             'uniId'         : validunit,
             'uniNm'         : valnmunit,
+            'qty'           : valqty,
+            'qtyawal'       : valqtyawal,
+            'brgqtyawal'    : valbrgqtyawal,
+            'hargaawal'     : valhargaawal,
+            'harga'         : valharga,
+            'id_keluar'     : valid_keluar,
+            'mutasilama'    : valmutasilama
             
         };
 
@@ -403,7 +421,7 @@ function submitout() {
     getMoney();
 
     var tabel = document.getElementById('tableDetail2');
-    var nrow = tabel.rows.length;
+    var nrow = tabel.rows.length; 
 
     var requestData = {
         "request": true,
@@ -412,10 +430,10 @@ function submitout() {
 
     var idxidx=[];
     for(var i=1;i<nrow;i++){
-        var nmut        = 'nomutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valnmut     = $('#'+nmut).val();
-        var idbrg       = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
-        var validbrg    = $('#'+idbrg).val();  
+        var nmut            = 'nomutasi'+tabel.rows[i].cells[0].innerHTML;
+        var valnmut         = $('#'+nmut).val();
+        var idbrg           = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
+        var validbrg        = $('#'+idbrg).val();  
         var kdbrg           = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
         var valkdbrg        = $('#'+kdbrg).val();
         var nmbrg           = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
