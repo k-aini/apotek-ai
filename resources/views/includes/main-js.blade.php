@@ -36,7 +36,9 @@
 
 <script>
     base_url = function(param) {
-        var public_url = window.location.origin
+        // var public_url = "{{ url('https://localhost:8000') }}";
+        var public_url = window.location.origin;
+        console.log(public_url);
         var base_url = public_url + "/" + param;
         return base_url;
     }
