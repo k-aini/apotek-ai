@@ -52,5 +52,5 @@
 @endsection
 
 @push('script-default')
-<script src="{{ secure_asset('/js/rptlogistik.js?v='.rand(1,999)) }}"></script>
+<script src="{{  asset('/js/rptlogistik.js?v='.rand(1,999)) }}"></script>
 @endpush

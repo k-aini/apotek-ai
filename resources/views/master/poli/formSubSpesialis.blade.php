@@ -60,4 +60,4 @@
         </tbody>
     </table>
 </div>
-<script src="{{ secure_asset('/js/poli-form-subspesialis.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/poli-form-subspesialis.js?v=') . rand(1,9) }}"></script>
