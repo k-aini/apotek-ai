@@ -39,4 +39,8 @@
     // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
 
 </script>
+<<<<<<< HEAD
+<script src="{{ asset('/js/booking-formvalidasi.js?v=') . rand(1,9) }}"></script>
+=======
 <script src="{{  asset('/js/booking-formvalidasi.js?v=') . rand(1,9) }}"></script>
+>>>>>>> 7e8c778af5456991a130248cf3cc6a5255d2a3a2

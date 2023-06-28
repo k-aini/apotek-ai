@@ -13,6 +13,7 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+/resources/views/includes/main-js.blade.php
 
 public/files/penunjang/*
 !public/files/penunjang/index.html
