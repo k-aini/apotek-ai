@@ -77,4 +77,4 @@
     var poli_id = "{{ isset($data['poli_id']) ? $data['poli_id'] : '' }}";
     var poli_sub_id = "{{ isset($data['poli_sub_id']) ? $data['poli_sub_id'] : '' }}";
 </script>
-<script src="{{ secure_asset('/js/pegawai-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/pegawai-form.js?v=') . rand(1,9) }}"></script>

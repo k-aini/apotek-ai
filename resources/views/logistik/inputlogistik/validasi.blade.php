@@ -42,4 +42,4 @@
     // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
 
 </script>
-<script src="{{ secure_asset('/js/inputlogistik-formvalidasi.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/inputlogistik-formvalidasi.js?v=') . rand(1,9) }}"></script>
