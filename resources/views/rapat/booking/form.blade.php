@@ -56,4 +56,4 @@
         </div>
 </form>
 
-<script src="{{ secure_asset('/js/bookingrapat-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ asset('/js/bookingrapat-form.js?v=') . rand(1,9) }}"></script>
