@@ -122,4 +122,4 @@
   // Add an event listener to the input field
   qty.addEventListener('input', handleInputChange);
 </script>
-<script src="{{ asset('/js/mutasioutlogistik-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/mutasioutlogistik-form.js?v=') . rand(1,9) }}"></script>

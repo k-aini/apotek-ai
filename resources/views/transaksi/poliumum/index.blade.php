@@ -57,5 +57,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('/js/poli-umum.js?v='.rand(1,999)) }}"></script>
+<script src="{{ secure_asset('/js/poli-umum.js?v='.rand(1,999)) }}"></script>
 @endpush

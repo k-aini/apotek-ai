@@ -52,5 +52,5 @@
 @endsection
 
 @push('script-default')
-<script src="{{ asset('/js/rptaset.js?v='.rand(1,999)) }}"></script>
+<script src="{{ secure_asset('/js/rptaset.js?v='.rand(1,999)) }}"></script>
 @endpush

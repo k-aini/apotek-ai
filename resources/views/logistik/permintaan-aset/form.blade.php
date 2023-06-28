@@ -47,4 +47,4 @@
 <script>
     var icd9 = "{{ isset($data['icd9']) ? $data['icd9'] : '' }}";
 </script>
-<script src="{{ asset('/js/tindakan-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/tindakan-form.js?v=') . rand(1,9) }}"></script>

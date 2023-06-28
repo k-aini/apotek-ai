@@ -39,9 +39,13 @@ use App\Http\Controllers\PenempatanLogistikController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
+use App\Http\Controllers\RapatJenisController;
+use App\Http\Controllers\BookingRapatController;
+
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
+use App\Models\RapatJenis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -134,6 +138,7 @@ Route::group([
         Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
         Route::get('/getLogistikformutasi', [ReferenceController::class, 'getLogistikformutasi']);
         Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
+        Route::get('/getJenisRapat', [ReferenceController::class, 'getJenisRapat']);
     });
 
 
@@ -272,6 +277,8 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [PegawaiController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [PegawaiController::class, 'deleteData']);
     });
+
+    
 
     // Route untuk modul asuransi
     Route::group([
@@ -696,6 +703,37 @@ Route::group([
         Route::get('/previewDataInOut', [RptLogistikController::class, 'previewDataInOut']);
         Route::get('/printData', [RptLogistikController::class, 'printData']);
         Route::get('/printDataInOut', [RptLogistikController::class, 'printDataInOut']);
+    });
+
+
+    Route::group([
+        'prefix' => 'jenisrapat',
+    ], function () {
+        Route::get('/', [RapatJenisController::class, 'index']);
+        Route::post('/tableMain', [RapatJenisController::class, 'tableMain']);
+        Route::get('/formAdd', [RapatJenisController::class, 'formAdd']);
+        Route::get('/formEdit', [RapatJenisController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [RapatJenisController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [RapatJenisController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [RapatJenisController::class, 'deleteData']);
+    });
+
+
+    // Route untuk modul jenis pegawai
+    Route::group([
+        'prefix' => 'bookingrapat',
+    ], function () {
+        Route::get('/', [BookingRapatController::class, 'index']);
+        Route::post('/tableMain', [BookingRapatController::class, 'tableMain']);
+        Route::post('/tableValidasi', [BookingRapatController::class, 'tableValidasi']);
+        Route::get('/formAdd', [BookingRapatController::class, 'formAdd']);
+        Route::get('/formEdit', [BookingRapatController::class, 'formEdit']);
+        Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
+        Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);
+
+        Route::middleware('can:Insert')->post('/insertData', [BookingRapatController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [BookingRapatController::class, 'deleteData']);
     });
 
 });

@@ -26,7 +26,7 @@ $(function () {
             {"data": "btn2"}
         ],
         order: [
-            [0, "asc"],
+            [0, "asc"], 
         ],
         ajax: {
             headers: {
