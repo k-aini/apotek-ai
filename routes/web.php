@@ -739,7 +739,7 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [BookingRapatController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [BookingRapatController::class, 'deleteData']);
-
+    });
     // Route untuk modul jadwal rapat
     Route::group([
         'prefix' => 'jadwalrapat',
