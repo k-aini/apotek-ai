@@ -40,4 +40,4 @@
         Refresh
     </button>
 </div>
-<script src="{{ asset('/js/rbac/groupformPrivilege.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/rbac/groupformPrivilege.js?v=') . rand(1,9) }}"></script>

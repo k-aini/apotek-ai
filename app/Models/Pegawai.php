@@ -19,7 +19,7 @@ class Pegawai extends Model
         'jenis_pegawai_id',
         'poli_id',
         'poli_sub_id', 
-        'cabang_id',
+        'cabang_id', 
     ];
 
     protected $hidden = [];
@@ -28,4 +28,5 @@ class Pegawai extends Model
     {
         return $this->hasOne('App\Models\PegawaiJenis', 'id', 'jenis_pegawai_id');
     }
+  
 }

@@ -21,7 +21,7 @@
                         <thead>
                             <tr>
                                 <th style="width: 90px;text-align: center;">Kode</th>
-                                <th style="width: 90px;text-align: center;">Jabatan</th>
+                                <th style="width: 90px;text-align: center;">Jenis</th>
                                 <th style="text-align: center;">Nama Pegawai</th>
                                 <th style="width: 150px;text-align: center;">No. Telp</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
@@ -30,7 +30,7 @@
                         <tfoot>
                             <tr>
                                 <th>Kode</th>
-                                <th>Jabatan</th>
+                                <th>Jenis</th>
                                 <th>Nama Pegawai</th>
                                 <th>No. Telp</th>
                                 <th>ID</th>
@@ -48,5 +48,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('/js/pegawai.js') }}"></script>
+<script src="{{ secure_asset('/js/pegawai.js') }}"></script>
 @endpush
