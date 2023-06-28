@@ -66,5 +66,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ secure_asset('/js/bookingrapat.js?v='.rand(1,9)) }}"></script>
+<script src="{{ asset('/js/bookingrapat.js?v='.rand(1,9)) }}"></script>
 @endpush
