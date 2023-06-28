@@ -35,4 +35,4 @@
     // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
     // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
 </script>
-<script src="{{ secure_asset('/js/penempatanruang-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/penempatanruang-form.js?v=') . rand(1,9) }}"></script>

@@ -61,4 +61,4 @@
     var main_id = "{{(isset($data['main_id'])) ? $data['main_id'] : ''}}";
     var link = "{{(isset($data['link'])) ? $data['link'] : ''}}";
 </script>
-<script src="{{ secure_asset('/js/rbac/menuform.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/rbac/menuform.js?v=') . rand(1,9) }}"></script>

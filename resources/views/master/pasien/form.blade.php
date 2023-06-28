@@ -165,4 +165,4 @@
     var kec_id  = "{{ isset($data['kec_id']) ? ($data['kec_id']) : '' }}";
     var kel_id  = "{{ isset($data['kel_id']) ? ($data['kel_id']) : '' }}";
 </script>
-<script src="{{ secure_asset('/js/pasien-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/pasien-form.js?v=') . rand(1,9) }}"></script>

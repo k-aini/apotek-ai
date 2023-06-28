@@ -315,5 +315,5 @@
     var diagnosa_sekunder_2 = "{{ isset($poli->diagnosa_sekunder_2) ? $poli->diagnosa_sekunder_2 : '' }}";
 </script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ secure_asset('/js/poli-umum-form.js?v='.rand(1,999)) }}"></script>
+<script src="{{  asset('/js/poli-umum-form.js?v='.rand(1,999)) }}"></script>
 @endpush

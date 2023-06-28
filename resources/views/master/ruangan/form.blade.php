@@ -29,7 +29,7 @@
         </button>
     </div>
 </form>
-<script src="{{ secure_asset('/js/ruangan-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/ruangan-form.js?v=') . rand(1,9) }}"></script>
 <script>
     var unit = "{{ isset($data['unit']) ? $data['unit'] : '' }}";
 </script>
