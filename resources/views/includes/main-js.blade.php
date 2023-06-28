@@ -31,8 +31,8 @@
 
 <script src="{{ asset('/plugins/toastr/toastr.min.js')}}"></script>
 
-<script src="{{ asset('/js/app.js?v=') . rand(1,9) }}"></script>
-<script src="{{ asset('/js/application.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/app.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/application.js?v=') . rand(1,9) }}"></script>
 
 <script>
     base_url = function(param) {

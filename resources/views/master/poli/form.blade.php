@@ -35,4 +35,4 @@
         </button>
     </div>
 </form>
-<script src="{{ asset('/js/poli-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/poli-form.js?v=') . rand(1,9) }}"></script>
