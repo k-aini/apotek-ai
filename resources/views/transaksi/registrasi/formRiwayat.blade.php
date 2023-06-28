@@ -220,4 +220,4 @@
 <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
     Tutup
 </button>
-<script src="{{ asset('/js/registrasi-formRiwayat.js?v='.rand(1,999)) }}"></script>
+<script src="{{ secure_asset('/js/registrasi-formRiwayat.js?v='.rand(1,999)) }}"></script>

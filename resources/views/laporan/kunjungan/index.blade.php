@@ -34,5 +34,5 @@
 @endsection
 
 @push('script-default')
-<script src="{{ asset('/js/rptkunjungan.js?v='.rand(1,999)) }}"></script>
+<script src="{{ secure_asset('/js/rptkunjungan.js?v='.rand(1,999)) }}"></script>
 @endpush

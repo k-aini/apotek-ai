@@ -27,7 +27,7 @@
     </div>
     
 </form>
-<script src="{{ asset('/js/barang-golongan-form.js?v=') . rand(1,9) }}"></script> 
+<script src="{{ secure_asset('/js/barang-golongan-form.js?v=') . rand(1,9) }}"></script> 
 <script>
     var kategori = "{{ isset($data['kategori']) ? $data['kategori'] : '' }}";
 </script>

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Pegawai;
+use App\Models\Jabatan;
 use App\Models\PegawaiJenis;
 use Exception;
 use Yajra\DataTables\DataTables;
@@ -37,8 +38,8 @@ class PegawaiController extends Controller
 
         return view('master.pegawai.form', [
             'url' => url('/pegawai/insertData'),
-            'jenis_pegawai_id' => PegawaiJenis::all(),
-            'cabang_id' => Cabang::all(),
+            'jenis_pegawai_id'      => PegawaiJenis::all(),
+            'cabang_id'             => Cabang::all(),
         ]);
     }
 
@@ -51,8 +52,8 @@ class PegawaiController extends Controller
         return view('master.pegawai.form', [
             'url' => url('/pegawai/updateData'),
             'data' => $data,
-            'jenis_pegawai_id' => PegawaiJenis::all(),
-            'cabang_id' => Cabang::all(),
+            'jenis_pegawai_id'      => PegawaiJenis::all(),
+            'cabang_id'             => Cabang::all(),
         ]);
     }
 
@@ -80,15 +81,15 @@ class PegawaiController extends Controller
             DB::beginTransaction();
 
             $this->response = Pegawai::create([
-                'kode'              => ($request->kode) ? $request->kode : CodeGenerator::generateKodePegawai(),
-                'nama'              => $request->nama,
-                'alamat'            => $request->alamat,
-                'telp'              => $request->telp,
-                'foto'              => $request->foto,
-                'jenis_pegawai_id'  => $request->jenis_pegawai_id,
-                'poli_id'           => $request->poli_id,
-                'poli_sub_id'       => $request->poli_sub_id,
-                'cabang_id'         => $request->cabang_id,
+                'kode'                  => ($request->kode) ? $request->kode : CodeGenerator::generateKodePegawai(),
+                'nama'                  => $request->nama,
+                'alamat'                => $request->alamat,
+                'telp'                  => $request->telp,
+                'foto'                  => $request->foto,
+                'jenis_pegawai_id'      => $request->jenis_pegawai_id,
+                'poli_id'               => $request->poli_id,
+                'poli_sub_id'           => $request->poli_sub_id,
+                'cabang_id'             => $request->cabang_id,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -134,19 +135,19 @@ class PegawaiController extends Controller
             DB::beginTransaction();
 
             $this->response = Pegawai::where('id', '=', $request->id)->update([
-                'kode'              => ($request->kode) ? $request->kode : CodeGenerator::generateKodePegawai(),
-                'nama'              => $request->nama,
-                'alamat'            => $request->alamat,
-                'telp'              => $request->telp,
-                'foto'              => $request->foto,
-                'jenis_pegawai_id'  => $request->jenis_pegawai_id,
-                'poli_id'           => $request->poli_id,
-                'poli_sub_id'       => $request->poli_sub_id,
-                'cabang_id'         => $request->cabang_id,
+                'kode'                  => ($request->kode) ? $request->kode : CodeGenerator::generateKodePegawai(),
+                'nama'                  => $request->nama,
+                'alamat'                => $request->alamat,
+                'telp'                  => $request->telp,
+                'foto'                  => $request->foto,
+                'jenis_pegawai_id'      => $request->jenis_pegawai_id,
+                'poli_id'               => $request->poli_id,
+                'poli_sub_id'           => $request->poli_sub_id,
+                'cabang_id'             => $request->cabang_id,
             ]);
 
             $this->message = "Data berhasil diupdate";
-            DB::commit();
+            DB::commit(); 
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());

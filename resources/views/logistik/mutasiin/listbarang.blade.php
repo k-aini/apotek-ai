@@ -29,4 +29,4 @@
     </div>
     <button type="submit" hidden id="printqr" class="btn btn-danger btn-print">Cetak</button>
 </form>
-<script src="{{ asset('/js/mutasiin-logistik-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/mutasiin-logistik-form.js?v=') . rand(1,9) }}"></script>

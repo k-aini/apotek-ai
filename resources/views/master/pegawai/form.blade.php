@@ -47,6 +47,7 @@
                 </select>
             </div>
         </div>
+        
         <div class="col-sm-6 poli" style="display: none;">
             <div class="form-group mb-3">
                 <label class="form-label">Poli Spesialis</label>
@@ -76,4 +77,4 @@
     var poli_id = "{{ isset($data['poli_id']) ? $data['poli_id'] : '' }}";
     var poli_sub_id = "{{ isset($data['poli_sub_id']) ? $data['poli_sub_id'] : '' }}";
 </script>
-<script src="{{ asset('/js/pegawai-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/pegawai-form.js?v=') . rand(1,9) }}"></script>

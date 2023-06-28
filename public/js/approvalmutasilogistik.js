@@ -23,7 +23,7 @@ $(function () {
             {"data": "unitAwal"},
             {"data": "unitTujuan"},
             {"data": "status"},
-            {"data": "ApprovalKet"},
+            {"data": "ApprovalKet"}, 
             {"data": "btn"},
             {"data": "btn2"}
         ],
@@ -231,7 +231,7 @@ function approvedata(id, status, role) {
 }
 
 function rejectdata(id, status, role) {
-    if($('#valueket'+id).val() == ''){
+    if($('#ApprovalKet'+id).val() == ''){
         toastbs('Harap diisi keterangan reject sebelum klik tombol', 'Kesalahan', 'error');
     }else{
         swal({
@@ -247,7 +247,7 @@ function rejectdata(id, status, role) {
                     data: {
                         "id"  : id,
                         "role": role,
-                        "ket" : $('#valueket'+id).val()
+                        "ket" : $('#ApprovalKet'+id).val()
                         , "stat": "delete"
                         , '_token': $('meta[name="csrf-token"]').attr('content')
                     },

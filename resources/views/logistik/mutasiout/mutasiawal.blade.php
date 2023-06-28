@@ -13,7 +13,7 @@
         </div>
         <div class="col-sm-4">
             <div class="form-group mb-4">
-                <label class="form-label">Nama Barang</label>
+                <label class="form-label">Nama Barang</label> 
                 <input type="hidden" id="mbAsalUnit" value="{{ isset($data['mbAsalUnit']) ? $data['mbAsalUnit'] : $unitid }}">
                 <input type="hidden" id="mbAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
                 <input type="hidden" id="mbBrgId_hidden" value="{{ isset($data['mbBrgId']) ? $data['mbBrgId'] : '' }}">
@@ -122,4 +122,4 @@
   // Add an event listener to the input field
   qty.addEventListener('input', handleInputChange);
 </script>
-<script src="{{ asset('/js/mutasioutlogistik-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ secure_asset('/js/mutasioutlogistik-form.js?v=') . rand(1,9) }}"></script>
