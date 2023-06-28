@@ -170,7 +170,7 @@ class PenempatanruanganController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
+                    '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;font-size:20px;"'.
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->lbId . '"' .
