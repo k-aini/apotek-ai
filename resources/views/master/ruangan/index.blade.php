@@ -46,5 +46,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ secure_asset('/js/ruangan.js') }}"></script>
+<script src="{{  asset('/js/ruangan.js') }}"></script>
 @endpush

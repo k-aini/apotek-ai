@@ -55,5 +55,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ secure_asset('/js/mutasiin.js') }}"></script>
+<script src="{{  asset('/js/mutasiin.js') }}"></script>
 @endpush

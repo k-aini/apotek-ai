@@ -31,4 +31,4 @@
         </button>
     </div>
 </form>
-<script src="{{ secure_asset('/js/barang-supplier-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/barang-supplier-form.js?v=') . rand(1,9) }}"></script>
