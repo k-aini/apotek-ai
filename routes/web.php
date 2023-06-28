@@ -39,8 +39,12 @@ use App\Http\Controllers\PenempatanLogistikController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
+
 use App\Http\Controllers\RapatJenisController;
 use App\Http\Controllers\BookingRapatController;
+
+
+use App\Http\Controllers\JadwalrapatController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
@@ -706,6 +710,7 @@ Route::group([
     });
 
 
+
     Route::group([
         'prefix' => 'jenisrapat',
     ], function () {
@@ -734,6 +739,20 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [BookingRapatController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [BookingRapatController::class, 'deleteData']);
+
+    // Route untuk modul jadwal rapat
+    Route::group([
+        'prefix' => 'jadwalrapat',
+    ], function () {
+        Route::get('/', [JadwalrapatController::class, 'index']);
+        Route::post('/tableMain', [JadwalrapatController::class, 'tableMain']);
+        Route::post('/tablePeserta', [JadwalrapatController::class, 'tablePeserta']);
+        Route::get('/formAdd', [JadwalrapatController::class, 'formAdd']);
+        Route::get('/formEdit', [JadwalrapatController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [JadwalrapatController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [JadwalrapatController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [JadwalrapatController::class, 'deleteData']);
+
     });
 
 });
