@@ -77,4 +77,4 @@
 <script>
     var group_id = "{{(isset($data['group_id'])) ? $data['group_id'] : ''}}";
 </script>
-<script src="{{ secure_asset('/js/rbac/userform.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/rbac/userform.js?v=') . rand(1,9) }}"></script>

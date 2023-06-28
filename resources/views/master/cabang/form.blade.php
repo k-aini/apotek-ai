@@ -54,4 +54,4 @@
         </button>
     </div>
 </form>
-<script src="{{ secure_asset('/js/cabang-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/cabang-form.js?v=') . rand(1,9) }}"></script>
