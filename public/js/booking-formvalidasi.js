@@ -13,6 +13,7 @@ $(function () {
             { "data": "id" },
             { "data": "jenisrapat.nama" },
             { "data": "ruangrapat.nama" },
+            { "data": "tgl" },
             { "data": "jam_mulai" },
             { "data": "jam_selesai" },
             { "data": "pic" },
@@ -71,7 +72,7 @@ function validasiData(id) {
         if (result) {
             $.ajax({
                 type: "POST",
-                url: base_url('inputlogistik/validasiData'),
+                url: base_url('bookingrapat/validasiData'),
                 data: {
 
                     "id": id

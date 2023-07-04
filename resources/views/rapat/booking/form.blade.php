@@ -6,16 +6,39 @@
             <div class="form-group mb-12">
                 <label class="form-label">Jenis rapat</label>
                 
-                <input type="hidden" name="id_jenis_rapat"id="id_jenis_rapat" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                <!-- <input type="text" name="id_jenis_rapat"id="id_jenis_rapat" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                @foreach($jenis_rapat as $val)
                 <select name="jenis_rapat" id="jenis_rapat" class="form-select "></select>
+                @endforeach -->
+
+                <select class="form-control" name="jenis_rapat" id="jenis_rapat">
+                    @foreach($jenis_rapat as $val)
+                    <option value="{{$val->id}}" {{ isset($data['jenis_rapat']) && $data['jenis_rapat']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                    @endforeach
+                </select>
+
+            </div>
+        </div>
+        <div class="col-sm-6 unit" style="display: none;">
+            <div class="form-group mb-3">
+                <label class="form-label">Unit</label>
+                <select class="form-control" name="unit_id" id="unit_id">
+                </select>
             </div>
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Ruangan</label>
                 
-                <input type="hidden" name="id_ruangan" id="id_ruangan" value="{{ isset($data['id_ruangan']) ? $data['id_ruangan'] : '' }}">
-                <select name="nama_ruangan" id="nama_ruangan" class="form-select "></select>
+                <!-- <input type="hidden" name="id_ruangan" id="id_ruangan" value="{{ isset($data['id_ruangan']) ? $data['id_ruangan'] : '' }}">
+                <select name="nama_ruangan" id="nama_ruangan" class="form-select "></select> -->
+
+                <select class="form-control" name="id_ruangan" id="id_ruangan">
+                    @foreach($ruangan as $val)
+                    <option value="{{$val->id}}" {{ isset($data['id_ruangan']) && $data['id_ruangan']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                    @endforeach
+                </select>
+
             </div>
         </div>
 
@@ -34,15 +57,23 @@
         <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Jam Selesai</label>
-                <input type="time" class="form-control time" name="jam_selesai" id="jam_selesai" value="{{ isset($data['jam_selesai']) ? $data['jam_selesai'] : '' }}" required />
+                <input type="time" class="form-control time" name="jam_selesai" id="jam_selesai" value="{{ isset($data['jam_selesai']) ? $data['jam_selesai'] : '' }}" required oninput="addbooking(this.value)" />
             </div>
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">PIC</label>
-                <input type="text" class="form-control" name="pic" id="pic" value="{{ isset($data['pic']) ? $data['pic'] : '' }}" required />
+                <input type="text" class="form-control" name="pic" id="pic" value="{{ isset($data['pic']) ? $data['pic'] : '' }}" required  />
             </div>
         </div>
+
+        <div class="col-sm-12">
+            <div class="form-group mb-12">
+                <label class="form-label">Booking ID</label>
+                <input type="text" class="form-control" name="booking_id" id="booking_id" value="{{ isset($data['id_booking']) ? $data['id_booking'] : '' }}" readonly required />
+            </div>
+        </div>
+
     
         <div class="col-sm-12">
             <div class="form-group">
@@ -55,5 +86,8 @@
             </div>
         </div>
 </form>
+<script>
+    var unit_id = "{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}";
+</script>
 
 <script src="{{ asset('/js/bookingrapat-form.js?v=') . rand(1,9) }}"></script>
