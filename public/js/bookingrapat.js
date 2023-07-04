@@ -18,8 +18,12 @@ $(function () {
         columns: [  
             {"data": "jenisrapat.nama"},
             {"data": "tgl"}, 
-            {"data": "jam_mulai"},
-            {"data": "jam_selesai"},
+            {
+                "data": null,
+                "render": function (data, type, row) {
+                    return data.jam_mulai.substr(0, 5) + ' - ' + data.jam_selesai.substr(0, 5);
+                }
+            },
             {"data": "pic"},
             {"data": "created_by"},
             {"data": "status"}, 
@@ -43,7 +47,7 @@ $(function () {
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
         oLanguage: datatableLang
     });
-
+  
 
     $('#tableMain tfoot th').each(function () {
         var title = $('#tableMain tfoot th').eq($(this).index()).text();

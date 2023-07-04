@@ -1,7 +1,7 @@
 <form name="form_mutasiout" id="form_mutasiout" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="text" name="mbId" id="mbId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
-    <input type="text" name="username" id="username" value="{{ $username }}">
+    <input type="hidden" name="mbId" id="mbId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
+    <input type="hidden" name="username" id="username" value="{{ $username }}">
     <div class="row">
         <div class="col-sm-4">
             <div class="form-group mb-4">
