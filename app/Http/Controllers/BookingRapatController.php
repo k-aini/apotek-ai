@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\CustomClass\CodeGenerator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use App\Models\VwInputlogistik;
-use App\Models\Inputlogistik;
-use App\Models\Logistik_masuk;
-use App\Models\BookingRapat;
-
+use App\Models\Rapat;
 use App\Models\User;
+use App\Models\Ruangan;
+use App\Models\RapatPeserta;
+use App\Models\RapatJenis;
+use App\Models\BookingRapat;
+use Carbon\Carbon;
 use App\Models\Groups;
 use Exception;
 use Session;
@@ -23,6 +23,7 @@ class BookingRapatController extends Controller
     //
     protected $message = 'Data berhasil di proses';
     protected $code = 200;
+    protected $res_code = 200;
     protected $response = array();
 
     public function __construct()
@@ -34,7 +35,7 @@ class BookingRapatController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 3 || $group->id == 4 || $group->id == 1 ||$group->id == 6){ 
+        if( $group->id == 1 ||$group->id == 8){ 
             $validasi = 1;
         }
         else{
@@ -58,6 +59,9 @@ class BookingRapatController extends Controller
 
         return view('rapat.booking.form', [
             'url' => url('/bookingrapat/insertData'),
+            'jenis_rapat'   => RapatJenis::all(),
+            'ruangan'       => Ruangan::all(),
+            'editdata'      => 0,
         ]);
     }
 
@@ -66,13 +70,34 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = BookingRapat::where('id', $request->id)->first();
+        $data = Rapat::where('id', $request->id)->first();
         return view('rapat.booking.form', [
-            'url' => url('/bookingrapat/updateData'),
-            'data' => $data,
-            'editdata' => 1,
+            'url'           => url('/bookingrapat/updateData'),
+            'data'          => $data,
+            'jenis_rapat'   => RapatJenis::all(),
+            'ruangan'       => Ruangan::all(),
+            'editdata'      => 1,
         ]);
     }
+
+    public function formPeserta(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Rapat::where('id_booking', $request->id)->first();
+       // dd($request->id);
+        return view('rapat.booking.form_peserta', [
+            'url'           => url('/bookingrapat/submitPeserta'),
+            'data'          => $data,
+            'id'            => $request->id,
+            'jenis_rapat'   => RapatJenis::all(),
+            'peserta'       => User::all(),
+            'editdata'      => 1,
+        ]);
+    }
+
+
 
     public function formValidasi(Request $request)
     {
@@ -82,6 +107,23 @@ class BookingRapatController extends Controller
         $data = BookingRapat::where('approval', '=', 0)->get();
         return view('rapat.booking.validasi', [
             'url' => url('/bookingrapat/validasiData'),
+        ]);
+    }
+
+    public function formPermohonanIzin(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Rapat::where('id_booking', $request->id)->first();
+       // dd($request->id);
+        return view('rapat.booking.form_izin_peserta', [
+            'url'           => url('/bookingrapat/submitIzin'),
+            'data'          => $data,
+            'id'            => $request->id,
+            'jenis_rapat'   => RapatJenis::all(),
+            'peserta'       => User::all(),
+            'editdata'      => 1,
         ]);
     }
 
@@ -114,21 +156,67 @@ class BookingRapatController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+
             $tgl1 = $request->tgl_rencana;
             $parts = explode('-', $tgl1);
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
 
+            // $cekbooking = BookingRapat::where('tgl', '=', $tgl)
+            //             ->whereTime('jam_mulai', '<', $request->jam_selesai)
+            //             ->whereTime('jam_selesai', '>', $request->jam_mulai)
+            //             ->where('id_ruangan', '=', $request->id_ruangan)
+            //             ->get();
+
+            $cekbooking = BookingRapat::where('tgl', '=', $tgl)
+                    ->where('approval', '=', 1)
+                    ->where('id_ruangan', '=', $request->id_ruangan)
+                    ->where(function ($query) use ($request) {
+                        $query->where(function ($subquery) use ($request) {
+                            $subquery->whereTime('jam_mulai', '<', $request->jam_selesai)
+                                    ->whereTime('jam_selesai', '>', $request->jam_mulai);
+                        })->orWhere(function ($subquery) use ($request) {
+                            $subquery->whereTime('jam_mulai', '>=', $request->jam_mulai)
+                                    ->whereTime('jam_mulai', '<', $request->jam_selesai);
+                        });
+                    })
+                    
+                    ->exists();
+
+                if ($cekbooking) {
+                    // Jika jadwal beririsan, kirim respon gagal
+                    $this->code = 202;
+                    $this->message = 'Ruangan sudah terisi. Silakan pilih jadwal lain.';
+                    return response()->json([
+                        'metadata' => [
+                            'message' => $this->message,
+                            'code' => $this->code,
+                        ],
+                        'response' => null,
+                    ], $this->code);
+                }
+                //dd($cekbooking);
+
+
 
             $this->response = BookingRapat::create([
-                'jenis_rapat'                   => $request->id_jenis_rapat,
+                'id_booking'                    => $request->booking_id,
+                'id_ruangan'                    => $request->id_ruangan,
+                'tgl'                           => $tgl,               
+                'jam_mulai'                     => $request->jam_mulai,
+                'jam_selesai'                   => $request->jam_selesai,
+                'created_by'                    => Auth::user()->name,
+                
+            ]);
+            $this->response = Rapat::create([
+                'jenis_rapat'                   => $request->jenis_rapat,
+                'id_booking'                    => $request->booking_id,
                 'id_ruangan'                    => $request->id_ruangan,
                 'tgl'                           => $tgl,               
                 'jam_mulai'                     => $request->jam_mulai,
                 'jam_selesai'                   => $request->jam_selesai,
                 'pic'                           => $request->pic,
-                'created_by'                    => Auth::user()->username,
-                
+                'created_by'                    => Auth::user()->name,    
             ]);
 
             
@@ -158,18 +246,12 @@ class BookingRapatController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'brgJenis'          => 'required',
-                'unit'              => 'required',
-                'brgTerima'         => 'required',
-                'brgNama'           => 'required',
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',               
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
-                'brgStok'           => 'required',
+                'jenis_rapat'           => 'required',
+                'tgl_rencana'           => 'required',
+                'jam_mulai'             => 'required',
+                'jam_selesai'           => 'required',
+                'pic'                   => 'required',
+                'id_ruangan'            => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -185,8 +267,8 @@ class BookingRapatController extends Controller
             }
             DB::beginTransaction();
 
-            $brgTerima1 = $request->brgTerima;
-                        $parts = explode('-', $brgTerima1);
+                    $tgl_booking = $request->tgl_rencana;
+                        $parts = explode('-', $tgl_booking);
                         if (count($parts) === 3) {
                             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
                             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
@@ -194,35 +276,32 @@ class BookingRapatController extends Controller
                                 
                             } else {
                                 
-                                $tgl = $request->brgTerima; 
-                                // ...
+                                $tgl = $request->tgl_rencana; 
                             }
                         } else {
-                            $tgl = $request->brgTerima; 
+                            $tgl = $request->tgl_rencana; 
                             
                         }
+                        // dd($tgl);
 
-            $this->response = Inputlogistik::where('brgId', '=', $request->brgId)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,               
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                'brgSatuan'                => $request->brgSatuan,
-                'brgJenis'                 => $request->brgJenis,
-                'brgUnit'                  => 0,
-                'created_by'               => Auth::user()->username,
+            $this->response = BookingRapat::where('id_booking', '=', $request->booking_id)->update([
+                'id_booking'                    => $request->booking_id,
+                'id_ruangan'                    => $request->id_ruangan,
+                'tgl'                           => $tgl,               
+                'jam_mulai'                     => $request->jam_mulai,
+                'jam_selesai'                   => $request->jam_selesai,
+                'updated_by'                    => Auth::user()->name,
             ]);
 
-            $this->response = Logistik_masuk::where('id', '=', $request->id_masuk)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgTanggalTerima'         => $tgl,
-                'qty'                      =>  $request->brgStok,
-                'brgGaransi'               => $request->brgGaransi,
-                'brgSupp'                  => $request->brgSupp,
-                'brgHarga'                 => $request->brgHarga,
-                'brgValidasi'              => 0,
-                'created_by'               => Auth::user()->username,
+            $this->response = Rapat::where('id_booking', '=', $request->booking_id)->update([
+                'jenis_rapat'                   => $request->jenis_rapat,
+                'id_booking'                    => $request->booking_id,
+                'id_ruangan'                    => $request->id_ruangan,
+                'tgl'                           => $tgl,               
+                'jam_mulai'                     => $request->jam_mulai,
+                'jam_selesai'                   => $request->jam_selesai,
+                'pic'                           => $request->pic,
+                'updated_by'                    => Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -265,7 +344,9 @@ class BookingRapatController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = BookingRapat::where('id', '=', $request->id)->delete();
+
+            $this->response = BookingRapat::where('id_booking', '=', $request->id)->delete();
+            $this->response = Rapat::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -308,11 +389,11 @@ class BookingRapatController extends Controller
             }
             DB::beginTransaction();
 
-
             //update validasi logistik masuk
             $this->response = BookingRapat::where('id', '=', $request->id)->update([
                 'approval'          => 1,
                 'approval_by'       =>Auth::user()->name,
+                'approval_at'       =>Carbon::now(),
                 'updated_by'        => Auth::user()->username,
             ]);
    
@@ -341,20 +422,20 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-         $data = BookingRapat::select('*')
-         ->with(['jenisrapat', 'ruangrapat'])
+         $data = Rapat::select('*')
+         ->with(['jenisrapat', 'ruangrapat','booking'])
          ->get();     
      
         return DataTables::of($data) 
 
 
         ->addColumn('status', function ($data) {
-            if($data->approval == 0){
+            if($data->booking->approval == 0){
                 $status = '<center>' .
                             '<td>Belum di ACC Sekertaris</td>'.
                          '</center>';
             }
-            else if($data->approval == 1){
+            else if($data->booking->approval == 1){
                 $status = '<center>' .
                             '<td>Sudah ACC</td>'.
                         '</center>';
@@ -363,27 +444,64 @@ class BookingRapatController extends Controller
                 
         })
 
-
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="clickedit(event)" style="color:white;"'.
+        ->addColumn('btn', function ($data) {
+            $btn = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
+            if ($data->booking->approval == 0) {
+                $btn .= '<a onclick="clickedit(event)" style="color:white;"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
-                    ' data-post-id="' . $data->id . '"' .   
+                    ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="bookingrapat/formEdit/"' .
-                    ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><center><i class="icofont icofont-edit"></i></center></a>'.
-                    '<a onclick="deleteData(\'' . $data->id . '\');" class="btn btn-sm btn-danger" ;"><center><i class="icofont icofont-trash"></i></center></a>'.
-                    '</div>' .
-                    '</center>';
-
+                    ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-edit"></i> Edit</a>';
+                $btn .= '<a onclick="deleteData(\'' . $data->id . '\');" class="btn btn-sm btn-danger"><i class="icofont icofont-trash"></i> Delete</a>';
+            } else {
+                $btn .= '<div class="btn-group btn-group-sm" role="group">';
+                $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Absen</button>';
+                $btn .= '<div class="dropdown-menu">';
+                $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensi/' . $data->id_booking) . '">Masuk</a>';
+                $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensi_keluar/' . $data->id_booking) . '">Keluar</a>';
+                $btn .= '</div>';
+                
+                $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
+                $btn .= '<div class="dropdown-menu">';
+                $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta/" data-bs-target="#form-modal">Peserta</a>';
+                $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensi/' . $data->id_booking) . '">PDF Absen</a>';
+                $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Izin Peserta"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPermohonanIzin/" data-bs-target="#form-modal">Lihat Permohonan Izin</a>';
+                
+                $btn .= '</div>';
+                
+                $btn .= '</div>';
+            
+            }
+            
+            return $btn;
+        })
+        ->rawColumns(['status', 'btn'])
+        ->make(true);
+            // ->addColumn('btn', function ($data) {
+            //     if($data->booking->approval == 0){
+            //     $btn = '<center>' .
+            //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+            //         '<a onclick="clickedit(event)" style="color:white;"'.
+            //         ' data-bs-toggle="modal"' .
+            //         ' data-title="Edit Data"' .
+            //         ' data-post-id="' . $data->id . '"' .   
+            //         ' data-action-url="bookingrapat/formEdit/"' .
+            //         ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><center><i class="icofont icofont-edit"></i></center></a>'.
+            //         '<a onclick="deleteData(\'' . $data->id . '\');" class="btn btn-sm btn-danger" ;"><center><i class="icofont icofont-trash"></i></center></a>'.
+            //         '</div>' .
+            //         '</center>';
+            //     }
+            //     else {
+            //         return '';
+            //     }
 
                     
-                return $btn;
-            })
-            ->rawColumns(['status','btn'])
+            //     return $btn;
+            // })
+            // ->rawColumns(['status','btn'])
 
-            ->make(true);
+            // ->make(true);
     }
 
     public function tableValidasi(Request $request)
@@ -393,9 +511,11 @@ class BookingRapatController extends Controller
         }
 
 
-        $data = BookingRapat::where('approval', '=', 0)
-                ->with(['jenisrapat', 'ruangrapat'])
-                ->get();
+        $data =  Rapat::whereHas('booking', function ($query) {
+                        $query->where('approval', 0);
+                    })
+                    ->with(['jenisrapat', 'ruangrapat', 'booking'])
+                    ->get();
 
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
@@ -409,68 +529,135 @@ class BookingRapatController extends Controller
             ->make(true);
     }
 
+    public function tableDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+       
+        //dd($request->booking_id);
+        $table = RapatPeserta::select([
+            '*',
+        ])
+        ->where('id_booking', $request->booking_id)
+        
+        ->with(['group','user']);
+        //dd($table->toSql());
+        return DataTables::of($table)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    
 
-    public function insertQty(Request $request)
+                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function submitPeserta(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'logistik_id'       => 'required',
-                'qty'               => 'required',
-                'brgTanggalTerima'  => 'required',
-                'garansi'           => 'required',
-                'supplier'          => 'required',
-                
+                'peserta_rapat' => 'required|string',
             ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
+                $this->res_code = 201;
                 return response()->json([
                     'metadata' => array(
                         'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
+                        'code' => $this->res_code,
                     ),
                     'response' => $errors,
-                ], $this->code);
+                ], 200);
             }
+            
             DB::beginTransaction();
+            
+            $user   = user::where('id', $request->peserta_rapat)->first();
+            $group  = Groups::where('id', $user->group_id)->first();
+            
+               
+                $this->response = RapatPeserta::create([
+                    'id_booking'            => $request->booking_id,
+                    'id_user'               => $request->peserta_rapat,
+                    'nama'                  => $user->name,
+                    'id_group'              => $user->group_id,
+                    'group_nama'            => $group->name,
+                    'created_by'            => auth::user()->name,
+                ]);
+                $this->message = "Data berhasil disimpan";
+            
 
-            $brgTerima1 = $request->brgTanggalTerima;
-
-            $parts = explode('-', $brgTerima1);
-            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-
-                    $this->response = Logistik_masuk::create([
-                        'brgKode'                  => $request->logistik_id,
-                        'brgTanggalTerima'         => $tgl,
-                        'qty'                       => $request->qty,
-                        'brgGaransi'               => $request->garansi,
-                        'brgSupp'                => $request->supplier,
-                        'brgHarga'               => $request->brgHarga,
-                        'brgValidasi'            => 0,
-                        'created_by'             => Auth::user()->username,
-                    ]);
-
-            $this->message = "Data berhasil disimpan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
+            $this->res_code = 201;
+            
         }
 
 
         return response()->json([
             'metadata' => array(
                 'message' => $this->message,
-                'code' => $this->code,
+                'code' => $this->res_code,
             ),
             'response' => $this->response,
-        ], $this->code);
+        ], 200);
     }
 
+    public function deletePeserta(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            DB::beginTransaction();
+            $this->response = RapatPeserta::where('id', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
 }

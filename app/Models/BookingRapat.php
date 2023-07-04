@@ -11,11 +11,9 @@ class BookingRapat extends Model
     protected $table = 'booking_rapat';
     protected $primaryKey = 'id';
     protected $fillable = [
-      'jenis_rapat'
-      ,'tgl'
+       'tgl'
       ,'jam_mulai'
       ,'jam_selesai'
-      ,'pic'
       ,'created_at'
       ,'updated_at'
       ,'created_by'
@@ -24,6 +22,7 @@ class BookingRapat extends Model
       ,'approval_by'
       ,'approval'
       ,'id_ruangan'
+      ,'id_booking'
     ];
 
     protected $hidden = [];
@@ -35,5 +34,9 @@ class BookingRapat extends Model
     function ruangrapat()
     {
         return $this->hasOne('App\Models\Ruangan', 'id', 'id_ruangan');
+    }
+    function rapat()
+    {
+        return $this->hasOne('App\Models\Rapat', 'id_booking', 'id_booking');
     }
 }
