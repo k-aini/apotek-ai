@@ -41,6 +41,7 @@ use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
 
 use App\Http\Controllers\RapatJenisController;
+use App\Http\Controllers\AbsenRapatController;
 use App\Http\Controllers\BookingRapatController;
 
 
@@ -105,17 +106,13 @@ Route::group([
         Route::get('/getKelurahan', function (Request $request) {
             return getKelurahan($request->kec_id);
         });
-
         Route::get('/getIcd9', [ReferenceController::class, 'getIcd9']);
         Route::get('/getIcd10', [ReferenceController::class, 'getIcd10']);
-
         Route::get('/getPasien', [ReferenceController::class, 'getPasien']);
         Route::get('/getPoli', [ReferenceController::class, 'getPoli']);
         Route::get('/getPoliSub', [ReferenceController::class, 'getPoliSub']);
-
         Route::get('/getDokter', [ReferenceController::class, 'getDokter']);
         Route::get('/getTindakan', [ReferenceController::class, 'getTindakan']);
-
         Route::get('/getBarangJenis', [ReferenceController::class, 'getBarangJenis']);
         Route::get('/getBarangkategori', [ReferenceController::class, 'getBarangkategori']);
         Route::get('/getBarangGolongan', [ReferenceController::class, 'getBarangGolongan']);
@@ -126,19 +123,15 @@ Route::group([
         Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
         Route::get('/getRuangan', [ReferenceController::class, 'getRuangan']);
         // Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
-
         Route::get('/getGolongan', function (Request $request) {
             return getGolongan($request->kat_id);
         });
         Route::get('/getJenis', [ReferenceController::class, 'getJenis']);
-        Route::get('/getJenisaset', [ReferenceController::class, 'getJenisaset']);
-        
+        Route::get('/getJenisaset', [ReferenceController::class, 'getJenisaset']);        
         Route::post('/getPoliRegistrasi', [ReferenceController::class, 'getPoliRegistrasi']);
         Route::post('/getKasir', [ReferenceController::class, 'getKasir']);
-
         Route::get('/getBarangformutasi', [ReferenceController::class, 'getBarangformutasi']);
         Route::get('/getBarangperunit', [ReferenceController::class, 'getBarangperunit']);
-
         Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
         Route::get('/getLogistikformutasi', [ReferenceController::class, 'getLogistikformutasi']);
         Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
@@ -220,7 +213,6 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [UserController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [UserController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [UserController::class, 'deleteData']);
-
         Route::post('/getUserGroup', [UserController::class, 'getUserGroup']);
     });
 
@@ -232,7 +224,6 @@ Route::group([
         Route::post('/tableMain', [GroupController::class, 'tableMain']);
         Route::get('/formAdd', [GroupController::class, 'formAdd']);
         Route::get('/formEdit', [GroupController::class, 'formEdit']);
-
         Route::middleware('can:Insert')->post('/insertData', [GroupController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [GroupController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [GroupController::class, 'deleteData']);
@@ -731,14 +722,19 @@ Route::group([
         Route::get('/', [BookingRapatController::class, 'index']);
         Route::post('/tableMain', [BookingRapatController::class, 'tableMain']);
         Route::post('/tableValidasi', [BookingRapatController::class, 'tableValidasi']);
+        Route::post('/tableDetail', [BookingRapatController::class, 'tableDetail']);
         Route::get('/formAdd', [BookingRapatController::class, 'formAdd']);
         Route::get('/formEdit', [BookingRapatController::class, 'formEdit']);
+        Route::get('/formPeserta', [BookingRapatController::class, 'formPeserta']);
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);
+        
 
         Route::middleware('can:Insert')->post('/insertData', [BookingRapatController::class, 'insertData']);
-        Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']);
+        Route::middleware('can:Insert')->post('/submitPeserta', [BookingRapatController::class, 'submitPeserta']);
+        Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']); 
         Route::middleware('can:Delete')->post('/deleteData', [BookingRapatController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deletePeserta', [BookingRapatController::class, 'deletePeserta']);
     });
     // Route untuk modul jadwal rapat
     Route::group([
@@ -752,6 +748,21 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [JadwalrapatController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [JadwalrapatController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [JadwalrapatController::class, 'deleteData']);
+
+    });
+
+
+    Route::group([
+        'prefix' => 'absen',
+    ], function () {
+        Route::get('/', [AbsenRapatController::class, 'index']);
+        Route::post('/tableMain', [AbsenRapatController::class, 'tableMain']);
+        Route::post('/tablePeserta', [AbsenRapatController::class, 'tablePeserta']);
+        Route::get('/formIzin', [AbsenRapatController::class, 'formIzin']);
+        Route::get('/formEdit', [AbsenRapatController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [AbsenRapatController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [AbsenRapatController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [AbsenRapatController::class, 'deleteData']);
 
     });
 

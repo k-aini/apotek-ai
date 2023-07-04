@@ -34,8 +34,7 @@
                             <tr>
                                 <th>jenis_rapat</th>
                                 <th style="width: 100px;text-align: center;">Tgl rapat</th>
-                                <th>jam mulai</th>
-                                <th >jam selesai</th>
+                                <th style="width: 100px;text-align: center;">jam rapat</th>  
                                 <th >Penanggung Jawab</th>
                                 <th >Create by</th>
                                 <th >Status</th>
@@ -46,8 +45,7 @@
                             <tr>
                             <th>jenis_rapat</th>
                                 <th>Tgl rapat</th>
-                                <th>jam mulai</th>
-                                <th>jam selesai</th>
+                                <th>jam rapat</th>    
                                 <th >Penanggung Jawab</th>
                                 <th >Create by</th>
                                 <th >Status</th>
