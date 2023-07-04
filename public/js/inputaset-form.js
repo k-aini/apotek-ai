@@ -4,7 +4,7 @@ $(function () {
     });
 
     SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
-
+    console.log(base_url('reference/getJenisaset/'));
     $("#brgJenis").select2({
         placeholder: 'Pilih Jenis',
         dropdownParent: $("#form-modal"),
