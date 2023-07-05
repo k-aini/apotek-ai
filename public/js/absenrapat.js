@@ -16,7 +16,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [  
-            {"data": "jenisrapat.nama"},
+            {"data": "jenisRapat"},
             {"data": "tgl"}, 
             {
                 "data": null,
@@ -25,7 +25,7 @@ $(function () {
                 }
             },
             {"data": "pic"},
-            {"data": "created_by"},
+            {"data": "name"},
             {"data": "btn"}
         ],
         order: [

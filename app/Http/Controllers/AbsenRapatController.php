@@ -6,13 +6,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\File;
 use App\Models\Rapat;
 use App\Models\User;
 use App\Models\Ruangan;
 use App\Models\RapatPeserta;
 use App\Models\RapatJenis;
 use App\Models\BookingRapat;
-use Carbon\Carbon;
+
 use App\Models\Groups;
 use Exception;
 use Session;
@@ -39,86 +40,43 @@ class AbsenRapatController extends Controller
         ]);
     }
 
+    public function show(Request $request)
+    {
+        
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = RapatPeserta::where('id', $request->id)->first();
+        return view('rapat.absensi.show', [
+            'url'           => url('/absen/updateIzin'),
+            'data'          => $data,
+            'editdata'      => 1,
+        ]);
+    }
     public function formIzin(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Rapat::where('id', $request->id)->first();
+        $data = RapatPeserta::where('id', $request->id)->first();
         return view('rapat.absensi.izin', [
-            'url'           => url('/bookingrapat/updateData'),
+            'url'           => url('/absen/updateIzin'),
             'data'          => $data,
-            'jenis_rapat'   => RapatJenis::all(),
-            'ruangan'       => Ruangan::all(),
             'editdata'      => 1,
         ]);
     }
 
-    public function formAdd(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        return view('rapat.booking.form', [
-            'url' => url('/bookingrapat/insertData'),
-            'jenis_rapat'   => RapatJenis::all(),
-            'ruangan'       => Ruangan::all(),
-            'editdata'      => 0,
-        ]);
-    }
-
- 
-    public function formPeserta(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $data = Rapat::where('id_booking', $request->id)->first();
-       // dd($request->id);
-        return view('rapat.booking.form_peserta', [
-            'url'           => url('/bookingrapat/submitPeserta'),
-            'data'          => $data,
-            'id'            => $request->id,
-            'jenis_rapat'   => RapatJenis::all(),
-            'peserta'       => User::all(),
-            'editdata'      => 1,
-        ]);
-    }
-
-
-    public function formPermohonanIzin(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $data = Rapat::where('id_booking', $request->id)->first();
-       // dd($request->id);
-        return view('rapat.booking.form_izin_peserta', [
-            'url'           => url('/bookingrapat/submitIzin'),
-            'data'          => $data,
-            'id'            => $request->id,
-            'jenis_rapat'   => RapatJenis::all(),
-            'peserta'       => User::all(),
-            'editdata'      => 1,
-        ]);
-    }
-
-    public function insertData(Request $request)
+    public function updateIzin(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $validator = Validator::make($request->all(), [
-                'jenis_rapat'           => 'required',
-                'tgl_rencana'           => 'required',
-                'jam_mulai'             => 'required',
-                'jam_selesai'           => 'required',
-                'pic'                   => 'required',
-                'id_ruangan'            => 'required',
-                
 
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+                'keterangan' => 'required',
+                'image' => 'image|file|max:1024',
             ]);
 
             if ($validator->fails()) {
@@ -132,71 +90,16 @@ class AbsenRapatController extends Controller
                     'response' => $errors,
                 ], $this->code);
             }
+
             DB::beginTransaction();
-
-            $tgl1 = $request->tgl_rencana;
-            $parts = explode('-', $tgl1);
-            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-
-            // $cekbooking = BookingRapat::where('tgl', '=', $tgl)
-            //             ->whereTime('jam_mulai', '<', $request->jam_selesai)
-            //             ->whereTime('jam_selesai', '>', $request->jam_mulai)
-            //             ->where('id_ruangan', '=', $request->id_ruangan)
-            //             ->get();
-
-            $cekbooking = BookingRapat::where('tgl', '=', $tgl)
-                    ->where('approval', '=', 1)
-                    ->where('id_ruangan', '=', $request->id_ruangan)
-                    ->where(function ($query) use ($request) {
-                        $query->where(function ($subquery) use ($request) {
-                            $subquery->whereTime('jam_mulai', '<', $request->jam_selesai)
-                                    ->whereTime('jam_selesai', '>', $request->jam_mulai);
-                        })->orWhere(function ($subquery) use ($request) {
-                            $subquery->whereTime('jam_mulai', '>=', $request->jam_mulai)
-                                    ->whereTime('jam_mulai', '<', $request->jam_selesai);
-                        });
-                    })
-                    
-                    ->exists();
-
-                if ($cekbooking) {
-                    // Jika jadwal beririsan, kirim respon gagal
-                    $this->code = 202;
-                    $this->message = 'Ruangan sudah terisi. Silakan pilih jadwal lain.';
-                    return response()->json([
-                        'metadata' => [
-                            'message' => $this->message,
-                            'code' => $this->code,
-                        ],
-                        'response' => null,
-                    ], $this->code);
-                }
-                //dd($cekbooking);
-
-
-
-            $this->response = BookingRapat::create([
-                'id_booking'                    => $request->booking_id,
-                'id_ruangan'                    => $request->id_ruangan,
-                'tgl'                           => $tgl,               
-                'jam_mulai'                     => $request->jam_mulai,
-                'jam_selesai'                   => $request->jam_selesai,
-                'created_by'                    => Auth::user()->name,
-                
-            ]);
-            $this->response = Rapat::create([
-                'jenis_rapat'                   => $request->jenis_rapat,
-                'id_booking'                    => $request->booking_id,
-                'id_ruangan'                    => $request->id_ruangan,
-                'tgl'                           => $tgl,               
-                'jam_mulai'                     => $request->jam_mulai,
-                'jam_selesai'                   => $request->jam_selesai,
-                'pic'                           => $request->pic,
-                'created_by'                    => Auth::user()->name,    
+            RapatPeserta::where('id', '=', $request->id)->update([
+                'izinkan' => 0,
+                'keterangan' => $request->keterangan,
+                'updated_by' => auth::user()->name,
             ]);
 
-            
+            // Insert / Upload image
+            $this->uploadImage($request->id, $request);
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -205,90 +108,6 @@ class AbsenRapatController extends Controller
             $this->message = errorMessage($e->getMessage());
             $this->code = 202;
         }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function updateData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'jenis_rapat'           => 'required',
-                'tgl_rencana'           => 'required',
-                'jam_mulai'             => 'required',
-                'jam_selesai'           => 'required',
-                'pic'                   => 'required',
-                'id_ruangan'            => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-
-                    $tgl_booking = $request->tgl_rencana;
-                        $parts = explode('-', $tgl_booking);
-                        if (count($parts) === 3) {
-                            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-                            if ($tgl !== false) {
-                                
-                            } else {
-                                
-                                $tgl = $request->tgl_rencana; 
-                            }
-                        } else {
-                            $tgl = $request->tgl_rencana; 
-                            
-                        }
-                        // dd($tgl);
-
-            $this->response = BookingRapat::where('id_booking', '=', $request->booking_id)->update([
-                'id_booking'                    => $request->booking_id,
-                'id_ruangan'                    => $request->id_ruangan,
-                'tgl'                           => $tgl,               
-                'jam_mulai'                     => $request->jam_mulai,
-                'jam_selesai'                   => $request->jam_selesai,
-                'updated_by'                    => Auth::user()->name,
-            ]);
-
-            $this->response = Rapat::where('id_booking', '=', $request->booking_id)->update([
-                'jenis_rapat'                   => $request->jenis_rapat,
-                'id_booking'                    => $request->booking_id,
-                'id_ruangan'                    => $request->id_ruangan,
-                'tgl'                           => $tgl,               
-                'jam_mulai'                     => $request->jam_mulai,
-                'jam_selesai'                   => $request->jam_selesai,
-                'pic'                           => $request->pic,
-                'updated_by'                    => Auth::user()->name,
-            ]);
-
-            $this->message = "Data berhasil diupdate";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
 
         return response()->json([
             'metadata' => array(
@@ -304,19 +123,35 @@ class AbsenRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-         $data = Rapat::select('*')
-         ->with(['jenisrapat', 'ruangrapat','booking'])
-         ->get();     
-     
+        $user    = Auth::user();
+        if (($user->group_id == 1 || $user->group_id == 8)){
+            $data = DB::table('absensi_detail')
+            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name')
+            ->join('rapat', 'absensi_detail.id_booking', '=', 'rapat.id_booking')
+            ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
+            ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
+            ->join('users', 'absensi_detail.id_user', '=', 'users.id')
+            ->get();
+        }
+        else{
+            $data = DB::table('absensi_detail')
+            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name')
+            ->join('rapat', 'absensi_detail.id_booking', '=', 'rapat.id_booking')
+            ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
+            ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
+            ->join('users', 'absensi_detail.id_user', '=', 'users.id')
+            ->where('absensi_detail.id_user', '=', $user->id)
+            ->get();
+        }
         return DataTables::of($data) 
         ->addColumn('btn', function ($data) {
             $btn = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
             
-                $btn .= '<a  style="color:white;"' .
+                    $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Masuk"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="absen/absen/"' .
+                    ' data-action-url="absen/show/"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-sign-in"></i> Masuk</a>';
                     $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
@@ -491,5 +326,29 @@ class AbsenRapatController extends Controller
             ),
             'response' => $this->response,
         ], 200);
+    }
+
+    protected function uploadImage($id, $request)
+    {
+        if ($request->hasFile('image')) {
+            if ($request->file('image')->isValid()) {
+
+                $avatar = storage_path('izin');
+                if (!File::exists($avatar)) File::makeDirectory($avatar, 0777, true);
+
+                $file = $request->file('image');
+                $image = 'izin-' . $id . '.' . $file->getClientOriginalExtension();
+
+                array_map('unlink', glob($avatar . "/image-$id*"));
+
+                // $file->move($avatar, $image);
+                $file->storeAs('public/izin', $image);
+
+                RapatPeserta::where('id', '=', $id)->update([
+                    //'image' => $avatar . "/" . $image,
+                    'suket' =>  $image,
+                ]);
+            }
+        }
     }
 }

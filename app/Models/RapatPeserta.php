@@ -28,7 +28,7 @@ class RapatPeserta extends Model
 
     protected $hidden = [];
 
-    public function poli()
+    public function rapat()
     {
         return $this->hasOne('App\Models\Rapat', 'id_booking', 'id_booking');
     }
