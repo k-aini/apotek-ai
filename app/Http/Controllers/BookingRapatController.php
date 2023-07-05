@@ -107,6 +107,7 @@ class BookingRapatController extends Controller
         $data = BookingRapat::where('approval', '=', 0)->get();
         return view('rapat.booking.validasi', [
             'url' => url('/bookingrapat/validasiData'),
+            'data'=>$data,
         ]);
     }
 
@@ -115,15 +116,10 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Rapat::where('id_booking', $request->id)->first();
-       // dd($request->id);
-        return view('rapat.booking.form_izin_peserta', [
-            'url'           => url('/bookingrapat/submitIzin'),
-            'data'          => $data,
-            'id'            => $request->id,
-            'jenis_rapat'   => RapatJenis::all(),
-            'peserta'       => User::all(),
-            'editdata'      => 1,
+        $data = RapatPeserta::get();
+        return view('rapat.booking.izin_peserta', [
+            'url' => url('/bookingrapat/submitIzin'),
+            'data'=>$data,
         ]);
     }
 
@@ -528,6 +524,34 @@ class BookingRapatController extends Controller
             ->rawColumns(['checkbox'])
             ->make(true);
     }
+    public function tableIzin(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+    
+        $data = RapatPeserta::select('*')
+            ->whereIn('izinkan', [0,1])
+            ->with(['rapat', 'user', 'group'])
+            ->get(); 
+    
+        return DataTables::of($data)
+            ->addColumn('checkbox', function ($data) {
+                if ($data->izinkan == 0) {
+                    $checkbox = '<center>' .
+                        '<a onclick="validasiData(\'' . $data->id . '\')" 
+                        class="btn btn-sm btn-success" 
+                        title="Klik untuk Validasi"> <i class="icofont icofont-verification-check"></i> </a>'.
+                        '</center>';
+                } else {
+                    $checkbox = '<i class="icofont icofont-verification-check">cvx</i>';
+                }
+                return $checkbox;
+            })
+            ->rawColumns(['checkbox'])
+            ->make(true);
+    }
+    
 
     public function tableDetail(Request $request)
     {
