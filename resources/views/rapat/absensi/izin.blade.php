@@ -1,18 +1,18 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}" enctype="multipart/form-data">
     @csrf
-    <input type="hidden" name="id_jenis_barang" id="id_jenis_barang" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+    <input type="text" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Nama Jenis</label>
-                <input type="text" class="form-control" name="nama_jenis_barang" id="nama_jenis_barang" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
+                <label class="form-label">Keterangan</label>
+                <input type="text" class="form-control" name="keterangan" id="keterangan" value="{{ isset($data['keterangan']) ? $data['keterangan'] : '' }}" required />
             </div>
         </div>
     </div>
     <div class="col-sm-12">
             <div class="mb-3">
                 <label for="formFile" class="form-label">File jenis barang</label>
-                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" required >
+                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['suket']) ? $data['suket'] : '' }}" required >
                 @error('image')
                 <div class="invalid-feedback">
                     {{$masage}}
@@ -20,21 +20,16 @@
                 @enderror
             </div>
     </div>
-    <div class="col-sm-12">
-            <div class="form-group mb-3">
-                <label class="form-label">kode Kategori </label>
-                <select name="kategori" id="kategori" class="form-select " value="{{ isset($data['kat_id']) ? $data['kat_id'] : '' }}" required>
-                </select>
-            </div>
-    </div>
-   
-    <div class="col-sm-12">
-            <div class="form-group mb-3">
-                <label class="form-label">kode Golongan </label>
-                <select name="golongan" id="golongan" class="form-select " value="{{ isset($data['gol_id']) ? $data['gol_id'] : '' }}" required>
-                </select>
-            </div>
-    </div>
+    <div class="alert alert-info">
+                    <strong>Informasi :</strong>
+                    Contoh bukti max:1024Mb
+                    <br>
+                    Surat keterangan sakit dari dokter berupa foto ataupun pdf.
+                    <br>
+                    Diharuskan memasukkan bukti dengan format gambar ataupun dokumen.
+                
+                </div>
+    
 
     <div class="form-group">
         <button type="submit" class="btn btn-primary btn-sm btn-submit">
@@ -45,7 +40,5 @@
         </button>
     </div>
 </form>
-<script src="{{  asset('/js/barang-jenis-form.js?v=') . rand(1,9) }}"></script>
-<script>
-    var kategori = "{{ isset($data['kategori']) ? $data['kategori'] : '' }}";
-</script>
+<script src="{{  asset('/js/absen-izin-form.js?v=') . rand(1,9) }}"></script>
+

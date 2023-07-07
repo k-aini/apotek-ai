@@ -107,7 +107,7 @@ class MutasioutLogistikController extends Controller
                     'approval'          => 0,
                     'ApprovalKet'       => '-',
                     'created_by'        => $request->username,
-                    'id_asal'           =>0
+                    'id_asal'           =>0,
                 ]);
 
                 $qtylogistik = $detailData['brgqtyawal'] - $detailData['qty'];
@@ -174,7 +174,7 @@ class MutasioutLogistikController extends Controller
             DB::beginTransaction();
             foreach ($requestData['detail'] as $detailData) {
                 $this->response = Logistik_keluar::create([
-                    'idMutasi'          => $detailData['mutasi'],
+                    'idMutasi'          => $detailData['mutasi'], 
                     'brgKode'           => $detailData['kdBrg'],
                     'qty'               => $detailData['qty'],  
                     'tgl_mutasi'        => $detailData['tglMut'],
@@ -185,7 +185,7 @@ class MutasioutLogistikController extends Controller
                     'approval'          => 0,
                     'ApprovalKet'       => '-',
                     'created_by'        => $request->username,
-                    'id_asal'           => $detailData['mutasilama'],
+                   // 'id_asal'           => $detailData['mutasilama'],
                 ]);
                  
                  $qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
