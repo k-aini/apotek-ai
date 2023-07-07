@@ -77,6 +77,7 @@ class InputAsetController extends Controller
         $data = Inputaset::where('brgValidasi', '=', 0)->get();
         return view('aset.inputaset.validasi', [
             'url' => url('/inputaset/validasiData'),
+            'idaset'=> '', 
         ]);
     }
 
