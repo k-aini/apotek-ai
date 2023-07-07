@@ -273,6 +273,10 @@ class MutasioutController extends Controller
             'default_font' => 'Arial',
         ]);
 
+        // Set header HTTP
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="preview.pdf"');
+
         $header = headerPdf($title, 'My RS', 'Srikaton Selatan No. 31', 'Semarang');
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
