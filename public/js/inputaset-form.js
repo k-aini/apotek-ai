@@ -3,7 +3,9 @@ $(function () {
         submit();
     });
 
-    SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
+    if($('#brgUnit_hidden').val() != ''){
+        SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
+    }
 
     $("#brgJenis").select2({
         placeholder: 'Pilih Jenis',
