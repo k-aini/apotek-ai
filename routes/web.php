@@ -51,6 +51,7 @@ use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
 use App\Models\RapatJenis;
+use App\Models\Mutasiaset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
