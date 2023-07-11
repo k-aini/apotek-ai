@@ -21,7 +21,7 @@ $(function () {
                 }
             },
             { "data": "keterangan" },
-            { "data": "suket"   },
+            { "data": "suket2"   },
             { "data": "checkbox" }
         ],
         order: [
@@ -66,7 +66,7 @@ $(function () {
 });
 
 
-function validasiData(id, id2) {
+function validasiIzin(id) {
 
     swal({
         title: "Konfirmasi Validasi",
@@ -81,8 +81,7 @@ function validasiData(id, id2) {
                 url: base_url('bookingrapat/validasiIzin'),
                 data: {
 
-                    "id": id,
-                    "id2": id2
+                    "id": id
 
                     , "stat": "validate"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
@@ -104,6 +103,20 @@ function validasiData(id, id2) {
                     pharseError(event, errorThrown);
                 }
             });
+        }
+    });
+}
+
+function suket(id) {
+    swal({
+        title: "Download surat izin",
+        text: "Anda akan mendownload surat ijin peserta rapat",
+        icon: "success",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            window.location.href = base_url('bookingrapat/suket/' + id);
         }
     });
 }
