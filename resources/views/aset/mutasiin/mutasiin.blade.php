@@ -47,6 +47,17 @@
                 <input type="text" readonly class="form-control" name="mbiBrgKodeMutasi" id="mbiBrgKodeMutasi" value="{{ isset($data['mbBrgKodeMutasi']) ? $data['mbBrgKodeMutasi'] : '' }}" required />
             </div>
         </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Alasan Pengembalian</label>
+                <input type="text" class="form-control" name="mbiAlasanMutasi" id="mbiAlasanMutasi" value="{{ isset($data['mbAlasanMutasi']) ? $data['mbAlasanMutasi'] : '' }}" required />
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                
+            </div>
+        </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <button type="button" class="btn btn-primary" onclick="tambahdetailin()">Tambah</button>
@@ -63,6 +74,7 @@
                     <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
                     <th style="width: 100px;text-align: center;">Asal Unit</th>
                     <th style="width: 100px;text-align: center;">Unit Tujuan</th>
+                    <th style="width: 200px;text-align: center;">Alasan</th>
                     <th style="width: 150px;text-align: center;">Aksi</th>
                 </tr>
             </thead>
