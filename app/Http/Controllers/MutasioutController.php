@@ -156,6 +156,7 @@ class MutasioutController extends Controller
                     'mbAsalUnitNama'    => $detailData['aUniNm'],
                     'mbUnit'            => $detailData['uniId'],
                     'mbUnitNama'        => $detailData['uniNm'],
+                    'mbAlasanMutasi'    => '-',
 
                     'mbStatusMutasi'    => 1,
                     'mbStatusAwal'      => 0,

@@ -1,4 +1,4 @@
-<form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
+<form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}" enctype="multipart/form-data">
     @csrf
     <input type="hidden" name="brgId" id="brgId" value="{{ isset($data['brgId']) ? $data['brgId'] : '' }}">
     <input type="hidden" name="editdata" id="editdata" value="{{$editdata}}">
@@ -81,6 +81,17 @@
             <div class="form-group mb-3">
                 <label class="form-label">Kode Barang</label>
                 <input type="text" readonly class="form-control" name="brgKode" id="brgKode" value="{{ isset($data['brgKode']) ? $data['brgKode'] : '' }}" />
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="mb-3">
+                <label for="formFile" class="form-label">Gambar</label>
+                <input class="form-control @error('brgGambar') is-invalid @enderror" type="file" id="brgGambar" name="brgGambar"value="{{ isset($data['brgGambar']) ? $data['brgGambar'] : '' }}" required >
+                @error('brgGambar')
+                <div class="invalid-feedback">
+                    {{$masage}}
+                <div>
+                @enderror
             </div>
         </div>
     </div>

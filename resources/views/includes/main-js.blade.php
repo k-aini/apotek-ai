@@ -21,6 +21,7 @@
 <script src="{{  asset('/theme/cuba/assets/js/select2/select2.full.min.js') }}"></script>
 <script src="{{  asset('/theme/cuba/assets/js/sweet-alert/sweetalert.min.js') }}"></script>
 <script src="{{  asset('/theme/cuba/assets/js/datepicker/date-picker/datepicker.js') }}"></script>
+<script src="{{  asset('/theme/cuba/assets/js/lightbox.min.js') }}"></script>
 
 <script src="{{  asset('/plugins/jquery-form/jquery.form.min.js')}}"></script>
 <script src="{{  asset('/plugins/numeraljs/min/numeral.min.js')}}"></script>
