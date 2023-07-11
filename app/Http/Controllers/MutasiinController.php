@@ -83,6 +83,7 @@ class MutasiinController extends Controller
                     'mbAsalUnitNama'    => $detailData['aUniNm'],
                     'mbUnit'            => $detailData['uniId'],
                     'mbUnitNama'        => $detailData['uniNm'],
+                    'mbAlasanMutasi'    => $detailData['alasan'],
 
                     'mbStatusMutasi'    => 2,
                     'mbStatusAwal'      => 0,

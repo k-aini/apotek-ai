@@ -18,7 +18,7 @@ class Inputaset extends Model
         'brgMerk',
         'brgHarga',
         'brgTanggalTerima',
-        'brgQr',
+        'brgGambar',
         'brgKat',
         'brgGol',
         'brgJenis',

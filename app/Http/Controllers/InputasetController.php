@@ -90,6 +90,16 @@ class InputAsetController extends Controller
             
             $requestData = json_decode($request->input('data'), true);
             DB::beginTransaction();
+            $gambar = NULL;
+            if ($request->hasFile('brgGambar')) {
+                if ($request->file('brgGambar')->isValid()) {
+                    $file       = $request->file('brgGambar');
+                    $filename   = uniqid('aset_', true) . '.jpg';
+                    $gambar     = $filename;
+                    $path       = public_path('storage/aset');
+                    $file->move($path, $filename);
+                }
+            }
             foreach ($requestData['detail'] as $detailData) {
                 $this->response = Inputaset::create([
                     'brgKode'                  => $detailData['brgKode'],
@@ -104,6 +114,8 @@ class InputAsetController extends Controller
                     'brgJenis'               => $detailData['brgJenis'],
                     'brgUnit'                => $detailData['brgUnit'],
                     'brgSupp'                => $detailData['brgSupp'],
+
+                    'brgGambar'              => $gambar,
 
                     'brgHarga'               => $detailData['brgHarga'],
                     'brgSudahMutasi'         => 0,
@@ -293,6 +305,11 @@ class InputAsetController extends Controller
         }
         $data = Inputaset::with(['jenis', 'unit', 'supplier']);
         return DataTables::of($data)
+            ->addColumn('gambar', function ($data) {
+                $url = !empty($data->brgGambar) ? asset("storage/aset/".$data->brgGambar) : asset("storage/aset/image-14.png") ;
+                $image = '<center><img id="brgGambar" src="'.$url.'" border="0" width="40" class="img-rounded" align="center" data-toggle="modal" data-target="#form-gambar"/></center>';
+                return $image;
+            })
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -307,7 +324,7 @@ class InputAsetController extends Controller
                     '</center>';
                 return $btn;
             })
-            ->rawColumns(['btn'])
+            ->rawColumns(['gambar','btn'])
             ->make(true);
     }
 
