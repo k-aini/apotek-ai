@@ -29,16 +29,24 @@
 <script src="{{  asset('/plugins/moment-js/moment-with-locales.js')}}"></script>
 <script src="{{  asset('/plugins/jquery-timeout/jquery.inactivityTimeout.min.js')}}"></script>
 
+<script src="{{  asset('/plugins/summernote/summernote.min.js')}}"></script>
+<script src="{{  asset('/plugins/qrcode/qrcode.js')}}"></script>
+
 <script src="{{  asset('/plugins/toastr/toastr.min.js')}}"></script>
 
 <script src="{{  asset('/js/app.js?v=') . rand(1,9) }}"></script>
 <script src="{{  asset('/js/application.js?v=') . rand(1,9) }}"></script>
 
+
+
+
 <script>
     base_url = function(param) {
-        // var public_url = "{{ url('https://localhost:8000') }}";
-        var public_url = "{{ env('APP_URL', 'https://kshsemarang.kshgroup.co.id') }}";//window.location.origin;
-        // console.log(public_url);
+
+        var public_url = "{{ url('http://localhost:8000') }}";
+       // var public_url = "{{ env('APP_URL', 'https://kshsemarang.kshgroup.co.id') }}";//window.location.origin;
+        console.log(public_url);
+
         var base_url = public_url + "/" + param;
         return base_url;
     }
