@@ -40,7 +40,7 @@ class AbsenRapatController extends Controller
         ]);
     }
 
-    public function show(Request $request)
+    public function show(Request $request) 
     {
         
         if (!$request->ajax()) {
@@ -126,7 +126,7 @@ class AbsenRapatController extends Controller
         $user    = Auth::user();
         if (($user->group_id == 1 || $user->group_id == 8)){
             $data = DB::table('absensi_detail')
-            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name')
+            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name','rapat.pembicara')
             ->join('rapat', 'absensi_detail.id_booking', '=', 'rapat.id_booking')
             ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
@@ -135,7 +135,7 @@ class AbsenRapatController extends Controller
         }
         else{
             $data = DB::table('absensi_detail')
-            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name')
+            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name','rapat.pembicara')
             ->join('rapat', 'absensi_detail.id_booking', '=', 'rapat.id_booking')
             ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
@@ -165,7 +165,17 @@ class AbsenRapatController extends Controller
                     ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="absen/formIzin/"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-warning"><i class="icofont icofont-edit"></i> izin</a>';
-                
+                    if ($data->pembicara != null){
+                        $btn .= '<a  style="color:white;"' .
+                        ' data-bs-toggle="modal"' .
+                        ' data-title="Hasil Rapat"' .
+                        ' data-post-id="' . $data->id_booking . '"' .
+                        ' data-action-url="absen/formHasil/"' .
+                        ' data-bs-target="#form-modal" class="btn btn-sm btn-info"><i class="icofont icofont-eye"></i> Notulen</a>';
+                    }
+                    else{
+                        $btn .='';
+                    }
             
             return $btn;
         })

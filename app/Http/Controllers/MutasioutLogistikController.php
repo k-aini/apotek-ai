@@ -185,7 +185,7 @@ class MutasioutLogistikController extends Controller
                     'approval'          => 0,
                     'ApprovalKet'       => '-',
                     'created_by'        => $request->username,
-                   // 'id_asal'           => $detailData['mutasilama'],
+                    'id_asal'           => $detailData['mutasilama'],
                 ]);
                  
                  $qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);

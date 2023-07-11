@@ -52,9 +52,12 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'https://kshsemarang.kshgroup.co.id'),
+    //'url' => env('APP_URL', 'https://kshsemarang.kshgroup.co.id'),
 
-    'asset_url' => env('ASSET_URL', 'https://kshsemarang.kshgroup.co.id'),
+    //'asset_url' => env('ASSET_URL', 'https://kshsemarang.kshgroup.co.id'),
+    'url' => env('APP_URL', 'https://localhost'),
+
+    'asset_url' => env('ASSET_URL', NULL),
 
     /*
     |--------------------------------------------------------------------------

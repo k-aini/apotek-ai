@@ -27,16 +27,13 @@ class BookingRapat extends Model
 
     protected $hidden = [];
 
-    function jenisrapat()
-    {
-        return $this->hasOne('App\Models\RapatJenis', 'id', 'jenis_rapat');
-    }
+    
     function ruangrapat()
     {
         return $this->hasOne('App\Models\Ruangan', 'id', 'id_ruangan');
     }
     function rapat()
     {
-        return $this->hasOne('App\Models\Rapat', 'id_booking', 'id_booking');
+        return $this->belongsTo('App\Models\Rapat', 'id_booking', 'id_booking');
     }
 }
