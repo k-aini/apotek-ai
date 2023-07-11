@@ -51,6 +51,7 @@ use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
 use App\Models\RapatJenis;
+use App\Models\Mutasiaset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -558,6 +559,15 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [InputlogistikController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
     });
+
+    // Route untuk history mutasi aset
+        Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
+    
+            $gethistory = Mutasiaset::where('mbBrgKodeMutasi', '=', $kdbrg)->get();
+            return view('aset.mutasiout.history', [
+                'data' => $gethistory
+            ]);
+        })->name('historymutasiaset');
 
 
     // Route untuk modul Permintaan aset
