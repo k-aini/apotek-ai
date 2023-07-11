@@ -27,6 +27,7 @@ $(function () {
                 className: 'text-center'
             },
             {"data": "brgGaransi"},
+            {"data": "gambar"},
             {"data": "btn"}
         ],
         order: [
@@ -66,6 +67,14 @@ $(function () {
                 .draw();
             //}
         });
+    });
+});
+
+$(document).ready(function() {
+    $('#brgGambar').on('click', function() {
+        var gambarSrc = $(this).attr('src');
+        $('#modalgambar').attr('src', gambarSrc);
+        $('#form-gambar').modal('show');
     });
 });
 

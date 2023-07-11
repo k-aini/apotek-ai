@@ -28,7 +28,9 @@ class Mutasiaset extends Model
         'mbStatusAwal',
         'mbApproval',
         'mbApprovalKet',
-        'mbApprovalTangagl',
+        'mbApprovalTanggal',
+
+        'mbAlasanMutasi',
 
         'created_by',
         'updated_by',

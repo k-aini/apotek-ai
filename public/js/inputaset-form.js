@@ -397,6 +397,7 @@ function submit() {
             },
             success: function (obj) {
                 enabled();
+                console.log(obj);
                 if (obj.metadata.code === 200) {
                     toastbs(obj.metadata.message, 'Berhasil', 'success');
                     tableMain.ajax.reload();
