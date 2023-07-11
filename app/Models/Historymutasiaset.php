@@ -16,17 +16,14 @@ class Historymutasiaset extends Model
         'hbBrgKode',
         'hbBrgKodeMutasi',
         'hbBrgNama',
-
         'hbTanggalMutasi',
         'hbQr',
-
         'hbAsalUnit',
         'hbAsalUnitNama',
         'hbUnit',
         'hbUnitNama',
         'hbStatusMutasi',
         'hbApproval',
-
         'created_by',
         'updated_by',
     ];

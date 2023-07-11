@@ -43,3 +43,5 @@
 <link rel="stylesheet" type="text/css" href="{{  asset('/theme/cuba/assets/css/responsive.css') }}">
 
 <link rel="stylesheet" type="text/css" href="{{  asset('/css/application.css?v='.rand(1,10)) }}">
+
+<link rel="stylesheet" type="text/css" href="{{  asset('/plugins/summernote/summernote.min.css') }}">
