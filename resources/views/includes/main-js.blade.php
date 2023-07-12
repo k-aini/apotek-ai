@@ -43,8 +43,12 @@
 
 <script>
     base_url = function(param) {
+<<<<<<< HEAD
+        var public_url = "{{ url('') }}";
+=======
 
         var public_url = "{{ url('http://localhost:8000') }}";
+>>>>>>> eef98462cbed6e95e0319ccaa3d2662b76e2f79f
        // var public_url = "{{ env('APP_URL', 'https://kshsemarang.kshgroup.co.id') }}";//window.location.origin;
         console.log(public_url);
 

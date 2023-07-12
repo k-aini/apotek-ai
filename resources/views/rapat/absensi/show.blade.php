@@ -1,6 +1,13 @@
 
 
-
+<!-- <style>
+    @media (min-width: 768px) { 
+        #qr-reader{
+            width: 500px;
+            align-items: center;
+        }
+     }
+</style> -->
         <div class="row">
             <div class="col-lg-12">
                 <div class="card absen-container">
@@ -11,9 +18,12 @@
                         
                             <div class="card-body card-body-scan">
                                 <h4 class="card-title font-16 mt-0">Scan Here!</h4>
-                                <div id="qr-reader" style="width: 100%;"></div>
+                                <div id="preview" style="width: 100%; margin: auto;" class="text-center"></div>
                             </div>
-
+                            
+                            <script defer src="{{ asset('/plugins/html5-qrcode/html5-qrcode.min.js') }}"></script>
+                            <script defer src="{{ asset('/js/absen-scan.js?v=' . rand(1,100)) }}"></script>
+                            
                         @else
                             <div class="card-body">
                                 <h4 class="card-title font-16 mt-0">Detail</h4>
@@ -51,7 +61,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @if ($data->izinkan === 0)
+                                        @if ($data->izinkan == 0)
                                             <tr align="center">
                                                 <td>Izin</td>
                                                 <td>
@@ -59,7 +69,7 @@
                                                 </td>
                                             </tr>
                                         @endif
-                                        @if ($data->izinkan === 1)
+                                        @if ($data->izinkan == 1)
                                             <tr align="center">
                                                 <td>Izin</td>
                                                 <td>
