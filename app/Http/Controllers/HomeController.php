@@ -5,13 +5,21 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\VwInputlogistik;
 use Illuminate\Support\Facades\DB;
+use App\Models\Rapat;
+use App\Models\User;
 
 class HomeController extends Controller
 {
     //
 
    public function index(){
-        return view('home.index');
+        
+
+        return view('home.index', [
+            'rapat' => Rapat::all(),
+            'user'  => User::all(),
+
+        ]);
     }
     public function grafik()
     {
