@@ -135,29 +135,30 @@ function submit() {
     });
 }
 
-function addbooking(val){
-    var unit            = document.getElementById('jenis_rapat').value;
-    var jammulai        = document.getElementById('jam_mulai').value;
-    var jamMulaiParts   = jammulai.split(':');
-    var jamMulai        = parseInt(jamMulaiParts[0]); // Jam
-    var menitMulai      = parseInt(jamMulaiParts[1]); // Menit
+    function addbooking(val){
+        var unit            = document.getElementById('jenis_rapat').value;
+        var jammulai        = document.getElementById('jam_mulai').value;
+        var jamMulaiParts   = jammulai.split(':');
+        var jamMulai        = parseInt(jamMulaiParts[0]); // Jam
+        var menitMulai      = parseInt(jamMulaiParts[1]); // Menit
 
-    var jamselesai      = document.getElementById('jam_selesai').value;
-    var jamSelesaiParts = jamselesai.split(':');
-    var jamSelesai      = parseInt(jamSelesaiParts[0]); // Jam
-    var menitSelesai    = parseInt(jamSelesaiParts[1]);
+        var jamselesai      = document.getElementById('jam_selesai').value;
+        var jamSelesaiParts = jamselesai.split(':');
+        var jamSelesai      = parseInt(jamSelesaiParts[0]); // Jam
+        var menitSelesai    = parseInt(jamSelesaiParts[1]);
 
-    var tgl             = document.getElementById('tgl_rencana').value;
-    var parts           = tgl.split('-');
-    var formattedTgl    = parts[2] + '-' + parts[1] + '-' + parts[0];
-    var tgl2            = new Date(formattedTgl);
-    var bln             = tgl2.getMonth() + 1;
-    var tgl3            = tgl2.getDate();
-    var thn             = tgl2.getFullYear();
-  
+        var tgl             = document.getElementById('tgl_rencana').value;
+        var parts           = tgl.split('-');
+        var formattedTgl    = parts[2] + '-' + parts[1] + '-' + parts[0];
+        var tgl2            = new Date(formattedTgl);
+        var bln             = tgl2.getMonth() + 1;
+        var tgl3            = tgl2.getDate();
+        var thn             = tgl2.getFullYear();
     
-   
-    document.getElementById('booking_id').value = unit +  + jamMulai + menitMulai + jamSelesai + menitSelesai  + tgl3 + bln + thn;
+        
     
-}
+        document.getElementById('booking_id').value = unit +  + jamMulai + menitMulai + jamSelesai + menitSelesai  + tgl3 + bln + thn;
+        
+    }
+
 
