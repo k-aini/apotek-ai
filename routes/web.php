@@ -90,7 +90,7 @@ Route::group([
         'prefix' => 'home',
     ], function () {
 //Route::get('/', [HomeController::class, 'index'])->name('grafik-aset');
-       Route::get('/', [HomeController::class, 'grafik']);
+       Route::get('/', [HomeController::class, 'index']);
     });
 
     // Route untuk modul reference
@@ -724,6 +724,7 @@ Route::group([
         Route::post('/tableValidasi', [BookingRapatController::class, 'tableValidasi']);
         Route::post('/tableIzin', [BookingRapatController::class, 'tableIzin']);
         Route::post('/tableDetail', [BookingRapatController::class, 'tableDetail']);
+        Route::post('/tableAbsen/{id_booking}', [BookingRapatController::class, 'tableAbsen']);
         Route::post('/tableHasil', [BookingRapatController::class, 'tableHasil']);
         Route::get('/formAdd', [BookingRapatController::class, 'formAdd']);
         Route::get('/formEdit', [BookingRapatController::class, 'formEdit']);
@@ -732,7 +733,7 @@ Route::group([
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
         Route::get('/formPermohonanIzin', [BookingRapatController::class, 'formPermohonanIzin']);
         Route::get('/formHasil', [BookingRapatController::class, 'formHasil']);
-        Route::get('/absensi', [BookingRapatController::class, 'absensi']);
+        Route::get('/absensi/{id_booking}', [BookingRapatController::class, 'absensi']);
 
        
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);
