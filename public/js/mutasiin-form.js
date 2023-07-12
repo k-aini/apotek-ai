@@ -189,6 +189,7 @@ function tambahdetailin(){
     var asalunitnm  = document.getElementById('mbiAsalUnitNama').value;
     var idunit      = document.getElementById('mbiUnit_hidden').value;
     var nmunit      = document.getElementById('mbiUnitNama').value;
+    var alasan      = document.getElementById('mbiAlasanMutasi').value;
 
     var row = '<tr class="trdetail'+idx+'">'+
                 '<td hidden>'+idx+'</td>'+
@@ -198,6 +199,7 @@ function tambahdetailin(){
                 '<td><center>'+tglmutasi+'</center><input type="hidden" id="tglmutasi'+idx+'" value="'+tglmutasi+'"></td>'+
                 '<td><center>'+asalunitnm+'</center><input type="hidden" id="asalunitid'+idx+'" value="'+asalunitid+'"><input type="hidden" id="asalunitnm'+idx+'" value="'+asalunitnm+'"></td>'+
                 '<td><center>'+nmunit+'</center><input type="hidden" id="idunit'+idx+'" value="'+idunit+'"><input type="hidden" id="nmunit'+idx+'" value="'+nmunit+'"></td>'+
+                '<td><center>'+alasan+'</center><input type="hidden" id="alasan'+idx+'" value="'+alasan+'"></td>'+
                 '<td class="deleterow" style="color:red;"><center><i class="icon-close"></i></center></td>'+
               '</tr>';
     $('#tableDetail').append(row);
@@ -251,6 +253,8 @@ function submitin() {
         var validunit  = $('#'+idunit).val();
         var nmunit     = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
         var valnmunit  = $('#'+nmunit).val();
+        var alasan     = 'alasan'+tabel.rows[i].cells[0].innerHTML;
+        var valalasan  = $('#'+alasan).val();
 
         idxidx[i] = tabel.rows[i].cells[0].innerHTML;
 
@@ -264,7 +268,8 @@ function submitin() {
             'aUniId'    : valauniid,
             'aUniNm'    : valauninm,
             'uniId'     : validunit,
-            'uniNm'     : valnmunit
+            'uniNm'     : valnmunit,
+            'alasan'    : valalasan
         };
 
         requestData.detail.push(detail);

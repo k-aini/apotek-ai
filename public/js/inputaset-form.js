@@ -3,8 +3,10 @@ $(function () {
         submit();
     });
 
-    SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
-    console.log(base_url('reference/getJenisaset/'));
+    if($('#brgUnit_hidden').val() != ''){
+        SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
+    }
+
     $("#brgJenis").select2({
         placeholder: 'Pilih Jenis',
         dropdownParent: $("#form-modal"),
@@ -395,6 +397,7 @@ function submit() {
             },
             success: function (obj) {
                 enabled();
+                console.log(obj);
                 if (obj.metadata.code === 200) {
                     toastbs(obj.metadata.message, 'Berhasil', 'success');
                     tableMain.ajax.reload();

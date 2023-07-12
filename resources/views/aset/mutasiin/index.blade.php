@@ -29,6 +29,7 @@
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
                                 <th style="width: 50px;text-align: center;">Asal Unit</th>
                                 <th style="width: 50px;text-align: center;">Unit Tujuan</th>
+                                <th style="width: 50px;text-align: center;">Alasan Retur</th>
                                 <th style="width: 150px;text-align: center;">Status</th>
                             </tr>
                         </thead>

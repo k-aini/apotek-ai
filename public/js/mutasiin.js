@@ -19,6 +19,7 @@ $(function () {
             {"data": "mbTanggalMutasi"},
             {"data": "mbAsalUnitNama"},
             {"data": "mbUnitNama"},
+            {"data": "mbAlasanMutasi"},
             {"data": "status"},
         ],
         order: [
