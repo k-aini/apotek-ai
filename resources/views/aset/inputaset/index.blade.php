@@ -32,7 +32,8 @@
                                 <th style="width: 100px;text-align: center;">Tipe</th>
                                 <th style="width: 100px;text-align: center;">SN</th>
                                 <th style="width: 100px;text-align: center;">Harga</th>
-                                <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
+                                <th style="width: 50px;text-align: center;">Garansi (Tahun)</th>
+                                <th style="width: 100px;text-align: center;">Gambar</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -55,6 +56,22 @@
         </div>
     </div>
 </div>
+
+<!-- Form Modal Start -->
+<div class="modal fade" id="form-gambar" role="dialog" data-backdrop="static" aria-labelledby="form-gambar" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content animated fadeInLeft">
+            <div class="modal-header">
+                <h4 class="modal-title" style="font-size: 18px;">PREVIEW GAMBAR</h4>
+                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <center><img id="modalgambar" src="" /></center>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Form Modal End -->
 @endsection
 
 @push('script-default')

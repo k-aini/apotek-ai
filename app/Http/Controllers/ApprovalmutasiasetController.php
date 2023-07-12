@@ -104,10 +104,18 @@ class ApprovalmutasiasetController extends Controller
                             
                                                 'created_by'        => Auth::user()->username,
                                             ]);
+
+                                            $getidList = Listbarangaset::select('*')->orderBy('lbId', 'desc')->first();
+                                            $generateqr = $this->generateQR($getmutasi->mbBrgKodeMutasi);
+                
+                                            Listbarangaset::where('lbId', '=', $getidList->lbId)->update([
+                                                'lbQr'         => $generateqr,
+                                                'updated_by'   => Auth::user()->username,
+                                            ]);
                                         break;
                                         default:
                                             Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->update([
-                                                'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
+                                                // 'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
                                                 'lbUnit'            => $getmutasi->mbUnit,
                                                 'lbUnitNama'        => $getmutasi->mbUnitNama,
                             
@@ -116,13 +124,6 @@ class ApprovalmutasiasetController extends Controller
                                         break;
                                     }
         
-                                    $getidList = Listbarangaset::select('*')->orderBy('lbId', 'desc')->first();
-                                    $generateqr = $this->generateQR($getmutasi->mbBrgKode);
-        
-                                    Listbarangaset::where('lbId', '=', $getidList->lbId)->update([
-                                        'lbQr'         => $generateqr,
-                                        'updated_by'   => Auth::user()->username,
-                                    ]);
                                 break;
                                 case 2:
                                     Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->delete();
@@ -338,7 +339,7 @@ class ApprovalmutasiasetController extends Controller
 
     protected function generateQR($kodebarang)
     {
-        $getlistbarang = Listbarangaset::with(['barang'])->where('lbBrgKode', '=', $kodebarang)->first();
+        $getlistbarang = Listbarangaset::with(['barang'])->where('lbBrgKodeMutasi', '=', $kodebarang)->first();
 
         $masterbarang  = $getlistbarang->barang()->first();
         $brgGaransi = $masterbarang ? $masterbarang->brgGaransi : 0;
@@ -346,7 +347,11 @@ class ApprovalmutasiasetController extends Controller
         $filename  = uniqid('qr_', true) . '.png';
         $path      = public_path('storage/barcode/'.$filename);
 
-        $data = 'Nama Aset : '.$getlistbarang->lbBrgNama.' ,Kode barang : '.$getlistbarang->lbBrgKodeMutasi.', Unit : '.$getlistbarang->lbUnitNama.', Garansi : '.$brgGaransi.' Tahun';
+        // $data = 'Nama Aset : '.$getlistbarang->lbBrgNama.' ,Kode barang : '.$getlistbarang->lbBrgKodeMutasi.', Unit : '.$getlistbarang->lbUnitNama.', Garansi : '.$brgGaransi.' Tahun';
+        // $data = route('historymutasiaset', ['kdbrg' => $kodebarang]);
+        $url = url('historymutasiaset/' . $kodebarang);
+        $encodedUrl = urlencode($url);
+        $data = 'Link: ' . $encodedUrl;
         QrCode::size(10)->generate($data, $path);
         
         return $filename;

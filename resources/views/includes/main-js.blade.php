@@ -21,6 +21,7 @@
 <script src="{{  asset('/theme/cuba/assets/js/select2/select2.full.min.js') }}"></script>
 <script src="{{  asset('/theme/cuba/assets/js/sweet-alert/sweetalert.min.js') }}"></script>
 <script src="{{  asset('/theme/cuba/assets/js/datepicker/date-picker/datepicker.js') }}"></script>
+<script src="{{  asset('/theme/cuba/assets/js/lightbox.min.js') }}"></script>
 
 <script src="{{  asset('/plugins/jquery-form/jquery.form.min.js')}}"></script>
 <script src="{{  asset('/plugins/numeraljs/min/numeral.min.js')}}"></script>
@@ -42,9 +43,15 @@
 
 <script>
     base_url = function(param) {
+<<<<<<< HEAD
         var public_url = "{{ url('') }}";
+=======
+
+        var public_url = "{{ url('http://localhost:8000') }}";
+>>>>>>> eef98462cbed6e95e0319ccaa3d2662b76e2f79f
        // var public_url = "{{ env('APP_URL', 'https://kshsemarang.kshgroup.co.id') }}";//window.location.origin;
         console.log(public_url);
+
         var base_url = public_url + "/" + param;
         return base_url;
     }

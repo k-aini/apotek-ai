@@ -156,6 +156,7 @@ class MutasioutController extends Controller
                     'mbAsalUnitNama'    => $detailData['aUniNm'],
                     'mbUnit'            => $detailData['uniId'],
                     'mbUnitNama'        => $detailData['uniNm'],
+                    'mbAlasanMutasi'    => '-',
 
                     'mbStatusMutasi'    => 1,
                     'mbStatusAwal'      => 0,
@@ -272,6 +273,10 @@ class MutasioutController extends Controller
             'tempDir' =>  storage_path('framework'),
             'default_font' => 'Arial',
         ]);
+
+        // Set header HTTP
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="preview.pdf"');
 
         $header = headerPdf($title, 'My RS', 'Srikaton Selatan No. 31', 'Semarang');
         $mpdf->setTitle($title);
