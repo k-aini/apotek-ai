@@ -786,7 +786,11 @@ Route::group([
         Route::get('/formIzin', [AbsenRapatController::class, 'formIzin']);
         Route::get('/formHasil', [BookingRapatController::class, 'formHasil']);
         Route::get('/show', [AbsenRapatController::class, 'show']);
+        Route::get('/show_keluar', [AbsenRapatController::class, 'show_keluar']);
+
+
         Route::middleware('can:Insert')->post('/insertData', [AbsenRapatController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertDataKeluar', [AbsenRapatController::class, 'insertDataKeluar']);
         Route::middleware('can:Update')->post('/updateIzin', [AbsenRapatController::class, 'updateIzin']);
         Route::middleware('can:Delete')->post('/deleteData', [AbsenRapatController::class, 'deleteData']);
 
