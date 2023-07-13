@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Twilio\Rest\Client;
 use App\Models\Rapat;
 use App\Models\User;
+use App\Models\Pegawai;
 use App\Models\Ruangan;
 use App\Models\RapatPeserta;
 use App\Models\RapatJenis;
@@ -106,6 +108,22 @@ class BookingRapatController extends Controller
        // dd($request->id);
         return view('rapat.booking.form_peserta', [
             'url'           => url('/bookingrapat/submitPeserta'),
+            'data'          => $data,
+            'id'            => $request->id,
+            'jenis_rapat'   => RapatJenis::all(),
+            'peserta'       => User::all(),
+            'editdata'      => 1,
+        ]);
+    }
+
+    public function formUndangan(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Rapat::where('id_booking', $request->id)->first();
+        return view('rapat.booking.undangan', [
+            'url'           => url('/bookingrapat/submitUndangan'),
             'data'          => $data,
             'id'            => $request->id,
             'jenis_rapat'   => RapatJenis::all(),
@@ -565,6 +583,7 @@ class BookingRapatController extends Controller
                 $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
                 $btn .= '<div class="dropdown-menu">';
                 $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta/" data-bs-target="#form-modal">Peserta</a>';
+                $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan/" data-bs-target="#form-modal">Undangan</a>';
                 $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensiPdf/' . $data->id_booking) . '">PDF Absen</a>';
                 $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Izin Peserta"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPermohonanIzin/" data-bs-target="#form-modal">Lihat Permohonan Izin</a>';
                 if ($data->pembicara != null) {
@@ -722,6 +741,65 @@ class BookingRapatController extends Controller
                 $this->message = "Data berhasil disimpan";
             
 
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function submitUndangan(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'isiundangan' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            
+            DB::beginTransaction();
+            $accountSid     = env('TWILIO_SID');
+            $authToken      = env('TWILIO_AUTH_TOKEN');
+            $twilioNumber   = env('TWILIO_WHATSAPP_NUMBER');
+
+            $getpeserta = RapatPeserta::where('id_booking', '=', $request->booking_id)->with(['user'])->get();
+            foreach ($getpeserta as $key => $peserta) {
+                $pegawai = Pegawai::where('id', '=', $peserta->user->pegawai_id)->first();
+                $client = new Client($accountSid, $authToken);
+                $message = $client->messages->create(
+                    "whatsapp:".$pegawai->telp,
+                    [
+                        'from' => $twilioNumber,
+                        'body' => $request->isiundangan,
+                    ]
+                );
+            }
+            
+            $this->message = "Undangan berhasil dikirimkan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
