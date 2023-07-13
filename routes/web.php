@@ -738,6 +738,7 @@ Route::group([
         Route::get('/formAdd', [BookingRapatController::class, 'formAdd']);
         Route::get('/formEdit', [BookingRapatController::class, 'formEdit']);
         Route::get('/formPeserta', [BookingRapatController::class, 'formPeserta']);
+        Route::get('/formUndangan', [BookingRapatController::class, 'formUndangan']);
         Route::get('/formNote', [BookingRapatController::class, 'formNote']);
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
         Route::get('/formPermohonanIzin', [BookingRapatController::class, 'formPermohonanIzin']);
@@ -755,6 +756,7 @@ Route::group([
 
         Route::middleware('can:Insert')->post('/insertData', [BookingRapatController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/submitPeserta', [BookingRapatController::class, 'submitPeserta']);
+        Route::middleware('can:Insert')->post('/submitUndangan', [BookingRapatController::class, 'submitUndangan']);
         Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']);
         Route::middleware('can:Update')->post('/submitNotulen', [BookingRapatController::class, 'submitNotulen']); 
         Route::middleware('can:Delete')->post('/deleteData', [BookingRapatController::class, 'deleteData']);
