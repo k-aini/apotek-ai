@@ -5,12 +5,6 @@
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Jenis rapat</label>
-                
-                <!-- <input type="text" name="id_jenis_rapat"id="id_jenis_rapat" value="{{ isset($data['id']) ? $data['id'] : '' }}">
-                @foreach($jenis_rapat as $val)
-                <select name="jenis_rapat" id="jenis_rapat" class="form-select "></select>
-                @endforeach -->
-
                 <select class="form-control" name="jenis_rapat" id="jenis_rapat">
                     @foreach($jenis_rapat as $val)
                     <option value="{{$val->id}}" {{ isset($data['jenis_rapat']) && $data['jenis_rapat']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
@@ -19,6 +13,14 @@
 
             </div>
         </div>
+
+        <div class="col-sm-12">
+            <div class="form-group mb-12">
+                <label class="form-label">Tema</label>
+                <input type="text" class="form-control" name="tema" id="tema" value="{{ isset($data['tema']) ? $data['tema'] : '' }}" required  />
+            </div>
+        </div>
+
         <div class="col-sm-6 unit" style="display: none;">
             <div class="form-group mb-3">
                 <label class="form-label">Unit</label>
@@ -57,13 +59,13 @@
         <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Jam Selesai</label>
-                <input type="time" class="form-control time" name="jam_selesai" id="jam_selesai" value="{{ isset($data['jam_selesai']) ? $data['jam_selesai'] : '' }}" required oninput="addbooking(this.value)" />
+                <input type="time" class="form-control time" name="jam_selesai" id="jam_selesai" value="{{ isset($data['jam_selesai']) ? $data['jam_selesai'] : '' }}" required oninput="{{ $editdata == 0 ? 'addbooking(this.value)' : '' }}" />
             </div>
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">PIC</label>
-                <input type="text" class="form-control" name="pic" id="pic" value="{{ isset($data['pic']) ? $data['pic'] : '' }}" required  />
+                <input type="text" class="form-control" name="pic" id="pic" value="{{ isset($user) ? $user : '' }}" required  />
             </div>
         </div>
 
