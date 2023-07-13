@@ -545,11 +545,13 @@ class BookingRapatController extends Controller
                         ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-edit"></i> Edit</a>';
                     $btn .= '<a onclick="deleteData(\'' . $data->id . '\');" class="btn btn-sm btn-danger"><i class="icofont icofont-trash"></i> Delete</a>';
                 } else {
+
+
                     $btn .= '<div class="btn-group btn-group-sm" role="group">';
                     $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Absen</button>';
                     $btn .= '<div class="dropdown-menu">';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensi/' . $data->id_booking) . '" target="_blank">Masuk</a>';
-                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensi_keluar/' . $data->id_booking) . '">Keluar</a>';
+                    
                     $btn .= '</div>';
 
                     $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
@@ -691,43 +693,43 @@ class BookingRapatController extends Controller
         
 
         return DataTables::of($table)
-                ->addColumn('jam_masuk1', function ($data) use ($waktu_sekarang) {
-                    $jam_masuk = $data->rapat->tgl . ' ' . $data->absen_masuk;
+                ->addColumn('jam_masuk1', function ($table) use ($waktu_sekarang) {
+                    $jam_masuk = $table->rapat->tgl . ' ' . $table->absen_masuk;
             
-                    if ($data->absen_masuk == null) {
-                        if ($data->izinkan == null) {
+                    if ($table->absen_masuk == null) {
+                        if ($table->izinkan == null) {
                             $jam_masuk1 = '';
                         } else {
                             $jam_masuk1 = '';
                         }
                     } else {
                         if (strtotime($waktu_sekarang) > strtotime($jam_masuk)) {
-                            $jam_masuk1 = 'izin';
+                            $jam_masuk1 = $table->absen_masuk;
                         } else {
-                            $jam_masuk1 = $data->absen_masuk;
+                            $jam_masuk1 = $table->absen_masuk;
                         }
                     }
                     return $jam_masuk1;
                 })
-                ->addColumn('jam_keluar1', function ($data) {
-                    if ($data->jam_keluar == null) {
-                        if ($data->izinkan == null) {
+                ->addColumn('jam_keluar1', function ($table) {
+                    if ($table->absen_keluar == null) {
+                        if ($table->izinkan == null) {
                             $jam_keluar1 = '';
                         } else {
                             $jam_keluar1 = '';
                         }
                     } else {
-                        if ($data->izinkan == [0, 1]) {
+                        if ($table->izinkan == [0, 1]) {
                             $jam_keluar1 = 'izin';
                         } else {
-                            $jam_keluar1 = $data->absen_keluar;
+                            $jam_keluar1 = $table->absen_keluar;
                         }
                     }
                     return $jam_keluar1;
                 })
-                ->addColumn('status', function ($data) use ($waktu_sekarang, $waktu_end) {
-                    if ($data->izinkan == null) {
-                        if ($data->absen_masuk == null) {
+                ->addColumn('status', function ($table) use ($waktu_sekarang, $waktu_end) {
+                    if ($table->izinkan == null) {
+                        if ($table->absen_masuk == null) {
                             $waktu_now = date('Y-m-d H:i:s', time());
                             if (strtotime($waktu_now) > strtotime($waktu_end)) {
                                 $status = '<a  class="badge badge-danger">Tidak Hadir</a>';
@@ -736,19 +738,16 @@ class BookingRapatController extends Controller
                             }
                         } 
                         else {
-                            $jam_masuk = $data->rapat->tgl . ' ' . $data->absen_masuk;
-                            if (strtotime($jam_masuk) > strtotime($waktu_end)) {
-                                $status = '<a  class="badge badge-danger">Tidak Hadir</a>';
-                            } 
-                                elseif (strtotime($jam_masuk) > strtotime($waktu_sekarang)) {
+                            $jam_masuk = $table->rapat->tgl . ' ' . $table->absen_masuk;
+                           if (strtotime($jam_masuk) > strtotime($waktu_sekarang)) {
                                     $status = '<a  class="badge badge-warning">Telat</a>';
                             } else {
                                 $status = '<a class="badge badge-success">Sudah Absen</a>';
                             }
                         }
                     } else {
-                        if ($data->izinkan == 0) {
-                            $status = '<a  class="badge badge-dark">Pending</a>';
+                        if ($table->izinkan == 0) {
+                            $status = '<a  class="badge badge-dark">Izin Pending</a>';
                         } else {
                             $status = '<a  class="badge badge-info">Di Izinkan</a>';
                         }
@@ -985,7 +984,7 @@ class BookingRapatController extends Controller
             ->color(12, 72, 140)
             ->size(200)
             ->eye('circle')
-            ->style('square')
+            ->style('dot')
             ->generate($md5);
         return $qr;
         

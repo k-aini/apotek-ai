@@ -1,6 +1,6 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}" enctype="multipart/form-data">
     @csrf
-    <input type="text" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-3">
@@ -24,9 +24,9 @@
                     <strong>Informasi :</strong>
                     Contoh bukti max:1024Mb
                     <br>
-                    Surat keterangan sakit dari dokter berupa foto ataupun pdf.
+                    Surat keterangan sakit dari dokter berupa foto.
                     <br>
-                    Diharuskan memasukkan bukti dengan format gambar ataupun dokumen.
+                    Diharuskan memasukkan bukti dengan format gambar 
                 
                 </div>
     

@@ -48,11 +48,26 @@ class AbsenRapatController extends Controller
         }
         $data = RapatPeserta::where('id', $request->id)->first();
         return view('rapat.absensi.show', [
-            'url'           => url('/absen/updateIzin'),
+            'url'           => url('/absen/insertData'),
             'data'          => $data,
             'editdata'      => 1,
         ]);
     }
+
+    public function show_keluar(Request $request) 
+    {
+        
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = RapatPeserta::where('id', $request->id)->first();
+        return view('rapat.absensi.show_keluar', [
+            'url'           => url('/absen/insertDataKeluar'),
+            'data'          => $data,
+            'editdata'      => 1,
+        ]);
+    }
+
     public function formIzin(Request $request)
     {
         if (!$request->ajax()) {
@@ -118,6 +133,123 @@ class AbsenRapatController extends Controller
         ], $this->code);
     }
 
+    public function insertData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $validator = Validator::make($request->all(), [
+                'param' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+            $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$request->param') )")->first();
+            $cek= Rapat::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$request->param') )")->first();
+            
+            if(!$rapat){
+                throw new Exception("ID Rapat Tidak Ditemukan!");
+            }
+            $this->response = $rapat;
+                $jamMulai = $cek->jam_mulai;
+                $jamMasuk = DB::raw("convert(nvarchar, getdate(), 108)");
+
+                if ($jamMasuk > $jamMulai) {
+                    $telat = 1;
+                } else {
+                    $telat = 0;
+                }
+            RapatPeserta::where('id_booking', '=', $rapat->id_booking)
+            ->where('id_user',Auth::user()->id)
+            ->update([
+                'absen_masuk'   => DB::raw("convert(nvarchar, getdate(), 108)"),
+                'telat'         => $telat,
+                'updated_by'    => Auth::user()->name,
+            ]);
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function insertDataKeluar(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $validator = Validator::make($request->all(), [
+                'param' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+            $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$request->param') )")->first();
+            if(!$rapat){
+                throw new Exception("ID Rapat Tidak Ditemukan!");
+            }
+            $this->response = $rapat;
+            RapatPeserta::where('id_booking', '=', $rapat->id_booking)
+            ->where('id_user',Auth::user()->id)
+            ->update([
+                'absen_keluar' => DB::raw("convert(nvarchar, getdate(), 108)"),
+                'updated_by' => Auth::user()->name,
+            ]);
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
@@ -157,7 +289,7 @@ class AbsenRapatController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Keluar"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="absen/absen/"' .
+                    ' data-action-url="absen/show_keluar/"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-sign-out"></i> Keluar</a>';
                     $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
