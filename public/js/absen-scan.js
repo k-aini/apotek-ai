@@ -4,7 +4,7 @@ $(function () {
 
   _babelPolyfill = false;
   html5QrCode = new Html5Qrcode("preview");
-  const config = { fps: 1 };
+  const config = { fps: 10 };
 
   $('#form-modal').on('hidden.bs.modal', function () {
     if (html5QrCode.getState() == 2) {
@@ -23,6 +23,7 @@ $(function () {
     // If you want to prefer front camera
     html5QrCode.start(
       {
+       // facingMode: "user"
         facingMode: "environment"
       },
       config,
@@ -31,7 +32,8 @@ $(function () {
 });
 
 function onScanSuccess(decodedText, decodedResult) {
-  Swal.fire({
+    console.log(decodedText)
+swal({
     title: "Informasi",
     html: "<strong>Scan QrCode Berhasil</strong>",
     icon: "info",
@@ -53,10 +55,10 @@ function onScanSuccess(decodedText, decodedResult) {
         enabled();
         console.log(obj);
         if (obj.metadata.code === 200) {
-          toast(obj.metadata.message, 'Berhasil', 'info');
+          toastbs(obj.metadata.message, 'Berhasil', 'info');
 
         } else {
-          toast(obj.metadata.message, 'Kesalahan', 'error');
+          toastbs(obj.metadata.message, 'Kesalahan', 'error');
         }
       },
       error: function (event, textStatus, errorThrown) {
