@@ -2,14 +2,14 @@ $(function () {
     $(".btn-submit").click(function () {
         submit();
     });
-    SetAutoSelect2("reference/getUnit/", $('#unit_hidden').val(), "unit_id");
+    SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit_id");
     $("#unit").select2({
         placeholder: 'Masukkan Kode Unit',
         allowClear: true,
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getUnit/'), 
+            url: base_url('reference/getUnit'), 
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -43,14 +43,14 @@ $(function () {
 });
 if($('#editdata').val() == 1){
    
-    SetAutoSelect2("reference/getUnit/", $('#unit_hidden').val(), "unit_id");
+    SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit_id");
    
 }
 function getUnit(id){
     if (id) {
         var unit = $('#unit');
         $.ajax({
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 250,

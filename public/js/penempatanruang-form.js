@@ -67,7 +67,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -107,7 +107,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getRuangan/'),
+            url: base_url('reference/getRuangan'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -144,9 +144,9 @@ $(function () {
 });
 
 if($('#editdata').val() == 1){
-    SetAutoSelect2("reference/getUnit/", $('#lbUnit_hidden').val(), "lbUnit");
+    SetAutoSelect2("reference/getUnit", $('#lbUnit_hidden').val(), "lbUnit");
     if($('#lbRuangan_hidden').val() != ''){
-        SetAutoSelect2("reference/getRuangan/", $('#lbRuangan_hidden').val(), "lbRuangan");
+        SetAutoSelect2("reference/getRuangan", $('#lbRuangan_hidden').val(), "lbRuangan");
     }
 }
 

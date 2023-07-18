@@ -4,7 +4,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getIcd10/'),
+            url: base_url('reference/getIcd10'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -37,7 +37,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getIcd10/'),
+            url: base_url('reference/getIcd10'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -70,7 +70,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getIcd10/'),
+            url: base_url('reference/getIcd10'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -103,7 +103,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getTindakan/'),
+            url: base_url('reference/getTindakan'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -136,7 +136,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarang/'),
+            url: base_url('reference/getBarang'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -365,7 +365,7 @@ function getDiagnosaUtama(id) {
     if (id) {
         var diagnosa_utama = $('#diagnosa_utama');
         $.ajax({
-            url: base_url('reference/getIcd10/'),
+            url: base_url('reference/getIcd10'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -399,7 +399,7 @@ function getDiagnosaSekunder1(id) {
     if (id) {
         var diagnosa_sekunder_1 = $('#diagnosa_sekunder_1');
         $.ajax({
-            url: base_url('reference/getIcd10/'),
+            url: base_url('reference/getIcd10'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -433,7 +433,7 @@ function getDiagnosaSekunder2(id) {
     if (id) {
         var diagnosa_sekunder_2 = $('#diagnosa_sekunder_2');
         $.ajax({
-            url: base_url('reference/getIcd10/'),
+            url: base_url('reference/getIcd10'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -466,7 +466,7 @@ function getTindakan(id) {
     if (id) {
         var tindakan_id = $('#tindakan_id');
         $.ajax({
-            url: base_url('reference/getTindakan/'),
+            url: base_url('reference/getTindakan'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -568,7 +568,7 @@ function getBarang(id) {
     if (id) {
         var barang_id = $('#barang_id');
         $.ajax({
-            url: base_url('reference/getBarang/'),
+            url: base_url('reference/getBarang'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
