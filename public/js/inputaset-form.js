@@ -4,7 +4,7 @@ $(function () {
     });
 
     if($('#brgUnit_hidden').val() != ''){
-        SetAutoSelect2("reference/getUnit/", $('#brgUnit_hidden').val(), "brgUnit");
+        SetAutoSelect2("reference/getUnit", $('#brgUnit_hidden').val(), "brgUnit");
     }
 
     $("#brgJenis").select2({
@@ -13,7 +13,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getJenisaset/'),
+            url: base_url('reference/getJenisaset'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -52,7 +52,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -92,7 +92,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getSupplier/'),
+            url: base_url('reference/getSupplier'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -185,8 +185,8 @@ $(function () {
 });
 
 if($('#editdata').val() == 1){
-    SetAutoSelect2("reference/getJenisaset/", $('#brgJenis_hidden').val(), "brgJenis");
-    SetAutoSelect2("reference/getSupplier/", $('#brgSupp_hidden').val(), "brgSupp");
+    SetAutoSelect2("reference/getJenisaset", $('#brgJenis_hidden').val(), "brgJenis");
+    SetAutoSelect2("reference/getSupplier", $('#brgSupp_hidden').val(), "brgSupp");
 }
 
 function tambahdetail(){

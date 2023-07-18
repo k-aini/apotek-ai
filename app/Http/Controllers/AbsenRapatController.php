@@ -281,26 +281,26 @@ class AbsenRapatController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Masuk"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="absen/show/"' .
+                    ' data-action-url="absen/show"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-sign-in"></i> Masuk</a>';
                     $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Keluar"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="absen/show_keluar/"' .
+                    ' data-action-url="absen/show_keluar"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-sign-out"></i> Keluar</a>';
                     $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="izin"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="absen/formIzin/"' .
+                    ' data-action-url="absen/formIzin"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-warning"><i class="icofont icofont-edit"></i> izin</a>';
                     if ($data->pembicara != null){
                         $btn .= '<a  style="color:white;"' .
                         ' data-bs-toggle="modal"' .
                         ' data-title="Hasil Rapat"' .
                         ' data-post-id="' . $data->id_booking . '"' .
-                        ' data-action-url="absen/formHasil/"' .
+                        ' data-action-url="absen/formHasil"' .
                         ' data-bs-target="#form-modal" class="btn btn-sm btn-info"><i class="icofont icofont-eye"></i> Notulen</a>';
                     }
                     else{

@@ -194,7 +194,7 @@ class PegawaiJenisController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="pegawai-jenis/formEdit/"' .
+                    ' data-action-url="pegawai-jenis/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .

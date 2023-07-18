@@ -228,7 +228,7 @@ class PoliController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="poli/formEdit/"' .
+                    ' data-action-url="poli/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
