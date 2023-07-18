@@ -232,7 +232,7 @@ class JadwalrapatController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->rapId . '"' .
-                    ' data-action-url="jadwalrapat/formEdit/"' .
+                    ' data-action-url="jadwalrapat/formEdit"' .
                     ' data-bs-target="#form-modal"><center><i class="icon-pencil"></i></center></a>'.
                     '<a onclick="listPeserta(\'' . $data->rapId . '\');" style="color:blue;font-size:20px;margin-right: 10px;"><center><i class="icon-user"></i></center></a>'.
                     '<a onclick="deleteData(\'' . $data->rapId . '\');" style="color:red;font-size:20px;"><center><i class="icon-trash"></i></center></a>'.
