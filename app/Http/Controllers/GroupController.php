@@ -199,7 +199,7 @@ class GroupController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Set Hak Akses : ' . $data->name . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="group/formPrivilege/"' .
+                    ' data-action-url="group/formPrivilege"' .
                     ' data-bs-target="#form-modal">' .
                     'Akses' .
                     '</button>' .
