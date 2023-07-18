@@ -8,13 +8,13 @@ $(function () {
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
-            "orderable": false,
+            "orderable": false, 
             "targets": 1
         }],
         lengthMenu: [[10], [10]], 
         columns: [
             {"data": "nama"},
-            {"data": "group_nama"}, 
+            {"data": "group_nama"},  
             {"data": "jam_masuk1"},
             {"data": "jam_keluar1"},
             {"data": "status"},
