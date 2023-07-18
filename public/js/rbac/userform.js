@@ -18,7 +18,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -50,7 +50,7 @@ $(function () {
 });
 
 if($('#editable').val() == 1){
-    SetAutoSelect2("reference/getUnit/", $('#unit_name').val(), "unit");
+    SetAutoSelect2("reference/getUnit", $('#unit_name').val(), "unit");
 }
 
 function SetAutoSelect2(url, idx, field){

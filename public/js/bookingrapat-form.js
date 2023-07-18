@@ -17,7 +17,7 @@ $(function () {
     //     allowClear: true,
     //     width: '100%',
     //     ajax: {
-    //         url: base_url('reference/getJenisRapat/'),
+    //         url: base_url('reference/getJenisRapat'),
     //         type: 'GET',
     //         dataType: 'json',
     //         delay: 500,
@@ -58,7 +58,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getRuangan/'),
+            url: base_url('reference/getRuangan'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -93,8 +93,8 @@ $(function () {
 });
 
 if($('#editdata').val() == 1){
-    SetAutoSelect2("reference/getRuangan/", $('#id_ruangan').val(), "jenis_rapat");
-    SetAutoSelect2("reference/getJenisRapat/", $('#id_jenis_rapat').val(), "nama_ruangan");
+    SetAutoSelect2("reference/getRuangan", $('#id_ruangan').val(), "jenis_rapat");
+    SetAutoSelect2("reference/getJenisRapat", $('#id_jenis_rapat').val(), "nama_ruangan");
 }
 
 function clickedit(event){

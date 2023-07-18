@@ -9,7 +9,7 @@ $(function () {
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getKategori/'), 
+            url: base_url('reference/getKategori'), 
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -46,7 +46,7 @@ function getKategori(id){
     if (id) {
         var kategori = $('#kategori');
         $.ajax({
-            url: base_url('reference/getKategori/'),
+            url: base_url('reference/getKategori'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
