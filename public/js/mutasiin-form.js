@@ -3,7 +3,7 @@ $(function () {
         submitin();
     });
 
-    SetAutoSelect2("reference/getUnit/", $('#mbiUnit_hidden').val(), "mbiUnit");
+    SetAutoSelect2("reference/getUnit", $('#mbiUnit_hidden').val(), "mbiUnit");
 
     $("#mbiBrgId").select2({
         placeholder: 'Pilih Barang',
@@ -11,7 +11,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangperunit/'),
+            url: base_url('reference/getBarangperunit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -64,7 +64,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,

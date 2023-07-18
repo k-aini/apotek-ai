@@ -89,7 +89,7 @@ $("#logistik_id").select2({
     allowClear: true,
     width: 'resolve',
     ajax: {
-        url: base_url('reference/getLogistik/'),
+        url: base_url('reference/getLogistik'),
         type: 'GET',
         dataType: 'json',
         delay: 500,
@@ -171,7 +171,7 @@ $("#brgSupp").select2({
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getSupplier/'),
+            url: base_url('reference/getSupplier'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -205,7 +205,7 @@ $("#brgSupp").select2({
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getSupplier/'),
+            url: base_url('reference/getSupplier'),
             type: 'GET',
             dataType: 'json',
             delay: 500,

@@ -4,7 +4,7 @@ $(function () {
         allowClear: true,
         width: 'resolve',
         ajax: {
-            url: base_url('reference/getPasien/'),
+            url: base_url('reference/getPasien'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -39,7 +39,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getPoli/'),
+            url: base_url('reference/getPoli'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -72,7 +72,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getDokter/'),
+            url: base_url('reference/getDokter'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -213,7 +213,7 @@ function getPasien(id) {
     if (id) {
         var pasien_id = $('#pasien_id');
         $.ajax({
-            url: base_url('reference/getPasien/'),
+            url: base_url('reference/getPasien'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -246,7 +246,7 @@ function getPoli(id) {
     if (id) {
         var poli_id = $('#poli_id');
         $.ajax({
-            url: base_url('reference/getPoli/'),
+            url: base_url('reference/getPoli'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -279,7 +279,7 @@ function getDokter(id) {
     if (id) {
         var pegawai_id = $('#pegawai_id');
         $.ajax({
-            url: base_url('reference/getDokter/'),
+            url: base_url('reference/getDokter'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
