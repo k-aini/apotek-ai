@@ -290,7 +290,7 @@ class PasienController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="pasien/formEdit/"' .
+                    ' data-action-url="pasien/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .

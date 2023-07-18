@@ -203,7 +203,7 @@ class BarangSupplierController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="barang-supplier/formEdit/"' .
+                    ' data-action-url="barang-supplier/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .

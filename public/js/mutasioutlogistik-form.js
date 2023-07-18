@@ -13,7 +13,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getLogistikformutasi/'),
+            url: base_url('reference/getLogistikformutasi'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -70,7 +70,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getLogistikperunit/'),
+            url: base_url('reference/getLogistikperunit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -133,7 +133,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,

@@ -52,12 +52,19 @@ return [
     |
     */
 
+<<<<<<< HEAD
     //'url' => env('APP_URL', 'https://kshsemarang.kshgroup.co.id'),
 
     //'asset_url' => env('ASSET_URL', 'https://kshsemarang.kshgroup.co.id'),
     'url' => env('APP_URL', ''),
+=======
+    //'url' => 'https://kshsemarang.kshgroup.co.id',
+>>>>>>> bec5b41c5efb44f848facc3ccf62b1bc55836c38
 
+    //'asset_url' => 'https://kshsemarang.kshgroup.co.id',
+    'url' => env('APP_URL', 'https://kshsemarang.kshgroup.co.id'),
     'asset_url' => env('ASSET_URL', NULL),
+    // 'asset_url' => env('ASSET_URL', 'https://kshsemarang.kshgroup.co.id'),
 
     /*
     |--------------------------------------------------------------------------

@@ -209,7 +209,7 @@ class PermintaanAsetController extends Controller
                 //         ' data-bs-toggle="modal"' .
                 //         ' data-title="Edit Data"' .
                 //         ' data-post-id="' . $data->id . '"' .
-                //         ' data-action-url="Permintaan-aset/formEdit/"' .
+                //         ' data-action-url="Permintaan-aset/formEdit"' .
                 //         ' data-bs-target="#form-modal">' .
                 //         'Edit' .
                 //         '</button>' .
@@ -222,7 +222,7 @@ class PermintaanAsetController extends Controller
                         ' data-bs-toggle="modal"' .
                         ' data-title="Edit Data"' .
                         ' data-post-id="' . $data->id . '"' .
-                        ' data-action-url="Permintaan-aset/formEdit/"' .
+                        ' data-action-url="Permintaan-aset/formEdit"' .
                         ' data-bs-target="#form-modal">' .
                         'Edit' .
                         '</button>' .
