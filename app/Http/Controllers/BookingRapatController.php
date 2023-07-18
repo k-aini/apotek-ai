@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use App\Models\Groups;
 use Exception;
 use Yajra\DataTables\DataTables;
+use Mpdf\Mpdf;
 
 class BookingRapatController extends Controller
 {
@@ -47,7 +48,6 @@ class BookingRapatController extends Controller
         return view('rapat.booking.index', [
             'validasi' => $validasi,
 
-            'url2' => url('/inputlogistik/insertQty'),
 
         ]);
     }
@@ -440,7 +440,7 @@ class BookingRapatController extends Controller
             }
             DB::beginTransaction();
 
-            //update validasi logistik masuk
+   
             $this->response = BookingRapat::where('id', '=', $request->id)->update([
                 'approval'          => 1,
                 'approval_by'       => Auth::user()->name,
@@ -490,7 +490,7 @@ class BookingRapatController extends Controller
             }
             DB::beginTransaction();
 
-            //update validasi logistik masuk
+        
             $this->response = RapatPeserta::where('id', '=', $request->id)->update([
                 'izinkan'          => 1,
                 'izinkan_by'       => Auth::user()->name,
@@ -556,7 +556,7 @@ class BookingRapatController extends Controller
                 $btn = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
                 if ($data->booking->approval == 0) {
                     $btn .= '<a style="color:white;"' .
-                        ' data-bs-toggle="modal"' .
+                        ' data-bs-toggle="modal"' . 
                         ' data-title="Edit Data"' .
                         ' data-post-id="' . $data->id . '"' .
                         ' data-action-url="bookingrapat/formEdit"' .
@@ -574,10 +574,12 @@ class BookingRapatController extends Controller
 
                     $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
                     $btn .= '<div class="dropdown-menu">';
+
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensiPdf/' . $data->id_booking) . '">PDF Absen</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Izin Peserta"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPermohonanIzin" data-bs-target="#form-modal">Lihat Permohonan Izin</a>';
+
                     if ($data->pembicara != null) {
                         //$btn .= '<a class="dropdown-item" href="' . url('bookingrapat/download/' . $data->id_booking) . '">Unduh Ringkasan Rapat</a>';
                         $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Hasil Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formHasil" data-bs-target="#form-modal">Hasil Rapat</a>';
@@ -1071,4 +1073,60 @@ class BookingRapatController extends Controller
 
         // return 'data:image/png;base64,' . base64_encode(file_get_contents(storage_path('qrcode/' . $md5 . '.png')));
     }
-}
+
+    public function absensiPdf(Request $request)
+    {
+        $data = $this->getData($request);
+        
+
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Presensi';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+            <table width="100%">
+                <tr>
+                    <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                    <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+                </tr>
+            </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('rapat.booking.data_absen_pdf', [
+            'data' => $data,
+     
+        ]));
+
+        $mpdf->Output();
+    }
+
+
+
+    private function getData($request){
+
+            $absen_rapat = RapatPeserta::with(['group', 'user', 'rapat'])
+                ->whereRaw("id_booking = '".$request->id_booking."'")
+                ->get();
+                return $absen_rapat;
+        }
+       
+        
+    
+} 
