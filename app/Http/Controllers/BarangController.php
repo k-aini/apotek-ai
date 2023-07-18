@@ -217,7 +217,7 @@ class BarangController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="barang/formEdit/"' .
+                    ' data-action-url="barang/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .

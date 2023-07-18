@@ -339,20 +339,16 @@ class ApprovalmutasiasetController extends Controller
 
     protected function generateQR($kodebarang)
     {
-        $getlistbarang = Listbarangaset::with(['barang'])->where('lbBrgKodeMutasi', '=', $kodebarang)->first();
-
-        $masterbarang  = $getlistbarang->barang()->first();
-        $brgGaransi = $masterbarang ? $masterbarang->brgGaransi : 0;
-
         $filename  = uniqid('qr_', true) . '.png';
         $path      = public_path('storage/barcode/'.$filename);
 
-        // $data = 'Nama Aset : '.$getlistbarang->lbBrgNama.' ,Kode barang : '.$getlistbarang->lbBrgKodeMutasi.', Unit : '.$getlistbarang->lbUnitNama.', Garansi : '.$brgGaransi.' Tahun';
-        // $data = route('historymutasiaset', ['kdbrg' => $kodebarang]);
         $url = url('historymutasiaset/' . $kodebarang);
-        $encodedUrl = urlencode($url);
-        $data = 'Link: ' . $encodedUrl;
-        QrCode::size(10)->generate($data, $path);
+        $qr = QrCode::format('svg')
+            ->color(0, 0, 0)
+            ->size(200)
+            ->eye('square')
+            ->style('square')
+            ->generate($url, $path);
         
         return $filename;
     }
