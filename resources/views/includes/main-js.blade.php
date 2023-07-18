@@ -43,10 +43,10 @@
 
 <script>
     base_url = function(param) {
-        // var public_url = "{{ url('https://simksh.si') }}";
-         var public_url = "{{ env('APP_URL', '') }}";
-        // var public_url = "{{ url('http://localhost:8000') }}";
-       //var public_url = "{{ env('APP_URL', 'https://kshsemarang.kshgroup.co.id') }}";//window.location.origin;
+
+        // var public_url = "{{ url('https://53.2.0.1') }}";
+       var public_url = "{{ env('APP_URL', 'https://kshsemarang.kshgroup.co.id') }}";//window.location.origin;
+
         // console.log(public_url);
 
         var base_url = public_url + "/" + param;

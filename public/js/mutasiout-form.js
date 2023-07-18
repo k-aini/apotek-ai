@@ -13,7 +13,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangformutasi/'),
+            url: base_url('reference/getBarangformutasi'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -65,7 +65,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getBarangperunit/'),
+            url: base_url('reference/getBarangperunit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -117,7 +117,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -158,7 +158,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit/'),
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,

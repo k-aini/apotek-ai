@@ -9,7 +9,7 @@ $(function () {
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getIcd9/'), 
+            url: base_url('reference/getIcd9'), 
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -46,7 +46,7 @@ function getIcd9(id){
     if (id) {
         var icd9 = $('#icd9');
         $.ajax({
-            url: base_url('reference/getIcd9/'),
+            url: base_url('reference/getIcd9'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
