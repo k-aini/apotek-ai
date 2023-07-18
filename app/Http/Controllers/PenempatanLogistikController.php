@@ -142,7 +142,7 @@ class PenempatanLogistikController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="penempatanlogistik/formEdit/"' .
+                    ' data-action-url="penempatanlogistik/formEdit"' .
                     ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
                     // '<a onclick="deleteData(\'' . $data->lbId . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .

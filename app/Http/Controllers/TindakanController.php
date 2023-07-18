@@ -209,7 +209,7 @@ class TindakanController extends Controller
                 //         ' data-bs-toggle="modal"' .
                 //         ' data-title="Edit Data"' .
                 //         ' data-post-id="' . $data->id . '"' .
-                //         ' data-action-url="tindakan/formEdit/"' .
+                //         ' data-action-url="tindakan/formEdit"' .
                 //         ' data-bs-target="#form-modal">' .
                 //         'Edit' .
                 //         '</button>' .
@@ -222,7 +222,7 @@ class TindakanController extends Controller
                         ' data-bs-toggle="modal"' .
                         ' data-title="Edit Data"' .
                         ' data-post-id="' . $data->id . '"' .
-                        ' data-action-url="tindakan/formEdit/"' .
+                        ' data-action-url="tindakan/formEdit"' .
                         ' data-bs-target="#form-modal">' .
                         'Edit' .
                         '</button>' .

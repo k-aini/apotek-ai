@@ -174,7 +174,7 @@ class PenempatanruanganController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->lbId . '"' .
-                    ' data-action-url="penempatanruang/formEdit/"' .
+                    ' data-action-url="penempatanruang/formEdit"' .
                     ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
                     // '<a onclick="deleteData(\'' . $data->lbId . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .
