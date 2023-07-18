@@ -197,7 +197,7 @@ class RapatJenisController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="jenisrapat/formEdit/"' .
+                    ' data-action-url="jenisrapat/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .

@@ -432,7 +432,7 @@ class InputlogistikController extends Controller
                     ' data-post-id="' . $data->id_masuk . '"' . 
                     ' data-post-id2="' . $data->brgId . '"' .   
 
-                    ' data-action-url="inputlogistik/formEdit/"' .
+                    ' data-action-url="inputlogistik/formEdit"' .
                     ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
                     '<a onclick="deleteData(\'' . $data->id_masuk . '\',\''.$data->brgId.'\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .

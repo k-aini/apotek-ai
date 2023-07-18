@@ -559,7 +559,7 @@ class BookingRapatController extends Controller
                         ' data-bs-toggle="modal"' .
                         ' data-title="Edit Data"' .
                         ' data-post-id="' . $data->id . '"' .
-                        ' data-action-url="bookingrapat/formEdit/"' .
+                        ' data-action-url="bookingrapat/formEdit"' .
                         ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-edit"></i> Edit</a>';
                     $btn .= '<a onclick="deleteData(\'' . $data->id . '\');" class="btn btn-sm btn-danger"><i class="icofont icofont-trash"></i> Delete</a>';
                 } else {
@@ -587,7 +587,7 @@ class BookingRapatController extends Controller
                         ' data-bs-toggle="modal"' .
                         ' data-title="Masukkan Notulen"' .
                         ' data-post-id="' . $data->id_booking . '"' .
-                        ' data-action-url="bookingrapat/formNote/"' .
+                        ' data-action-url="bookingrapat/formNote"' .
                         ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-edit"></i> Notulen</a>';
                     $btn .= '</div>';
                 }

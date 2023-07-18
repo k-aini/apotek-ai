@@ -232,7 +232,7 @@ class CabangController extends Controller
                         ' data-bs-toggle="modal"' .
                         ' data-title="Edit Data : ' . $data->nama . '"' .
                         ' data-post-id="' . $data->id . '"' .
-                        ' data-action-url="cabang/formEdit/"' .
+                        ' data-action-url="cabang/formEdit"' .
                         ' data-bs-target="#form-modal">' .
                         'Edit' .
                         '</button>' .

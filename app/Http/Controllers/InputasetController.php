@@ -317,7 +317,7 @@ class InputAsetController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->brgId . '"' .
-                    ' data-action-url="inputaset/formEdit/"' .
+                    ' data-action-url="inputaset/formEdit"' .
                     ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
                     '<a onclick="deleteData(\'' . $data->brgId . '\');" style="color:red;font-size:20px;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .
