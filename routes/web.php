@@ -752,6 +752,7 @@ Route::group([
         Route::get('/suket/{id}', [BookingRapatController::class, 'suket']);
         Route::get('/download/{id_booking}', [BookingRapatController::class, 'downloadRingkasanRapat']);
         Route::get('/cetakqr/{id_booking}', [BookingRapatController::class, 'cetakqr']);
+        Route::get('/absensiPdf/{id_booking}', [BookingRapatController::class, 'absensiPdf']);
 
         
 
