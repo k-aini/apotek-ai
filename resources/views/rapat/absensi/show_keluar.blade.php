@@ -23,15 +23,15 @@
                                     <table class="table table-bordered text-nowrap">
                                         <thead>
                                             <tr>
-                                                <th>Waktu Absen</th>
+                                                <th>Waktu Absen Keluar</th>
                                                 <th>Keterangan</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr>
-                                                <td>jam {{ Str::substr($data->absen_keluar, 12, 5) }}</td>
+                                                <td>jam {{$data->absen_keluar}}</td>
                                                 <td>
-                                                    {!! ($data->telat === 1) ? '<span class="badge badge-danger">Terlambat</span>' : '<span class="badge badge-primary">Sukses</span>' !!}
+                                                    <span class="badge badge-primary">Sukses</span>
                                                 </td>
                                             </tr>
                                         </tbody>
