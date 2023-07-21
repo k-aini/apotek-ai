@@ -228,7 +228,7 @@ class BookingRapatController extends Controller
             DB::beginTransaction();
 
             $tgl1 = $request->tgl_rencana;
-            //  dd($request->id_ruangan);
+            
             $parts = explode('-', $tgl1);
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
@@ -260,7 +260,7 @@ class BookingRapatController extends Controller
                     'response' => null,
                 ], $this->code);
             }
-            dd($cekbooking);
+       
 
 
 
@@ -1111,7 +1111,7 @@ class BookingRapatController extends Controller
                     'keputusan'         => $request->hasil_rapat,
                     'tindak_lanjut'     => $request->tindak_lanjut,
                     'created_by'        => auth::user()->name,
-                    'aktif'             => 1,
+                    'aktif'             => 0,
                 ]);
             } else {
                 $this->response = Rapat::where('id_booking', '=', $request->booking_id)->update([
@@ -1120,7 +1120,7 @@ class BookingRapatController extends Controller
                     'keputusan'         => $request->hasil_rapat,
                     'tindak_lanjut'     => $request->tindak_lanjut,
                     'created_by'        => auth::user()->name,
-                    'aktif'             => 1,
+                    'aktif'             => 0,
                 ]);
             }
 
