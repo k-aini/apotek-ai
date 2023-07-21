@@ -17,6 +17,7 @@ $(function () {
             {"data": "pegawaijenis.nama"},
             {"data": "nama"},
             {"data": "telp"},
+            {"data": "tipepegawai"},
             {"data": "btn"}
         ],
         order: [

@@ -17,6 +17,7 @@ class Pegawai extends Model
         'telp',
         'foto',
         'jenis_pegawai_id',
+        'tipepegawai',
         'poli_id',
         'poli_sub_id', 
         'cabang_id', 

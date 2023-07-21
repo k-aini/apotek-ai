@@ -174,26 +174,58 @@ class InputAsetController extends Controller
                     'response' => $errors,
                 ], $this->code);
             }
+            $gambar = NULL;
             DB::beginTransaction();
+            if ($request->hasFile('brgGambar')) {
+                if ($request->file('brgGambar')->isValid()) {
+                    $file       = $request->file('brgGambar');
+                    $filename   = uniqid('aset_', true) . '.jpg';
+                    $gambar     = $filename;
+                    $path       = public_path('storage/aset');
+                    $file->move($path, $filename);
+                }
 
-            $this->response = Inputaset::where('brgId', '=', $request->brgId)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,
-                'brgTanggalTerima'         => $request->brgTanggalTerima,
-                'brgMasaSusut'             => $request->brgMasaSusut,
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                'brgGaransi'               => $request->brgGaransi,
+                $this->response = Inputaset::where('brgId', '=', $request->brgId)->update([
+                    'brgKode'                  => $request->brgKode,
+                    'brgNama'                  => $request->brgNama,
+                    'brgTanggalTerima'         => $request->brgTanggalTerima,
+                    'brgMasaSusut'             => $request->brgMasaSusut,
+                    'brgMerk'                  => $request->brgMerk,
+                    'brgTipe'                  => $request->brgTipe,
+                    'brgSN'                    => $request->brgSN,
+                    'brgGaransi'               => $request->brgGaransi,
+    
+                    'brgJenis'               => $request->brgJenis,
+                    'brgSupp'                => $request->brgSupp,
+    
+                    'brgHarga'               => $request->brgHarga,
+                    'brgGambar'              => $gambar,
+                    'brgSudahMutasi'         => 0,
+                    'brgValidasi'            => 0,
+                    'updated_by'             => Auth::user()->username,
+                ]);
+            }
+            else{
+                $this->response = Inputaset::where('brgId', '=', $request->brgId)->update([
+                    'brgKode'                  => $request->brgKode,
+                    'brgNama'                  => $request->brgNama,
+                    'brgTanggalTerima'         => $request->brgTanggalTerima,
+                    'brgMasaSusut'             => $request->brgMasaSusut,
+                    'brgMerk'                  => $request->brgMerk,
+                    'brgTipe'                  => $request->brgTipe,
+                    'brgSN'                    => $request->brgSN,
+                    'brgGaransi'               => $request->brgGaransi,
+    
+                    'brgJenis'               => $request->brgJenis,
+                    'brgSupp'                => $request->brgSupp,
+    
+                    'brgHarga'               => $request->brgHarga,
+                    'brgSudahMutasi'         => 0,
+                    'brgValidasi'            => 0,
+                    'updated_by'             => Auth::user()->username,
+                ]);
+            }
 
-                'brgJenis'               => $request->brgJenis,
-                'brgSupp'                => $request->brgSupp,
-
-                'brgHarga'               => $request->brgHarga,
-                'brgSudahMutasi'         => 0,
-                'brgValidasi'            => 0,
-                'updated_by'             => Auth::user()->username,
-            ]);
 
             $this->message = "Data berhasil diupdate";
             DB::commit();
