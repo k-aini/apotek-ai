@@ -38,15 +38,16 @@ class BookingRapatController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if ($group->id == 1 || $group->id == 8) {
+        if ($group->id == 1 || $group->id == 9) {
             $validasi = 1;
         } else {
             $validasi = 0;
         }
-
+        $data = Rapat::select('*')
+            ->first();
 
         return view('rapat.booking.index', [
-            'validasi' => $validasi,
+            'validasi'  => $validasi,
 
 
         ]);
@@ -182,6 +183,18 @@ class BookingRapatController extends Controller
         ]);
     }
 
+    public function alasanReschedule(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = BookingRapat::where('id_booking', $request->id)->first();
+         //dd($request->id);
+        return view('rapat.booking.alasan_resche', [
+            'data'          => $data,
+        ]);
+    }
+
 
     public function insertData(Request $request)
     {
@@ -215,6 +228,7 @@ class BookingRapatController extends Controller
             DB::beginTransaction();
 
             $tgl1 = $request->tgl_rencana;
+            //  dd($request->id_ruangan);
             $parts = explode('-', $tgl1);
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
@@ -246,7 +260,7 @@ class BookingRapatController extends Controller
                     'response' => null,
                 ], $this->code);
             }
-            //dd($cekbooking);
+            dd($cekbooking);
 
 
 
@@ -340,6 +354,7 @@ class BookingRapatController extends Controller
                 'tgl'                           => $tgl,
                 'jam_mulai'                     => $request->jam_mulai,
                 'jam_selesai'                   => $request->jam_selesai,
+                'approval'                      =>0,
                 'updated_by'                    => Auth::user()->name,
             ]);
 
@@ -466,6 +481,60 @@ class BookingRapatController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+
+    public function tolakValidasi(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+                'ket' => 'required',
+
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+   
+            $this->response = BookingRapat::where('id', '=', $request->id)->update([
+                'approval'          => 2,
+                'alasan'            => $request->ket,
+                'approval_by'       => Auth::user()->name,
+                'approval_at'       => Carbon::now(),
+                'updated_by'        => Auth::user()->username,
+            ]);
+
+
+
+            $this->message = "Data berhasil diTolak";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
     public function validasiIzin(Request $request)
     {
         try {
@@ -516,6 +585,59 @@ class BookingRapatController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+
+    public function tolakIzin(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+        
+            $this->response = RapatPeserta::where('id', '=', $request->id)->update([
+                'izinkan'          => 2,
+                'alasan'           =>$request->ket,
+                'izinkan_by'       => Auth::user()->name,
+                'izinkan_at'       => Carbon::now(),
+                'updated_by'       => Auth::user()->username,
+            ]);
+
+
+
+            $this->message = "Data berhasil di tolak";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function belum_absen(Request $request)
     {
         $absensi = RapatPeserta::where('id_booking', $request->content)
@@ -531,14 +653,27 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Rapat::select('*')
+        $user    = Auth::user();
+        if(($user->group_id == 1 || $user->group_id == 9) ){
+            $data = Rapat::select('*')
             ->with(['jenisrapat', 'ruangrapat', 'booking'])
+            ->where('aktif',1)
             ->get();
+        }
+        else{
+            $data = Rapat::select('*')
+            ->with(['jenisrapat', 'ruangrapat', 'booking'])
+            ->where('aktif',1)
+            ->where('created_by',Auth::user()->name)
+            ->get();
+        }
+       
 
         return DataTables::of($data)
 
 
             ->addColumn('status', function ($data) {
+           
                 if ($data->booking->approval == 0) {
                     $status = '<center>' .
                         '<td>Belum di ACC Sekertaris</td>' .
@@ -548,8 +683,17 @@ class BookingRapatController extends Controller
                         '<td>Sudah ACC</td>' .
                         '</center>';
                 }
+                else if ($data->booking->approval == 2) {
+                    $status = '<center>' .
+                        '<td>Tolak </td>' .
+                        '</center>';
+                }
+                else {
+                    $status = '<center><td></td></center>';
+                }
                 return $status;
             })
+            
 
             ->addColumn('btn', function ($data) {
                 $btn = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
@@ -561,7 +705,25 @@ class BookingRapatController extends Controller
                         ' data-action-url="bookingrapat/formEdit"' .
                         ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-edit"></i> Edit</a>';
                     $btn .= '<a onclick="deleteData(\'' . $data->id . '\');" class="btn btn-sm btn-danger"><i class="icofont icofont-trash"></i> Delete</a>';
-                } else {
+                } else if ($data->booking->approval == 2){
+                    $btn .= '<a style="color:white;"' .
+                        ' data-bs-toggle="modal"' . 
+                        ' data-title="Reschedule jadwal"' .
+                        ' data-post-id="' . $data->id_booking . '"' .
+                        ' data-action-url="bookingrapat/alasanReschedule"' .
+                        ' data-bs-target="#form-modal" class="btn btn-sm btn-warning"><i class="icofont icofont-eye"></i> Alasan</a>';
+
+                    $btn .= '<a style="color:white;"' .
+                        ' data-bs-toggle="modal"' . 
+                        ' data-title="Reschedule jadwal"' .
+                        ' data-post-id="' . $data->id . '"' .
+                        ' data-action-url="bookingrapat/formEdit"' .
+                        ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-edit"></i> Reschedule</a>';
+
+                        
+                }
+                
+                else if ($data->booking->approval == 1){
 
 
                     $btn .= '<div class="btn-group btn-group-sm" role="group">';
@@ -573,7 +735,6 @@ class BookingRapatController extends Controller
 
                     $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
                     $btn .= '<div class="dropdown-menu">';
-
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensiPdf/' . $data->id_booking) . '">PDF Absen</a>';
@@ -591,6 +752,9 @@ class BookingRapatController extends Controller
                         ' data-action-url="bookingrapat/formNote"' .
                         ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-edit"></i> Notulen</a>';
                     $btn .= '</div>';
+                }
+                else{
+                    $btn .= '';
                 }
 
                 return $btn;
@@ -612,15 +776,24 @@ class BookingRapatController extends Controller
             ->with(['jenisrapat', 'ruangrapat', 'booking'])
             ->get();
 
-        return DataTables::of($data)
+            return DataTables::of($data)
+
+            ->addColumn('valueket', function ($data) {
+                $valueket = '<center>' .
+                            '<td><input type="text" class="form-control" id="valueket'.$data->booking->id.'" name="valueket'.$data->booking->id.'" placeholder="Alasan tolak"></td>'.
+                        '</center>';
+                return $valueket;
+            })
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                    '<a onclick="validasiData(\'' . $data->booking->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i></center></a>' .
-
+                    '<a onclick="validasiData(\'' . $data->booking->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi"><center><i class="icofont icofont-verification-check"></i></center></a>';
+        
+                $checkbox .= '<a onclick="tolakValidasi(\'' . $data->booking->id . '\')" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-ui-close"></i></center></a>' .
                     '</center>';
+        
                 return $checkbox;
             })
-            ->rawColumns(['checkbox'])
+            ->rawColumns(['valueket','checkbox'])
             ->make(true);
     }
     public function tableIzin(Request $request)
@@ -635,21 +808,24 @@ class BookingRapatController extends Controller
             ->get();
 
         return DataTables::of($data)
+        ->addColumn('valueket', function ($data) {
+            $valueket = '<center>' .
+                        '<td><input type="text" class="form-control" id="valueket'.$data->id.'" name="valueket'.$data->id.'" placeholder="Alasan tolak"></td>'.
+                    '</center>';
+            return $valueket;
+        })
             ->addColumn('suket2', function ($data) {
-                if ($data->izinkan == 0) {
-                    $suket2 = '';
-                } else {
-
                     $suket2 = '<center>' .
                         '<a onclick="suket(\'' . $data->id . '\')" class="btn btn-sm btn-success" title="Klik Untuk Unduh Surat Izin" <center>Unduh</center></a>' .
-                        '</center>';
-                }
+                        '</center>';  
                 return $suket2;
             })
             ->addColumn('checkbox', function ($data) {
                 if ($data->izinkan == 0) {
                     $checkbox = '<center>' .
-                        '<a onclick="validasiIzin(\'' . $data->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i></center></a>' .
+                        '<a onclick="validasiIzin(\'' . $data->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i></a>';
+                    $checkbox .= 
+                        '<a onclick="tolakIzin(\'' . $data->id . '\')" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><i class="icofont icofont-ui-close"></i></center></a>' .
                         '</center>';
                 } else {
 
@@ -657,7 +833,7 @@ class BookingRapatController extends Controller
                 }
                 return $checkbox;
             })
-            ->rawColumns(['suket2', 'checkbox'])
+            ->rawColumns(['valueket','suket2', 'checkbox'])
             ->make(true);
     }
 
@@ -768,9 +944,12 @@ class BookingRapatController extends Controller
                     } else {
                         if ($table->izinkan == 0) {
                             $status = '<a  class="badge badge-dark">Izin Pending</a>';
-                        } else {
+                        } else if($table->izinkan == 1) {
                             $status = '<a  class="badge badge-info">Di Izinkan</a>';
+                        } else if($table->izinkan == 2) {
+                            $status = '<a  class="badge badge-danger">Izin Ditolak</a>';
                         }
+
                     }
                     return $status;
                 })
@@ -932,6 +1111,7 @@ class BookingRapatController extends Controller
                     'keputusan'         => $request->hasil_rapat,
                     'tindak_lanjut'     => $request->tindak_lanjut,
                     'created_by'        => auth::user()->name,
+                    'aktif'             => 1,
                 ]);
             } else {
                 $this->response = Rapat::where('id_booking', '=', $request->booking_id)->update([
@@ -940,6 +1120,7 @@ class BookingRapatController extends Controller
                     'keputusan'         => $request->hasil_rapat,
                     'tindak_lanjut'     => $request->tindak_lanjut,
                     'created_by'        => auth::user()->name,
+                    'aktif'             => 1,
                 ]);
             }
 

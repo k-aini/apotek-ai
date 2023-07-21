@@ -58,6 +58,9 @@
                                         <tr>
                                             <th>Waktu Absen</th>
                                             <th>Keterangan</th>
+                                            @if ($data->izinkan == 2)
+                                            <th>Alasan</th>
+                                            @endif
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -75,6 +78,15 @@
                                                 <td>
                                                     <span class="badge badge-warning">Di izinkan</span>
                                                 </td>
+                                            </tr>
+                                        @endif
+                                        @if ($data->izinkan == 2)
+                                            <tr align="center">
+                                                <td>Izin</td>
+                                                <td>
+                                                    <span class="badge badge-danger">Izin Di Tolak</span>
+                                                </td>
+                                                <td>{{$data->alasan}}</td>
                                             </tr>
                                         @endif
                                     </tbody>

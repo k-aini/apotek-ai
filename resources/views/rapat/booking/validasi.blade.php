@@ -11,7 +11,8 @@
                                 <th >Tanggal Booking</th>
                                 <th style="width: 100px;text-align: center;">Jam Mulai</th>
                                 <th style="width: 100px;text-align: center;">Jam Selesai</th> 
-                                <th style="width: 100px;text-align: center;">PIC</th>                               
+                                <th style="width: 100px;text-align: center;">PIC</th>
+                                <th style="width: 100px;text-align: center;">Keterangan</th>                               
                                 <th style="width: 50px;text-align: center;">Aksi</th> 
 
                 </tr>
@@ -24,7 +25,8 @@
                                 <th >Tanggal Booking</th>
                                 <th>Jam mulai</th>
                                 <th>Jam selesai</th>
-                                <th>PIC</th>                                
+                                <th>PIC</th>
+                                <th>keterangan</th>                                
                                 <th>Id</th>
 
                 </tr>

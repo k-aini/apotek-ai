@@ -254,7 +254,7 @@ class AbsenRapatController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        if (($user->group_id == 1 || $user->group_id == 8)){
+        if (($user->group_id == 1 || $user->group_id == 9)){
             $data = DB::table('absensi_detail')
             ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name','rapat.pembicara')
             ->join('rapat', 'absensi_detail.id_booking', '=', 'rapat.id_booking')

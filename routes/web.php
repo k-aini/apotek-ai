@@ -43,6 +43,7 @@ use App\Http\Controllers\ApprovalmutasiLogistikController;
 use App\Http\Controllers\RapatJenisController;
 use App\Http\Controllers\AbsenRapatController;
 use App\Http\Controllers\BookingRapatController;
+use App\Http\Controllers\LaporanRapatController;
 
 
 use App\Http\Controllers\JadwalrapatController;
@@ -744,12 +745,15 @@ Route::group([
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
         Route::get('/formPermohonanIzin', [BookingRapatController::class, 'formPermohonanIzin']);
         Route::get('/formHasil', [BookingRapatController::class, 'formHasil']);
+        Route::get('/alasanReschedule', [BookingRapatController::class, 'alasanReschedule']);
         Route::get('/absensi/{id_booking}', [BookingRapatController::class, 'absensi']);
         Route::get('/getPeserta', [BookingRapatController::class, 'getPeserta']);
 
        
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);
+        Route::post('/tolakValidasi', [BookingRapatController::class, 'tolakValidasi']);
         Route::post('/validasiIzin', [BookingRapatController::class, 'validasiIzin']);
+        Route::post('/tolakIzin', [BookingRapatController::class, 'tolakIzin']);
         Route::get('/suket/{id}', [BookingRapatController::class, 'suket']);
         Route::get('/download/{id_booking}', [BookingRapatController::class, 'downloadRingkasanRapat']);
         Route::get('/cetakqr/{id_booking}', [BookingRapatController::class, 'cetakqr']);
@@ -799,5 +803,17 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [AbsenRapatController::class, 'deleteData']);
 
     });
+
+    Route::group([
+        'prefix' => 'laporanrapat',
+    ], function () {
+        Route::get('/', [LaporanRapatController::class, 'index']);
+        Route::post('/tableMain', [LaporanRapatController::class, 'tableMain']);
+
+        Route::get('/download/{id_booking}', [BookingRapatController::class, 'downloadRingkasanRapat']);
+
+        Route::get('/absensiPdf/{id_booking}', [BookingRapatController::class, 'absensiPdf']);
+
+    });  
 
 });
