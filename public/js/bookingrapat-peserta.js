@@ -9,7 +9,39 @@ $(function () {
     });
 
    
-
+    $("#unit_rapat").select2({
+        placeholder: 'Pilih Unit',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
 
     tableDetail = $('#tableDetail').DataTable({
         bProcessing: true,
@@ -81,6 +113,26 @@ $(function () {
     });
 
 });
+
+function tipepeserta(val){
+    if(val == 4 || val == 5){
+        $('#unit_rapat').prop("disabled", false);
+    }
+    else{
+        $('#unit_rapat').prop("disabled", true);
+    }
+    $.ajax({
+        type: "GET",
+        url: base_url('bookingrapat/getPeserta'),
+        data: ({
+          data: val
+        }),
+        dataType: "json",
+        success: function(data) {
+            
+        }
+      });
+}
 
 function submitpeserta() {
     $("#form_add").ajaxForm({

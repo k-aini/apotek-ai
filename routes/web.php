@@ -745,6 +745,7 @@ Route::group([
         Route::get('/formPermohonanIzin', [BookingRapatController::class, 'formPermohonanIzin']);
         Route::get('/formHasil', [BookingRapatController::class, 'formHasil']);
         Route::get('/absensi/{id_booking}', [BookingRapatController::class, 'absensi']);
+        Route::get('/getPeserta', [BookingRapatController::class, 'getPeserta']);
 
        
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);

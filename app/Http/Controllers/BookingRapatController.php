@@ -108,7 +108,6 @@ class BookingRapatController extends Controller
         return view('rapat.booking.form_peserta', [
             'url'           => url('/bookingrapat/submitPeserta'),
             'data'          => $data,
-            'id'            => $request->id,
             'jenis_rapat'   => RapatJenis::all(),
             'peserta'       => User::all(),
             'editdata'      => 1,
@@ -1119,14 +1118,27 @@ class BookingRapatController extends Controller
 
 
 
-    private function getData($request){
-
-            $absen_rapat = RapatPeserta::with(['group', 'user', 'rapat'])
-                ->whereRaw("id_booking = '".$request->id_booking."'")
-                ->get();
-                return $absen_rapat;
-        }
+    private function getData($request)
+    {
+        $absen_rapat = RapatPeserta::with(['group', 'user', 'rapat'])
+        ->whereRaw("id_booking = '".$request->id_booking."'")
+        ->get();
+        return $absen_rapat;
+    }
        
-        
+    public function getPeserta(Request $request)
+    {
+        switch ($request->data) {
+            case 1:
+                $getpegawai = Pegawai::where('');
+                // $getuser = User::with(['']);
+            break;
+            
+            default:
+                
+            break;
+        }
+        return $request;
+    }
     
 } 
