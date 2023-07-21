@@ -86,7 +86,7 @@
         <div class="col-sm-12">
             <div class="mb-3">
                 <label for="formFile" class="form-label">Gambar</label>
-                <input class="form-control @error('brgGambar') is-invalid @enderror" type="file" id="brgGambar" name="brgGambar"value="{{ isset($data['brgGambar']) ? $data['brgGambar'] : '' }}" required >
+                <input class="form-control @error('brgGambar') is-invalid @enderror" type="file" id="brgGambar" name="brgGambar"value="{{ isset($data['brgGambar']) ? $data['brgGambar'] : '' }}" >
                 @error('brgGambar')
                 <div class="invalid-feedback">
                     {{$masage}}

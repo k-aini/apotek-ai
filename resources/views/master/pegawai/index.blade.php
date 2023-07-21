@@ -24,6 +24,7 @@
                                 <th style="width: 90px;text-align: center;">Jenis</th>
                                 <th style="text-align: center;">Nama Pegawai</th>
                                 <th style="width: 150px;text-align: center;">No. Telp</th>
+                                <th style="width: 150px;text-align: center;">Level Jabatan</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -48,5 +49,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/pegawai.js') }}"></script>
+<script src="{{  asset('/js/pegawai.js?v=') . rand(1,9) }}"></script>
 @endpush

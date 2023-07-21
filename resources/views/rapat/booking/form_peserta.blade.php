@@ -33,7 +33,7 @@
                     <option value="3">Struktural</option>
                     <option value="4">Struktural & Unit (1 Unit)</option>
                     <option value="5">Unit</option>
-                    <option value="6">Mix</option>
+                    <option value="6">Lainnya</option>
                 </select>
             </div>
         </div>
@@ -56,7 +56,8 @@
                 </select> -->
             </div>
         </div>
-        <br><br>
+     </div>
+     <br>
         <div class="form-group">
             <button type="submit" class="btn btn-primary btn-sm btn-submit">
                 Simpan
@@ -65,8 +66,8 @@
                 Tutup
             </button>
             <button type="button" class="btn btn-light btn-refresh-detail">Refresh</button>
+            <button type="button" class="btn btn-danger btn-delete-all">Hapus all peserta</button>
         </div>
-     </div>
 </form>
     <div class="table-responsive mt-3">
     <table id="tableDetail" class="display">

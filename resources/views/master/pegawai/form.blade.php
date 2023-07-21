@@ -38,6 +38,17 @@
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
+                <label class="form-label">Tipe Pegawai</label>
+                <select class="form-control" name="tipepegawai" id="tipepegawai">
+                    <option value="">-- Pilih Tipe Pegawai --</option>
+                    <option value="Mitra" {{ $data['tipepegawai'] == 'Mitra' ? 'selected' : '' }}>Mitra</option>
+                    <option value="Struktural" {{ $data['tipepegawai'] == 'Struktural' ? 'selected' : '' }}>Struktural</option>
+                    <option value="Manajemen" {{ $data['tipepegawai'] == 'Manajemen' ? 'selected' : '' }}>Manajemen</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
                 <label class="form-label">Jenis Pegawai</label>
                 <select class="form-control" name="jenis_pegawai_id" id="jenis_pegawai_id">
                     <option value="">-- Pilih Jenis Pegawai --</option>

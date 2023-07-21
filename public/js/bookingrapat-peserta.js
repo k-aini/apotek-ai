@@ -8,7 +8,41 @@ $(function () {
         tableMain.ajax.reload();
     });
 
-   
+    $(".btn-delete-all").click(function () {
+        swal({
+            title: "Konfirmasi Hapus",
+            text: "Data yang dihapus, tidak dapat dikembalikan!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((result) => {
+            if (result) {
+                $.ajax({
+                    type: "POST",
+                    url: base_url('bookingrapat/deleteAllPeserta'),
+                    data: {
+                        "booking_id": $('#booking_id').val()
+                        , "stat": "delete"
+                        , '_token': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (obj) {
+                        if (obj.metadata.code === 200) {
+                            toastbs(obj.metadata.message, 'Berhasil', 'success');
+                            $(".btn-refresh").click();
+                            tableDetail.ajax.reload();
+                        } else {
+                            toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                        }
+                    },
+                    error: function (event, textStatus, errorThrown) {
+                        pharseError(event, errorThrown);
+                    }
+                });
+            }
+        });
+        
+    });
+
     $("#unit_rapat").select2({
         placeholder: 'Pilih Unit',
         dropdownParent: $("#form-modal"),
@@ -16,6 +50,60 @@ $(function () {
         width: '100%',
         ajax: {
             url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $('#unit_rapat').on('select2:select', function (e) {
+        $.ajax({
+            type: "GET",
+            url: base_url('bookingrapat/getPeserta'),
+            data: ({
+                "booking_id": $('#booking_id').val(),
+                "unit" : e.params.data.id,
+            }),
+            dataType: "json",
+            success: function(data) {
+                if (data.metadata.code === 200) {
+                    toastbs(data.metadata.message, 'Berhasil', 'success');
+                    tableDetail.ajax.reload();
+                } else {
+                    toastbs(data.metadata.message, 'Kesalahan', 'error');
+                }
+            }
+        });
+    });
+
+    $("#peserta_rapat").select2({
+        placeholder: 'Pilih User',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUser'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -121,15 +209,43 @@ function tipepeserta(val){
     else{
         $('#unit_rapat').prop("disabled", true);
     }
+    if(val == 1){
+        var tipe1 = "Manajemen";
+        var tipe2 = "";
+    }
+    else if(val == 2){
+        var tipe1 = "Manajemen";
+        var tipe2 = "Struktural";
+    }
+    else if(val == 3){
+        var tipe1 = "Struktural";
+        var tipe2 = "";
+    }
+    else if(val == 4){
+        var tipe1 = "Struktural";
+        var tipe2 = "";
+    }
+    else{
+        var tipe1 = "";
+        var tipe2 = "";
+    }
     $.ajax({
         type: "GET",
         url: base_url('bookingrapat/getPeserta'),
         data: ({
-          data: val
+            "booking_id": $('#booking_id').val(),
+            "tipe1": tipe1,
+            "tipe2": tipe2,
+            "unit" : 0,
         }),
         dataType: "json",
         success: function(data) {
-            
+            if (data.metadata.code === 200) {
+                toastbs(data.metadata.message, 'Berhasil', 'success');
+                tableDetail.ajax.reload();
+            } else {
+                toastbs(data.metadata.message, 'Kesalahan', 'error');
+            }
         }
       });
 }
@@ -182,8 +298,9 @@ function deleteDetail(id) {
                 },
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        $(".btn-refresh").click();
+                        tableDetail.ajax.reload();
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
                     }

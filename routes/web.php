@@ -138,6 +138,7 @@ Route::group([
         Route::get('/getLogistikformutasi', [ReferenceController::class, 'getLogistikformutasi']);
         Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
         Route::get('/getJenisRapat', [ReferenceController::class, 'getJenisRapat']);
+        Route::get('/getUser', [ReferenceController::class, 'getUser']);
     });
 
 
@@ -768,6 +769,7 @@ Route::group([
         Route::middleware('can:Update')->post('/submitNotulen', [BookingRapatController::class, 'submitNotulen']); 
         Route::middleware('can:Delete')->post('/deleteData', [BookingRapatController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deletePeserta', [BookingRapatController::class, 'deletePeserta']);
+        Route::middleware('can:Delete')->post('/deleteAllPeserta', [BookingRapatController::class, 'destroyAllPeserta']);
     });
     // Route untuk modul jadwal rapat
     Route::group([
