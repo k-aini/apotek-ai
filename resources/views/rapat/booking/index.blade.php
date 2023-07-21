@@ -34,6 +34,7 @@
                             <tr>
                                 <th>jenis_rapat</th>
                                 <th style="width: 100px;text-align: center;">Tgl rapat</th>
+                                <th style="width: 100px;text-align: center;">Ruangan</th>
                                 <th style="width: 100px;text-align: center;">jam rapat</th>  
                                 <th >Penanggung Jawab</th>
                                 <th >Create by</th>
@@ -45,11 +46,12 @@
                             <tr>
                             <th>jenis_rapat</th>
                                 <th>Tgl rapat</th>
+                                <th>Ruangan</th>
                                 <th>jam rapat</th>    
                                 <th >Penanggung Jawab</th>
                                 <th >Create by</th>
                                 <th >Status</th>
-                                <th>ID</th>
+                                <th>ID</th> 
                             </tr>
                         </tfoot>
                         <tbody>
