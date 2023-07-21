@@ -269,16 +269,30 @@ class BarangJenisController extends Controller
         if ($request->hasFile('image')) {
             if ($request->file('image')->isValid()) {
 
-                $avatar = storage_path('image');
-                if (!File::exists($avatar)) File::makeDirectory($avatar, 0777, true);
+                // $avatar = storage_path('image');
+                // if (!File::exists($avatar)) File::makeDirectory($avatar, 0777, true);
 
-                $file = $request->file('image');
-                $image = 'image-' . $id . '.' . $file->getClientOriginalExtension();
+                // $file = $request->file('image');
+                // $image = 'image-' . $id . '.' . $file->getClientOriginalExtension();
 
-                array_map('unlink', glob($avatar . "/image-$id*"));
+                // array_map('unlink', glob($avatar . "/image-$id*"));
 
-                // $file->move($avatar, $image);
-                $file->storeAs('public/image', $image);
+                // // $file->move($avatar, $image);
+                // $file->storeAs('public/image', $image);
+
+                // BarangJenis::where('id', '=', $id)->update([
+                //     //'image' => $avatar . "/" . $image,
+                //     'image' =>  $image,
+                // ]);
+
+                $image = NULL;
+                if ($request->file('image')->isValid()) {
+                    $file       = $request->file('image');
+                    $filename   = 'image-'. $id .'.'. $file->getClientOriginalExtension();
+                    $image      = $filename;
+                    $path       = public_path('storage/image'); 
+                    $file->move($path, $filename);
+                }
 
                 BarangJenis::where('id', '=', $id)->update([
                     //'image' => $avatar . "/" . $image,
