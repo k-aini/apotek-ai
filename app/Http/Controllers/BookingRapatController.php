@@ -1112,7 +1112,7 @@ class BookingRapatController extends Controller
                     'keputusan'         => $request->hasil_rapat,
                     'tindak_lanjut'     => $request->tindak_lanjut,
                     'created_by'        => auth::user()->name,
-                    'aktif'             => 1,
+                    'aktif'             => 0,
                 ]);
             } else {
                 $this->response = Rapat::where('id_booking', '=', $request->booking_id)->update([
@@ -1121,7 +1121,7 @@ class BookingRapatController extends Controller
                     'keputusan'         => $request->hasil_rapat,
                     'tindak_lanjut'     => $request->tindak_lanjut,
                     'created_by'        => auth::user()->name,
-                    'aktif'             => 1,
+                    'aktif'             => 0,
                 ]);
             }
 

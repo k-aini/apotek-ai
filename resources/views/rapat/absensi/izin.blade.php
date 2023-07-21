@@ -9,10 +9,10 @@
             </div>
         </div>
     </div>
-    <div class="col-sm-12">
+    <div class="col-sm-12"> 
             <div class="mb-3">
-                <label for="formFile" class="form-label">File jenis barang</label>
-                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['suket']) ? $data['suket'] : '' }}" required >
+                <label for="formFile" class="form-label">Foto surat Izin</label>
+                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['suket']) ? $data['suket'] : '' }}" accept=".jpg, .jpeg, .png" max="10000" >
                 @error('image')
                 <div class="invalid-feedback">
                     {{$masage}}
@@ -22,7 +22,7 @@
     </div>
     <div class="alert alert-info">
                     <strong>Informasi :</strong>
-                    Contoh bukti max:1024Mb
+                    Contoh bukti max:10Mb
                     <br>
                     Surat keterangan sakit dari dokter berupa foto.
                     <br>

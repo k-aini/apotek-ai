@@ -4,20 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Twilio\Rest\Client;
 use App\Models\Rapat;
-use App\Models\User;
-use App\Models\Pegawai;
-use App\Models\Ruangan;
 use App\Models\RapatPeserta;
-use App\Models\RapatJenis;
-use App\Models\BookingRapat;
-use Carbon\Carbon;
-use App\Models\Groups;
-use Exception;
 use Yajra\DataTables\DataTables;
 use Mpdf\Mpdf;
 
@@ -41,33 +29,7 @@ class LaporanRapatController extends Controller
         return view('laporan.rapat.index');
     }
 
-    public function absensi( $id_booking)
-    {
 
-        $data = Rapat::with(['rapatpeserta', 'booking'])
-            ->where('id_booking', $id_booking)
-            ->first();
-
-        return view('rapat.booking.absen', [
-            'url'           => url('/bookingrapat/updateabsen'),
-            'absensi'       => $data,
-            'id_booking'    =>$id_booking,
-            'qr' => $this->generateQr($id_booking),
-        ]);
-    }
-
-    public function formHasil(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $data = Rapat::where('id_booking', $request->id)->first();
-        // dd($request->id);
-        return view('rapat.booking.hasil_rapat', [
-            'url'           => url('/bookingrapat/downloadRingkasanRapat'),
-            'data'          => $data,
-        ]);
-    }
 
 
 
@@ -98,29 +60,17 @@ class LaporanRapatController extends Controller
           
             
 
-            ->addColumn('btn', function ($data) {
-                $btn = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
-               
+            ->addColumn('btn', function ($data) { 
+                
 
-                    $btn .= '<div class="btn-group btn-group-sm" role="group">';
-                    $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Absen</button>';
-                    $btn .= '<div class="dropdown-menu">';
-                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensi/' . $data->id_booking) . '" target="_blank">Masuk</a>';
-                    
-                    $btn .= '</div>';
+                  $btn = '<a class="btn btn-sm btn-primary" data-bs-toggle="modal"  data-title="Notulen"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formHasil" data-bs-target="#form-modal"><i class="icofont icofont-download"></i>Notulen</a>';
+                
 
-                    $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
-                    $btn .= '<div class="dropdown-menu">';
-                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
-                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>';
-                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensiPdf/' . $data->id_booking) . '">PDF Absen</a>';
-                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Izin Peserta"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPermohonanIzin" data-bs-target="#form-modal">Lihat Permohonan Izin</a>';
-
-                    if ($data->pembicara != null) {
-                        //$btn .= '<a class="dropdown-item" href="' . url('bookingrapat/download/' . $data->id_booking) . '">Unduh Ringkasan Rapat</a>';
-                        $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Hasil Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formHasil" data-bs-target="#form-modal">Hasil Rapat</a>';
-                    }
-                    $btn .= '</div>';
+                    $btn .= '<a  style="color:white;"' .
+                    ' data-bs-toggle="Absen"' .
+                    ' data-title="Masuk"' .
+                    ' href="' . url("bookingrapat/absensiPdf/" . $data->id_booking) . 
+                    ' data-bs-target="#form-modal" class="btn btn-sm btn-secondary"><i class="icofont icofont-law-document"></i> Absen</a>';
                 
 
                 return $btn;
