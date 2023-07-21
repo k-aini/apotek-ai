@@ -24,6 +24,7 @@ class RapatPeserta extends Model
         'keterangan',
         'created_by',
         'updated_by',
+        'alasan',
     ];
 
     protected $hidden = [];
