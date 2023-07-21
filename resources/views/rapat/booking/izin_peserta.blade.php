@@ -7,12 +7,13 @@
 
                                 <th>Id</th>
                                 <th>Nama</th> 
-                                <th style="width: 100px;text-align: center;">Jabatan</th>
+                                <th >Jabatan</th>
                                 <th >Tanggal Rapat</th>
-                                <th style="width: 100px;text-align: center;">Jam</th>
-                                <th style="width: 100px;text-align: center;">Izin</th> 
-                                <th style="width: 100px;text-align: center;">Suket</th>                               
-                                <th style="width: 50px;text-align: center;">Status</th> 
+                                <th >Jam</th>
+                                <th >Izin</th> 
+                                <th >Suket</th> 
+                                <th >Alasan</th>                              
+                                <th style="width: 200px;text-align: center;">Status</th> 
 
                 </tr>
             </thead>
@@ -25,6 +26,7 @@
                                 <th>Jam</th>
                                 <th>Izin</th>
                                 <th>Suket</th>
+                                <th>Alasan</th>
                                 <th>Status</th>  
 
                 </tr>

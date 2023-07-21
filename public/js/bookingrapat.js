@@ -18,6 +18,7 @@ $(function () {
         columns: [  
             {"data": "jenisrapat.nama"},
             {"data": "tgl"}, 
+            {"data": "ruangrapat.nama"},
             {
                 "data": null,
                 "render": function (data, type, row) {

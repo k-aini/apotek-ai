@@ -23,6 +23,7 @@ class BookingRapat extends Model
       ,'approval'
       ,'id_ruangan'
       ,'id_booking'
+      ,'alasan'
     ];
 
     protected $hidden = [];
