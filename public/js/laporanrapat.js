@@ -1,7 +1,7 @@
 
 $(function () {
     $(".btn-refresh").click(function () {
-        tableMain.ajax.reload();
+        tableMain.ajax.reload(); 
     });
 
     
@@ -26,7 +26,6 @@ $(function () {
                     return data.jam_mulai.substr(0, 5) + ' - ' + data.jam_selesai.substr(0, 5);
                 }
             },
-            {"data": "status"}, 
             {"data": "btn"}
         ],
         order: [
@@ -41,7 +40,7 @@ $(function () {
                     tableMain.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('bookingrapat/tableMain'),
+            url: base_url('laporanrapat/tableMain'),
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
