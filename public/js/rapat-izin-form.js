@@ -22,6 +22,7 @@ $(function () {
             },
             { "data": "keterangan" },
             { "data": "suket2"   },
+            { "data": "valueket"   },
             { "data": "checkbox" }
         ],
         order: [
@@ -105,6 +106,49 @@ function validasiIzin(id) {
             });
         }
     });
+}
+
+function tolakIzin(id) {
+    if($('#valueket'+id).val() == ''){
+        toastbs('Harap diisi keterangan tolak sebelum klik tombol', 'Kesalahan', 'error');
+    }else{
+
+        swal({
+            title: "Tolak Rapat",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((result) => {
+            if (result) {
+                $.ajax({
+                    type: "POST",
+                    url: base_url('bookingrapat/tolakIzin'),
+                    data: {
+
+                        "id": id
+                        , "ket" : $('#valueket'+id).val()
+                        , '_token': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    beforeSend: function (result) {
+                        disabled();
+                    },
+                    success: function (obj) {
+                        enabled();
+                        if (obj.metadata.code === 200) {
+                            $(".btn-refresh").click();
+                            toastbs(obj.metadata.message, 'Berhasil', 'success');
+                            tableIzin.ajax.reload();
+                        } else {
+                            toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                        }
+                    },
+                    error: function (event, textStatus, errorThrown) {
+                        pharseError(event, errorThrown);
+                    }
+                });
+            }
+        });
+    }
 }
 
 function suket(id) {

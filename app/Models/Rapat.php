@@ -27,6 +27,7 @@ class Rapat extends Model
         ,'updated_at'
         ,'updated_by'
         ,'tema'
+        ,'aktif'
     ];
 
     protected $hidden = [];
