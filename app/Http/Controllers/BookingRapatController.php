@@ -109,7 +109,6 @@ class BookingRapatController extends Controller
         return view('rapat.booking.form_peserta', [
             'url'           => url('/bookingrapat/submitPeserta'),
             'data'          => $data,
-            'id'            => $request->id,
             'jenis_rapat'   => RapatJenis::all(),
             'peserta'       => User::all(),
             'editdata'      => 1,
@@ -1300,14 +1299,143 @@ class BookingRapatController extends Controller
 
 
 
-    private function getData($request){
-
-            $absen_rapat = RapatPeserta::with(['group', 'user', 'rapat'])
-                ->whereRaw("id_booking = '".$request->id_booking."'")
-                ->get();
-                return $absen_rapat;
-        }
+    private function getData($request)
+    {
+        $absen_rapat = RapatPeserta::with(['group', 'user', 'rapat'])
+        ->whereRaw("id_booking = '".$request->id_booking."'")
+        ->get();
+        return $absen_rapat;
+    }
        
+    public function getPeserta(Request $request)
+    {
+        if($request->unit == 0){
+            if($request->tipe2 == ''){
+                $getuser1 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->leftjoin('groups', 'groups.id', '=', 'group_id')->where('tipepegawai', 'LIKE', '%'.$request->tipe1.'%')->get();
+                try {
+                    DB::beginTransaction();
+                    foreach($getuser1 as $user){
+                        $this->response = RapatPeserta::create([
+                            'id_booking'            => $request->booking_id,
+                            'id_user'               => $user->id,
+                            'nama'                  => $user->nama,
+                            'id_group'              => $user->group_id,
+                            'group_nama'            => $user->name,
+                            'created_by'            => auth::user()->username,
+                        ]);
+                    }
+                    $this->message = "Data berhasil disimpan";
+                    DB::commit();
+                } catch (Exception $e) {
+                    DB::rollBack();
+                    $this->message = errorMessage($e->getMessage());
+                    $this->res_code = 201;
+                }
+                return response()->json([
+                    'metadata' => array(
+                        'message' => $this->message,
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $this->response,
+                ], 200);
+            }
+            else{
+                $getuser1 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->where('tipepegawai', 'LIKE', '%'.$request->tipe1.'%')->get();
+                $getuser2 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->where('tipepegawai', 'LIKE', '%'.$request->tipe2.'%')->get();
+                try {
+                    DB::beginTransaction();
+                    foreach($getuser1 as $user){
+                        $this->response = RapatPeserta::create([
+                            'id_booking'            => $request->booking_id,
+                            'id_user'               => $user->id,
+                            'nama'                  => $user->nama,
+                            'id_group'              => $user->group_id,
+                            'group_nama'            => $user->name,
+                            'created_by'            => auth::user()->username,
+                        ]);
+                    }
+                    foreach($getuser2 as $user2){
+                        $this->response = RapatPeserta::create([
+                            'id_booking'            => $request->booking_id,
+                            'id_user'               => $user2->id,
+                            'nama'                  => $user2->nama,
+                            'id_group'              => $user2->group_id,
+                            'group_nama'            => $user2->name,
+                            'created_by'            => auth::user()->username,
+                        ]);
+                    }
+                    $this->message = "Data berhasil disimpan";
+                    DB::commit();
+                } catch (Exception $e) {
+                    DB::rollBack();
+                    $this->message = errorMessage($e->getMessage());
+                    $this->res_code = 201;
+                }
+                return response()->json([
+                    'metadata' => array(
+                        'message' => $this->message,
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $this->response,
+                ], 200);
+            }
+        }
+        else{
+            $getuser1 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->leftjoin('groups', 'groups.id', '=', 'group_id')->where('unit', '=', $request->unit)->get();
+            try {
+                DB::beginTransaction();
+                foreach($getuser1 as $user){
+                    if($user->username != "administrator"){
+                        $this->response = RapatPeserta::create([
+                            'id_booking'            => $request->booking_id,
+                            'id_user'               => $user->id,
+                            'nama'                  => $user->nama,
+                            'id_group'              => $user->group_id,
+                            'group_nama'            => $user->name,
+                            'created_by'            => auth::user()->username,
+                        ]);
+                    } 
+                }
+                $this->message = "Data berhasil disimpan";
+                DB::commit();
+            } catch (Exception $e) {
+                DB::rollBack();
+                $this->message = errorMessage($e->getMessage());
+                $this->res_code = 201;
+            }
+            return response()->json([
+                'metadata' => array(
+                    'message' => $this->message,
+                    'code' => $this->res_code,
+                ),
+                'response' => $this->response,
+            ], 200);
+        }
         
+    }
+
+    public function destroyAllPeserta(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+            $this->response = RapatPeserta::where('id_booking', '=', $request->booking_id)->delete();
+            $this->message = "Data berhasil dihapus";
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
     
 } 

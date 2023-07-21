@@ -69,4 +69,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasOne('App\Models\Groups', 'id', 'group_id');
     }
+    public function pegawai()
+    {
+        return $this->hasOne('App\Models\Pegawai', 'id', 'pegawai_id');
+    }
 }
