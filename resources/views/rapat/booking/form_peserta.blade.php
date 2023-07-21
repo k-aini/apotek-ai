@@ -2,11 +2,10 @@
     @csrf
    
     <div class="row">
-        <div class="col-sm-12">
+        <div class="col-sm-6">
             <div class="form-group mb-12">
                 <label class="form-label">Jenis rapat</label>
                 
-                <input type="text" name="booking_id" id="booking_id" value="{{ isset($id) ? $id : '' }}">
                 <select class="form-control" name="jenis_rapat" id="jenis_rapat" readonly>
                     @foreach($jenis_rapat as $val)
                     <option value="{{$val->id}}" {{ isset($data['jenis_rapat']) && $data['jenis_rapat']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
@@ -17,20 +16,44 @@
         </div>
        
 
-        <div class="col-sm-12">
+        <div class="col-sm-6">
             <div class="form-group mb-12">
                 <label class="form-label">Booking ID</label>
                 <input type="text" class="form-control" name="booking_id" id="booking_id" value="{{ isset($data['id_booking']) ? $data['id_booking'] : '' }}" readonly required />
             </div>
         </div>
+
+        <div class="col-sm-6">
+            <div class="form-group mb-12">
+                <label class="form-label">Tipe Peserta Rapat</label>
+                <select class="form-control" name="tipepeserta_rapat" id="tipepeserta_rapat" onchange="tipepeserta(this.value)">
+                    <option value="">-----Pilih Tipe Peserta Rapat------</option>
+                    <option value="1">Manajemen</option>
+                    <option value="2">Manajemen & Struktural</option>
+                    <option value="3">Struktural</option>
+                    <option value="4">Struktural & Unit (1 Unit)</option>
+                    <option value="5">Unit</option>
+                    <option value="6">Mix</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="col-sm-6">
+            <div class="form-group mb-12">
+                <label class="form-label">Unit</label>
+                <select class="form-control" name="unit_rapat" id="unit_rapat" disabled></select>
+            </div>
+        </div>
+
         <div class="col-sm-12">
             <div class="form-group mb-12">
             <label class="form-label">Peserta Rapat</label>
-                <select class="form-control" name="peserta_rapat" id="peserta_rapat">
+                <select name="peserta_rapat" id="peserta_rapat" class="form-select "></select>
+                <!-- <select class="form-control" name="peserta_rapat" id="peserta_rapat">
                             @foreach($peserta as $val)
                             <option value="{{$val->id}}" {{ isset($data['peserta']) && $data['peserta']==$val->id ? 'selected' : '' }}>{{$val->name}}</option>
                             @endforeach
-                </select>
+                </select> -->
             </div>
         </div>
         <br><br>
