@@ -89,7 +89,7 @@ class AbsenRapatController extends Controller
             $validator = Validator::make($request->all(), [
                 'id' => 'required',
                 'keterangan' => 'required',
-                'image' => 'image|file|max:1024',
+                'image' => 'image|file|max:10000',
             ]);
 
             if ($validator->fails()) {
@@ -473,16 +473,25 @@ class AbsenRapatController extends Controller
         if ($request->hasFile('image')) {
             if ($request->file('image')->isValid()) {
 
-                $avatar = storage_path('izin');
-                if (!File::exists($avatar)) File::makeDirectory($avatar, 0777, true);
+                // $avatar = storage_path('izin');
+                // if (!File::exists($avatar)) File::makeDirectory($avatar, 0777, true);
 
-                $file = $request->file('image');
-                $image = 'izin-' . $id . '.' . $file->getClientOriginalExtension();
+                // $file = $request->file('image');
+                // $image = 'izin-' . $id . '.' . $file->getClientOriginalExtension();
 
-                array_map('unlink', glob($avatar . "/image-$id*"));
+                // array_map('unlink', glob($avatar . "/image-$id*"));
 
-                // $file->move($avatar, $image);
-                $file->storeAs('public/izin', $image);
+                // // $file->move($avatar, $image);
+                // $file->storeAs('public/izin', $image);
+
+                $image = NULL;
+                if ($request->file('image')->isValid()) {
+                    $file       = $request->file('image');
+                    $filename   = 'izin-'. $id .'.'. $file->getClientOriginalExtension();
+                    $image      = $filename;
+                    $path       = public_path('storage/izin'); 
+                    $file->move($path, $filename);
+                }
 
                 RapatPeserta::where('id', '=', $id)->update([
                     //'image' => $avatar . "/" . $image,
