@@ -41,9 +41,9 @@
                 <label class="form-label">Tipe Pegawai</label>
                 <select class="form-control" name="tipepegawai" id="tipepegawai">
                     <option value="">-- Pilih Tipe Pegawai --</option>
-                    <option value="Mitra" {{ $data['tipepegawai'] == 'Mitra' ? 'selected' : '' }}>Mitra</option>
-                    <option value="Struktural" {{ $data['tipepegawai'] == 'Struktural' ? 'selected' : '' }}>Struktural</option>
-                    <option value="Manajemen" {{ $data['tipepegawai'] == 'Manajemen' ? 'selected' : '' }}>Manajemen</option>
+                    <option value="Mitra" {{  isset($data['tipepegawai']) && $data['tipepegawai'] == 'Mitra' ? 'selected' : '' }}>Mitra</option>
+                    <option value="Struktural" {{ isset($data['tipepegawai']) && $data['tipepegawai'] == 'Struktural' ? 'selected' : '' }}>Struktural</option>
+                    <option value="Manajemen" {{ isset($data['tipepegawai']) && $data['tipepegawai'] == 'Manajemen' ? 'selected' : '' }}>Manajemen</option>
                 </select>
             </div>
         </div>
