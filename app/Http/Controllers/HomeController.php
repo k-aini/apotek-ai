@@ -16,7 +16,7 @@ class HomeController extends Controller
         
 
         return view('home.index', [
-            'rapat' => Rapat::all(),
+            'rapat' => Rapat::where ('aktif',1),
             'user'  => User::all(),
 
         ]);
