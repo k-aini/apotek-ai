@@ -39,6 +39,7 @@ use App\Http\Controllers\PenempatanLogistikController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
+use App\Http\Controllers\FormPinjamController;
 use App\Http\Controllers\PermintaanLogistikController;
 
 use App\Http\Controllers\RapatJenisController;
@@ -636,6 +637,22 @@ Route::group([
         Route::post('/tableMain3', [ApprovalmutasiasetController::class, 'tableMain3']);
         Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
         Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
+    });
+
+    // Route untuk modul pinjam barang
+    Route::group([
+        'prefix' => 'formpinjam',
+    ], function () {
+        Route::get('/', [FormPinjamController::class, 'index']);
+        Route::post('/tableMain', [FormPinjamController::class, 'tableMain']);
+        Route::post('/tableValidasi', [FormPinjamController::class, 'tableValidasi']);
+        Route::get('/formAdd', [FormPinjamController::class, 'formAdd']);
+        Route::get('/formEdit', [FormPinjamController::class, 'formEdit']);
+        Route::get('/formValidasi', [FormPinjamController::class, 'formValidasi']);
+        Route::post('/validasiData', [FormPinjamController::class, 'validasiData']);
+        Route::middleware('can:Insert')->post('/insertData', [FormPinjamController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [FormPinjamController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [FormPinjamController::class, 'deleteData']);
     });
 
 
