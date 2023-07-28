@@ -32,7 +32,7 @@
                                 <th>Tgl rapat</th>
                                 <th>Ruangan</th>
                                 <th>jam rapat</th>    
-                                <th>ID</th> 
+                                <th>ID</th>  
                             </tr>
                         </tfoot>
                         <tbody>
