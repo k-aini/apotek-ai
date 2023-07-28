@@ -4,10 +4,10 @@
 @endpush
 
 @section('content')
+
 <div class="wrapper">
         <div class="container-fluid">
             <div class="row">
-
                 <div class="col-sm-6 col-xl-3"> 
                     <div class="card">
                         <div class="card-heading p-4">
@@ -21,12 +21,11 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-sm-6 col-xl-3">
                     <div class="card">
                         <div class="card-heading p-4">
-                            <div class="mini-stat-icon float-right">
-                                <i class="mdi mdi-google-classroom bg-success text-white"></i>
+                            <div class="mini-stat-icon float-right"> 
+                                <i class="icofont icofont-sign-out bg-success "></i>
                             </div>
                             <div>
                                 <h5 class="font-16">User</h5>
@@ -35,12 +34,11 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-sm-6 col-xl-3">
                     <div class="card">
                         <div class="card-heading p-4">
                             <div class="mini-stat-icon float-right">
-                                <i class="mdi mdi-clipboard-multiple-outline bg-warning text-white"></i>
+                                <i class="bi bi-people-fill bg-warning text-white"></i>
                             </div>
                             <div>
                                 <h5 class="font-16">Events</h5>
@@ -49,7 +47,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-sm-6 col-xl-3">
                     <div class="card">
                         <div class="card-heading p-4">
@@ -63,9 +60,7 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
         </div>
         <!-- end container-fluid -->
     </div>

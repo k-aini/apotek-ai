@@ -82,7 +82,7 @@ function deleteData(id) {
         if (result) {
             $.ajax({
                 type: "POST",
-                url: base_url('inputaset/deleteData'),
+                url: base_url('mutasioutLogistik/deleteData'),
                 data: {
                     "id": id
                     , "stat": "delete"

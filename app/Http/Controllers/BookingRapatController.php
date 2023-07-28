@@ -736,7 +736,9 @@ class BookingRapatController extends Controller
                     $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
                     $btn .= '<div class="dropdown-menu">';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
-                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>';
+                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>'; 
+                    // $btn .= '<a href= url("/bookingrapat/cetakUndangan"/ . $data->id_booking)  target="_blank" class="btn btn-primary mt-2 ml-auto">Undangan baru</a>';
+                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/cetakUndangan/' . $data->id_booking) . '">Undangan baru</a>';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensiPdf/' . $data->id_booking) . '">PDF Absen</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Izin Peserta"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPermohonanIzin" data-bs-target="#form-modal">Lihat Permohonan Izin</a>';
 
@@ -1231,6 +1233,23 @@ class BookingRapatController extends Controller
             'id_booking'    => $id_booking,
             'absensi'       => Rapat::firstWhere('id_booking', $id_booking),
             'qr' => $this->generateQr($id_booking),
+        ]);
+    }
+
+    public function cetakUndangan($id_booking)
+    {
+        $cabang = DB::table('users')
+        ->join('pegawai', 'users.pegawai_id', '=', 'pegawai.id')
+        ->join('cabang', 'pegawai.cabang_id', '=', 'cabang.id')
+        ->where('users.id', '=', 9,) // Condition to retrieve 'nama' where users.id = '9'
+        ->select('cabang.nama')
+        ->first();
+        return view('rapat.booking.cetak-undangan', [
+            'data'          => Rapat::with('jenisrapat')
+                                    ->where('id_booking', $id_booking)
+                                    ->first(),
+            'cabang'        => $cabang,
+           
         ]);
     }
 

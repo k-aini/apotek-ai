@@ -39,9 +39,10 @@ use App\Http\Controllers\PenempatanLogistikController;
 use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
+use App\Http\Controllers\PermintaanLogistikController;
 
 use App\Http\Controllers\RapatJenisController;
-use App\Http\Controllers\AbsenRapatController;
+use App\Http\Controllers\AbsenRapatController; 
 use App\Http\Controllers\BookingRapatController;
 use App\Http\Controllers\LaporanRapatController;
 
@@ -688,6 +689,20 @@ Route::group([
         Route::post('/rejectData', [ApprovalmutasiLogistikController::class, 'rejectData']);
     });
     
+    //Route untuk permintaan logistik
+    Route::group([
+        'prefix' => 'permintaanlogistik',
+    ], function () {
+        Route::get('/', [PermintaanLogistikController::class, 'index']);
+        Route::post('/tableMain', [PermintaanLogistikController::class, 'tableMain']);
+        Route::post('/tableListBarang', [PermintaanLogistikController::class, 'tableListBarang']);
+        Route::get('/formPermintaan', [PermintaanLogistikController::class, 'formPermintaan']);
+        Route::get('/formValidasi', [PermintaanLogistikController::class, 'formValidasi']);
+       
+        Route::middleware('can:Insert')->post('/insertData', [PermintaanLogistikController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertValidasi', [PermintaanLogistikController::class, 'insertValidasi']);
+    });
+
     // Route untuk report aset
     Route::group([
         'prefix' => 'Rptaset',
@@ -758,6 +773,7 @@ Route::group([
         Route::get('/suket/{id}', [BookingRapatController::class, 'suket']);
         Route::get('/download/{id_booking}', [BookingRapatController::class, 'downloadRingkasanRapat']);
         Route::get('/cetakqr/{id_booking}', [BookingRapatController::class, 'cetakqr']);
+        Route::get('/cetakUndangan/{id_booking}', [BookingRapatController::class, 'cetakUndangan']);
         Route::get('/absensiPdf/{id_booking}', [BookingRapatController::class, 'absensiPdf']);
 
         
