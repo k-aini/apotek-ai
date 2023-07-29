@@ -228,35 +228,6 @@ function SetAutoSelect2(url, idx, field){
 
 function submit() {
     getMoney();
-    var edit = $('#editdata').val();
-    if(edit == 1){
-        $("#form_add").ajaxForm({
-            type: "POST",
-            url: $("#form_add").attr('action'),
-            data: {
-                "request": true
-            },
-            beforeSend: function (result) {
-                disabled();
-            },
-            success: function (obj) {
-                enabled();
-                if (obj.metadata.code === 200) {
-                    toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    tableMain.ajax.reload();
-                    $('#form-modal').modal("hide");
-                } else {
-                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                }
-                setMoney();
-            },
-            error: function (event, textStatus, errorThrown) {
-                enabled();
-                pharseError(event, errorThrown);
-            }
-        });
-    }
-    else{
         var tabel = document.getElementById('tableDetail');
         var nrow = tabel.rows.length;
     
@@ -267,30 +238,24 @@ function submit() {
     
         var idxidx=[];
         for(var i=1;i<nrow;i++){
-            var jns     = 'jnsbrg'+tabel.rows[i].cells[0].innerHTML;
+            var jns     = 'idbrg'+tabel.rows[i].cells[0].innerHTML;
             var valjns  = $('#'+jns).val();
-            var kdb     = 'kdebrg'+tabel.rows[i].cells[0].innerHTML;
+            var kdb     = 'kdbrg'+tabel.rows[i].cells[0].innerHTML;
             var valkdb  = $('#'+kdb).val();
             var uni     = 'unibrg'+tabel.rows[i].cells[0].innerHTML;
             var valuni  = $('#'+uni).val();
-            var nma     = 'nmabrg'+tabel.rows[i].cells[0].innerHTML;
+            var nma     = 'nmbrg'+tabel.rows[i].cells[0].innerHTML;
             var valnma  = $('#'+nma).val();
-            var tgl     = 'tglbrg'+tabel.rows[i].cells[0].innerHTML;
+            var tgl     = 'tgbrg'+tabel.rows[i].cells[0].innerHTML;
             var valtgl  = $('#'+tgl).val();
-            var mrk     = 'mrkbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valmrk  = $('#'+mrk).val();
-            var hrg     = 'hrgbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valhrg  = $('#'+hrg).val();
-            var tip     = 'tipbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valtip  = $('#'+tip).val();
-            var sst     = 'sstbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valsst  = $('#'+sst).val();
-            var sup     = 'supbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valsup  = $('#'+sup).val();
-            var grs     = 'grsbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valgrs  = $('#'+grs).val();
-            var snu     = 'snbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valsnu  = $('#'+snu).val();
+            var unm     = 'uninm'+tabel.rows[i].cells[0].innerHTML;
+            var valunm  = $('#'+unm).val();
+            var uti     = 'unitid'+tabel.rows[i].cells[0].innerHTML;
+            var valuti  = $('#'+uti).val();
+            var utn     = 'untnm'+tabel.rows[i].cells[0].innerHTML;
+            var valutn  = $('#'+utn).val();
+            var kdp     = 'kdpjm'+tabel.rows[i].cells[0].innerHTML;
+            var valkdp  = $('#'+kdp).val();
     
             idxidx[i] = tabel.rows[i].cells[0].innerHTML;
     
@@ -339,8 +304,6 @@ function submit() {
                 pharseError(event, errorThrown);
             }
         });
-    }
-    
 }
 
 function validasiData(id) {
