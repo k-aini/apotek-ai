@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\BarangJenis;
+use App\Models\BarangGolongan;
 use Exception;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\File;
@@ -37,6 +38,7 @@ class BarangJenisController extends Controller
         }
         return view('master.barang-jenis.form', [
             'url' => url('/barang-jenis/insertData'),
+            'editdata' => 0,
         ]);
     }
 
@@ -49,6 +51,7 @@ class BarangJenisController extends Controller
         return view('master.barang-jenis.form', [
             'url' => url('/barang-jenis/updateData'),
             'data' => $data,
+            'editdata' => 1,
         ]);
     }
 
@@ -83,10 +86,11 @@ class BarangJenisController extends Controller
                //if($request->file('image')){
                 //$validator['image']=$request->file('image')->store('post_image');
                //}
+            $getkategori = BarangGolongan::where('id', '=', $request->golongan)->first();
             $this->response = BarangJenis::create([
                 'nama'          => $request->nama_jenis_barang,
                 'user_input'    =>auth::user()->name,
-                'kat_id'        =>$request->kategori,
+                'kat_id'        =>$getkategori->kat_id,
                 'gol_id'        =>$request->golongan,
                 'created_unit'  =>auth::user()->unit,
  
@@ -140,11 +144,13 @@ class BarangJenisController extends Controller
             }
             DB::beginTransaction();
 
+            $getkategori = BarangGolongan::where('id', '=', $request->golongan)->first();
             $this->response = BarangJenis::where('id', '=', $request->id_jenis_barang)->update([
                 'nama'    => $request->nama_jenis_barang,
                 'user_edit' =>auth::user()->name,
-                'kat_id'    =>$request->kategori,
-                
+                // 'kat_id'    =>$request->kategori,
+                'kat_id'        =>$getkategori->kat_id,
+                'gol_id'    =>$request->golongan,
             ]);
 
 			// Insert / Upload image
