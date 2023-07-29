@@ -126,10 +126,10 @@ Route::group([
         Route::get('/getBarang', [ReferenceController::class, 'getBarang']);
         Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
         Route::get('/getRuangan', [ReferenceController::class, 'getRuangan']);
-        // Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
-        Route::get('/getGolongan', function (Request $request) {
-            return getGolongan($request->kat_id);
-        });
+        Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
+        // Route::get('/getGolongan', function (Request $request) {
+        //     return getGolongan($request->kat_id);
+        // });
         Route::get('/getJenis', [ReferenceController::class, 'getJenis']);
         Route::get('/getJenisaset', [ReferenceController::class, 'getJenisaset']);        
         Route::post('/getPoliRegistrasi', [ReferenceController::class, 'getPoliRegistrasi']);
