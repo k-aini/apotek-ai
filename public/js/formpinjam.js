@@ -19,8 +19,7 @@ $(function () {
             {"data": "pinjUnitNama"},
             {"data": "pinjUnitTujuanNama"},
             {"data": "pinjTanggal"},
-            {"data": "status"},
-            {"data": "btn"}
+            {"data": "status"}
         ],
         order: [
             [0, "asc"],
@@ -62,13 +61,6 @@ $(function () {
     });
 });
 
-$(document).ready(function() {
-    $('#brgGambar').on('click', function() {
-        var gambarSrc = $(this).attr('src');
-        $('#modalgambar').attr('src', gambarSrc);
-        $('#form-gambar').modal('show');
-    });
-});
 
 function clickedit(event){
     var title = event.target.getAttribute('data-title');
