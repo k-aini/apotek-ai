@@ -20,19 +20,19 @@
                 @enderror
             </div>
     </div>
-    <div class="col-sm-12">
+    <!-- <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">kode Kategori </label>
                 <select name="kategori" id="kategori" class="form-select " value="{{ isset($data['kat_id']) ? $data['kat_id'] : '' }}" required>
                 </select>
             </div>
-    </div>
+    </div> -->
    
     <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">kode Golongan </label>
-                <select name="golongan" id="golongan" class="form-select " value="{{ isset($data['gol_id']) ? $data['gol_id'] : '' }}" required>
-                </select>
+                <input type="hidden" name="golongan_hidden" id="golongan_hidden" value="{{ isset($data['gol_id']) ? $data['gol_id'] : '' }}">
+                <select name="golongan" id="golongan" class="form-select" required></select>
             </div>
     </div>
 
@@ -46,6 +46,3 @@
     </div>
 </form>
 <script src="{{  asset('/js/barang-jenis-form.js?v=') . rand(1,9) }}"></script>
-<script>
-    var kategori = "{{ isset($data['kategori']) ? $data['kategori'] : '' }}";
-</script>
