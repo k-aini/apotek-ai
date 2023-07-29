@@ -1365,8 +1365,15 @@ class ReferenceController extends Controller
 
         $offset = ($page - 1) * $limit;
 
+        
+        $unituser = Auth::user()->unit;
+        if($unituser!= 5 || $unituser!= 6){
+            $num_data = DB::table('barang_golongan')->select(['nama']);
+        }
+        else{
+            $num_data = DB::table('barang_golongan')->select(['nama', 'created_unit'])->where('created_unit', '=', $unituser);
+        }
 
-        $num_data = DB::table('barang_golongan')->select(['nama']); 
 
         if (isset($request->id) && $request->id) {
             $num_data->where('nama', $request->id);
@@ -1376,7 +1383,13 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('barang_golongan')->select('*');
+        $unituser = Auth::user()->unit;
+        if($unituser!= 5 || $unituser!= 6){
+            $row_data = DB::table('barang_golongan')->select('*');
+        }
+        else{
+            $row_data = DB::table('barang_golongan')->select('*')->where('created_unit', '=', $unituser);
+        }
 
         if (isset($request->id) && $request->id) {
             $row_data->where('nama', $request->id);
@@ -1803,6 +1816,70 @@ class ReferenceController extends Controller
                 'brgStok'       => $value->brgStok,
                 'harga'         => $value->brgHarga,
                 'mutasilama'    => $value->idMutasi,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getUser(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('users')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('users')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseUser($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseUser($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->name,
+                'name' => $value->name,
             );
         }
         return $res_array;
