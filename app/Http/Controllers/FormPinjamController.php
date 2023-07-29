@@ -96,37 +96,21 @@ class FormPinjamController extends Controller
             
             $requestData = json_decode($request->input('data'), true);
             DB::beginTransaction();
-            $gambar = NULL;
-            if ($request->hasFile('brgGambar')) {
-                if ($request->file('brgGambar')->isValid()) {
-                    $file       = $request->file('brgGambar');
-                    $filename   = uniqid('aset_', true) . '.jpg';
-                    $gambar     = $filename;
-                    $path       = public_path('storage/aset');
-                    $file->move($path, $filename);
-                }
-            }
             foreach ($requestData['detail'] as $detailData) {
                 $this->response = Pinjambarang::create([
-                    'brgKode'                  => $detailData['brgKode'],
-                    'brgNama'                  => $detailData['brgNama'],
-                    'brgTanggalTerima'         => $detailData['brgTglTerima'],
-                    'brgMasaSusut'             => $detailData['brgMasaSusut'],
-                    'brgMerk'                  => $detailData['brgMerk'],
-                    'brgTipe'                  => $detailData['brgTipe'],
-                    'brgSN'                    => $detailData['brgSN'],
-                    'brgGaransi'               => $detailData['brgGaransi'],
+                    'pinjKodePinjam'          => $detailData['pinjKodePinjam'],
+                    'pinjIdListBrg'           => $detailData['pinjIdListBrg'],
+                    'pinjKdBrgMutasi'         => $detailData['pinjKdBrgMutasi'],
+                    'pinjNmBarang'            => $detailData['pinjNmBarang'],
+                    'pinjUnit'                => $detailData['pinjUnit'],
+                    'pinjUnitNama'            => $detailData['pinjUnitNama'],
+                    'pinjUnitTujuan'          => $detailData['pinjUnitTujuan'],
+                    'pinjUnitTujuanNama'      => $detailData['pinjUnitTujuanNama'],
 
-                    'brgJenis'               => $detailData['brgJenis'],
-                    'brgUnit'                => $detailData['brgUnit'],
-                    'brgSupp'                => $detailData['brgSupp'],
-
-                    'brgGambar'              => $gambar,
-
-                    'brgHarga'               => $detailData['brgHarga'],
-                    'brgSudahMutasi'         => 0,
-                    'brgValidasi'            => 0,
-                    'created_by'             => Auth::user()->username,
+                    'pinjTanggal'             => $detailData['pinjTanggal'],
+                    'pinjStatusKembali'       => 0,
+                    'pinjApproval'            => 0,
+                    'created_by'              => Auth::user()->username,
                 ]);
             }
 

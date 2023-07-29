@@ -105,7 +105,7 @@
     </div>
 
     <div class="table-responsive">
-        <table id="tableDetail" class="table">
+        <table id="tableDetail" class="table" style="width: 400px;height: 200px; overflow: auto;">
             <thead>
                 <tr>
                     <th style="width: 150px;text-align: center;">Kode Barang</th>
