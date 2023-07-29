@@ -18,6 +18,7 @@ class RegistrasiController extends Controller
     //
     protected $message = 'Data berhasil di proses';
     protected $res_code = 200;
+    protected $stat;
     protected $response = array();
 
     public function __construct()
