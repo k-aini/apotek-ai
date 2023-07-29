@@ -343,7 +343,8 @@ class InputAsetController extends Controller
                 return $image;
             })
             ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
+                if(($data->brgValidasi == 1 && Auth::user()->group_id == 6) || $data->brgValidasi == 0){
+                    $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;font-size:20px;"'.
                     ' data-bs-toggle="modal"' .
@@ -354,7 +355,11 @@ class InputAsetController extends Controller
                     '<a onclick="deleteData(\'' . $data->brgId . '\');" style="color:red;font-size:20px;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .
                     '</center>';
-                return $btn;
+                    return $btn;
+                }
+                else{
+                    return '';
+                }
             })
             ->rawColumns(['gambar','btn'])
             ->make(true);

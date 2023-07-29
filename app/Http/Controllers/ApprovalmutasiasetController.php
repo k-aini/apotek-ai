@@ -245,13 +245,19 @@ class ApprovalmutasiasetController extends Controller
                 return $valueket;
             })
             ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->mbId . '\', 1, 1);" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->mbId . '\', 1, 1);" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
-                        '</div>' .
+                if($data->mbApproval == 0){
+                    $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<a onclick="approvedata(\'' . $data->mbId . '\', 1, 1);" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                        '<a onclick="rejectdata(\'' . $data->mbId . '\', 1, 1);" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                    '</div>' .
                     '</center>';
-                return $btn;
+                    return $btn;
+                }
+                else{
+                    return '';
+                }
+                
             })
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
@@ -281,13 +287,19 @@ class ApprovalmutasiasetController extends Controller
                 return $valueket;
             })
             ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->mbId . '\', 2, 1);" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->mbId . '\', 2, 1);" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
-                        '</div>' .
+                if($data->mbApproval == 0){
+                    $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<a onclick="approvedata(\'' . $data->mbId . '\', 2, 1);" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                        '<a onclick="rejectdata(\'' . $data->mbId . '\', 2, 1);" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                    '</div>' .
                     '</center>';
-                return $btn;
+                    return $btn;
+                }
+                else{
+                    return '';
+                }
+                
             })
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
@@ -316,13 +328,19 @@ class ApprovalmutasiasetController extends Controller
                 return $valueket;
             })
             ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->lbId . '\', 3, 1);" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->lbId . '\', 3, 1);" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
-                        '</div>' .
+                if($data->mbApproval == 0){
+                    $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<a onclick="approvedata(\'' . $data->lbId . '\', 3, 1);" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                        '<a onclick="rejectdata(\'' . $data->lbId . '\', 3, 1);" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                    '</div>' .
                     '</center>';
-                return $btn;
+                    return $btn;
+                }
+                else{
+                    return '';
+                }
+                
             })
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
