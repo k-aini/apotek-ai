@@ -1,21 +1,15 @@
 <?php
 
 namespace App\Http\Controllers;
-
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
-use App\Models\Mutasilogistik;
-use App\Models\Logistik_keluar;
-use App\Models\Logistik_masuk;
-use App\Models\Inputlogistik;
+use App\Models\LogistikPermintaanD;
+use App\Models\LogistikPermintaan;
 use App\Models\Groups;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
-use Illuminate\Support\Facades\File;
-use Mpdf\Mpdf;
 use Carbon\Carbon;
 
 class PermintaanLogistikController extends Controller
@@ -32,42 +26,27 @@ class PermintaanLogistikController extends Controller
 
     public function index()
     {
-        $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 1 || $group->id == '3'|| $group->id == '4'|| $group->id == '8'|| $group->id == '6'){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
-        
+        $user = Auth::user();         
         return view('logistik.permintaan-logistik.index', [
-            'mutasiawal' => $validasi,
+            'url' => url('/permintaanlogistik/insertData'),
         ]);
     }
 
-    public function formMutasiAwal(Request $request)
+    public function formPermintaan(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
 
-        return view('logistik.mutasiout.mutasiawal', [
-            'url' => url('/mutasioutLogistik/insertData'),
+        return view('logistik.permintaan-logistik.form', [
+            'url' => url('/permintaanlogistik/insertData'),
             'username'   => Auth::user()->username,
             'unitid'     => Auth::user()->unit,
             'unitname'   => Auth::user()->unit_name,
         ]);
     }
 
-    public function formListBarang(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        return view('logistik.mutasiout.listbarang', []);
-    }
+    
 
     public function formMutasiOut(Request $request)
     {
@@ -93,7 +72,7 @@ class PermintaanLogistikController extends Controller
 
             DB::beginTransaction();
             foreach ($requestData['detail'] as $detailData) { 
-                $this->response = Logistik_keluar::create([
+                $this->response = LogistikPermintaanD::create([
 
                     'idMutasi'          => $detailData['mutasi'],
                     'brgKode'           => $detailData['kdBrg'],
@@ -101,7 +80,6 @@ class PermintaanLogistikController extends Controller
                     'tgl_mutasi'        => $detailData['tglMut'],
                     'unitAwal'          => 0,
                     'unitTujuan'        => $detailData['uniId'],
-                    //'unitTujuan'        => $detailData['aUniId'],
                     'brgHarga'          => $detailData['harga'],
                     'status'            => 1,
                     'approval'          => 0,
@@ -112,37 +90,12 @@ class PermintaanLogistikController extends Controller
 
                 $qtylogistik = $detailData['brgqtyawal'] - $detailData['qty'];
 
-                Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])
+                LogistikPermintaan::where('brgKode', '=', $detailData['kdBrg'])
                     ->update([
                         'brgStok'       => $qtylogistik,
                         'updated_by'    => $request->username,  
                     ]);
-                
-                /*
-                $qtylogistik = ($detailData['brgqtyawal']) - ($detailData['qty']);  
-                Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])->update([
-                    'brgStok'    => $qtylogistik,
-                    'updated_by'        => $request->username
-                ]);
-                */
 
-                $qtymasuk = $detailData['qtyawal'] - $detailData['qty'];
-
-                Logistik_masuk::where('id', '=', $detailData['idBrg'])
-                    ->update([
-                        'qty' => $qtymasuk,
-                        'updated_by' => $request->username
-                    ]);
-
-                /*$qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
-
-                Logistik_masuk::where('id', '=', $detailData['idBrg'])->update([
-                        'qty'    => $qtymasuk,
-                        'updated_by'        => $request->username
-                   
-
-                ]);
-                */
             }
             
             $this->message = "Data berhasil disimpan";
@@ -163,98 +116,46 @@ class PermintaanLogistikController extends Controller
         ], $this->code);
     }
 
-    public function insertMutasi(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $requestData = json_decode($request->input('data'), true);
-
-            DB::beginTransaction();
-            foreach ($requestData['detail'] as $detailData) {
-                $this->response = Logistik_keluar::create([
-                    'idMutasi'          => $detailData['mutasi'], 
-                    'brgKode'           => $detailData['kdBrg'],
-                    'qty'               => $detailData['qty'],  
-                    'tgl_mutasi'        => $detailData['tglMut'],
-                    'unitAwal'          => $detailData['aUniId'],
-                    'unitTujuan'        => $detailData['uniId'],
-                    'brgHarga'          => $detailData['harga'],
-                    'status'            => 1,
-                    'approval'          => 0,
-                    'ApprovalKet'       => '-',
-                    'created_by'        => $request->username,
-                    'id_asal'           => $detailData['mutasilama'],
-                ]);
-                 
-                 $qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
-                 $hargalama = ($detailData['hargaawal']) - ($detailData['harga']);
-
-                Logistik_keluar::where('id', '=', $detailData['id_keluar'])->update([
-                        'qty'               => $qtymasuk,
-                        'brgHarga'          => $hargalama,
-                        'updated_by'        => $request->username
-                ]);
-            }
-            
-            $this->message = "Data berhasil disimpan";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
+   
 
     public function tableMain(Request $request)
-    {
-        if (!$request->ajax()) { 
-            return redirect('');
-        }
-        $user    = Auth::user();
-        if($user->group_id == 1 || $user->group_id == 3 || $user->group_id == 6 || $user->group_id == 4){
-            $tgllalu = Carbon::now()->subDays(3);
-            $data    = Mutasilogistik::where('statusid', '=', 1)->where('tgl_mutasi', '>=', $tgllalu)
-            ->with(['barang']);
-       }
-        else{
-           $tgllalu = Carbon::now()->subDays(3);
-            $data    = Mutasilogistik::where('statusid', '=', 1)->where('tgl_mutasi', '>=', $tgllalu)->where('unitAwal', '=', Auth::user()->unit_name)
-            ->with(['barang']);
-        }
-        return DataTables::of($data)
-            ->make(true);
-        
-    }
-
-    public function tableListBarang(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $user    = Auth::user();
-        $group   = Groups::where('id', $user->group_id)->first();
-        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
-            $data    = Mutasilogistik::with(['barang']);
-        }
-        else{
-            $data    = Mutasilogistik::where('unitTujuan', '=', Auth::user()->unit_name)->with(['barang']);
-        }
-       
-        return DataTables::of($data)
-
-        ->make(true);
+        $table = LogistikPermintaanD::with(['permintaan'])->select([
+            'logistik_permintaanD.*',
+        ]);
+        return DataTables::of($table)
+            ->addColumn('btn', function ($data) {
+                if (!$data->tgl_approval) {
+                    if(in_array($data->approval,[0])){
+                        $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit">' .
+                        'Edit' .
+                        '</button>' .
+                        '<button class="btn btn-danger btn-sm"' .
+                        ' onclick="batalRegistrasi(\'' . $data->id . '\');">' .
+                        'Batal' .
+                        '</button>' .
+                        '</div>' .
+                        '</center>';
+                    }else{
+                        return '';
+                    }
+                    
+                    return $btn;
+                } else {
+                    return 'Dibatalkan' .
+                        '<br><small>' . $data->keterangan_batal . '</small>';
+                }
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
     }
+
+    
 
     
 

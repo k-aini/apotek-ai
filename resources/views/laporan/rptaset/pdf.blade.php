@@ -26,7 +26,7 @@
         <td style="text-align: center;">{{$val->brgSN}}</td>
         <td style="text-align: center;">{{$val->brgHarga}}</td>
         <td style="text-align: center;">{{$val->brgGaransi}}</td> 
-        <td style="text-align: center;"><img src="/storage/image/{{ $val->image ?? 'image-10.png' }}" alt="image" height="52" width="52"></td> 
+        <td style="text-align: center;"><img src="/storage/aset/{{ $val->brgGambar ?? 'image-10.png' }}" alt="image" height="52" width="52"></td> 
          
 
        

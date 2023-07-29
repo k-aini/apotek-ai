@@ -1,3 +1,4 @@
+
  $(function () {
     $(".btn-submit").click(function () {
         submit();
@@ -36,6 +37,7 @@
             return markup;
         }
     });
+
 });
 
 function submit() {
