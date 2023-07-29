@@ -86,7 +86,7 @@ class BarangJenisController extends Controller
                //if($request->file('image')){
                 //$validator['image']=$request->file('image')->store('post_image');
                //}
-            $getkategori = BarangGolongan::where('gol_id', '=', $request->golongan)->first();
+            $getkategori = BarangGolongan::where('id', '=', $request->golongan)->first();
             $this->response = BarangJenis::create([
                 'nama'          => $request->nama_jenis_barang,
                 'user_input'    =>auth::user()->name,
@@ -144,7 +144,7 @@ class BarangJenisController extends Controller
             }
             DB::beginTransaction();
 
-            $getkategori = BarangGolongan::where('gol_id', '=', $request->golongan)->first();
+            $getkategori = BarangGolongan::where('id', '=', $request->golongan)->first();
             $this->response = BarangJenis::where('id', '=', $request->id_jenis_barang)->update([
                 'nama'    => $request->nama_jenis_barang,
                 'user_edit' =>auth::user()->name,
