@@ -13,7 +13,7 @@ $(function () {
 
 
 $(function () {
-    $(".btn-submit").click(function () {
+    $(".btn-submit").click(function () { 
         submit();
     });
     
@@ -90,39 +90,39 @@ function getKategori(id){
     }
 }
 
-function getGolongan() {
-    $.ajax({
-        type: "GET",
-        url: base_url('reference/getGolongan'),
-        data: {
-            "kat_id": $('#kategori').val()
-        },
-        beforeSend: function () {
-        },
-        success: function (obj) {
-            if (obj.metadata.code === 200) {
-                $('#golongan').html('<option value="">-- Pilih Golongan --</option>');
-                var response = obj.response;
-                response.forEach(element => {
-                    $('#golongan').append($('<option>', {
-                        value: element.id,
-                        text: element.nama
-                    }));
-                });
-                // $('#golongan').val(id);
-                // getKecamatan();
-            } else {
-                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-            }
-        },
-        error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
-        }
-    });
-}
+// function getGolongan() {
+//     $.ajax({
+//         type: "GET",
+//         url: base_url('reference/getGolongan'),
+//         data: {
+//             "kat_id": $('#kategori').val()
+//         },
+//         beforeSend: function () {
+//         },
+//         success: function (obj) {
+//             if (obj.metadata.code === 200) {
+//                 $('#golongan').html('<option value="">-- Pilih Golongan --</option>');
+//                 var response = obj.response;
+//                 response.forEach(element => {
+//                     $('#golongan').append($('<option>', {
+//                         value: element.id,
+//                         text: element.nama
+//                     }));
+//                 });
+//                 // $('#golongan').val(id);
+//                 // getKecamatan();
+//             } else {
+//                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
+//             }
+//         },
+//         error: function (event, textStatus, errorThrown) {
+//             pharseError(event, errorThrown);
+//         }
+//     });
+// }
 
 
-/* $(function () {
+ $(function () {
     $(".btn-submit").click(function () {
         submit();
     });
@@ -166,6 +166,7 @@ function getGolongan() {
     }
 });
 
+
 function getGolongan(id){
     if (id) {
         var golongan = $('#golongan');
@@ -198,7 +199,7 @@ function getGolongan(id){
         });
     }
 }
-*/
+
 
 $(function () {
     $(".btn-submit").click(function () {

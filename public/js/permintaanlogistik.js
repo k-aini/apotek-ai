@@ -1,7 +1,43 @@
+$("#logistik_id").select2({
+    placeholder: 'Masukkan Nomor/Nama Barang',
+    allowClear: true,
+    width: 'resolve',
+    ajax: {
+        url: base_url('reference/getLogistikformutasi'),
+        type: 'GET',
+        dataType: 'json',
+        delay: 500,
+        data: function (params) {
+            var query = {
+                q: params.term,
+                page: params.page || 1,
+                limit: 10
+            };
+            return query;
+        },
+        processResults: function (data, params) {
+            params.page = params.page || 1;
+            return {
+                results: data.results,
+                pagination: {
+                    more: (params.page * 10) < data.total_count
+                }
+            };
+        },
+        cache: true,
+    },
+    escapeMarkup: function (markup) {
+        return markup;
+    },
+});
 
 $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
+    });
+
+    $(".btn-submit-registrasi").click(function () {
+        submitRegistrasi();
     });
 
     tableMain = $('#tableMain').DataTable({
@@ -9,19 +45,22 @@ $(function () {
         bServerSide: true,
         columnDefs: [{
             "orderable": false,
-            "targets": 1
+            "targets": 6
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "id"},
-            {"data": "tanggal"},
+            {"data": "tgl"},
+            {"data": "permintaan_id"},
             {"data": "pic"},
-            {"data": "kUnit"},
-            {"data": "memo"}, 
-            {"data": "approval"},
+            {"data": "nama"},
+            {"data": "qty"},
+            {"data": "spesifikasi"},
+            {"data": "keterangan"}, 
+            {"data": "btn"},
         ],
         order: [
-            [0, "asc"],
+            [0, "desc"],
+            [1, "desc"],
         ],
         ajax: {
             headers: {
@@ -32,7 +71,7 @@ $(function () {
                     tableMain.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('permintaanLogistik/tableMain'),
+            url: base_url('permintaanlogistik/tableMain'),
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
@@ -48,6 +87,7 @@ $(function () {
             $(this).html('');
         }
     });
+
     tableMain.columns().every(function () {
         var that = this;
         $('input', this.footer()).on('keyup change', function (ev) {
@@ -57,6 +97,17 @@ $(function () {
                 .draw();
             //}
         });
+    });
+
+
+    $('#tableMain tbody').on('click', 'button.btn-edit', function () {
+        var data = tableMain.row($(this).parents('tr')).data();
+        console.log(data);
+        getPasien(data.pasien_id);
+        getPoli(data.poli_id);
+        getDokter(data.pegawai_id);
+        $("#id").val(data.id);
+        $("#keluhan").val(data.keluhan);
     });
 });
 

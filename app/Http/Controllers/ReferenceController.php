@@ -1366,7 +1366,7 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = DB::table('barang_golongan')->select(['nama']);
+        $num_data = DB::table('barang_golongan')->select(['nama']); 
 
         if (isset($request->id) && $request->id) {
             $num_data->where('nama', $request->id);
@@ -1429,7 +1429,7 @@ class ReferenceController extends Controller
              if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
                  {
                     $num_data = DB::table('barang_jenis')->select(['id']);
-                   $num_data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                   $num_data->whereRaw(" user_input  ='".Auth::user()->unit_name."'");
                 }
                 else {
                     $num_data = DB::table('barang_jenis')->select(['id']);
@@ -1451,7 +1451,7 @@ class ReferenceController extends Controller
         if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
                  {
                     //$num_data = DB::table('barang_jenis')->select(['id']);
-                   $row_data->whereRaw(" user_input  ='".Auth::user()->username."'");
+                   $row_data->whereRaw(" user_input  ='".Auth::user()->unit_name."'");
                 }
 
         if (isset($request->id) && $request->id) {
