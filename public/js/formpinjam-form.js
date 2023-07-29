@@ -238,8 +238,8 @@ function submit() {
     
         var idxidx=[];
         for(var i=1;i<nrow;i++){
-            var jns     = 'idbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valjns  = $('#'+jns).val();
+            var idb     = 'idbrg'+tabel.rows[i].cells[0].innerHTML;
+            var validb  = $('#'+idb).val();
             var kdb     = 'kdbrg'+tabel.rows[i].cells[0].innerHTML;
             var valkdb  = $('#'+kdb).val();
             var uni     = 'unibrg'+tabel.rows[i].cells[0].innerHTML;
@@ -260,18 +260,15 @@ function submit() {
             idxidx[i] = tabel.rows[i].cells[0].innerHTML;
     
             var detail = {
-                'brgJenis'      : valjns,
-                'brgKode'       : valkdb,
-                'brgUnit'       : valuni,
-                'brgNama'       : valnma,
-                'brgTglTerima'  : valtgl,
-                'brgMerk'       : valmrk,
-                'brgHarga'      : valhrg,
-                'brgTipe'       : valtip,
-                'brgMasaSusut'  : valsst,
-                'brgSupp'       : valsup,
-                'brgGaransi'    : valgrs,
-                'brgSN'         : valsnu
+                'pinjKodePinjam'        : valkdp,
+                'pinjIdListBrg'         : validb,
+                'pinjKdBrgMutasi'       : valkdb,
+                'pinjNmBarang'          : valnma,
+                'pinjUnit'              : valuni,
+                'pinjUnitNama'          : valunm,
+                'pinjUnitTujuan'        : valuti,
+                'pinjUnitTujuanNama'    : valutn,
+                'pinjTanggal'           : valtgl
             };
     
             requestData.detail.push(detail);
