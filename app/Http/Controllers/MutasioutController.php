@@ -33,7 +33,7 @@ class MutasioutController extends Controller
     public function index()
     {
         $user = Auth::user();
-        if($user->group_id == 1 || $user->group_id == 2){
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
             $mutasiawal = 1;
         }
         else{
