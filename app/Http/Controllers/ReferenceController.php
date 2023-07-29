@@ -1364,9 +1364,14 @@ class ReferenceController extends Controller
         $page = (isset($request->page)) ? $request->page : '1';
 
         $offset = ($page - 1) * $limit;
-
-
-        $num_data = DB::table('barang_golongan')->select(['nama']);
+        
+        $unituser = Auth::user()->unit;
+        if($unituser!= 5 || $unituser!= 6){
+            $num_data = DB::table('barang_golongan')->select(['nama']);
+        }
+        else{
+            $num_data = DB::table('barang_golongan')->select(['nama', 'created_unit'])->where('created_unit', '=', $unituser);
+        }
 
         if (isset($request->id) && $request->id) {
             $num_data->where('nama', $request->id);
@@ -1376,7 +1381,13 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('barang_golongan')->select('*');
+        $unituser = Auth::user()->unit;
+        if($unituser!= 5 || $unituser!= 6){
+            $row_data = DB::table('barang_golongan')->select('*');
+        }
+        else{
+            $row_data = DB::table('barang_golongan')->select('*')->where('created_unit', '=', $unituser);
+        }
 
         if (isset($request->id) && $request->id) {
             $row_data->where('nama', $request->id);

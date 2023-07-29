@@ -37,6 +37,7 @@ class BarangJenisController extends Controller
         }
         return view('master.barang-jenis.form', [
             'url' => url('/barang-jenis/insertData'),
+            'editdata' => 0,
         ]);
     }
 
@@ -49,6 +50,7 @@ class BarangJenisController extends Controller
         return view('master.barang-jenis.form', [
             'url' => url('/barang-jenis/updateData'),
             'data' => $data,
+            'editdata' => 1,
         ]);
     }
 
