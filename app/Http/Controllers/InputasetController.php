@@ -30,7 +30,7 @@ class InputAsetController extends Controller
     public function index()
     {
         $user = Auth::user();
-        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3){
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 6){
             $validasi = 1;
         }
         else{

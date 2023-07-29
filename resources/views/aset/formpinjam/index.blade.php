@@ -32,8 +32,6 @@
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Pinjam</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
-                                <th style="width: 150px;text-align: center;">Aksi</th>
-                            </tr>
                         </thead>
                         <tfoot>
                             <tr>

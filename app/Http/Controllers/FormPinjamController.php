@@ -340,21 +340,7 @@ class FormPinjamController extends Controller
                 
                 return $status;
             })
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;font-size:20px;"'.
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data"' .
-                    ' data-post-id="' . $data->pinjId . '"' .
-                    ' data-action-url="formpinjam/formEdit"' .
-                    ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
-                    '<a onclick="deleteData(\'' . $data->pinjId . '\');" style="color:red;font-size:20px;"><center><i class="icofont icofont-trash"></i></center></a>'.
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
-            ->rawColumns(['status','btn'])
+            ->rawColumns(['status'])
             ->make(true);
     }
 
