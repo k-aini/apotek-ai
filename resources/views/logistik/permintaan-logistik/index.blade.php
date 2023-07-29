@@ -4,44 +4,86 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
 @endpush
 
-@section('content') 
-
+@section('content')
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="ml-1 mb-4">
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Mutasi Data" data-post-id="" data-action-url="permintaanLogistik/formPermintaan" data-bs-target="#form-modal">
-                        Permintaan
-                    </button>
-                    <button class="btn btn-light btn-refresh">Refresh</button>
-                    <button class="btn btn-info" data-bs-toggle="modal" data-title="List Barang Per Unit" data-action-url="permintaanLogistik/formListBarang" data-bs-target="#form-modal">
-                        List Barang
-                    </button>
-                    
-                    
-                  
+                <div class="alert alert-info">
+                    <strong>Informasi</strong>
+                    Jika logistik tidak ada di barang , klik pada tombol logistik baru .
                 </div>
+                <form name="form_permintaan" id="form_permintaan" autocomplete="off" method="POST" action="{{$url}}">
+                    @csrf
+                    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Cari Logistik</label>
+                                <select name="logistik_id" id="logistik_id" class="form-select ">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Jumlah</label>
+                                <input type="text"  class="form-control" name="jumlah" id="jumlah" required />
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Harga</label>
+                                <input type="text" readonly class="form-control" name="harga" id="harga" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Spesifikasi</label>
+                                <textarea rows="3" name="spesifikasi" id="spesifikasi" class="form-control "></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group right">
+                        <button type="submit" class="btn btn-primary btn-sm btn-submit-registrasi">
+                            Simpan
+                        </button>
+                        <a href="{{url('registrasi')}}" class="btn btn-light btn-sm">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th style="width: 150px;text-align: center;">Nomor Permintaan</th>
-                                <th style="width: 150px;text-align: center;">Tanggal</th>
-                                <th style="width: 150px;text-align: center;">PIC</th>
-                                <th style="width: 150px;text-align: center;">Mengetahui</th>
-                                <th style="width: 100px;text-align: center;">Catatan</th>
-                                <th style="width: 150px;text-align: center;">Status</th>
+                                <th style="width: 90px;">Tanggal</th>
+                                <th style="width: 90px;">No.permintaan</th>
+                                <th style="width: 90px;">PIC</th>
+                                <th>Nama Barang</th>
+                                <th>jumlah</th>
+                                <th>Spesifikasi</th>
+                                <th style="width: 120px;text-align: center;">Status</th>
+                                <th style="width: 120px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
-                                <th>Nomor Mutasi</th>
                                 <th>Tanggal</th>
+                                <th>No. permintaan</th>
                                 <th>PIC</th>
-                                <th>Mengetahui</th>
-                                <th>Catatan</th>
-                                <th>ID</th>
+                                <th>Nama Barang</th>
+                                <th>jumlah</th>
+                                <th>Spesifikasi</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
                             </tr>
                         </tfoot>
                         <tbody>
