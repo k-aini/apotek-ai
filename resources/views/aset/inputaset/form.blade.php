@@ -104,8 +104,8 @@
         </div>
     </div>
 
-     <div class="table-responsive">
-        <table id="tableDetail" class="table" style="overflow-y:scroll;">
+    <div class="table-responsive">
+        <table id="tableDetail" class="table table-container" style="table-layout: fixed;border-collapse: collapse;">
             <thead>
                 <tr>
                     <th style="width: 150px;text-align: center;">Kode Barang</th>
