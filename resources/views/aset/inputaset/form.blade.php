@@ -104,26 +104,8 @@
         </div>
     </div>
 
-    <style>
-        .table-container {
-        max-height: 300px; /* Sesuaikan dengan tinggi yang diinginkan */
-        overflow-y: auto;
-        }
-
-        table {
-            width: 750px; /* Sesuaikan dengan lebar tabel yang diinginkan */
-            table-layout: fixed;
-            border-collapse: collapse;
-        }
-        th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-        }
-    </style>
-
-    <div class="table-responsive">
-        <table id="tableDetail" class="table table-container" style="table-layout: fixed;border-collapse: collapse;">
+     <div class="table-responsive">
+        <table id="tableDetail" class="table" style="overflow-y:scroll;">
             <thead>
                 <tr>
                     <th style="width: 150px;text-align: center;">Kode Barang</th>
@@ -137,7 +119,7 @@
             <tbody>
             </tbody>
         </table>
-    </div>
+    </div> 
     @else
     @endif
 
