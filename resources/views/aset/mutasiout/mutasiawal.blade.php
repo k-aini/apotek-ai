@@ -24,7 +24,7 @@
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Tanggal mutasi</label>
-                <input type="date" class="form-control" readonly name="mbTanggalMutasi" id="mbTanggalMutasi" value="{{ isset($data['mbTanggalMutasi']) ? $data['mbTanggalMutasi'] : date('Y-m-d') }}" required />
+                <input type="date" class="form-control" name="mbTanggalMutasi" id="mbTanggalMutasi" value="{{ isset($data['mbTanggalMutasi']) ? $data['mbTanggalMutasi'] : date('Y-m-d') }}" required />
             </div>
         </div>
         <div class="col-sm-3">
