@@ -77,6 +77,14 @@ Route::get('/', function () {
 //     return view('dashboard');
 // })->name('dashboard');
 
+// Route untuk history mutasi aset
+Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
+    
+    $gethistory = Mutasiaset::where('mbBrgKodeMutasi', '=', $kdbrg)->get();
+    return view('aset.mutasiout.history', [
+        'data' => $gethistory
+    ]);
+})->name('historymutasiaset');
 
 // Group Routes untuk modul yang memerlukan login aplikasi
 Route::group([
@@ -563,16 +571,6 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [InputlogistikController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
     });
-
-    // Route untuk history mutasi aset
-        Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
-    
-            $gethistory = Mutasiaset::where('mbBrgKodeMutasi', '=', $kdbrg)->get();
-            return view('aset.mutasiout.history', [
-                'data' => $gethistory
-            ]);
-        })->name('historymutasiaset');
-
 
     // Route untuk modul Permintaan aset
     Route::group([

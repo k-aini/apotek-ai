@@ -104,24 +104,6 @@
         </div>
     </div>
 
-    <style>
-        .table-container {
-        max-height: 300px; /* Sesuaikan dengan tinggi yang diinginkan */
-        overflow-y: auto;
-        }
-
-        table {
-            width: 750px; /* Sesuaikan dengan lebar tabel yang diinginkan */
-            table-layout: fixed;
-            border-collapse: collapse;
-        }
-        th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-        }
-    </style>
-
     <div class="table-responsive">
         <table id="tableDetail" class="table table-container" style="table-layout: fixed;border-collapse: collapse;">
             <thead>
@@ -137,7 +119,7 @@
             <tbody>
             </tbody>
         </table>
-    </div>
+    </div> 
     @else
     @endif
 
