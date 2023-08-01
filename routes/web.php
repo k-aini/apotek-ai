@@ -713,9 +713,13 @@ Route::group([
         Route::post('/tableListBarang', [PermintaanLogistikController::class, 'tableListBarang']);
         Route::get('/formPermintaan', [PermintaanLogistikController::class, 'formPermintaan']);
         Route::get('/formValidasi', [PermintaanLogistikController::class, 'formValidasi']);
+        Route::get('/formEdit', [PermintaanLogistikController::class, 'formEdit']);
        
         Route::middleware('can:Insert')->post('/insertData', [PermintaanLogistikController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertBaru', [PermintaanLogistikController::class, 'insertBaru']);
         Route::middleware('can:Insert')->post('/insertValidasi', [PermintaanLogistikController::class, 'insertValidasi']);
+        Route::middleware('can:Update')->post('/updateData', [PermintaanLogistikController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [PermintaanLogistikController::class, 'deleteData']);
     });
 
     // Route untuk report aset

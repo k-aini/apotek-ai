@@ -14,9 +14,22 @@ class logistikPermintaan extends Model
         'id',
         'permintaan_id',
         'pic',
-        'keterangan',
         'tgl',
         'kUnit',
+        'tgl_approvalKL',
+        'approvalKL',
+        'approval',
+        'tgl_approval',
+        'perkiraan_harga',
+        'harga_satuan',
+        'status_barang',
+        'nama',
+        'qty',
+        'qty_approval',
+        'alasan_tolak',
+        'spesifikasi',
+        'barang_id',
+        'barang_kode',
         'created_at',
         'created_by',
         'updated_at',
@@ -27,8 +40,8 @@ class logistikPermintaan extends Model
     protected $hidden = [];
 
     
-    public function permintaand()
+    public function permintaan()
     {
-        return $this->hasOne('App\Models\logistikPermintaanD', 'permintaan_id', 'permintaan_id');
+        return $this->hasOne('App\Models\logistikPermintaan', 'permintaan_id', 'permintaan_id');
     }
 }
