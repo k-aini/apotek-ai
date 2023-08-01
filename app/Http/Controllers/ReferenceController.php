@@ -1442,7 +1442,7 @@ class ReferenceController extends Controller
              if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
                  {
                     $num_data = DB::table('barang_jenis')->select(['id']);
-                   $num_data->whereRaw(" user_input  ='".Auth::user()->unit_name."'");
+                   $num_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
                 }
                 else {
                     $num_data = DB::table('barang_jenis')->select(['id']);
@@ -1464,7 +1464,7 @@ class ReferenceController extends Controller
         if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
                  {
                     //$num_data = DB::table('barang_jenis')->select(['id']);
-                   $row_data->whereRaw(" user_input  ='".Auth::user()->unit_name."'");
+                   $row_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
                 }
 
         if (isset($request->id) && $request->id) {

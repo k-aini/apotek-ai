@@ -1,44 +1,66 @@
-$("#logistik_id").select2({
-    placeholder: 'Masukkan Nomor/Nama Barang',
-    allowClear: true,
-    width: 'resolve',
-    ajax: {
-        url: base_url('reference/getLogistikformutasi'),
-        type: 'GET',
-        dataType: 'json',
-        delay: 500,
-        data: function (params) {
-            var query = {
-                q: params.term,
-                page: params.page || 1,
-                limit: 10
-            };
-            return query;
-        },
-        processResults: function (data, params) {
-            params.page = params.page || 1;
-            return {
-                results: data.results,
-                pagination: {
-                    more: (params.page * 10) < data.total_count
-                }
-            };
-        },
-        cache: true,
-    },
-    escapeMarkup: function (markup) {
-        return markup;
-    },
-});
+
 
 $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
-
-    $(".btn-submit-registrasi").click(function () {
-        submitRegistrasi();
+    $("#logistik_id").select2({
+        placeholder: 'Masukkan Nomor/Nama Barang',
+        allowClear: true,
+        width: 'resolve',
+        ajax: {
+            url: base_url('reference/getLogistikformutasi'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        },
     });
+    $('#logistik_id').on('select2:select', function (e) {
+        $('#id_barang').val(e.params.data.id);
+        $('#nmBarang').val(e.params.data.name);
+        $('#kodeBarang').val(e.params.data.kode);
+        $('#harga').val(e.params.data.harga);
+        $('#brgStok').val(e.params.data.brgStok);
+        $('#barang_id').val(e.params.data.id);
+        
+        //var nm_unit  = $('#nm_unit').val();
+        var unit      = $('#unit').val();
+        var tgl2      = new Date();
+        var bln       = tgl2.getMonth() + 1;
+        var tgl3      = tgl2.getDate();
+        var thn       = tgl2.getFullYear();
+    
+        document.getElementById('NoPermintaan').value = unit  + bln + tgl3 + thn;
+        document.getElementById('kodeBarang').value = e.params.data.kode ;
+    
+        
+    });
+
+    $(".btn-submit-permintaan").click(function () {
+        submitPermintaan();
+    });
+
 
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
@@ -55,7 +77,8 @@ $(function () {
             {"data": "nama"},
             {"data": "qty"},
             {"data": "spesifikasi"},
-            {"data": "keterangan"}, 
+            {"data": "status_barang"},
+            {"data": "keterangan"},   
             {"data": "btn"},
         ],
         order: [
@@ -103,52 +126,149 @@ $(function () {
     $('#tableMain tbody').on('click', 'button.btn-edit', function () {
         var data = tableMain.row($(this).parents('tr')).data();
         console.log(data);
-        getPasien(data.pasien_id);
-        getPoli(data.poli_id);
-        getDokter(data.pegawai_id);
+        getLogistikformutasi(data.barang_id);
+       
         $("#id").val(data.id);
-        $("#keluhan").val(data.keluhan);
+        $("#jumlah").val(data.qty);
+        $("#hargaBarang").val(data.perkiraan_harga);
+        $("#barang_id").val(data.barang_id);
+        $("#NoPermintaan").val(data.permintaan_id);
+        $("#kodeBarang").val(data.barang_kode);
+        $("#hargaSatuan").val(data.harga_satuan);
+        $("#nmBarang").val(data.nama);
+        $("#spesifikasi").val(data.spesifikasi);
     });
 });
 
-function clickedit(event){
-    var title = event.target.getAttribute('data-title');
-    var postId = event.target.getAttribute('data-post-id');
-    var actionUrl = event.target.getAttribute('data-action-url');
-    var target = event.target.getAttribute('data-bs-target');
+    function clickedit(event){
+        var title = event.target.getAttribute('data-title');
+        var postId = event.target.getAttribute('data-post-id');
+        var actionUrl = event.target.getAttribute('data-action-url');
+        var target = event.target.getAttribute('data-bs-target');
 
-    $('#form-modal').modal('show');
-}
+        $('#form-modal').modal('show');
+    }
 
-function deleteData(id) {
-    swal({
-        title: "Konfirmasi Hapus",
-        text: "Data yang dihapus, tidak dapat dikembalikan!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((result) => {
-        if (result) {
+    
+
+    function addharga(val) {
+        var qtyawal = parseFloat(document.getElementById('brgStok').value);
+        var harga = parseFloat(document.getElementById('harga').value);
+        var qty = parseFloat(document.getElementById('jumlah').value);
+
+        if (qty > qtyawal) {
+            alert("Jumlah tidak boleh lebih dari Stok!");
+            document.getElementById('jumlah').value = qtyawal; 
+            qty = qtyawal; 
+        }
+
+
+        var hargaBarang = (harga / qtyawal) * qty;
+        var hargaSatuan = (harga / qtyawal);
+
+
+        document.getElementById('hargaBarang').value = hargaBarang.toFixed(2); 
+        document.getElementById('hargaSatuan').value = hargaSatuan.toFixed(2); 
+    }
+
+    function submitPermintaan() {
+        $("#form_permintaan").ajaxForm({
+            type: "POST",
+            url: $("#form_permintaan").attr('action'),
+            data: {
+                "request": true
+            },
+            beforeSend: function (result) {
+                disabled();
+            },
+            success: function (obj) {
+                enabled();
+                if (obj.metadata.code === 200) {
+                    swal({
+                        title: "Berhasil",
+                        text: obj.metadata.message,
+                        icon: "success",
+                    });
+                    tableMain.ajax.reload();
+                    resetForm();
+                } else {
+                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                }
+            },
+            error: function (event, textStatus, errorThrown) {
+                enabled();
+                pharseError(event, errorThrown);
+            }
+        });
+    }
+
+    function getLogistikformutasi(id) {
+        if (id) {
+            var barang_id = $('#logistik_id');
             $.ajax({
-                type: "POST",
-                url: base_url('permintaanLogistik/deleteData'),
+                url: base_url('reference/getLogistikformutasi'),
+                type: 'GET',
+                dataType: 'json',
+                delay: 250,
                 data: {
-                    "id": id
-                    , "stat": "delete"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                    id: id
                 },
-                success: function (obj) {
-                    if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                beforeSend: function () {
+    
+                },
+            }).then(function (data) {
+    
+                $.each(data.results, function (i, val) {
+                    var option = new Option(val.text, val.id, true, true);
+                    barang_id.append(option).trigger('change');
+                });
+    
+                barang_id.trigger({
+                    type: 'change.select2',
+                    params: {
+                        data: data
                     }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
+                });
+                if (data.results.length > 0) {
+                    var selectedOption = data.results[0]; 
+                    $('#harga').val(selectedOption.harga); 
+                    $('#brgStok').val(selectedOption.brgStok);
                 }
             });
         }
-    });
-}
+    }
+
+    
+
+    function deleteData(id) {
+        swal({
+            title: "Konfirmasi Hapus",
+            text: "Data yang dihapus, tidak dapat dikembalikan!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((result) => {
+            if (result) {
+                $.ajax({
+                    type: "POST",
+                    url: base_url('permintaanlogistik/deleteData'),
+                    data: {
+                        "id": id,
+                        "stat": "delete",
+                        '_token': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (obj) {
+                        if (obj.metadata.code === 200) {
+                            tableMain.ajax.reload(); // Refresh tabel setelah berhasil menghapus data
+                            toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        } else {
+                            toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                        }
+                    },
+                    error: function (event, textStatus, errorThrown) {
+                        pharseError(event, errorThrown);
+                    }
+                });
+            }
+        });
+    }

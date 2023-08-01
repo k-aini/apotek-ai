@@ -33,7 +33,7 @@ class RegistrasiController extends Controller
     public function index()
     {
         return view('transaksi.registrasi.index', [
-            'url' => url('/registrasi/insertData'),
+            'url' => url('/registrasi/insertData'), 
             'stat' => $this->stat,
         ]);
     }

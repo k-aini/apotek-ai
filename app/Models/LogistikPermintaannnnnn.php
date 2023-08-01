@@ -5,27 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class logistikPermintaanD extends Model
+class logistikPermintaan extends Model
 {
     use HasFactory;
-    protected $table = 'logistik_permintaanD';
+    protected $table = 'logistik_permintaan';
     protected $primaryKey = 'permintaan_id';
     protected $fillable = [
         'id',
         'permintaan_id',
         'pic',
+        'keterangan',
         'tgl',
         'kUnit',
-        'tgl_approvalKL',
-        'approvalKL',
-        'approval',
-        'tgl_approval',
-        'perkiraan_harga',
-        'nama',
-        'qty',
-        'qty_approval',
-        'alasan_tolak',
-        'spesifikasi',
         'created_at',
         'created_by',
         'updated_at',
@@ -36,8 +27,8 @@ class logistikPermintaanD extends Model
     protected $hidden = [];
 
     
-    public function permintaan()
+    public function permintaand()
     {
-        return $this->hasOne('App\Models\logistikPermintaan', 'permintaan_id', 'permintaan_id');
+        return $this->hasOne('App\Models\logistikPermintaanD', 'permintaan_id', 'permintaan_id');
     }
 }
