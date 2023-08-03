@@ -93,64 +93,16 @@ class FormPinjamController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            
-            $requestData = json_decode($request->input('data'), true);
-            DB::beginTransaction();
-            foreach ($requestData['detail'] as $detailData) {
-                $this->response = Pinjambarang::create([
-                    'pinjKodePinjam'          => $detailData['pinjKodePinjam'],
-                    'pinjIdListBrg'           => $detailData['pinjIdListBrg'],
-                    'pinjKdBrgMutasi'         => $detailData['pinjKdBrgMutasi'],
-                    'pinjNmBarang'            => $detailData['pinjNmBarang'],
-                    'pinjUnit'                => $detailData['pinjUnit'],
-                    'pinjUnitNama'            => $detailData['pinjUnitNama'],
-                    'pinjUnitTujuan'          => $detailData['pinjUnitTujuan'],
-                    'pinjUnitTujuanNama'      => $detailData['pinjUnitTujuanNama'],
-
-                    'pinjTanggal'             => $detailData['pinjTanggal'],
-                    'pinjStatusKembali'       => 0,
-                    'pinjApproval'            => 0,
-                    'created_by'              => Auth::user()->username,
-                ]);
-            }
-
-            $this->message = "Data berhasil disimpan";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function updateData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
             $validator = Validator::make($request->all(), [
-                'pinjId'             => 'required|numeric',
-                'brgJenis'          => 'required',
-                'brgTanggalTerima'  => 'required',
-                'brgNama'           => 'required',
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',
-                'brgMasaSusut'      => 'required',
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
+                'pinjKdBrgMutasi'   => 'required',
+                'pinjNmBarang'      => 'required',
+                'pinjUnit'          => 'required',
+                'pinjUnitNama'      => 'required',
+                'pinjIdListBrg'     => 'required',
+                'pinjUnitTujuanNama'=> 'required',
+                'pinjUnitTujuan'    => 'required',
+                'pinjTanggal'       => 'required',
+                'pinjKodePinjam'    => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -164,28 +116,24 @@ class FormPinjamController extends Controller
                     'response' => $errors,
                 ], $this->code);
             }
+
             DB::beginTransaction();
-                $this->response = Pinjambarang::where('pinjId', '=', $request->pinjId)->update([
-                    'brgKode'                  => $request->brgKode,
-                    'brgNama'                  => $request->brgNama,
-                    'brgTanggalTerima'         => $request->brgTanggalTerima,
-                    'brgMasaSusut'             => $request->brgMasaSusut,
-                    'brgMerk'                  => $request->brgMerk,
-                    'brgTipe'                  => $request->brgTipe,
-                    'brgSN'                    => $request->brgSN,
-                    'brgGaransi'               => $request->brgGaransi,
-    
-                    'brgJenis'               => $request->brgJenis,
-                    'brgSupp'                => $request->brgSupp,
-    
-                    'brgHarga'               => $request->brgHarga,
-                    'brgSudahMutasi'         => 0,
-                    'brgValidasi'            => 0,
-                    'updated_by'             => Auth::user()->username,
-                ]);
+            $this->response = Pinjambarang::create([
+                'pinjKdBrgMutasi'         => $request->pinjKdBrgMutasi,
+                'pinjNmBarang'            => $request->pinjNmBarang,
+                'pinjUnit'                => $request->pinjUnit,
+                'pinjUnitNama'            => $request->pinjUnitNama,
+                'pinjIdListBrg'           => $request->pinjIdListBrg,
+                'pinjUnitTujuanNama'      => $request->pinjUnitTujuanNama,
+                'pinjUnitTujuan'          => $request->pinjUnitTujuan,
+                'pinjTanggal'             => $request->pinjTanggal,
+                'pinjKodePinjam'          => $request->pinjKodePinjam,
+                'pinjStatusKembali'       => 0,
+                'pinjApproval'            => 0,
+                'created_by'              => Auth::user()->username,
+            ]);
 
-
-            $this->message = "Data berhasil diupdate";
+            $this->message = "Data berhasil disimpan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
@@ -293,7 +241,14 @@ class FormPinjamController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Pinjambarang::with(['listbarang']);
+        $user    = Auth::user();
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
+            $data = Pinjambarang::with(['listbarang']);
+        }
+        else{
+            $data    = Pinjambarang::where('pinjUnit', '=', Auth::user()->unit)->with(['listbarang']);
+        }
+        
         return DataTables::of($data)
             ->addColumn('status', function ($data) {
                 if($data->pinjApproval == 0){
@@ -313,7 +268,7 @@ class FormPinjamController extends Controller
                 }
                 else if($data->pinjApproval == 3){
                     $status = '<center>' .
-                                '<td>Telah disetujui kepala aset, barang sudah dimutasi</td>'.
+                                '<td>Telah disetujui kepala aset, barang sudah dipinjamkan ke unit'.$data->pinjUnitTujuanNama.'</td>'.
                             '</center>';
                 }
                 else if($data->pinjApproval == 4){
@@ -328,20 +283,63 @@ class FormPinjamController extends Controller
             ->make(true);
     }
 
+    public function tableDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $kdpj = !empty($request->kdpj) ? substr($request->kdpj, 0, strrpos($request->kdpj, '-')) : 'ITKSH3SMG';
+        $data = Pinjambarang::where('pinjKodePinjam', 'like', '%'.$kdpj.'%');
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-danger btn-sm" ' .
+                    'onclick="deleteDataForm(\'' . $data->pinjId . '\');">'.
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
     public function tableValidasi(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Pinjambarang::where('brgValidasi', '=', 0)->with(['listbarang']);
+        $data = Pinjambarang::whereIn('pinjApproval', [0,1])->with(['listbarang']);
         return DataTables::of($data)
-            ->addColumn('checkbox', function ($data) {
-                $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->brgId . '\')" style="color:green;margin-right: 10px;font-size:20px;"<i class="icofont icofont-checked"></i></a>'.
-                            '</center>';
-                return $checkbox;
+            ->addColumn('btn', function ($data) {
+                if($data->pinjApproval == 0){
+                    $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<a onclick="approvedata(\'' . $data->pinjId . '\');" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                        '<a onclick="rejectdata(\'' . $data->pinjId . '\');" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                    '</div>' .
+                    '</center>';
+                    return $btn;
+                }
+                else{
+                    return '';
+                }
+                
             })
-            ->rawColumns(['checkbox'])
+            ->addColumn('btn2', function ($data) {
+                $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                            '<a onclick="approvedata(\'' . $data->pinjId . '\');" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->pinjId . '\');" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                        '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn', 'btn2'])
             ->make(true);
     }
 }

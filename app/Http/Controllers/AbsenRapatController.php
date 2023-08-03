@@ -283,12 +283,12 @@ class AbsenRapatController extends Controller
                     ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="absen/show"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-sign-in"></i> Masuk</a>';
-                    $btn .= '<a  style="color:white;"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Keluar"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="absen/show_keluar"' .
-                    ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-sign-out"></i> Keluar</a>';
+                    // $btn .= '<a  style="color:white;"' .
+                    // ' data-bs-toggle="modal"' .
+                    // ' data-title="Keluar"' .
+                    // ' data-post-id="' . $data->id . '"' .
+                    // ' data-action-url="absen/show_keluar"' .
+                    // ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-sign-out"></i> Keluar</a>';
                     $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="izin"' .
