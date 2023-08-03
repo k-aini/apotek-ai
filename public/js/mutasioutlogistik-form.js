@@ -556,33 +556,15 @@ function validasiData(id) {
 }
 
 function addharga(val){ 
-    var qtyawal     = document.getElementById('qtyawal').value;
     var harga     = document.getElementById('harga').value;
-    var qty     = document.getElementById('qty').value;
+    //var qty     = document.getElementById('qty').value;
 
    
   
 
     //console.log(tgltest);
-    document.getElementById('hargaBarang').value = ( harga/ qtyawal )* qty;
+    document.getElementById('hargaBarang').value = harga;
 }
 
 
 
-/*function addqty(val){ 
-    var qty = document.getElementById('qty');
-    var button = document.getElementById('myButton');
-
-    $('#qtyawal').val(e.params.data.qty);
-    var qtyawal=$('#qtyawal').val();
-
-  
-
-    var hideButton = qty <= qtyawal;
-
-    if (hideButton) {
-        button.style.display = 'none';
-      } else {
-        button.style.display = 'block';
-      }
-}*/

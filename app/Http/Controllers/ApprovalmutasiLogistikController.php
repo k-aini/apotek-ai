@@ -162,7 +162,7 @@ class ApprovalmutasiLogistikController extends Controller
                     'approval2_by'      => Auth::user()->name,
                     'updated_by'        => Auth::user()->username,
                 ]);
-
+  
                 $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
                 $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
                 $getstock2  =logistik_keluar::where ('idMutasi', '=', $getmutasi->id_asal)->where ('brgKode', '=', $getmutasi->brgKode)->first();
