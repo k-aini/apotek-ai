@@ -101,7 +101,6 @@ class MutasioutLogistikController extends Controller
                     'tgl_mutasi'        => $detailData['tglMut'],
                     'unitAwal'          => 0,
                     'unitTujuan'        => $detailData['uniId'],
-                    //'unitTujuan'        => $detailData['aUniId'],
                     'brgHarga'          => $detailData['harga'],
                     'status'            => 1,
                     'approval'          => 0,
@@ -118,13 +117,7 @@ class MutasioutLogistikController extends Controller
                         'updated_by'    => $request->username,  
                     ]);
                 
-                /*
-                $qtylogistik = ($detailData['brgqtyawal']) - ($detailData['qty']);  
-                Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])->update([
-                    'brgStok'    => $qtylogistik,
-                    'updated_by'        => $request->username
-                ]);
-                */
+               
 
                 $qtymasuk = $detailData['qtyawal'] - $detailData['qty'];
 
@@ -134,15 +127,6 @@ class MutasioutLogistikController extends Controller
                         'updated_by' => $request->username
                     ]);
 
-                /*$qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
-
-                Logistik_masuk::where('id', '=', $detailData['idBrg'])->update([
-                        'qty'    => $qtymasuk,
-                        'updated_by'        => $request->username
-                   
-
-                ]);
-                */
             }
             
             $this->message = "Data berhasil disimpan";
@@ -189,11 +173,9 @@ class MutasioutLogistikController extends Controller
                 ]);
                  
                  $qtymasuk = ($detailData['qtyawal']) - ($detailData['qty']);
-                 $hargalama = ($detailData['hargaawal']) - ($detailData['harga']);
 
                 Logistik_keluar::where('id', '=', $detailData['id_keluar'])->update([
                         'qty'               => $qtymasuk,
-                        'brgHarga'          => $hargalama,
                         'updated_by'        => $request->username
                 ]);
             }

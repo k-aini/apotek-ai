@@ -16,26 +16,34 @@
                 <form name="form_permintaan" id="form_permintaan" autocomplete="off" method="POST" action="{{$url}}">
                     @csrf
                     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                    <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
+                    <input type="hidden" name="unit" id="unit" value="{{ $unit }}">
                     <div class="row">
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                <label class="form-label">Cari Logistik</label>
+                                <label class="form-label">Cari Logistik <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="permintaanlogistik/formPermintaan" data-bs-target="#form-modal">Logistik Baru</button></label>
                                 <select name="logistik_id" id="logistik_id" class="form-select ">
                                 </select>
+                                <input type="hidden"  class="form-control" name="barang_id" id="barang_id"  />
+                                <input type="hidden"  class="form-control" name="kodeBarang" id="kodeBarang"  />
+                                <input type="hidden"  class="form-control" name="nmBarang" id="nmBarang"  />
+                                <input type="hidden"  class="form-control" name="harga" id="harga"  />
+                                <input type="hidden"  class="form-control" name="brgStok" id="brgStok"  />
+                                <input type="hidden"  class="form-control" name="NoPermintaan" id="NoPermintaan"  />
+                                <input type="hidden"  class="form-control" name="hargaSatuan" id="hargaSatuan"  />
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">Jumlah</label>
-                                <input type="text"  class="form-control" name="jumlah" id="jumlah" required />
-                                </select>
+                                <input type="number"  class="form-control" name="jumlah" id="jumlah" required onkeyup="addharga(this.value)"/>
                             </div>
                         </div>
 
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">Harga</label>
-                                <input type="text" readonly class="form-control" name="harga" id="harga" />
+                                <input type="text" readonly class="form-control" name="hargaBarang" id="hargaBarang" />
                             </div>
                         </div>
 
@@ -48,10 +56,10 @@
                     </div>
 
                     <div class="form-group right">
-                        <button type="submit" class="btn btn-primary btn-sm btn-submit-registrasi">
+                        <button type="submit" class="btn btn-primary btn-sm btn-submit-permintaan">
                             Simpan
                         </button>
-                        <a href="{{url('registrasi')}}" class="btn btn-light btn-sm">
+                        <a href="{{url('permintaan')}}" class="btn btn-light btn-sm">
                             Reset
                         </a>
                     </div>
@@ -69,8 +77,10 @@
                                 <th style="width: 90px;">PIC</th>
                                 <th>Nama Barang</th>
                                 <th>jumlah</th>
+                                <th>jumlah ACC</th>
                                 <th>Spesifikasi</th>
-                                <th style="width: 120px;text-align: center;">Status</th>
+                                <th>Status Barang</th>   
+                                <th >Status</th>
                                 <th style="width: 120px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -81,7 +91,9 @@
                                 <th>PIC</th>
                                 <th>Nama Barang</th>
                                 <th>jumlah</th>
+                                <th>jumlah ACC</th>
                                 <th>Spesifikasi</th>
+                                <th>Status Barang</th>
                                 <th>Status</th>
                                 <th>Aksi</th>
                             </tr>

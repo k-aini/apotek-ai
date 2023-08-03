@@ -149,55 +149,7 @@ $(function () {
         }
     });
 
-    // if ($.fn.DataTable.isDataTable('#tableValidasi')) {
-    //     $('#tableValidasi').DataTable().destroy();
-    // }
-
-    // tableValidasi = $('#tableValidasi').DataTable({
-    //     bProcessing: true,
-    //     bServerSide: true,
-    //     columnDefs: [{
-    //         "orderable": false,
-    //         "targets": 1
-    //     }],
-    //     lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
-    //     columns: [
-    //         {"data": "nama"},
-    //         {"data": "brgKode"},
-    //         {"data": "brgNama"},
-    //         {"data": "brgMerk"},
-    //         {"data": "brgTipe"},
-    //         {"data": "qty"},
-            
-
-    //         {
-    //             "data": "brgHarga",
-    //             render: function (data, type, row) {
-    //                 return numeral(data).format('0,0');
-    //             },
-    //             className: 'text-center'
-    //         },
-    //         {"data": "brgGaransi"},
-    //         {"data": "checkbox"}
-    //     ],
-    //     order: [
-    //         [0, "asc"],
-    //     ],
-    //     ajax: {
-    //         headers: {
-    //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    //         },
-    //         beforeSend: function () {
-    //             if (tableValidasi.hasOwnProperty('settings')) {
-    //                 tableValidasi.settings()[0].jqXHR.abort();
-    //             }
-    //         },
-    //         url: base_url('inputlogistik/tableValidasi'),
-    //         method: 'POST'
-    //     },
-    //     sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
-    //     oLanguage: datatableLang
-    // });
+ 
 
 });
 
@@ -222,10 +174,7 @@ function addkodebrg(val){
     var bln = tgl2.getMonth() + 1;
     var tgl3 = tgl2.getDate();
     var thn = tgl2.getFullYear();
-    // var tgl2    = new Date(Date.parse(tgl));
-    // var bln     = tgl2.getMonth() + 1;
-    // var tgl3    = tgl2.getDate();
-    // var thn     = tgl2.getFullYear();
+
 
     var nma     = document.getElementById('brgNama').value;
     var kataArray = nma.split(" ");
