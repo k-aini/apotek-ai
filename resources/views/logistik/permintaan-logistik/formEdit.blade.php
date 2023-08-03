@@ -1,5 +1,6 @@
 <form name="form_edit" id="form_edit" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
+    <input type="text" name="id" id="id" value="{{ $data->id }}">
     <input type="text" name="unit" id="unit" value="{{ $unitid }}">
     <input type="text" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
     <input type="text" name="username" id="username" value="{{ 'Kepala '.$unitname }}">
@@ -16,7 +17,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Jumlah Barang</label>
-                <input type="number"  class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}"  required onkeyup="addharga(this.value)" />
+                <input type="number"  class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}"  required  />
             </div>
         </div>
         <div class="col-sm-12">
@@ -30,7 +31,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-12">
                     <label class="form-label">Spesifikasi</label>
-                     <textarea rows="3" name="spes" id="spes" class="form-control ">{{ isset($data['perkiraan_harga']) ? $data['perkiraan_harga'] : '' }}</textarea>
+                     <textarea rows="3" name="spes" id="spes" class="form-control ">{{ isset($data['spesifikasi']) ? $data['spesifikasi'] : '' }}</textarea>
             </div>
         </div>
         <input type="text"  class="form-control" name="noPermintaan" id="noPermintaan" value="{{ isset($data['permintaan_id']) ? $data['permintaan_id'] : '' }}" required />

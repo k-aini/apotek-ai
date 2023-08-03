@@ -29,7 +29,7 @@ function submit() {
                     icon: "success",
                 });
                 tableMain.ajax.reload();
-                resetForm();
+                
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
