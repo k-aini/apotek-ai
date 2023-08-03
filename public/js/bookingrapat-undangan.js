@@ -27,7 +27,7 @@ $(function () {
     var splits  = akhir.split(":");
     var seles   = splits[0] + ":" +splits[1];
     
-    var text = "Selamat "+waktu +", mohon ijin untuk mengundang Bapak dan Ibu sekalian pada rapat yang akan diselenggarakan pada, \n Hari : "+tglhr+ "\n Tanggal : "+tglstr+ "\n Jam : "+mulai+" - "+seles+ " WIB \n Agenda : "+$('#tema').val();
+    var text = "Selamat "+waktu +", mohon ijin untuk mengundang Bapak dan Ibu sekalian pada rapat yang akan diselenggarakan pada, \n Hari : "+tglhr+ "\n Tanggal : "+tglstr+ "\n Jam : "+mulai+" - "+seles+ " WIB \n Tempat : "+$('#namaruangan').val()+ " \n Agenda : "+$('#tema').val();
     text+= "\n\n Diharapkan Bapak dan Ibu hadir 15 menit sebelum rapat dimulai. Jika berhalangan hadir bisa konfirmasi absen atau bergabung melalui link zoom dibawah ini : \n";
     text+= "\n (ISI LINK ZOOM DAN MEETING ID BESERTA PASSWORD)";
     text+= "\n\n Terimakasih atas perhatiannya.";

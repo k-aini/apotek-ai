@@ -544,6 +544,7 @@ Route::group([
         Route::get('/', [InputasetController::class, 'index']);
         Route::post('/tableMain', [InputasetController::class, 'tableMain']);
         Route::post('/tableValidasi', [InputasetController::class, 'tableValidasi']);
+        Route::post('/tableDetail', [InputasetController::class, 'tableDetail']);
         Route::get('/formAdd', [InputasetController::class, 'formAdd']);
         Route::get('/formEdit', [InputasetController::class, 'formEdit']);
         Route::get('/formValidasi', [InputasetController::class, 'formValidasi']);
@@ -644,6 +645,7 @@ Route::group([
         Route::get('/', [FormPinjamController::class, 'index']);
         Route::post('/tableMain', [FormPinjamController::class, 'tableMain']);
         Route::post('/tableValidasi', [FormPinjamController::class, 'tableValidasi']);
+        Route::post('/tableDetail', [FormPinjamController::class, 'tableDetail']);
         Route::get('/formAdd', [FormPinjamController::class, 'formAdd']);
         Route::get('/formEdit', [FormPinjamController::class, 'formEdit']);
         Route::get('/formValidasi', [FormPinjamController::class, 'formValidasi']);

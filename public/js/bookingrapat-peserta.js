@@ -212,22 +212,44 @@ function tipepeserta(val){
     if(val == 1){
         var tipe1 = "Manajemen";
         var tipe2 = "";
+
+        document.getElementById('pihakluarnama').style.display = 'none';
+        document.getElementById('pihakluarno').style.display = 'none';
     }
     else if(val == 2){
         var tipe1 = "Manajemen";
         var tipe2 = "Struktural";
+
+        document.getElementById('pihakluarnama').style.display = 'none';
+        document.getElementById('pihakluarno').style.display = 'none';
     }
     else if(val == 3){
         var tipe1 = "Struktural";
         var tipe2 = "";
+
+        document.getElementById('pihakluarnama').style.display = 'none';
+        document.getElementById('pihakluarno').style.display = 'none';
     }
     else if(val == 4){
         var tipe1 = "Struktural";
         var tipe2 = "";
+
+        document.getElementById('pihakluarnama').style.display = 'none';
+        document.getElementById('pihakluarno').style.display = 'none';
+    }
+    else if(val == 6){
+        var tipe1 = "";
+        var tipe2 = "";
+
+        document.getElementById('pihakluarnama').style.display = '';
+        document.getElementById('pihakluarno').style.display = '';
     }
     else{
         var tipe1 = "";
         var tipe2 = "";
+
+        document.getElementById('pihakluarnama').style.display = 'none';
+        document.getElementById('pihakluarno').style.display = 'none';
     }
     $.ajax({
         type: "GET",
@@ -240,6 +262,7 @@ function tipepeserta(val){
         }),
         dataType: "json",
         success: function(data) {
+            console.log(data);
             if (data.metadata.code === 200) {
                 toastbs(data.metadata.message, 'Berhasil', 'success');
                 tableDetail.ajax.reload();
