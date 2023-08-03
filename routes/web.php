@@ -714,11 +714,15 @@ Route::group([
         Route::get('/formPermintaan', [PermintaanLogistikController::class, 'formPermintaan']);
         Route::get('/formValidasi', [PermintaanLogistikController::class, 'formValidasi']);
         Route::get('/formEdit', [PermintaanLogistikController::class, 'formEdit']);
+        Route::post('/approvedata', [PermintaanLogistikController::class, 'approvedata']);
+        Route::post('/approvedata2', [PermintaanLogistikController::class, 'approvedata2']);
        
         Route::middleware('can:Insert')->post('/insertData', [PermintaanLogistikController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertBaru', [PermintaanLogistikController::class, 'insertBaru']);
         Route::middleware('can:Insert')->post('/insertValidasi', [PermintaanLogistikController::class, 'insertValidasi']);
         Route::middleware('can:Update')->post('/updateData', [PermintaanLogistikController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/batalApprove2', [PermintaanLogistikController::class, 'batalApprove2']);
+        Route::middleware('can:Update')->post('/batalApprove', [PermintaanLogistikController::class, 'batalApprove']);
         Route::middleware('can:Delete')->post('/deleteData', [PermintaanLogistikController::class, 'deleteData']);
     });
 

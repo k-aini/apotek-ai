@@ -1439,7 +1439,7 @@ class ReferenceController extends Controller
 
 
         //$num_data = DB::table('barang_jenis')->select(['id']);
-             if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+             if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) )
                  {
                     $num_data = DB::table('barang_jenis')->select(['id']);
                    $num_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
@@ -1461,7 +1461,7 @@ class ReferenceController extends Controller
         
         $row_data = DB::table('barang_jenis')->select('*');
 
-        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==5) )
+        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) )
                  {
                     //$num_data = DB::table('barang_jenis')->select(['id']);
                    $row_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");

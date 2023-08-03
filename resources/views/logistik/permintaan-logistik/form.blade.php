@@ -1,10 +1,10 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="text" name="idx" id="idx" />
-    <input type="text" name="unit" id="unit" value="{{ $unitid }}">
-    <input type="text" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
-    <input type="text" name="username" id="username" value="{{ 'Kepala '.$unitname }}">
-    <input type="text" name="username" id="username" value="{{ $username }}">
+    <input type="hidden" name="idx" id="idx" />
+    <input type="hidden" name="unit" id="unit" value="{{ $unitid }}">
+    <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
+    <input type="hidden" name="username" id="username" value="{{ 'Kepala '.$unitname }}">
+    <input type="hidden" name="username" id="username" value="{{ $username }}">
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-12">
@@ -34,7 +34,7 @@
                      <textarea rows="3" name="spes" id="spes" class="form-control "></textarea>
             </div>
         </div>
-        <input type="text"  class="form-control" name="noPermintaan" id="noPermintaan" required />
+        <input type="hidden"  class="form-control" name="noPermintaan" id="noPermintaan" required />
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <button type="button" class="btn btn-primary" onclick="tambahdetail()">Tambah</button>

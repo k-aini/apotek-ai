@@ -77,10 +77,10 @@
                                 <th style="width: 90px;">PIC</th>
                                 <th>Nama Barang</th>
                                 <th>jumlah</th>
+                                <th>jumlah ACC</th>
                                 <th>Spesifikasi</th>
-                                <th>Status Barang</th>
-                                
-                                <th style="width: 120px;text-align: center;">Status</th>
+                                <th>Status Barang</th>   
+                                <th >Status</th>
                                 <th style="width: 120px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -91,6 +91,7 @@
                                 <th>PIC</th>
                                 <th>Nama Barang</th>
                                 <th>jumlah</th>
+                                <th>jumlah ACC</th>
                                 <th>Spesifikasi</th>
                                 <th>Status Barang</th>
                                 <th>Status</th>
