@@ -89,7 +89,7 @@ class AbsenRapatController extends Controller
             $validator = Validator::make($request->all(), [
                 'id' => 'required',
                 'keterangan' => 'required',
-                'image' => 'image|file|max:10000',
+                //'image' => 'image|file|max:10000',
             ]);
 
             if ($validator->fails()) {

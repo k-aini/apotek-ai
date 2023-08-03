@@ -30,15 +30,7 @@ $(function () {
             {"data": "brgStok"}, 
             {"data": "qty"},        
             {"data": "image"},          
-            /*{
-
-                "data": "brgHarga",
-                render: function (data, type, row) {
-                    return numeral(data).format('0,0');
-                },
-                className: 'text-center'
-
-            },*/
+           
             {"data": "status"},
 
             {"data": "btn"}
