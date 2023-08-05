@@ -110,6 +110,7 @@ class PermintaanLogistikController extends Controller
                     'harga_satuan'          => $request->hargaSatuan,
                     'updated_by'            => Auth::user()->name,
                     'status_barang'         => 'LAMA',
+                    
                 ]);
                 $this->message = "Data berhasil diubah";
             } else {
@@ -128,6 +129,7 @@ class PermintaanLogistikController extends Controller
                     'harga_satuan'          => $request->hargaSatuan,
                     'created_by'            => Auth::user()->name,
                     'status_barang'         => 'LAMA',
+                    'unit'                  => Auth::user()->unit,
                 ]);
                 $this->message = "Data berhasil disimpan";
             }
@@ -173,6 +175,7 @@ class PermintaanLogistikController extends Controller
                     'approval'              => 0,
                     'status_barang'         =>'BARU',
                     'created_by'            => Auth::user()->unit_name,
+                    'unit'                  => Auth::user()->unit,
                    
                 ]);
 
@@ -502,9 +505,22 @@ class PermintaanLogistikController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $table = DB::table('logistik_permintaan')
+        $user    = Auth::user();
+        $oneMonthAgo = Carbon::now()->subMonth();
+        if($user->group_id == 1||$user->group_id == 8){
+            $table = DB::table('logistik_permintaan')
                     ->select('logistik_permintaan.*')
+                    ->where('tgl', '>=', $oneMonthAgo)
                     ->whereIn('approval', [0, 1, 2, 3]);
+        }
+        else{
+            $table = DB::table('logistik_permintaan')
+                    ->select('logistik_permintaan.*')
+                    ->where('tgl', '>=', $oneMonthAgo)
+                    ->where('unit', '>=', $user->unit)
+                    ->whereIn('approval', [0, 1, 2, 3]);
+        }
+        
         return DataTables::of($table)
             ->addColumn('keterangan', function ($data) {
             
