@@ -25,7 +25,7 @@
                     <div class="card">
                         <div class="card-heading p-4">
                             <div class="mini-stat-icon float-right"> 
-                                <i class="icofont icofont-sign-out bg-success "></i>
+                                <i class=" bg-success "></i>
                             </div>
                             <div>
                                 <h5 class="font-16">User</h5>

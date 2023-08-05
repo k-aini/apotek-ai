@@ -103,6 +103,7 @@ Route::group([
     ], function () {
 //Route::get('/', [HomeController::class, 'index'])->name('grafik-aset');
        Route::get('/', [HomeController::class, 'index']);
+      
     });
 
     // Route untuk modul reference
@@ -223,9 +224,13 @@ Route::group([
         Route::get('/formAdd', [UserController::class, 'formAdd']);
         Route::get('/formEdit', [UserController::class, 'formEdit']);
         Route::post('/tableMain', [UserController::class, 'tableMain']);
+        Route::get('/profile', [UserController::class, 'profile']);
         Route::middleware('can:Insert')->post('/insertData', [UserController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [UserController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [UserController::class, 'deleteData']);
+        
+        Route::post('/siswa_profile', [SiswaController::class, 'edit'])->middleware('is_siswa');
+        Route::post('/siswa/password/{siswa:id}', [SiswaController::class, 'password'])->middleware('is_siswa');
         Route::post('/getUserGroup', [UserController::class, 'getUserGroup']);
     });
 
@@ -560,9 +565,12 @@ Route::group([
         Route::get('/', [InputlogistikController::class, 'index']);
         Route::post('/tableMain', [InputlogistikController::class, 'tableMain']);
         Route::post('/tableValidasi', [InputlogistikController::class, 'tableValidasi']);
+        Route::post('/tableListLogistik', [InputlogistikController::class, 'tableListLogistik']);
         Route::get('/formAdd', [InputlogistikController::class, 'formAdd']);
         Route::get('/formEdit', [InputlogistikController::class, 'formEdit']);
+        Route::get('/formEdit2', [InputlogistikController::class, 'formEdit2']);
         Route::get('/formValidasi', [InputlogistikController::class, 'formValidasi']);
+        Route::get('/listLogistik', [InputlogistikController::class, 'listLogistik']);
         Route::post('/validasiData', [InputlogistikController::class, 'validasiData']);
         //Route::post('/insertQty', [InputlogistikController::class, 'insertQty']);
 
@@ -795,6 +803,7 @@ Route::group([
         Route::post('/tolakIzin', [BookingRapatController::class, 'tolakIzin']);
         Route::get('/suket/{id}', [BookingRapatController::class, 'suket']);
         Route::get('/download/{id_booking}', [BookingRapatController::class, 'downloadRingkasanRapat']);
+        Route::get('/downloadNotulen/{id_booking}', [BookingRapatController::class, 'downloadNotulen']);
         Route::get('/cetakqr/{id_booking}', [BookingRapatController::class, 'cetakqr']);
         Route::get('/cetakUndangan/{id_booking}', [BookingRapatController::class, 'cetakUndangan']);
         Route::get('/absensiPdf/{id_booking}', [BookingRapatController::class, 'absensiPdf']);
