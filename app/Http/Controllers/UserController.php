@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
 
 use App\Models\User;
 use App\Models\Unit;
@@ -35,6 +36,12 @@ class UserController extends Controller
     public function index()
     {
         return view('rbac.user.index', []);
+    }
+    public function profile()
+    {
+        return view('rbac.user.profile', [
+            'pegawai' => Pegawai::firstWhere('id', Auth::user()->pegawai_id),
+        ]);
     }
 
     public function formAdd(Request $request)
@@ -267,4 +274,5 @@ class UserController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+    
 }

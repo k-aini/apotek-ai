@@ -21,6 +21,7 @@ class HomeController extends Controller
 
         ]);
     }
+   
     public function grafik()
     {
         $harga= VwInputlogistik::select(DB::raw("CAST(SUM(brgHarga) as int) as harga"))
