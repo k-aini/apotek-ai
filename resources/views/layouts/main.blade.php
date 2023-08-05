@@ -57,6 +57,20 @@
                 <!-- Container-fluid Ends-->
                 
                 <!-- Form Modal Start -->
+                <!-- <div class="modal fade" id="form-modal" role="dialog" data-backdrop="static" aria-labelledby="form-modal" aria-hidden="true">
+                    <div class="modal-dialog modal-xl" role="document">
+                        <div class="modal-content animated fadeInLeft">
+                            <div class="modal-header">
+                                <h4 class="modal-title" id="form-modal-title" style="font-size: 18px;"></h4>
+                                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="form-modal-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+
                 <div class="modal fade" id="form-modal" role="dialog" data-backdrop="static" aria-labelledby="form-modal" aria-hidden="true">
                     <div class="modal-dialog modal-xl" role="document">
                         <div class="modal-content animated fadeInLeft">
@@ -71,6 +85,37 @@
                     </div>
                 </div>
                 <!-- Form Modal End -->
+
+                <div class="modal fade" id="form-modal2" role="dialog" data-backdrop="static" aria-labelledby="form-modal2" aria-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content animated fadeInLeft">
+                            <div class="modal-header">
+                                <h4 class="modal-title" id="form-modal2-title" style="font-size: 18px;"></h4>
+                                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="form-modal2-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <div class="modal fade" id="form-modal2" aria-hidden="true" aria-labelledby="form-modal" tabindex="-1">
+                    <div class="modal-dialog modal-xl" role="document">
+                        <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title" id="form-modal-title" style="font-size: 18px;"></h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="modal2-content"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" data-bs-target="#form-modal" data-bs-toggle="modal" data-bs-dismiss="modal">Back</button>
+                        </div>
+                        </div>
+                    </div>
+                </div> -->
             </div>
 
             <!-- footer start-->
