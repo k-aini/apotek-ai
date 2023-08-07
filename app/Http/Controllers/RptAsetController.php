@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Rptaset;
 use App\Models\Historymutasiaset;
+use App\Models\Mutasiaset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -132,10 +133,23 @@ class RptAsetController extends Controller
 
 
     private function getDataInOut($request){
-        $aset = Historymutasiaset::with('barang')
-            ->whereRaw(" hbTanggalMutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND hbStatusMutasi= $request->status ")
+        if($request->unit == ''){
+            $aset = Mutasiaset::with('barang')
+            ->join('barang_unit', 'barang_unit.id','=','mbUnit')
+            ->whereRaw(" mbTanggalMutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND mbStatusMutasi= $request->status ")
             // ->whereRaw('statusid', '=', $request->status)
             ->get();
-        return $aset;   
+            return $aset;   
+        }
+        else{
+            $aset = Mutasiaset::with('barang')
+            ->join('barang_unit', 'barang_unit.id','=','mbUnit')
+            ->whereRaw(" mbTanggalMutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND mbStatusMutasi= $request->status ")
+            ->where('mbUnit', $request->unit)
+            // ->whereRaw('statusid', '=', $request->status)
+            ->get();
+             return $aset;   
+        }
+        
     }
 }

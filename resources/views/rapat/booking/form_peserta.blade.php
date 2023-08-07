@@ -33,7 +33,8 @@
                     <option value="3">Struktural</option>
                     <option value="4">Struktural & Unit (1 Unit)</option>
                     <option value="5">Unit</option>
-                    <option value="6">Lainnya</option>
+                    <option value="6">Pihak Luar</option>
+                    <option value="7">Lainnya</option>
                 </select>
             </div>
         </div>
@@ -49,13 +50,21 @@
             <div class="form-group mb-12">
             <label class="form-label">Peserta Rapat</label>
                 <select name="peserta_rapat" id="peserta_rapat" class="form-select "></select>
-                <!-- <select class="form-control" name="peserta_rapat" id="peserta_rapat">
-                            @foreach($peserta as $val)
-                            <option value="{{$val->id}}" {{ isset($data['peserta']) && $data['peserta']==$val->id ? 'selected' : '' }}>{{$val->name}}</option>
-                            @endforeach
-                </select> -->
             </div>
         </div>
+
+        <!-- <div class="col-sm-6" id="pihakluarnama" style="display:none;">
+            <div class="form-group mb-12">
+            <label class="form-label">Nama Pihak Luar</label>
+                <input type="text" name="namaluar" id="namaluar" class="form-control" placeholder="Isi nama pihak luar">
+            </div>
+        </div>
+        <div class="col-sm-6" id="pihakluarno" style="display:none;">
+            <div class="form-group mb-12">
+            <label class="form-label">Nomor WA Pihak Luar</label>
+                <input type="text" name="notelpluar" id="notelpluar" class="form-control" placeholder="Isi nomor pihak luar (+6281231241251)">
+            </div>
+        </div> -->
      </div>
      <br>
         <div class="form-group">
