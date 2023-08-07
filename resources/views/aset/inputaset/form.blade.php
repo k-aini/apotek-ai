@@ -99,13 +99,17 @@
     @if($editdata == 0)
     <div class="col-sm-3">
         <div class="form-group mb-3">
-            <input type="hidden" name="idx" id="idx" />
-            <button type="button" class="btn btn-primary" onclick="tambahdetail()">Tambah</button>
+            <button type="submit" class="btn btn-primary btn-sm btn-submit">
+                Simpan
+            </button>
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+                Tutup
+            </button>
         </div>
     </div>
 
     <div class="table-responsive">
-        <table id="tableDetail" class="table table-container" style="table-layout: fixed;border-collapse: collapse;">
+        <table id="tableDetail" class="display">
             <thead>
                 <tr>
                     <th style="width: 150px;text-align: center;">Kode Barang</th>
@@ -119,10 +123,8 @@
             <tbody>
             </tbody>
         </table>
-    </div> 
+    </div>
     @else
-    @endif
-
     <br>
     <div class="form-group">
         <button type="submit" class="btn btn-primary btn-sm btn-submit">
@@ -132,6 +134,8 @@
             Tutup
         </button>
     </div>
+    @endif
+
 </form>
 <script>
     // var barang_jenis_id = "{{ isset($data['barang_jenis_id']) ? $data['barang_jenis_id'] : '' }}";

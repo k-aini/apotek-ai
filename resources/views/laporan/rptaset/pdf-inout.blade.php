@@ -14,22 +14,24 @@
     @php
         $no = 1;
     @endphp
-    @foreach($data as $val)
+    @if(count($data) > 0)
+    @foreach($data as $key => $val)
     <tr>
         <td style="text-align: center;">{{$no}}</td>
-        <td style="text-align: center;">{{ datetime_short_id($val->hbTanggalMutasi) }}</td>
-        <td style="text-align: center;">{{$val->hbBrgKode}}</td>
-        <td style="text-align: center;">{{$val->hbBrgNama}}</td>
-        <td style="text-align: center;">{{$val->hbAsalUnitNama}}</td>
-        <td style="text-align: center;">{{$val->hbUnitNama}}</td>
-        <td style="text-align: center;">{{$val->hbStatusMutasi}}</td>  
-        
-         
-
-       
+        <td style="text-align: center;">{{ datetime_short_id($val->mbTanggalMutasi) }}</td>
+        <td style="text-align: center;">{{$val->mbBrgKode}}</td>
+        <td style="text-align: center;">{{$val->mbBrgNama}}</td>
+        <td style="text-align: center;">{{$val->mbAsalUnitNama}}</td>
+        <td style="text-align: center;">{{$val->mbUnitNama}}</td>
+        <td style="text-align: center;">{{$val->mbStatusMutasi}}</td>     
     </tr>
     @php
         $no++;
     @endphp
     @endforeach
+    @else
+    <tr>
+        <td style="text-align: center;" colspan="7">Tidak Ada Data</td>    
+    </tr>
+    @endif
 </table>

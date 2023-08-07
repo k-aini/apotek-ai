@@ -121,9 +121,11 @@ class BookingRapatController extends Controller
             return redirect('');
         }
         $data = Rapat::where('id_booking', $request->id)->first();
+        $ruangan = Ruangan::where('id', $data->id_ruangan)->first();
         return view('rapat.booking.undangan', [
             'url'           => url('/bookingrapat/submitUndangan'),
             'data'          => $data,
+            'ruangan'       => $ruangan->nama,
             'id'            => $request->id,
             'jenis_rapat'   => RapatJenis::all(),
             'peserta'       => User::all(),
@@ -140,6 +142,18 @@ class BookingRapatController extends Controller
         $data = BookingRapat::where('approval', '=', 0)->get();
         return view('rapat.booking.validasi', [
             'url' => url('/bookingrapat/validasiData'),
+            'data' => $data,
+        ]);
+    }
+
+    public function formPembatalan(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = BookingRapat::where('approval', '=', 1)->get();
+        return view('rapat.booking.pembatalan', [
+            'url' => url('/bookingrapat/batalData'),
             'data' => $data,
         ]);
     }
@@ -535,6 +549,59 @@ class BookingRapatController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+
+    public function pembatalanData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+   
+            $this->response = BookingRapat::where('id', '=', $request->id)->update([
+                'approval'          => 0,
+                'approval_by'       => Auth::user()->name,
+                'approval_at'       => Carbon::now(),
+                'updated_by'        => Auth::user()->username,
+            ]);
+
+
+
+            $this->message = "Data berhasil dibatalkan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function validasiIzin(Request $request)
     {
         try {
@@ -738,7 +805,7 @@ class BookingRapatController extends Controller
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>'; 
                     // $btn .= '<a href= url("/bookingrapat/cetakUndangan"/ . $data->id_booking)  target="_blank" class="btn btn-primary mt-2 ml-auto">Undangan baru</a>';
-                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/cetakUndangan/' . $data->id_booking) . '">Undangan baru</a>';
+                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/cetakUndangan/' . $data->id_booking) . '" target="_blank">Undangan baru</a>';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensiPdf/' . $data->id_booking) . '">PDF Absen</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Izin Peserta"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPermohonanIzin" data-bs-target="#form-modal">Lihat Permohonan Izin</a>';
 
@@ -798,6 +865,31 @@ class BookingRapatController extends Controller
             ->rawColumns(['valueket','checkbox'])
             ->make(true);
     }
+
+    public function tablePembatalan(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+
+        $data =  Rapat::whereHas('booking', function ($query) {
+            $query->where('approval', 1);
+        })
+            ->with(['jenisrapat', 'ruangrapat', 'booking'])
+            ->get();
+
+            return DataTables::of($data)
+            ->addColumn('checkbox', function ($data) {
+                $checkbox = '<center>' .
+                    '<a onclick="pembatalanData(\'' . $data->booking->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi"><center><i class="icofont icofont-verification-check"></i></center></a>';
+        
+                return $checkbox;
+            })
+            ->rawColumns(['checkbox'])
+            ->make(true);
+    }
+
     public function tableIzin(Request $request)
     {
         if (!$request->ajax()) {
@@ -1126,6 +1218,11 @@ class BookingRapatController extends Controller
                 ]);
             }
 
+            $this->response = RapatPeserta::where('id_booking', '=', $request->booking_id)->update([
+                'absen_keluar' => DB::raw("convert(nvarchar, getdate(), 108)"),
+                'updated_by' => Auth::user()->name,
+            ]);
+
 
             // $this->response = Rapat::where('id_booking', '=', $request->booking_id)->update([
             //         'pembicara'             => $request->pembicara,
@@ -1244,13 +1341,58 @@ class BookingRapatController extends Controller
         ->where('users.id', '=', 9,) // Condition to retrieve 'nama' where users.id = '9'
         ->select('cabang.nama')
         ->first();
-        return view('rapat.booking.cetak-undangan', [
-            'data'          => Rapat::with('jenisrapat')
-                                    ->where('id_booking', $id_booking)
-                                    ->first(),
-            'cabang'        => $cabang,
-           
+        $data = Rapat::with('jenisrapat')
+        ->where('id_booking', $id_booking)
+        ->leftjoin('ruangan', 'ruangan.id','=', 'id_ruangan')
+        ->first();
+        $peserta = RapatPeserta::where('id_booking', $id_booking)
+        ->join('users', 'users.id', '=', 'absensi_detail.id_user')
+        ->get();
+
+        $t1 = Carbon::now()->setTimeFromTimeString($data->jam_mulai);
+        $t2 = Carbon::now()->setTimeFromTimeString($data->jam_selesai);
+
+        $f1 = $t1->format('H:i');
+        $f2 = $t2->format('H:i');
+
+        $title = 'Cetak Surat Undangan';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
         ]);
+
+        // Set header HTTP
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="preview.pdf"');
+
+        $mpdf->setTitle($title);
+        // $mpdf->SetHTMLHeader('<img src="'.asset('storage/image/kop_atas.jpg').'" border="0" width="100%" hight="50" class="img-rounded" align="center" />');
+
+        // $mpdf->SetHTMLFooter('<img src="'.asset('storage/image/kop_bawah.jpg').'" border="0" width="100%" hight="50" class="img-rounded" align="center" />');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'A4';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->Image(public_path('storage/image/kop_atas.jpg'), 10, 0, 200, 25);
+        $mpdf->WriteHTML(view('rapat.booking.cetak-undangan', [
+            'data'          => $data,
+            'tanggal'       => Carbon::parse($data->tgl)->translatedFormat('d F Y'),
+            'cabang'        => $cabang,
+            'f1'            => $f1,
+            'f2'            => $f2,
+        ]));
+        $mpdf->Image(public_path('storage/image/kop_bawah.jpg'), 5, 270, 200, 15);
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('rapat.booking.cetak-lampiran', [
+            'peserta'       => $peserta,
+        ]));
+
+        $mpdf->Output();
     }
 
     public function downloadNotulen($id_booking)
@@ -1359,19 +1501,25 @@ class BookingRapatController extends Controller
     {
         if($request->unit == 0){
             if($request->tipe2 == ''){
-                $getuser1 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->leftjoin('groups', 'groups.id', '=', 'group_id')->where('tipepegawai', 'LIKE', '%'.$request->tipe1.'%')->get();
+                $tipe1 = !empty($request->tipe1) ? $request->tipe1 : 'ITKSH3SMG';
+                $pegawai1 = Pegawai::where('tipepegawai', '=', $tipe1)->get();
                 try {
                     DB::beginTransaction();
-                    foreach($getuser1 as $user){
-                        $this->response = RapatPeserta::create([
-                            'id_booking'            => $request->booking_id,
-                            'id_user'               => $user->id,
-                            'nama'                  => $user->nama,
-                            'id_group'              => $user->group_id,
-                            'group_nama'            => $user->name,
-                            'created_by'            => auth::user()->username,
-                        ]);
+                    if(!empty($pegawai1)){
+                        foreach($pegawai1 as $peg1){
+                            $getuser1  = User::where('pegawai_id', '=', $peg1->id)->first();
+                            $getgroup1 = Groups::where('id', '=', $getuser1->group_id)->first();
+                            $this->response = RapatPeserta::create([
+                                'id_booking'            => $request->booking_id,
+                                'id_user'               => $getuser1->id,
+                                'nama'                  => $getuser1->name,
+                                'id_group'              => $getgroup1->id,
+                                'group_nama'            => $getgroup1->name,
+                                'created_by'            => auth::user()->username,
+                            ]);
+                        }
                     }
+        
                     $this->message = "Data berhasil disimpan";
                     DB::commit();
                 } catch (Exception $e) {
@@ -1388,30 +1536,42 @@ class BookingRapatController extends Controller
                 ], 200);
             }
             else{
-                $getuser1 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->where('tipepegawai', 'LIKE', '%'.$request->tipe1.'%')->get();
-                $getuser2 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->where('tipepegawai', 'LIKE', '%'.$request->tipe2.'%')->get();
+                $tipe1 = !empty($request->tipe1) ? $request->tipe1 : 'ITKSH3SMG';
+                $tipe2 = !empty($request->tipe2) ? $request->tipe2 : 'ITKSH3SMG';
+                $pegawai1 = Pegawai::where('tipepegawai', '=', $tipe1)->get();
+                $pegawai2 = Pegawai::where('tipepegawai', '=', $tipe2)->get();
                 try {
                     DB::beginTransaction();
-                    foreach($getuser1 as $user){
-                        $this->response = RapatPeserta::create([
-                            'id_booking'            => $request->booking_id,
-                            'id_user'               => $user->id,
-                            'nama'                  => $user->nama,
-                            'id_group'              => $user->group_id,
-                            'group_nama'            => $user->name,
-                            'created_by'            => auth::user()->username,
-                        ]);
+                    if(!empty($pegawai1)){
+                        foreach($pegawai1 as $peg1){
+                            $getuser1  = User::where('pegawai_id', '=', $peg1->id)->first();
+                            $getgroup1 = Groups::where('id', '=', $getuser1->group_id)->first();
+                            $this->response = RapatPeserta::create([
+                                'id_booking'            => $request->booking_id,
+                                'id_user'               => $getuser1->id,
+                                'nama'                  => $getuser1->name,
+                                'id_group'              => $getgroup1->id,
+                                'group_nama'            => $getgroup1->name,
+                                'created_by'            => auth::user()->username,
+                            ]);
+                        }
                     }
-                    foreach($getuser2 as $user2){
-                        $this->response = RapatPeserta::create([
-                            'id_booking'            => $request->booking_id,
-                            'id_user'               => $user2->id,
-                            'nama'                  => $user2->nama,
-                            'id_group'              => $user2->group_id,
-                            'group_nama'            => $user2->name,
-                            'created_by'            => auth::user()->username,
-                        ]);
+
+                    if(!empty($pegawai2)){
+                        foreach($pegawai2 as $peg2){
+                            $getuser2  = User::where('pegawai_id', '=', $peg2->id)->first();
+                            $getgroup2 = Groups::where('id', '=', $getuser2->group_id)->first();
+                            $this->response = RapatPeserta::create([
+                                'id_booking'            => $request->booking_id,
+                                'id_user'               => $getuser2->id,
+                                'nama'                  => $getuser2->name,
+                                'id_group'              => $getgroup2->id,
+                                'group_nama'            => $getgroup2->name,
+                                'created_by'            => auth::user()->username,
+                            ]);
+                        }
                     }
+                    
                     $this->message = "Data berhasil disimpan";
                     DB::commit();
                 } catch (Exception $e) {
@@ -1429,21 +1589,25 @@ class BookingRapatController extends Controller
             }
         }
         else{
-            $getuser1 = User::leftjoin('pegawai', 'pegawai.id', '=', 'pegawai_id')->leftjoin('groups', 'groups.id', '=', 'group_id')->where('unit', '=', $request->unit)->get();
+            $getuser1 = User::where('unit', '=', $request->unit)->get();
             try {
                 DB::beginTransaction();
-                foreach($getuser1 as $user){
-                    if($user->username != "administrator"){
-                        $this->response = RapatPeserta::create([
-                            'id_booking'            => $request->booking_id,
-                            'id_user'               => $user->id,
-                            'nama'                  => $user->nama,
-                            'id_group'              => $user->group_id,
-                            'group_nama'            => $user->name,
-                            'created_by'            => auth::user()->username,
-                        ]);
-                    } 
+                if(!empty($getuser1)){
+                    foreach($getuser1 as $user){
+                        if($user->username != "administrator"){
+                            $getgroup1 = Groups::where('id', '=', $user->group_id)->first();
+                            $this->response = RapatPeserta::create([
+                                'id_booking'            => $request->booking_id,
+                                'id_user'               => $user->id,
+                                'nama'                  => $user->name,
+                                'id_group'              => $user->group_id,
+                                'group_nama'            => $getgroup1->name,
+                                'created_by'            => auth::user()->username,
+                            ]);
+                        } 
+                    }
                 }
+                
                 $this->message = "Data berhasil disimpan";
                 DB::commit();
             } catch (Exception $e) {

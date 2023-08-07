@@ -27,6 +27,10 @@ class Listbarangaset extends Model
         'lbApprovalKet',
         'lbApprovalTanggal',
 
+        'lbStatusPinjam',
+        'lbPinjamUnit',
+        'lbPinjamUnitNama',
+
         'created_by',
         'updated_by',
     ];
