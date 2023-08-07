@@ -4,24 +4,20 @@
         <table id="tableValidasi" class="display">
             <thead>
                 <tr>
-                    <th>Kode Barang</th>
-                    <th>Nama Barang</th>
-                    <th style="width: 100px;text-align: center;">Merk</th>
-                    <th style="width: 100px;text-align: center;">Tipe</th>
-                    <th style="width: 100px;text-align: center;">SN</th>
-                    <th style="width: 100px;text-align: center;">Harga</th>
-                    <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
-                    <th style="width: 150px;text-align: center;">Aksi</th>
+                    <th style="width: 150px;text-align: center;">Kode Barang</th>
+                    <th style="width: 200px;text-align: center;">Nama Barang</th>
+                    <th style="width: 150px;text-align: center;">Unit Tujuan</th>
+                    <th style="width: 150px;text-align: center;">Tanggal Pinjam</th>
+                    <th style="width: 50px;text-align: center;">Approval Admin</th>
+                    <th style="width: 50px;text-align: center;">Approval Kepala</th>
                 </tr>
             </thead>
             <tfoot>
                 <tr>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
-                    <th>Merk</th>
-                    <th>Tipe</th>
-                    <th>SN</th>
-                    <th>Harga</th>
+                    <th>Unit Tujuan</th>
+                    <th>Tanggal Pinjam</th>
                     <th>ID</th>
                 </tr>
             </tfoot>
@@ -35,4 +31,4 @@
     // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
     // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
 </script>
-<script src="{{ asset('/js/inputaset-formvalidasi.js?v=') . rand(1,9) }}"></script>
+<script src="{{ asset('/js/formpinjam-formvalidasi.js?v=') . rand(1,9) }}"></script>

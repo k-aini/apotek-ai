@@ -19,14 +19,17 @@
                     <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="bookingrapat/formValidasi" data-bs-target="#form-modal">
                         Validasi Booking
                     </button>
+                    <button class="btn btn-danger" data-bs-toggle="modal" data-title="Pembatalan Data" data-post-id="" data-action-url="bookingrapat/formPembatalan" data-bs-target="#form-modal">
+                        Pembatalan Booking
+                    </button>
                     @endif
                 </div>
 
 
-                <div class="card">
+                <!-- <div class="card">
             <div class="card-body">
             </div>
-        </div>
+        </div> -->
 
                 <div class="table-responsive">
                     <table id="tableMain" class="display"> 

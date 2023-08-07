@@ -16,7 +16,7 @@
                     </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     @if($validasi == 1)
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="formpinjam/formValidasi" data-bs-target="#form-modal">
+                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Approval Data" data-post-id="" data-action-url="formpinjam/formValidasi" data-bs-target="#form-modal">
                         Approval Pinjam
                     </button>
                     @endif
@@ -31,7 +31,7 @@
                                 <th style="width: 100px;text-align: center;">Unit Asal</th>
                                 <th style="width: 100px;text-align: center;">Unit Tujuan</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Pinjam</th>
-                                <th style="width: 100px;text-align: center;">Status</th>
+                                <th style="width: 150px;text-align: center;">Status</th>
                         </thead>
                         <tfoot>
                             <tr>

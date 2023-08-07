@@ -80,7 +80,7 @@ class FormPinjamController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Pinjambarang::where('brgValidasi', '=', 0)->get();
+        $data = Pinjambarang::where('pinjApproval', '=', 0)->get();
         return view('aset.formpinjam.validasi', [
             'url' => url('/formpinjam/validasiData'),
             'idaset'=> '', 
@@ -192,50 +192,6 @@ class FormPinjamController extends Controller
         ], $this->code);
     }
 
-    public function validasiData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'id' => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-            $this->response = Inputaset::where('brgId', '=', $request->id)->update([
-                'brgValidasi' => 1,
-                'updated_by'  => Auth::user()->username,
-            ]);
-            $this->message = "Data berhasil divalidasi";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
@@ -268,7 +224,7 @@ class FormPinjamController extends Controller
                 }
                 else if($data->pinjApproval == 3){
                     $status = '<center>' .
-                                '<td>Telah disetujui kepala aset, barang sudah dipinjamkan ke unit'.$data->pinjUnitTujuanNama.'</td>'.
+                                '<td>Telah disetujui kepala aset, barang sudah dipinjamkan ke unit '.$data->pinjUnitTujuanNama.'</td>'.
                             '</center>';
                 }
                 else if($data->pinjApproval == 4){
@@ -319,8 +275,8 @@ class FormPinjamController extends Controller
                 if($data->pinjApproval == 0){
                     $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                        '<a onclick="approvedata(\'' . $data->pinjId . '\');" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                        '<a onclick="rejectdata(\'' . $data->pinjId . '\');" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                        '<a onclick="approvedata(\'' . $data->pinjId . '\', 1, \'' . $data->pinjIdListBrg . '\');" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                        '<a onclick="rejectdata(\'' . $data->pinjId . '\', 1, \'' . $data->pinjIdListBrg . '\');" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                     '</div>' .
                     '</center>';
                     return $btn;
@@ -333,13 +289,107 @@ class FormPinjamController extends Controller
             ->addColumn('btn2', function ($data) {
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->pinjId . '\');" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->pinjId . '\');" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '<a onclick="approvedata(\'' . $data->pinjId . '\', 2, \'' . $data->pinjIdListBrg . '\');" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                            '<a onclick="rejectdata(\'' . $data->pinjId . '\', 2, \'' . $data->pinjIdListBrg . '\');" style="color:red;font-size:20px;" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
                         '</div>' .
                     '</center>';
                 return $btn;
             })
             ->rawColumns(['btn', 'btn2'])
             ->make(true);
+    }
+
+    public function approveData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            DB::beginTransaction();
+            if($request->role == 1){
+                $this->response = Pinjambarang::where('pinjId', '=', $request->id)->update([
+                    'pinjApproval'      => 1,
+                    'pinjApprovalKet'   => '-',
+                    'pinjApprovalTgl'   => date('Y-m-d'),
+                    'updated_by'        => Auth::user()->username,
+                ]);
+            }
+            else{
+                $this->response = Pinjambarang::where('pinjId', '=', $request->id)->update([
+                    'pinjApproval'       => 3,
+                    'pinjApprovalKet'    => '-',
+                    'pinjApprovalTgl'   => date('Y-m-d'),
+                    'updated_by'        => Auth::user()->username,
+                ]);
+
+                $getdata        = Pinjambarang::where('pinjId', '=', $request->id)->first();
+                $this->response = Listbarangaset::where('lbId', '=', $request->idlist)->update([
+                    'lbStatusPinjam'    => 1,
+                    'lbPinjamUnit'      => $getdata->pinjUnitTujuan,
+                    'lbPinjamUnitNama'  => $getdata->pinjUnitTujuanNama,
+                    'updated_by'        => Auth::user()->username,
+                ]);
+            }
+            
+            $this->message = "Data berhasil diterima";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function rejectData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            DB::beginTransaction();
+            if($request->role == 1){
+                $this->response = Pinjambarang::where('pinjId', '=', $request->id)->update([
+                    'pinjApproval'        => 2,
+                    'pinjApprovalKet'     => $request->ket,
+                    'pinjApprovalTgl'     => date('Y-m-d'),
+                    'updated_by'          => Auth::user()->username,
+                ]);
+            }
+            else{
+                $this->response = Pinjambarang::where('pinjId', '=', $request->id)->update([
+                    'pinjApproval'        => 4,
+                    'pinjApprovalKet'     => $request->ket,
+                    'pinjApprovalTgl'     => date('Y-m-d'),
+                    'updated_by'          => Auth::user()->username,
+                ]);
+            }
+            
+            $this->message = "Data berhasil ditolak";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
     }
 }
