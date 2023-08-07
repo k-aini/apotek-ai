@@ -32,8 +32,11 @@
         <br>
         <div class="col-sm-12" >
             <div class="form-group mb-12">
-                <center><a class="btn btn-primary float-right" href="{{ url('bookingrapat/download/' . $data->id_booking) }}">
-                <i class="icofont icofont-download"></i>Unduh Ringkasan Rapat</a>
+                 <center><a class="btn btn-warning float-right" href="{{ url('bookingrapat/downloadNotulen/' . $data->id_booking) }}">
+                <i class="icofont icofont-download"></i>Unduh Notulen</a>
+                
+                <a class="btn btn-primary float-right" href="{{ url('bookingrapat/download/' . $data->id_booking) }}">
+                <i class="icofont icofont-download"></i>Unduh Isi Rapat</a>
                 </center>
             </div>
         </div>

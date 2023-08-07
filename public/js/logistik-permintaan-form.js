@@ -22,11 +22,11 @@ console.log('Hasil idx: ' + spes);
 
     var row = '<tr class="trdetail'+idx+'">'+
                 '<td hidden>'+idx+'</td>'+
-                '<td><center>'+noPermintaan+    '</center><input type="text" id="noPermintaan'+idx+'"       value="'+noPermintaan+'"></td>'+
-                '<td><center>'+nmLogistik+        '</center><input type="text" id="nmLogistik'+idx+'"           value="'+nmLogistik+'"></td>'+
-                '<td><center>'+qty+             '</center><input type="text" id="qty'+idx+'"                value="'+qty+'"></td>'+
-                '<td><center>'+spes+            '</center><input type="text" id="spes'+idx+'"        value="'+spes+'"></td>'+
-                '<td><center>'+perkiraan_harga+ '</center><input type="text" id="perkiraan_harga'+idx+'"    value="'+perkiraan_harga+'"></td>'+
+                '<td><center>'+noPermintaan+    '</center><input type="hidden" id="noPermintaan'+idx+'"       value="'+noPermintaan+'"></td>'+
+                '<td><center>'+nmLogistik+        '</center><input type="hidden" id="nmLogistik'+idx+'"           value="'+nmLogistik+'"></td>'+
+                '<td><center>'+qty+             '</center><input type="hidden" id="qty'+idx+'"                value="'+qty+'"></td>'+
+                '<td><center>'+spes+            '</center><input type="hidden" id="spes'+idx+'"        value="'+spes+'"></td>'+
+                '<td><center>'+perkiraan_harga+ '</center><input type="hidden" id="perkiraan_harga'+idx+'"    value="'+perkiraan_harga+'"></td>'+
                 '<td class="deleterow" style="color:red;"><center><i class="icon-close"></i></center></td>'+
               '</tr>';
     $('#tableDetail').append(row);

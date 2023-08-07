@@ -78,6 +78,22 @@ class InputlogistikController extends Controller
         ]);
     }
 
+    public function formEdit2(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        // $data = VwInputlogistik::where('id_masuk', $request->id)->first();
+        $data = VwInputlogistik::where('id_masuk', $request->id)->first();
+        $data2 = Inputlogistik::where('brgId', $request->id2)->first();
+        return view('logistik.inputlogistik.form2', [
+            'url' => url('/inputlogistik/updateData'),
+            'data' => $data,
+            'data2' => $data2,
+            'editdata' => 1,
+        ]);
+    }
+
     public function formValidasi(Request $request)
     {
         if (!$request->ajax()) {
@@ -86,6 +102,17 @@ class InputlogistikController extends Controller
         $data = VwInputlogistik::where('brgValidasi', '=', 0)->get();
         return view('logistik.inputlogistik.validasi', [
             'url' => url('/inputlogistik/validasiData'),
+        ]);
+    }
+
+    public function listLogistik(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = VwInputlogistik::where('brgValidasi', '=', 0)->get();
+        return view('logistik.inputlogistik.formListLogistik', [
+            'url' => url('/inputlogistik/formEdit'),
         ]);
     }
 
@@ -371,7 +398,7 @@ class InputlogistikController extends Controller
             ),
             'response' => $this->response,
         ], $this->code);
-    }
+    } 
 
     public function tableMain(Request $request)
     {
@@ -447,6 +474,8 @@ class InputlogistikController extends Controller
             ->make(true);
     }
 
+   
+
     public function tableValidasi(Request $request)
     {
         if (!$request->ajax()) {
@@ -464,6 +493,40 @@ class InputlogistikController extends Controller
                                 '<a onclick="validasiData(\'' . $data->brgId . '\',\''.$data->id_masuk.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i></center></a>'.
 
                             '</center>';
+                return $checkbox;
+            })
+            ->rawColumns(['checkbox'])
+            ->make(true);
+    }
+
+    public function tableListLogistik(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+
+        $data = VwInputlogistik::where('brgValidasi', '=', 1)
+                ->with(['jenis', 'unit', 'supplier','logistik_masuk'])
+                ->get();
+
+        return DataTables::of($data)
+       
+            ->addColumn('checkbox', function ($data) {
+                $user = Auth::user();
+                if($user->group_id == 1 ){
+                    $checkbox = '<center>' .
+                                '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
+                                ' data-bs-toggle="modal"' .
+                                ' data-title="Edit Data"' .
+                                ' data-post-id="' . $data->id_masuk . '"' . 
+                                ' data-post-id2="' . $data->brgId . '"' .   
+                                ' data-action-url="inputlogistik/formEdit2"' .
+                                ' data-bs-target="#form-modal2"><center><i class="icofont icofont-edit"></i>'.
+                                '</center>';
+                 }else{
+                    $checkbox='';
+            }
                 return $checkbox;
             })
             ->rawColumns(['checkbox'])

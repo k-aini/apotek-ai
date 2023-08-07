@@ -347,7 +347,7 @@ $(function () {
                     text: "Alasan pembatalan wajib diisi!",
                     icon: "error",
                 }).then((value) => {
-                    batalApprove()
+                    batalApprove2()
                 });
             } else {
                 

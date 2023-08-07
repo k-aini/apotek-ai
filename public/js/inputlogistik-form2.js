@@ -1,0 +1,250 @@
+$(function () {
+    $(".btn-submit").click(function () {
+        submit();
+    });
+
+    $("#brgJenis").select2({
+        placeholder: 'Pilih Jenis',
+        dropdownParent: $("#form-modal2"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getJenis'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $('#brgJenis').on('select2:select', function (e) {
+        $('#brgKat').val(e.params.data.kat);
+        $('#brgGol').val(e.params.data.gol);
+    });
+
+    $("#brgUnit").select2({
+        placeholder: 'Pilih Unit',
+        dropdownParent: $("#form-modal2"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+
+            url: base_url('reference/getUnit'),
+
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#brgSupp").select2({
+        placeholder: 'Pilih Supplier',
+        dropdownParent: $("#form-modal2"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getSupplier'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+   
+    
+
+    $("#brgSatuan").select2({
+        placeholder: 'Pilih Satuan',
+        dropdownParent: $("#form-modal2"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getBarangSatuan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+ 
+
+});
+
+if($('#editdata').val() == 1){
+    SetAutoSelect2("reference/getJenisaset", $('#brgJenis_hidden').val(), "brgJenis");
+    SetAutoSelect2("reference/getUnit", $('#brgUnit_hidden').val(), "brgUnit");
+    SetAutoSelect2("reference/getSupplier", $('#brgSupp_hidden').val(), "brgSupp");
+}
+
+
+function addkodebrg(val){ 
+    var kat     = document.getElementById('brgKat').value;
+    var gol     = document.getElementById('brgGol').value;
+    var jen     = document.getElementById('brgJenis').value;
+    var uni     = document.getElementById('unitid').value;
+    var tgl     = document.getElementById('brgTerima').value;
+
+    var parts = tgl.split('-');
+    var formattedTgl = parts[2] + '-' + parts[1] + '-' + parts[0];
+    var tgl2 = new Date(formattedTgl);
+    
+    var bln = tgl2.getMonth() + 1;
+    var tgl3 = tgl2.getDate();
+    var thn = tgl2.getFullYear();
+
+
+    var nma     = document.getElementById('brgNama').value;
+    var kataArray = nma.split(" ");
+    var has = "";
+
+    if(kataArray.length === 1){
+        has = nma.replace(/([AEIOU])/gi, '');
+        has = has.substring(0, 3);
+    }
+    else{
+        for (var i = 0; i < kataArray.length; i++) {
+            if (i < 3) {
+                has += kataArray[i][0];
+            }
+        }
+    }
+
+    // console.log(tgl);
+    // console.log(tgl2);
+    // console.log(tgl3);
+    document.getElementById('brgKode').value = has + '-' +kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + val;
+}
+
+function SetAutoSelect2(url, idx, field){
+    $.ajax({
+        type: "GET",
+        url: url,
+        data: ({
+          id: idx
+        }),
+        dataType: "json",
+        success: function(data) {
+            // console.log(data);
+          if (data.results[0].id) {
+            // Set selected
+            var $newOption = $("<option selected='selected'></option>").val(data.results[0].id).text(data.results[0].text);
+            $("#" + field).append($newOption).trigger('change');
+          } else {
+            $('#' + field).val(null).trigger('change');
+          }
+  
+        }
+      });
+}
+
+function submit() {
+    getMoney();
+    $("#form_add").ajaxForm({
+        type: "POST",
+        url: $("#form_add").attr('action'),
+        data: {
+            "request": true
+        },
+        beforeSend: function (result) {
+            disabled();
+        },
+        success: function (obj) {
+            enabled();
+            if (obj.metadata.code === 200) {
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                tableMain.ajax.reload();
+                $('#form-modal2').modal("hide");
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+            setMoney();
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+            pharseError(event, errorThrown);
+        }
+    });
+}

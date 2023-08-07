@@ -1395,6 +1395,35 @@ class BookingRapatController extends Controller
         $mpdf->Output();
     }
 
+    public function downloadNotulen($id_booking)
+    {
+        $cabang = DB::table('users')
+        ->join('pegawai', 'users.pegawai_id', '=', 'pegawai.id')
+        ->join('cabang', 'pegawai.cabang_id', '=', 'cabang.id')
+        ->where('users.id', '=', 9,) // Condition to retrieve 'nama' where users.id = '9'
+        ->select('cabang.nama')
+        ->first();
+        return view('rapat.booking.downloadNotulen', [
+            'data'              => Rapat::with('jenisrapat')
+                                    ->where('id_booking', $id_booking)
+                                    ->first(),
+            'totalHadir'        =>DB::table('absensi_detail')
+                                    ->where('id_booking',  $id_booking)
+                                    ->whereNotNull('absen_masuk')
+                                    ->count('nama'),
+            'totalTdkHadir'     =>DB::table('absensi_detail')
+                                    ->where('id_booking',  $id_booking)
+                                    ->whereNull('absen_masuk')
+                                    ->count('nama'),
+            'izin'              =>DB::table('absensi_detail')
+                                    ->where('id_booking',  $id_booking)
+                                    ->whereNotNull('izinkan')
+                                    ->count('nama'),
+            'cabang'            => $cabang,
+           
+        ]);
+    }
+
     private function generateQr($param)
     {
         $md5 = md5($param);
