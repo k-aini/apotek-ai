@@ -8,20 +8,12 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "brgKode"},
-            {"data": "brgNama"},
-            {"data": "brgMerk"},
-            {"data": "brgTipe"},
-            {"data": "brgSN"},
-            {
-                "data": "brgHarga",
-                render: function (data, type, row) {
-                    return numeral(data).format('0,0');
-                },
-                className: 'text-center'
-            },
-            {"data": "brgGaransi"},
-            {"data": "checkbox"}
+            {"data": "pinjKdBrgMutasi"},
+            {"data": "pinjNmBarang"},
+            {"data": "pinjUnitTujuanNama"},
+            {"data": "pinjTanggal"},
+            {"data": "btn"},
+            {"data": "btn2"}
         ],
         order: [
             [0, "asc"],
@@ -35,7 +27,7 @@ $(function () {
                     tableValidasi.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('inputaset/tableValidasi'),
+            url: base_url('formpinjam/tableValidasi'),
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
@@ -63,3 +55,88 @@ $(function () {
         });
     });
 });
+
+function approvedata(id, role, idlist) {
+    swal({
+        title: "Konfirmasi Approved",
+        text: "Pastikan data sudah sesuai sebelum approve!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('formpinjam/approveData'),
+                data: {
+                    "id": id
+                    ,"idlist": idlist
+                    ,"role": role
+                    , "stat": "approve"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        tableValidasi.ajax.reload();
+                        tableMain.ajax.reload();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
+function rejectdata(id, role, idlist) {
+    swal({
+        title: "Konfirmasi Reject",
+        text: "Pastikan alasan sudah diberikan sebelum klik ok!",
+        icon: "info",
+        content: "input",
+        buttons: true,
+        dangerMode: true,
+    }).then((value) => {
+        if (value == '') {
+            swal({
+                title: "Kesalahan",
+                text: "Alasan reject wajib diisi!",
+                icon: "error",
+            }).then((value) => {
+                rejectdata()
+            });
+        }
+        else{
+            if (value!==null) {
+                $.ajax({
+                    type: "POST",
+                    url: base_url('formpinjam/rejectData'),
+                    data: {
+                        "id"    : id,
+                        "role"  : role,
+                        "ket"   : value
+                        ,"idlist": idlist
+                        , "stat": "reject"
+                        , '_token': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (obj) {
+                        if (obj.metadata.code === 200) {
+                            tableValidasi.ajax.reload();
+                            tableMain.ajax.reload();
+                            toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        } else {
+                            toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                        }
+                    },
+                    error: function (event, textStatus, errorThrown) {
+                        pharseError(event, errorThrown);
+                    }
+                }); 
+            }
+        }
+    });
+}

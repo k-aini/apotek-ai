@@ -146,6 +146,18 @@ class BookingRapatController extends Controller
         ]);
     }
 
+    public function formPembatalan(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = BookingRapat::where('approval', '=', 1)->get();
+        return view('rapat.booking.pembatalan', [
+            'url' => url('/bookingrapat/batalData'),
+            'data' => $data,
+        ]);
+    }
+
     public function formPermohonanIzin(Request $request)
     {
         if (!$request->ajax()) {
@@ -537,6 +549,59 @@ class BookingRapatController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+
+    public function pembatalanData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+   
+            $this->response = BookingRapat::where('id', '=', $request->id)->update([
+                'approval'          => 0,
+                'approval_by'       => Auth::user()->name,
+                'approval_at'       => Carbon::now(),
+                'updated_by'        => Auth::user()->username,
+            ]);
+
+
+
+            $this->message = "Data berhasil dibatalkan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function validasiIzin(Request $request)
     {
         try {
@@ -800,6 +865,31 @@ class BookingRapatController extends Controller
             ->rawColumns(['valueket','checkbox'])
             ->make(true);
     }
+
+    public function tablePembatalan(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+
+        $data =  Rapat::whereHas('booking', function ($query) {
+            $query->where('approval', 1);
+        })
+            ->with(['jenisrapat', 'ruangrapat', 'booking'])
+            ->get();
+
+            return DataTables::of($data)
+            ->addColumn('checkbox', function ($data) {
+                $checkbox = '<center>' .
+                    '<a onclick="pembatalanData(\'' . $data->booking->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi"><center><i class="icofont icofont-verification-check"></i></center></a>';
+        
+                return $checkbox;
+            })
+            ->rawColumns(['checkbox'])
+            ->make(true);
+    }
+
     public function tableIzin(Request $request)
     {
         if (!$request->ajax()) {
