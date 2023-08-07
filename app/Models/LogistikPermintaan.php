@@ -25,6 +25,7 @@ class logistikPermintaan extends Model
         'status_barang',
         'nama',
         'qty',
+        'unit',
         'qty_approval',
         'alasan_tolak',
         'spesifikasi',
