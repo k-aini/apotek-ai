@@ -27,7 +27,7 @@ class UserController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->data['is_active'] = [
+        $this->data['is_active'] = [ 
             '1' => 'Aktif',
             '0' => 'Tidak',
         ];
@@ -233,6 +233,8 @@ class UserController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+
+
 
     public function deleteData(Request $request)
     {

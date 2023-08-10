@@ -12,7 +12,7 @@
                 </select>
             </div>
         </div>
-        <div class="col-sm-12" style="display: none;">
+        <div class="col-sm-12" >
             <div class="form-group mb-3">
                 <label class="form-label">Kode</label>
                 <input type="text" class="form-control" name="kode" id="kode" value="{{ isset($data['kode']) ? $data['kode'] : '' }}" />

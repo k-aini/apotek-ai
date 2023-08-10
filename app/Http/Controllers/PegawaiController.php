@@ -81,7 +81,8 @@ class PegawaiController extends Controller
             DB::beginTransaction();
 
             $this->response = Pegawai::create([
-                'kode'                  => ($request->kode) ? $request->kode : CodeGenerator::generateKodePegawai(),
+                //'kode'                  => ($request->kode) ? $request->kode : 'KSH/'.CodeGenerator::generateKodePegawai(),
+                'kode'                  => $request->kode,
                 'nama'                  => $request->nama,
                 'alamat'                => $request->alamat,
                 'telp'                  => $request->telp,
