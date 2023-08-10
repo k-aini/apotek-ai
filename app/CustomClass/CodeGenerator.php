@@ -114,7 +114,7 @@ class CodeGenerator
     {
         $firstCode = '1';
         $kode = DB::table('pegawai')->select([
-            DB::raw("MAX(SUBSTRING(kode,2,5)) AS kode"),
+            DB::raw("MAX(SUBSTRING(kode,5,6)) AS kode"),
         ])
             ->whereRaw("SUBSTRING(kode,1,1) = '{$firstCode}'")
             ->first();
@@ -123,8 +123,10 @@ class CodeGenerator
         } else {
             $code = $kode->kode + 1;
         }
+        $formattedCode = number_format($code, 0, ',', '.');
+        return $firstCode . str_pad($formattedCode, 4, "0", STR_PAD_LEFT);
 
-        return $firstCode . str_pad($code, 4, "0", STR_PAD_LEFT);
+        //return $firstCode . str_pad($code, 4, "0", STR_PAD_LEFT);
     }
 
     public static function generateCodeAsuransi()

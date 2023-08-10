@@ -20,7 +20,7 @@
                         </div>
                     </div>
                     <ul class="profile-dropdown onhover-show-div">
-                        <li><a href="{{url('user/profile')}}"><i data-feather="user"></i><span>Account </span></a></li>
+                        <li><a href="{{url('profile')}}"><i data-feather="user"></i><span>Account </span></a></li>
                         <li>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
