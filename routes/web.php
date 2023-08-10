@@ -29,6 +29,7 @@ use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
@@ -46,14 +47,14 @@ use App\Http\Controllers\RapatJenisController;
 use App\Http\Controllers\AbsenRapatController; 
 use App\Http\Controllers\BookingRapatController;
 use App\Http\Controllers\LaporanRapatController;
-
+use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
 use App\Models\PoliUmum;
-use App\Models\RapatJenis;
+use App\Models\Pegawai;
 use App\Models\Mutasiaset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -86,6 +87,9 @@ Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
     ]);
 })->name('historymutasiaset');
 
+
+
+
 // Group Routes untuk modul yang memerlukan login aplikasi
 Route::group([
     'middleware' => ['auth:sanctum', 'verified']
@@ -101,12 +105,17 @@ Route::group([
     Route::group([
         'prefix' => 'home',
     ], function () {
-//Route::get('/', [HomeController::class, 'index'])->name('grafik-aset');
        Route::get('/', [HomeController::class, 'index']);
       
     });
 
-    // Route untuk modul reference
+    Route::group([
+        'prefix' => 'profile',
+    ], function () {
+        Route::get('/', [ProfileController::class, 'index']);    
+        Route::post('/update_pegawai', [ProfileController::class, 'update_pegawai']);
+        Route::post('/update_Password', [ProfileController::class, 'update_Password']);
+    });
     Route::group([
         'prefix' => 'reference',
     ], function () {
@@ -224,13 +233,10 @@ Route::group([
         Route::get('/formAdd', [UserController::class, 'formAdd']);
         Route::get('/formEdit', [UserController::class, 'formEdit']);
         Route::post('/tableMain', [UserController::class, 'tableMain']);
-        Route::get('/profile', [UserController::class, 'profile']);
+        //Route::get('/profile', [UserController::class, 'profile']);
         Route::middleware('can:Insert')->post('/insertData', [UserController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [UserController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [UserController::class, 'deleteData']);
-        
-        Route::post('/siswa_profile', [SiswaController::class, 'edit'])->middleware('is_siswa');
-        Route::post('/siswa/password/{siswa:id}', [SiswaController::class, 'password'])->middleware('is_siswa');
         Route::post('/getUserGroup', [UserController::class, 'getUserGroup']);
     });
 
