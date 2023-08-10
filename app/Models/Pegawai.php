@@ -18,9 +18,12 @@ class Pegawai extends Model
         'foto',
         'jenis_pegawai_id',
         'tipepegawai',
-        'poli_id',
+        'poli_id', 
         'poli_sub_id', 
         'cabang_id', 
+        'jenis_kelamin',
+        'tgl_lahir',
+        'tempat_lahir',
     ];
 
     protected $hidden = [];
