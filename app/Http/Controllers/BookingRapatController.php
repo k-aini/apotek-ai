@@ -165,7 +165,8 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = RapatPeserta::get();
+        $data = RapatPeserta::where('id_booking','=',$request->id_booking)
+                            ->get();
         return view('rapat.booking.izin_peserta', [
             'url' => url('/bookingrapat/submitIzin'),
             'data' => $data,
@@ -876,7 +877,7 @@ class BookingRapatController extends Controller
 
 
         $data =  Rapat::whereHas('booking', function ($query) {
-            $query->where('approval', 1);
+            $query->where('aktif', 1);
         })
             ->with(['jenisrapat', 'ruangrapat', 'booking'])
             ->get();
@@ -899,6 +900,7 @@ class BookingRapatController extends Controller
         }
 
         $data = RapatPeserta::select('*')
+            ->where('id_booking','=',$request->id_booking)
             ->whereIn('izinkan', [0, 1])
             ->with(['rapat', 'user', 'group'])
             ->get();
