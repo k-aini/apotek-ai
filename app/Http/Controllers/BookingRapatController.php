@@ -165,11 +165,11 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = RapatPeserta::where('id_booking','=',$request->id_booking)
-                            ->get();
+        $data = RapatPeserta::where('id_booking', $request->id)->first();
         return view('rapat.booking.izin_peserta', [
-            'url' => url('/bookingrapat/submitIzin'),
-            'data' => $data,
+            'url'               => url('/bookingrapat/submitIzin'),
+            'data'              => $data,
+            'id_booking'        =>$request->id,
         ]);
     }
 
@@ -898,12 +898,12 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+            $data = RapatPeserta::where('id_booking', $request->id_booking)
+                ->whereIn('izinkan', [0, 1])
+                ->with(['rapat', 'user', 'group'])
+                ->get();
 
-        $data = RapatPeserta::select('*')
-            ->where('id_booking','=',$request->id_booking)
-            ->whereIn('izinkan', [0, 1])
-            ->with(['rapat', 'user', 'group'])
-            ->get();
+
 
         return DataTables::of($data)
         ->addColumn('valueket', function ($data) {
