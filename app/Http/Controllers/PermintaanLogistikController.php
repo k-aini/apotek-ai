@@ -559,7 +559,9 @@ class PermintaanLogistikController extends Controller
                                 '</center>';
                         }
                         else{
-                            $qty_approval='<center>'.$data->qty_approval.'</center>';
+                            $qty_approval='<center>' .
+                            '<td><input type="text" class="form-control" id="qty_approval'.$data->id.'" value='.$data->qty.' name="qty_approval'.$data->id.'" placeholder="Qty Approval" required readonly></td>'.
+                                '</center>';
                         }
                     }
                    
