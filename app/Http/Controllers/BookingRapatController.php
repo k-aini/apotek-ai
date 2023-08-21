@@ -1509,14 +1509,18 @@ class BookingRapatController extends Controller
                         foreach($pegawai1 as $peg1){
                             $getuser1  = User::where('pegawai_id', '=', $peg1->id)->first();
                             $getgroup1 = Groups::where('id', '=', $getuser1->group_id)->first();
-                            $this->response = RapatPeserta::create([
-                                'id_booking'            => $request->booking_id,
-                                'id_user'               => $getuser1->id,
-                                'nama'                  => $getuser1->name,
-                                'id_group'              => $getgroup1->id,
-                                'group_nama'            => $getgroup1->name,
-                                'created_by'            => auth::user()->username,
-                            ]);
+                            
+                            $countuser1 = RapatPeserta::where('id_user', '=', $getuser1->id)->count();
+                            if($countuser1 == 0){
+                                $this->response = RapatPeserta::create([
+                                    'id_booking'            => $request->booking_id,
+                                    'id_user'               => $getuser1->id,
+                                    'nama'                  => $getuser1->name,
+                                    'id_group'              => $getgroup1->id,
+                                    'group_nama'            => $getgroup1->name,
+                                    'created_by'            => auth::user()->username,
+                                ]);
+                            }
                         }
                     }
         
@@ -1546,14 +1550,18 @@ class BookingRapatController extends Controller
                         foreach($pegawai1 as $peg1){
                             $getuser1  = User::where('pegawai_id', '=', $peg1->id)->first();
                             $getgroup1 = Groups::where('id', '=', $getuser1->group_id)->first();
-                            $this->response = RapatPeserta::create([
-                                'id_booking'            => $request->booking_id,
-                                'id_user'               => $getuser1->id,
-                                'nama'                  => $getuser1->name,
-                                'id_group'              => $getgroup1->id,
-                                'group_nama'            => $getgroup1->name,
-                                'created_by'            => auth::user()->username,
-                            ]);
+
+                            $countuser1 = RapatPeserta::where('id_user', '=', $getuser1->id)->count();
+                            if($countuser1 == 0){
+                                $this->response = RapatPeserta::create([
+                                    'id_booking'            => $request->booking_id,
+                                    'id_user'               => $getuser1->id,
+                                    'nama'                  => $getuser1->name,
+                                    'id_group'              => $getgroup1->id,
+                                    'group_nama'            => $getgroup1->name,
+                                    'created_by'            => auth::user()->username,
+                                ]);
+                            }
                         }
                     }
 
@@ -1561,14 +1569,18 @@ class BookingRapatController extends Controller
                         foreach($pegawai2 as $peg2){
                             $getuser2  = User::where('pegawai_id', '=', $peg2->id)->first();
                             $getgroup2 = Groups::where('id', '=', $getuser2->group_id)->first();
-                            $this->response = RapatPeserta::create([
-                                'id_booking'            => $request->booking_id,
-                                'id_user'               => $getuser2->id,
-                                'nama'                  => $getuser2->name,
-                                'id_group'              => $getgroup2->id,
-                                'group_nama'            => $getgroup2->name,
-                                'created_by'            => auth::user()->username,
-                            ]);
+
+                            $countuser2 = RapatPeserta::where('id_user', '=', $getuser2->id)->count();
+                            if($countuser2 == 0){
+                                $this->response = RapatPeserta::create([
+                                    'id_booking'            => $request->booking_id,
+                                    'id_user'               => $getuser2->id,
+                                    'nama'                  => $getuser2->name,
+                                    'id_group'              => $getgroup2->id,
+                                    'group_nama'            => $getgroup2->name,
+                                    'created_by'            => auth::user()->username,
+                                ]);
+                            }     
                         }
                     }
                     
@@ -1595,15 +1607,18 @@ class BookingRapatController extends Controller
                 if(!empty($getuser1)){
                     foreach($getuser1 as $user){
                         if($user->username != "administrator"){
-                            $getgroup1 = Groups::where('id', '=', $user->group_id)->first();
-                            $this->response = RapatPeserta::create([
-                                'id_booking'            => $request->booking_id,
-                                'id_user'               => $user->id,
-                                'nama'                  => $user->name,
-                                'id_group'              => $user->group_id,
-                                'group_nama'            => $getgroup1->name,
-                                'created_by'            => auth::user()->username,
-                            ]);
+                            $getgroup1  = Groups::where('id', '=', $user->group_id)->first();
+                            $countuser1 = RapatPeserta::where('id_user', '=', $user->id)->count();
+                            if($countuser1 == 0){
+                                $this->response = RapatPeserta::create([
+                                    'id_booking'            => $request->booking_id,
+                                    'id_user'               => $user->id,
+                                    'nama'                  => $user->name,
+                                    'id_group'              => $user->group_id,
+                                    'group_nama'            => $getgroup1->name,
+                                    'created_by'            => auth::user()->username,
+                                ]);
+                            } 
                         } 
                     }
                 }

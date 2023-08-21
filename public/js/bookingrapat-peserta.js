@@ -213,43 +213,43 @@ function tipepeserta(val){
         var tipe1 = "Manajemen";
         var tipe2 = "";
 
-        document.getElementById('pihakluarnama').style.display = 'none';
-        document.getElementById('pihakluarno').style.display = 'none';
+        // document.getElementById('pihakluarnama').style.display = 'none';
+        // document.getElementById('pihakluarno').style.display = 'none';
     }
     else if(val == 2){
         var tipe1 = "Manajemen";
         var tipe2 = "Struktural";
 
-        document.getElementById('pihakluarnama').style.display = 'none';
-        document.getElementById('pihakluarno').style.display = 'none';
+        // document.getElementById('pihakluarnama').style.display = 'none';
+        // document.getElementById('pihakluarno').style.display = 'none';
     }
     else if(val == 3){
         var tipe1 = "Struktural";
         var tipe2 = "";
 
-        document.getElementById('pihakluarnama').style.display = 'none';
-        document.getElementById('pihakluarno').style.display = 'none';
+        // document.getElementById('pihakluarnama').style.display = 'none';
+        // document.getElementById('pihakluarno').style.display = 'none';
     }
     else if(val == 4){
         var tipe1 = "Struktural";
         var tipe2 = "";
 
-        document.getElementById('pihakluarnama').style.display = 'none';
-        document.getElementById('pihakluarno').style.display = 'none';
+        // document.getElementById('pihakluarnama').style.display = 'none';
+        // document.getElementById('pihakluarno').style.display = 'none';
     }
     else if(val == 6){
         var tipe1 = "";
         var tipe2 = "";
 
-        document.getElementById('pihakluarnama').style.display = '';
-        document.getElementById('pihakluarno').style.display = '';
+        // document.getElementById('pihakluarnama').style.display = '';
+        // document.getElementById('pihakluarno').style.display = '';
     }
     else{
         var tipe1 = "";
         var tipe2 = "";
 
-        document.getElementById('pihakluarnama').style.display = 'none';
-        document.getElementById('pihakluarno').style.display = 'none';
+        // document.getElementById('pihakluarnama').style.display = 'none';
+        // document.getElementById('pihakluarno').style.display = 'none';
     }
     $.ajax({
         type: "GET",
