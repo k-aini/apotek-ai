@@ -1,6 +1,7 @@
 <form name="form_izin" id="form_izin" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <div class="table-responsive">
+    <div class="table-responsive"> 
+    <input type="hidden" class="form-control" name="id_booking" id="id_booking" value="{{ isset($data['id_booking']) ? $data['id_booking'] : '' }}" required  />
         <table id="tableIzin" class="display">
             <thead>
                 <tr>

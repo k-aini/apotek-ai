@@ -38,6 +38,9 @@ $(function () {
                 }
             },
             url: base_url('bookingrapat/tableIzin'),
+            data: function (d) {
+                d.id_booking = $("#id_booking").val()
+            },
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
