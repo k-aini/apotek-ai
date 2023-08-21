@@ -70,4 +70,4 @@
 </form>
 
 
-<script src="{{  asset('/js/ userEdit.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/logistik-permintaan-form.js?v=') . rand(1,9) }}"></script>
