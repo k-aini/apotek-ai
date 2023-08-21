@@ -84,7 +84,7 @@ $(function () {
         $('#pinjUnitTujuanNama').val(e.params.data.name);
     });
 
-    tableValidasi = $('#tableValidasi').DataTable({
+    tableDetail = $('#tableDetail').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
@@ -93,20 +93,11 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "brgKode"},
-            {"data": "brgNama"},
-            {"data": "brgMerk"},
-            {"data": "brgTipe"},
-            {"data": "brgSN"},
-            {
-                "data": "brgHarga",
-                render: function (data, type, row) {
-                    return numeral(data).format('0,0');
-                },
-                className: 'text-center'
-            },
-            {"data": "brgGaransi"},
-            {"data": "checkbox"}
+            {"data": "pinjKdBrgMutasi"},
+            {"data": "pinjNmBarang"},
+            {"data": "pinjUnitTujuanNama"},
+            {"data": "pinjTanggal"},
+            {"data": "btn"}
         ],
         order: [
             [0, "asc"],
@@ -116,84 +107,24 @@ $(function () {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
             beforeSend: function () {
-                if (tableValidasi.hasOwnProperty('settings')) {
-                    tableValidasi.settings()[0].jqXHR.abort();
+                if (tableDetail.hasOwnProperty('settings')) {
+                    tableDetail.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('inputaset/tableValidasi'),
+            url: base_url('formpinjam/tableDetail'),
+            data: function (d) {
+                d.kdpj = $("#pinjKodePinjam").val()
+            },
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
         oLanguage: datatableLang
     });
 
-    $('#tableValidasi tfoot th').each(function () {
-        var title = $('#tableValidasi tfoot th').eq($(this).index()).text();
-        if (title !== "ID") {
-            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
-        } else {
-            $(this).html('');
-        }
-    });
-    tableValidasi.columns().every(function () {
-        var that = this;
-        $('input', this.footer()).on('keyup change', function (ev) {
-            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
-            that
-                .search(this.value)
-                .draw();
-            //}
-        });
-    });
-
 });
 
-
-function tambahdetail(){
-    var idx         = ($('#idx').val() != '') ? $('#idx').val() : 1;
-    var idbrg       = document.getElementById('pinjIdListBrg_hidden').value;
-    var kdbrg       = document.getElementById('pinjKdBrgMutasi').value;
-    var nmbrg       = document.getElementById('pinjNmBarang').value;
-    var unibrg      = document.getElementById('pinjUnit').value;
-    var uninm       = document.getElementById('pinjUnitNama').value;
-    var unitid      = document.getElementById('pinjUnitTujuan_hidden').value;
-    var untnm       = document.getElementById('pinjUnitTujuanNama').value;
-    var tgbrg       = document.getElementById('pinjTanggal').value;
-    var kdpjm      = document.getElementById('pinjKodePinjam').value;
-
-    var form = document.getElementById("form_add");
-    var inputs = form.querySelectorAll("input, select");
-
-    for (var i = 0; i < inputs.length; i++) {
-        if(inputs[i].id != 'pinjId'){
-            if(inputs[i].type != "hidden"){
-                if (inputs[i].value === "") {
-                    toastbs("Silahkan isi semua inputan", 'Kesalahan', 'error');
-                    inputs[i].style.border = "2px solid red";
-                    return false;
-                }
-            }
-        }
-    }
-
-    var row = '<tr class="trdetail'+idx+'">'+
-                '<td hidden>'+idx+'</td>'+
-                '<td><center>'+kdbrg+'</center><input type="hidden" id="kdbrg'+idx+'" value="'+kdbrg+'"><input type="hidden" id="idbrg'+idx+'" value="'+idbrg+'"></td>'+
-                '<td><center>'+nmbrg+'</center><input type="hidden" id="unibrg'+idx+'" value="'+unibrg+'"><input type="hidden" id="nmbrg'+idx+'" value="'+nmbrg+'"></td>'+
-                '<td><center>'+untnm+'</center><input type="hidden" id="uninm'+idx+'" value="'+uninm+'"><input type="hidden" id="untnm'+idx+'" value="'+untnm+'"></td>'+
-                '<td><center>'+tgbrg+'</center><input type="hidden" id="unitid'+idx+'" value="'+unitid+'"><input type="hidden" id="tgbrg'+idx+'" value="'+tgbrg+'"><input type="hidden" id="kdpjm'+idx+'" value="'+kdpjm+'"></td>'+
-                '<td class="deleterow" style="color:red;"><center><i class="icon-close"></i></center></td>'+
-              '</tr>';
-    $('#tableDetail').append(row);
-    idx++;
-    $('#idx').val(idx);
-    $('#pinjIdListBrg').val('').trigger('change');
-
-}
-
-
 function getkodepinjam(val){
-    console.log(val);
+    // console.log(val);
     var uni     = document.getElementById('pinjUnitTujuan').value;
     var una     = document.getElementById('pinjIdListBrg').value;
     var tgl2    = new Date(val);
@@ -228,79 +159,32 @@ function SetAutoSelect2(url, idx, field){
 
 function submit() {
     getMoney();
-        var tabel = document.getElementById('tableDetail');
-        var nrow = tabel.rows.length;
-    
-        var requestData = {
+    $("#form_add").ajaxForm({
+        type: "POST",
+        url: $("#form_add").attr('action'),
+        data: {
             "request": true,
-            "detail": [] 
-        };
-    
-        var idxidx=[];
-        for(var i=1;i<nrow;i++){
-            var idb     = 'idbrg'+tabel.rows[i].cells[0].innerHTML;
-            var validb  = $('#'+idb).val();
-            var kdb     = 'kdbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valkdb  = $('#'+kdb).val();
-            var uni     = 'unibrg'+tabel.rows[i].cells[0].innerHTML;
-            var valuni  = $('#'+uni).val();
-            var nma     = 'nmbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valnma  = $('#'+nma).val();
-            var tgl     = 'tgbrg'+tabel.rows[i].cells[0].innerHTML;
-            var valtgl  = $('#'+tgl).val();
-            var unm     = 'uninm'+tabel.rows[i].cells[0].innerHTML;
-            var valunm  = $('#'+unm).val();
-            var uti     = 'unitid'+tabel.rows[i].cells[0].innerHTML;
-            var valuti  = $('#'+uti).val();
-            var utn     = 'untnm'+tabel.rows[i].cells[0].innerHTML;
-            var valutn  = $('#'+utn).val();
-            var kdp     = 'kdpjm'+tabel.rows[i].cells[0].innerHTML;
-            var valkdp  = $('#'+kdp).val();
-    
-            idxidx[i] = tabel.rows[i].cells[0].innerHTML;
-    
-            var detail = {
-                'pinjKodePinjam'        : valkdp,
-                'pinjIdListBrg'         : validb,
-                'pinjKdBrgMutasi'       : valkdb,
-                'pinjNmBarang'          : valnma,
-                'pinjUnit'              : valuni,
-                'pinjUnitNama'          : valunm,
-                'pinjUnitTujuan'        : valuti,
-                'pinjUnitTujuanNama'    : valutn,
-                'pinjTanggal'           : valtgl
-            };
-    
-            requestData.detail.push(detail);
-        }
-    
-        var ajaxData = {
-            "data": JSON.stringify(requestData)
-        };
-        $("#form_add").ajaxForm({
-            type: "POST",
-            url: $("#form_add").attr('action'),
-            data: ajaxData,
-            beforeSend: function (result) {
-                disabled();
-            },
-            success: function (obj) {
-                enabled();
-                console.log(obj);
+        },
+        beforeSend: function (result) {
+            disabled();
+        },
+        success: function (obj) {
+            enabled();
                 if (obj.metadata.code === 200) {
                     toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    tableMain.ajax.reload();
-                    $('#form-modal').modal("hide");
+                    tableDetail.ajax.reload();
+                    $("#pinjIdListBrg").val('').trigger('change');
+                    // $('#form-modal').modal("hide");
                 } else {
                     toastbs(obj.metadata.message, 'Kesalahan', 'error');
                 }
-                setMoney();
-            },
-            error: function (event, textStatus, errorThrown) {
-                enabled();
-                pharseError(event, errorThrown);
-            }
-        });
+            setMoney();
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+        pharseError(event, errorThrown);
+        }
+    });
 }
 
 function validasiData(id) {

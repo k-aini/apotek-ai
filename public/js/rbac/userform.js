@@ -50,7 +50,7 @@ $(function () {
 });
 
 if($('#editable').val() == 1){
-    SetAutoSelect2("reference/getUnit", $('#unit_name').val(), "unit");
+    SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit");
 }
 
 function SetAutoSelect2(url, idx, field){

@@ -6,10 +6,10 @@
         <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Barang</label>
-                <input type="hidden" id="pinjKdBrgMutasi" >
-                <input type="hidden" id="pinjNmBarang" >
-                <input type="hidden" id="pinjUnit" >
-                <input type="hidden" id="pinjUnitNama" >
+                <input type="hidden" id="pinjKdBrgMutasi" name="pinjKdBrgMutasi" value="{{ isset($data['pinjKdBrgMutasi']) ? $data['pinjKdBrgMutasi'] : '' }}">
+                <input type="hidden" id="pinjNmBarang" name="pinjNmBarang" value="{{ isset($data['pinjNmBarang']) ? $data['pinjNmBarang'] : '' }}">
+                <input type="hidden" id="pinjUnit" name="pinjUnit" value="{{ isset($data['pinjUnit']) ? $data['pinjUnit'] : '' }}">
+                <input type="hidden" id="pinjUnitNama" name="pinjUnitNama" value="{{ isset($data['pinjUnitNama']) ? $data['pinjUnitNama'] : '' }}">
                 <input type="hidden" id="pinjIdListBrg_hidden" value="{{ isset($data['pinjIdListBrg']) ? $data['pinjIdListBrg'] : '' }}">
                 <select name="pinjIdListBrg" id="pinjIdListBrg" class="form-select "></select>
             </div>
@@ -17,7 +17,7 @@
         <div class="col-sm-6">
             <div class="form-group mb-6">
                 <label class="form-label">Unit Tujuan</label>
-                <input type="hidden" id="pinjUnitTujuanNama" >
+                <input type="hidden" id="pinjUnitTujuanNama" name="pinjUnitTujuanNama" >
                 <input type="hidden" id="pinjUnitTujuan_hidden" value="{{ isset($data['pinjUnitTujuan']) ? $data['pinjUnitTujuan'] : '' }}">
                 <select name="pinjUnitTujuan" id="pinjUnitTujuan" class="form-select "></select>
             </div>
@@ -36,16 +36,19 @@
         </div>
     </div>
 
-    <br><br>
-    <div class="col-sm-3">
-        <div class="form-group mb-3">
-            <input type="hidden" name="idx" id="idx" />
-            <button type="button" class="btn btn-primary" onclick="tambahdetail()">Tambah</button>
-        </div>
+    <br>
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary btn-sm btn-submit">
+            Simpan
+        </button>
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+            Tutup
+        </button>
     </div>
 
+    <br>
     <div class="table-responsive">
-        <table id="tableDetail" class="table">
+        <table id="tableDetail" class="display">
             <thead>
                 <tr>
                     <th style="width: 150px;text-align: center;">Kode Barang</th>
@@ -58,16 +61,6 @@
             <tbody>
             </tbody>
         </table>
-    </div>
-
-    <br>
-    <div class="form-group">
-        <button type="submit" class="btn btn-primary btn-sm btn-submit">
-            Simpan
-        </button>
-        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
-            Tutup
-        </button>
     </div>
 </form>
 <script>

@@ -41,6 +41,7 @@ use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
 use App\Http\Controllers\ApprovalmutasiLogistikController;
 use App\Http\Controllers\FormPinjamController;
+use App\Http\Controllers\FormKembaliController;
 use App\Http\Controllers\PermintaanLogistikController;
 
 use App\Http\Controllers\RapatJenisController;
@@ -555,6 +556,7 @@ Route::group([
         Route::get('/', [InputasetController::class, 'index']);
         Route::post('/tableMain', [InputasetController::class, 'tableMain']);
         Route::post('/tableValidasi', [InputasetController::class, 'tableValidasi']);
+        Route::post('/tableDetail', [InputasetController::class, 'tableDetail']);
         Route::get('/formAdd', [InputasetController::class, 'formAdd']);
         Route::get('/formEdit', [InputasetController::class, 'formEdit']);
         Route::get('/formValidasi', [InputasetController::class, 'formValidasi']);
@@ -658,13 +660,28 @@ Route::group([
         Route::get('/', [FormPinjamController::class, 'index']);
         Route::post('/tableMain', [FormPinjamController::class, 'tableMain']);
         Route::post('/tableValidasi', [FormPinjamController::class, 'tableValidasi']);
+        Route::post('/tableDetail', [FormPinjamController::class, 'tableDetail']);
         Route::get('/formAdd', [FormPinjamController::class, 'formAdd']);
         Route::get('/formEdit', [FormPinjamController::class, 'formEdit']);
         Route::get('/formValidasi', [FormPinjamController::class, 'formValidasi']);
-        Route::post('/validasiData', [FormPinjamController::class, 'validasiData']);
+        Route::post('/approveData', [FormPinjamController::class, 'approveData']);
+        Route::post('/rejectData', [FormPinjamController::class, 'rejectData']);
         Route::middleware('can:Insert')->post('/insertData', [FormPinjamController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [FormPinjamController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [FormPinjamController::class, 'deleteData']);
+    });
+
+    // Route untuk modul kembali barang
+    Route::group([
+        'prefix' => 'formkembali',
+    ], function () {
+        Route::get('/', [FormKembaliController::class, 'index']);
+        Route::post('/tableMain', [FormKembaliController::class, 'tableMain']);
+        Route::post('/tableValidasi', [FormKembaliController::class, 'tableValidasi']);
+        Route::get('/formValidasi', [FormKembaliController::class, 'formValidasi']);
+        Route::post('/approveData', [FormKembaliController::class, 'approveData']);
+        Route::post('/rejectData', [FormKembaliController::class, 'rejectData']);
+        Route::middleware('can:Insert')->post('/triggerKembali', [FormKembaliController::class, 'triggerKembali']);
     });
 
 
@@ -786,6 +803,7 @@ Route::group([
         Route::get('/', [BookingRapatController::class, 'index']);
         Route::post('/tableMain', [BookingRapatController::class, 'tableMain']);
         Route::post('/tableValidasi', [BookingRapatController::class, 'tableValidasi']);
+        Route::post('/tablePembatalan', [BookingRapatController::class, 'tablePembatalan']);
         Route::post('/tableIzin', [BookingRapatController::class, 'tableIzin']);
         Route::post('/tableDetail', [BookingRapatController::class, 'tableDetail']);
         Route::post('/tableAbsen/{id_booking}', [BookingRapatController::class, 'tableAbsen']);
@@ -796,6 +814,7 @@ Route::group([
         Route::get('/formUndangan', [BookingRapatController::class, 'formUndangan']);
         Route::get('/formNote', [BookingRapatController::class, 'formNote']);
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
+        Route::get('/formPembatalan', [BookingRapatController::class, 'formPembatalan']);
         Route::get('/formPermohonanIzin', [BookingRapatController::class, 'formPermohonanIzin']);
         Route::get('/formHasil', [BookingRapatController::class, 'formHasil']);
         Route::get('/alasanReschedule', [BookingRapatController::class, 'alasanReschedule']);
@@ -804,6 +823,7 @@ Route::group([
 
        
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);
+        Route::post('/pembatalanData', [BookingRapatController::class, 'pembatalanData']);
         Route::post('/tolakValidasi', [BookingRapatController::class, 'tolakValidasi']);
         Route::post('/validasiIzin', [BookingRapatController::class, 'validasiIzin']);
         Route::post('/tolakIzin', [BookingRapatController::class, 'tolakIzin']);

@@ -11,6 +11,7 @@
                 <input type="hidden" name="jamawal" id="jamawal" value="{{ isset($data['jam_mulai']) ? $data['jam_mulai'] : '' }}">
                 <input type="hidden" name="jamakhir" id="jamakhir" value="{{ isset($data['jam_selesai']) ? $data['jam_selesai'] : '' }}">
                 <input type="hidden" name="tema" id="tema" value="{{ isset($data['tema']) ? $data['tema'] : '' }}">
+                <input type="hidden" name="namaruangan" id="namaruangan" value="{{ isset($ruangan) ? $ruangan : '' }}">
                 <select class="form-control" name="jenis_rapat" id="jenis_rapat" readonly>
                     @foreach($jenis_rapat as $val)
                     <option value="{{$val->id}}" {{ isset($data['jenis_rapat']) && $data['jenis_rapat']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
