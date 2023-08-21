@@ -564,6 +564,9 @@ class PermintaanLogistikController extends Controller
                                 '</center>';
                         }
                     }
+                    else{
+                        $qty_approval='<center>'.$data->qty_approval.'</center>';
+                    }
                    
                 
                 return $qty_approval;
