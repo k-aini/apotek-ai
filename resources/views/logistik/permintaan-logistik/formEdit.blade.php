@@ -1,10 +1,10 @@
 <form name="form_edit" id="form_edit" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="text" name="id" id="id" value="{{ $data->id }}">
-    <input type="text" name="unit" id="unit" value="{{ $unitid }}">
-    <input type="text" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
-    <input type="text" name="username" id="username" value="{{ 'Kepala '.$unitname }}">
-    <input type="text" name="username" id="username" value="{{ $username }}">
+    <input type="hidden" name="id" id="id" value="{{ $data->id }}">
+    <input type="hidden" name="unit" id="unit" value="{{ $unitid }}">
+    <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
+    <input type="hidden" name="username" id="username" value="{{ 'Kepala '.$unitname }}">
+    <input type="hidden" name="username" id="username" value="{{ $username }}">
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-12">
