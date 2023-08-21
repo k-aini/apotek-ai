@@ -151,7 +151,9 @@ class BookingRapatController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = BookingRapat::where('approval', '=', 1)->get();
+        $data = Rapat::where('aktif', '=', 1)
+                   // ->where('aktif', '=', 1)
+                    ->get();
         return view('rapat.booking.pembatalan', [
             'url' => url('/bookingrapat/batalData'),
             'data' => $data,
@@ -882,7 +884,7 @@ class BookingRapatController extends Controller
             return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                    '<a onclick="pembatalanData(\'' . $data->booking->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi"><center><i class="icofont icofont-verification-check"></i></center></a>';
+                    '<a onclick="pembatalanData(\'' . $data->booking->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi"><center><i class="icofont icofont-bin"></i></center></a>';
         
                 return $checkbox;
             })
