@@ -1,6 +1,7 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+    <input type="hidden" name="editable" id="editable" value="{{ isset($editable) ? $editable : '' }}">
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-3">
@@ -47,6 +48,7 @@
             <div class="form-group mb-3">
                 <label>Unit</label>
                 <div class="form-line">
+                    <input type="hidden" class="form-control" name="unit_hidden" id="unit_hidden" value="{{ isset($data['unit']) ? $data['unit'] : '' }}" />
                     <input type="hidden" class="form-control" name="unit_name" id="unit_name" value="{{ isset($data['unit_name']) ? $data['unit_name'] : '' }}" />
                     <select class="form-control" name="unit" id="unit">
                     </select>

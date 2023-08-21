@@ -37,7 +37,38 @@ $(function () {
         var url = $(this).data('action-url');
         window.location.href = url;
       });
-      
+    $("#previewunit").select2({
+        placeholder: 'Pilih Unit',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });  
 });
 
 function previewData(){
@@ -64,6 +95,7 @@ function previewDataInOut(){
     var tgl_mulai   = $('#tgl_mulai').val();
     var tgl_selesai = $('#tgl_selesai').val();
     var status      =$('#status').val();
+    var unit        =$('#previewunit').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataInOut'), 
@@ -71,6 +103,7 @@ function previewDataInOut(){
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
             ,"status"       : status
+            ,"unit"         : unit
         },
         success: function (obj) {
             $('.preview-data').html(obj);

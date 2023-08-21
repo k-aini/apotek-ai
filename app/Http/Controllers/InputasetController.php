@@ -87,8 +87,32 @@ class InputAsetController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            
-            $requestData = json_decode($request->input('data'), true);
+            $validator = Validator::make($request->all(), [
+                'brgJenis'          => 'required',
+                'brgTanggalTerima'  => 'required',
+                'brgNama'           => 'required',
+                'brgMerk'           => 'required',
+                'brgTipe'           => 'required',
+                'brgSN'             => 'required',
+                'brgGaransi'        => 'required',
+                'brgHarga'          => 'required',
+                'brgMasaSusut'      => 'required',
+                'brgSupp'           => 'required',
+                'brgKode'           => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
             DB::beginTransaction();
             $gambar = NULL;
             if ($request->hasFile('brgGambar')) {
@@ -100,29 +124,27 @@ class InputAsetController extends Controller
                     $file->move($path, $filename);
                 }
             }
-            foreach ($requestData['detail'] as $detailData) {
-                $this->response = Inputaset::create([
-                    'brgKode'                  => $detailData['brgKode'],
-                    'brgNama'                  => $detailData['brgNama'],
-                    'brgTanggalTerima'         => $detailData['brgTglTerima'],
-                    'brgMasaSusut'             => $detailData['brgMasaSusut'],
-                    'brgMerk'                  => $detailData['brgMerk'],
-                    'brgTipe'                  => $detailData['brgTipe'],
-                    'brgSN'                    => $detailData['brgSN'],
-                    'brgGaransi'               => $detailData['brgGaransi'],
 
-                    'brgJenis'               => $detailData['brgJenis'],
-                    'brgUnit'                => $detailData['brgUnit'],
-                    'brgSupp'                => $detailData['brgSupp'],
-
-                    'brgGambar'              => $gambar,
-
-                    'brgHarga'               => $detailData['brgHarga'],
-                    'brgSudahMutasi'         => 0,
-                    'brgValidasi'            => 0,
-                    'created_by'             => Auth::user()->username,
-                ]);
-            }
+            $this->response = Inputaset::create([
+                'brgKode'                  => $request->brgKode,
+                'brgUnit'                  => $request->hidden1,
+                'brgNama'                  => $request->brgNama,
+                'brgTanggalTerima'         => $request->brgTanggalTerima,
+                'brgMasaSusut'             => $request->brgMasaSusut,
+                'brgMerk'                  => $request->brgMerk,
+                'brgTipe'                  => $request->brgTipe,
+                'brgSN'                    => $request->brgSN,
+                'brgGaransi'               => $request->brgGaransi,
+    
+                'brgJenis'               => $request->brgJenis,
+                'brgSupp'                => $request->brgSupp,
+    
+                'brgHarga'               => $request->brgHarga,
+                'brgGambar'              => $gambar,
+                'brgSudahMutasi'         => 0,
+                'brgValidasi'            => 0,
+                'created_by'             => Auth::user()->username,
+            ]);
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -362,6 +384,31 @@ class InputAsetController extends Controller
                 }
             })
             ->rawColumns(['gambar','btn'])
+            ->make(true);
+    }
+
+    public function tableDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $kdbrg = !empty($request->kdbrg) ? substr($request->kdbrg, 0, strrpos($request->kdbrg, '-')) : 'ITKSH3SMG';
+        $data = Inputaset::where('brgKode', 'like', '%'.$kdbrg.'%');
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-danger btn-sm" ' .
+                    'onclick="deleteDataForm(\'' . $data->brgId . '\');">'.
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            
+            ->rawColumns(['btn'])
             ->make(true);
     }
 
