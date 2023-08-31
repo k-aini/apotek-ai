@@ -517,7 +517,7 @@ class PermintaanLogistikController extends Controller
             $table = DB::table('logistik_permintaan')
                     ->select('logistik_permintaan.*')
                     ->where('tgl', '>=', $oneMonthAgo)
-                    ->where('unit', '>=', $user->unit)
+                    ->where('unit', $user->unit)
                     ->whereIn('approval', [0, 1, 2, 3]);
         }
         
