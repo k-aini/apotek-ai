@@ -28,6 +28,32 @@ function errorMessage($msg){
     }
 }
 
+
+function absenValidasi($array)
+{
+    $arr = json_decode($array, true);
+    $pesan = '';
+    foreach ($arr as $key => $val) {
+        foreach ($val as $sub_val) {
+            $pesan .= $sub_val . '<br>';
+        }
+    }
+    return $pesan;
+}
+
+function absenMessage($msg){
+    $param = (str_replace("\n", "", str_replace('"', "|", $msg)));
+    if (strpos($param, 'foreign key constraint fails') || strpos($param, 'violates foreign key constraint')) {
+        return "Data tidak dapat dihapus karena terelasi dengan data lain!"; //  "<br> Msg : " . substr($param, 0, strpos($param, '(') - 1)
+    } elseif (strpos(strtolower($param), 'value violates unique constraint')) {
+        return "Data tidak boleh sama <br> Msg : " . $param;
+    } elseif (strpos(strtolower($param), 'plicate entry')) {
+        return "Data tidak boleh sama <br> Msg : " . $param;
+    } else {
+        return $param;
+    }
+}
+
 function getLocationsSub(){
     $location_id = Auth::user()->location_id;
 

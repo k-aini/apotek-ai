@@ -195,6 +195,61 @@ class AbsenRapatController extends Controller
         ], $this->code);
     }
 
+    public function absenkan(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+                'id2' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+            DB::enableQueryLog();
+
+            $rapat = RapatPeserta::where('id_booking', '=', $request->id2)
+                ->where('id', $request->id)
+                ->update([
+                    'absen_masuk'   => DB::raw("convert(nvarchar, getdate(), 108)"),
+                    'telat'         => 0,
+                    'updated_by'    => Auth::user()->name,
+                ]);
+      
+            
+            $this->response = $rapat;
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function insertDataKeluar(Request $request)
     {
         try {
@@ -275,26 +330,50 @@ class AbsenRapatController extends Controller
         }
         return DataTables::of($data) 
         ->addColumn('btn', function ($data) {
+            $user    = Auth::user();
             $btn = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
-            
-                    $btn .= '<a  style="color:white;"' .
+            if (($user->group_id == 1 || $user->group_id == 9)){
+                
+                $btn .= '<a  style="color:white;"' .
+                ' data-bs-toggle="modal"' .
+                ' data-title="Masuk"' .
+                ' data-post-id="' . $data->id . '"' .
+                ' data-action-url="absen/show"' .
+                ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-sign-in"></i> Masuk</a>';
+
+                $btn .= '<a  style="color:white;"' .
+                ' data-title="Masuk"' .
+                ' data-action-url="absenkan"' .
+                ' onclick="absenkan(\'' . $data->id . '\', \'' . $data->id_booking . '\');"   ' . 
+                ' class="btn btn-sm btn-success"><i class="icofont icofont-pencil"></i> Absenkan</a>';
+        
+                // $btn .= '
+                // <button class="btn btn-sm btn-success" ' .
+                //     ' onclick="absenkan(\'' . $data->id . '\');">' .
+                //     '<i class="icofont icofont-pencil"></i>'.
+                //     'Absenkan' .
+                //     '</button>' .
+                $btn .= '<a  style="color:white;"' .
+                ' data-bs-toggle="modal"' .
+                ' data-title="izin"' .
+                ' data-post-id="' . $data->id . '"' .
+                ' data-action-url="absen/formIzin"' .
+                ' data-bs-target="#form-modal" class="btn btn-sm btn-warning"><i class="icofont icofont-edit"></i> izin</a>';
+            } else{
+                $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Masuk"' .
                     ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="absen/show"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-sign-in"></i> Masuk</a>';
-                    // $btn .= '<a  style="color:white;"' .
-                    // ' data-bs-toggle="modal"' .
-                    // ' data-title="Keluar"' .
-                    // ' data-post-id="' . $data->id . '"' .
-                    // ' data-action-url="absen/show_keluar"' .
-                    // ' data-bs-target="#form-modal" class="btn btn-sm btn-success"><i class="icofont icofont-sign-out"></i> Keluar</a>';
                     $btn .= '<a  style="color:white;"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="izin"' .
                     ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="absen/formIzin"' .
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-warning"><i class="icofont icofont-edit"></i> izin</a>';
+            }
+                    
                     if ($data->pembicara != null){
                         $btn .= '<a  style="color:white;"' .
                         ' data-bs-toggle="modal"' .

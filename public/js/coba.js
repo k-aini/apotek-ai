@@ -62,22 +62,22 @@ function barPengeluaran() {
                             },
                         }
                     },
-                    plotOptions: {
-                        series: {
-                            events: {
-                            click: function (e) {
-                                console.log("Click event triggered");
-                                var bulan = e.point.dtLabel;
-                                console.log("Bulan:", bulan);
-                                getDetailHarian(tanggal, bulan, tahun); 
-                            }
-                        },
-                            borderWidth: 0,
-                            dataLabels: {
-                                enabled: true,
-                            }
-                        }
-                    },
+                    // plotOptions: {
+                    //     series: {
+                    //         events: {
+                    //         click: function (e) {
+                    //             console.log("Click event triggered");
+                    //             var bulan = e.point.dtLabel;
+                    //             console.log("Bulan:", bulan);
+                    //             //getDetailPengeluaranAset(tanggal, bulan); 
+                    //         }
+                    //     },
+                    //         borderWidth: 0,
+                    //         dataLabels: {
+                    //             enabled: true,
+                    //         }
+                    //     }
+                    // },
                     markers: {
                         size: 5,
                     },
