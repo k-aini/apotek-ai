@@ -69,6 +69,40 @@ $(function () {
 });
 
 
+function absenkan(id,id_booking) {
+    swal({
+        title: "Konfirmasi Absen",
+        text: "Absenkan user yang dipilih",
+        icon: "success",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('absen/absenkan'),
+                data: {
+                    "id": id,
+                    "id2": id_booking
+                    , "stat": "absenkan"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
 
 
 
