@@ -875,6 +875,7 @@ Route::group([
         Route::get('/formHasil', [BookingRapatController::class, 'formHasil']);
         Route::get('/show', [AbsenRapatController::class, 'show']);
         Route::get('/show_keluar', [AbsenRapatController::class, 'show_keluar']);
+        Route::post('/absenkan', [AbsenRapatController::class, 'absenkan']);
 
 
         Route::middleware('can:Insert')->post('/insertData', [AbsenRapatController::class, 'insertData']);
