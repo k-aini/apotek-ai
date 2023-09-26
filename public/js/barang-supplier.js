@@ -15,6 +15,7 @@ $(function () {
         columns: [
             {"data": "nama"},
             {"data": "no_tlp"},
+            {"data": "alamat"},
             {"data": "btn"}
         ],
         order: [

@@ -14,6 +14,7 @@ class BarangSupplier extends Model
         'nama',
         'no_tlp',
         'user_input',
+        'alamat',
         'user_edit',
         'created_unit',
     ];
