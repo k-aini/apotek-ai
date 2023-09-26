@@ -22,6 +22,7 @@
                             <tr>
                                 <th>Nama Supplier</th>
                                 <th>No Tlp</th>
+                                <th>Alamat</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -29,6 +30,7 @@
                             <tr>
                                 <th>Nama Supplier</th>
                                 <th>No Tlp</th>
+                                <th>Alamat</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>

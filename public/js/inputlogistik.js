@@ -21,18 +21,14 @@ $(function () {
 
            
             {"data": "nama"},
-
             {"data": "brgKode"}, 
             {"data": "brgNama"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
-
             {"data": "brgStok"}, 
             {"data": "qty"},        
-            {"data": "image"},          
-           
+            {"data": "image"},                    
             {"data": "status"},
-
             {"data": "btn"}
         ],
         order: [
