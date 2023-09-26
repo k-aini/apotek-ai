@@ -746,7 +746,7 @@ class BookingRapatController extends Controller
            
                 if ($data->booking->approval == 0) {
                     $status = '<center>' .
-                        '<td>Belum di ACC Sekertaris</td>' .
+                        '<td>Belum di ACC Sekretariat</td>' .
                         '</center>';
                 } else if ($data->booking->approval == 1) {
                     $status = '<center>' .
