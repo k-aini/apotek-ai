@@ -48,6 +48,9 @@ use App\Http\Controllers\RapatJenisController;
 use App\Http\Controllers\AbsenRapatController; 
 use App\Http\Controllers\BookingRapatController;
 use App\Http\Controllers\LaporanRapatController;
+
+use App\Http\Controllers\GiziBahanController;
+use App\Http\Controllers\GiziMenuController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -164,6 +167,7 @@ Route::group([
         Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
         Route::get('/getJenisRapat', [ReferenceController::class, 'getJenisRapat']);
         Route::get('/getUser', [ReferenceController::class, 'getUser']);
+        Route::get('/getGizibahan', [ReferenceController::class, 'getGizibahan']);
     });
 
 
@@ -896,5 +900,43 @@ Route::group([
         Route::get('/absensiPdf/{id_booking}', [BookingRapatController::class, 'absensiPdf']);
 
     });  
+
+     // Route untuk modul Master gizi
+    Route::group([
+        'prefix' => 'gizibahan',
+    ], function () {
+
+        Route::get('/', [GiziBahanController::class, 'index']);
+        Route::post('/tableMain', [GiziBahanController::class, 'tableMain']);
+        Route::get('/formAdd', [GiziBahanController::class, 'formAdd']);
+        Route::get('/formEdit', [GiziBahanController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [GiziBahanController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [GiziBahanController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziBahanController::class, 'deleteData']);
+
+        Route::get('/formSubBahan', [GiziBahanController::class, 'formSubBahan']);
+        Route::post('/tableDetail', [GiziBahanController::class, 'tableDetail']); 
+        Route::middleware('can:Insert')->post('/submitSubBahan', [GiziBahanController::class, 'submitSubBahan']);
+        Route::middleware('can:Delete')->post('/deleteSubBahan', [GiziBahanController::class, 'deleteSubBahan']);
+    });
+
+     // Route untuk modul Master Menu per porsi
+     Route::group([
+        'prefix' => 'gizimenu',
+    ], function () {
+
+        Route::get('/', [GiziMenuController::class, 'index']);
+        Route::post('/tableMain', [GiziMenuController::class, 'tableMain']);
+        Route::get('/formAdd', [GiziMenuController::class, 'formAdd']);
+        Route::get('/formEdit', [GiziMenuController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [GiziMenuController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [GiziMenuController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziMenuController::class, 'deleteData']);
+
+        Route::get('/formSubMenu', [GiziMenuController::class, 'formSubMenu']);
+        Route::post('/tableDetail', [GiziMenuController::class, 'tableDetail']); 
+        Route::middleware('can:Insert')->post('/submitSubMenu', [GiziMenuController::class, 'submitSubMenu']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [GiziMenuController::class, 'deleteSubMenu']);
+    });
 
 });
