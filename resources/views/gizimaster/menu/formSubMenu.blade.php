@@ -7,13 +7,12 @@
             <div class="form-group mb-3">
                 <label class="form-label">Nama Bahan</label> 
                 <select name="gizibahan" id="gizibahan" class="form-select " required>
-                <input type="hidden" id="nama" name="nama" >
-                <input type="hidden" id="bahan_id" name="bahan_id" >
+                <input type="text" id="nama" name="nama" >
+                <input type="text" id="gizibahan_id" name="gizibahan_id" >
+                <input type="text" id="bahan_id" name="bahan_id" >
                 </select>
             </div>
         </div>
-
-
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Jumlah</label>
@@ -59,16 +58,18 @@
             <tr>
                 <th style="width: 90px;text-align: center;">Kode</th>
                 <th style="text-align: center;">Nama Bahan</th>
+                <th style="text-align: center;">Kode Bahan</th>
                 <th style="text-align: center;">Jumlah</th>
                 <th style="text-align: center;">Satuan</th>
                 <th style="width: 90px;text-align: center;">Status</th>
                 <th style="width: 200px;text-align: center;">Aksi</th>
             </tr>
-        </thead>
+        </thead> 
         <tfoot>
             <tr>
                 <th>Kode Bahan</th>
                 <th>Nama Bahan</th>
+                <th>Kode Bahan</th>
                 <th>Jumlah</th>
                 <th>Satuan</th>
                 <th>Status</th>
@@ -79,4 +80,8 @@
         </tbody>
     </table>
 </div>
+
+<script>
+    var gizibahan = "{{ isset($data['gizibahan']) ? $data['gizibahan'] : '' }}";
+</script>
 <script src="{{  asset('/js/gizi-form-submenu.js?v=') . rand(1,9) }}"></script>

@@ -1996,9 +1996,9 @@ class ReferenceController extends Controller
             $incomplete_results = true;
         }
         $data = array(
-            'total_count' => $total_count,
-            'incomplete_results' => $incomplete_results,
-            'results' => $d_arr,
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
         );
 
         return json_encode($data);
@@ -2009,9 +2009,10 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->id,
-                'nama'=>$value->nama,
-                'text' => $value->kode . ' - ' . $value->nama,
+                'id'            => $value->id,
+                'gizibahan_id'  =>$value->gizibahan_id,
+                'nama'          =>$value->nama,
+                'text'          => $value->kode . ' - ' . $value->nama,
             );
         }
         return $res_array;

@@ -12,6 +12,8 @@ class GiziMenuSub extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'gizimenu_id',
+        'gizibahan_id',
+        'gizibahansub_id',
         'kode',
         'qty',
         'satuan_id',
