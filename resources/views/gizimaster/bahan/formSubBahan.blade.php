@@ -54,7 +54,7 @@
                 <th>Nama Sub Spesialis</th>
                 <th>Status</th>
                 <th>ID</th>
-            </tr>
+            </tr> 
         </tfoot>
         <tbody>
         </tbody>

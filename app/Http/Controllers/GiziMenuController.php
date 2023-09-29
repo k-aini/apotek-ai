@@ -272,8 +272,9 @@ class GiziMenuController extends Controller
             'gizimenu_sub.stat',
             'gizimenu_sub.id', 
             'barang_satuan.satuan',      
-        ])
-        ->join('barang_satuan', 'gizimenu_sub.satuan_id', '=', 'barang_satuan.id');
+        ]);
+     
+
 
         return DataTables::of($table)
             ->addColumn('btn', function ($data) {
@@ -321,23 +322,27 @@ class GiziMenuController extends Controller
             if($exist){
                 $this->response = GiziMenuSub::where('id', $request->id)
                 ->update([
-                    'gizimenu_id'   => $request->bahan_id,
-                    'nama'          => $request->nama,
-                    'qty'           => $request->qty,
-                    'satuan_id'     => $request->satuan,
-                    'stat'          => $request->stat,
-                    'created_by'    => Auth::user()->name,
+                    'gizimenu_id'       => $request->gizimenu_id,
+                    'gizibahan_id'      => $request->gizibahan_id,
+                    'gizibahansub_id'   => $request->gizimenu_id,
+                    'nama'              => $request->nama,
+                    'qty'               => $request->qty,
+                    'satuan_id'         => $request->satuan,
+                    'stat'              => $request->stat,
+                    'created_by'        => Auth::user()->name,
                 ]);
                 $this->message = "Data berhasil diupdate";
             }else{
                  //dd($request->satuan);
                 $this->response = GiziMenuSub::create([
-                    'gizimenu_id'   => $request->gizimenu_id,
-                    'nama'          => $request->nama,
-                    'qty'           => $request->qty,
-                    'satuan_id'     => $request->satuan,
-                    'stat'          => $request->stat,
-                    'created_by'    => Auth::user()->name,
+                    'gizimenu_id'       => $request->gizimenu_id,
+                    'gizibahan_id'      => $request->gizibahan_id,
+                    'gizibahansub_id'   => $request->bahan_id,
+                    'nama'              => $request->nama,
+                    'qty'               => $request->qty,
+                    'satuan_id'         => $request->satuan,
+                    'stat'              => $request->stat,
+                    'created_by'        => Auth::user()->name,
                 ]);
                 $this->message = "Data berhasil disimpan";
             }

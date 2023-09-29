@@ -40,6 +40,7 @@ $(function () {
     $('#gizibahan').on('select2:select', function (e) {
         $('#nama').val(e.params.data.nama);
         $('#bahan_id').val(e.params.data.id);
+        $('#gizibahan_id').val(e.params.data.gizibahan_id);
         
     });
     if(gizibahan){
@@ -57,15 +58,16 @@ $(function () {
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
-            "orderable": false,
+            "orderable": false, 
             "targets": 2
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             {"data": "id"},
             {"data": "nama"},
+            {"data": "gizibahansub_id"},
             {"data": "qty"},
-            {"data": " barang_satuan.satuan"},
+            {"data": "satuan"},
             {"data": "stat"},
             {"data": "btn"}
         ],  
@@ -114,8 +116,11 @@ $(function () {
     $('#tableDetail tbody').on('click', 'button.btn-edit-detail', function () {
         var data = tableDetail.row($(this).parents('tr')).data();
         $("#id").val(data.id);
-        $("#kode").val(data.kode);
+        $("#gizibahan").val(data.gizibahan_id);
+        $("#gizibahan_id").val(data.gizibahan_id);
+        $("#qty").val(data.qty);
         $("#nama").val(data.nama);
+        $("#bahan_id").val(data.gizibahansub_id); 
         $("#stat").val(data.stat);
     });
 
@@ -127,7 +132,7 @@ $(function () {
 });
 
 function getGizibahan(id){
-    if (id) {
+    if (gizibahansub_id) {
         var gizibahan = $('#gizibahan');
         $.ajax({
             url: base_url('reference/getGizibahan'),
@@ -135,7 +140,7 @@ function getGizibahan(id){
             dataType: 'json',
             delay: 250,
             data: {
-                id: id
+                id: gizibahansub_id
             },
             beforeSend: function () {
  
