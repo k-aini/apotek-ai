@@ -33,7 +33,7 @@ $(function () {
         },
         {
             "data": "unit_name",
-            render: function (data, type, row) {
+            render: function (data, type, row) { 
                 return data;
             }
         },
@@ -100,6 +100,72 @@ function deleteData(id) {
             $.ajax({
                 type: "POST",
                 url: base_url('user/deleteData'),
+                data: {
+                    "id": id
+                    , "stat": "delete"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
+function nonaktifData(id) {
+    swal({
+        title: "Konfirmasi Non-Aktif",
+        text: "Nonaktifkan User!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('user/nonaktifData'),
+                data: {
+                    "id": id
+                    , "stat": "delete"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
+function aktifkanData(id) {
+    swal({
+        title: "Konfirmasi Aktif",
+        text: "Aktifkan User!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('user/aktifkanData'),
                 data: {
                     "id": id
                     , "stat": "delete"
