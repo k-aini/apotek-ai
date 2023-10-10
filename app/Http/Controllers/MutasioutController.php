@@ -295,9 +295,9 @@ class MutasioutController extends Controller
 
         $margin_left = 5;
         $margin_right = 5;
-        $margin_top = 25;
+        $margin_top = 5;
         $margin_bottom = 5;
-        $paper_type = 'A7';
+        $paper_type = 'A6';
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         // $mpdf->WriteHTML(view('aset.mutasiout.pdf', [
