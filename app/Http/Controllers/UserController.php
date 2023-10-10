@@ -80,20 +80,55 @@ class UserController extends Controller
         }
         $table = User::with(['groups'])->select(['users.*']);
         return DataTables::of($table)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->name . '"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="user/formEdit"' .
-                    ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
-                    '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
+
+        ->addColumn('btn', function ($data) {
+            $btn = '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
+                
+            if ($data->is_active == 1) {
+                // Non-active user
+                $btn .= '<a onclick="nonaktifData(\'' . $data->id . '\');" style="color:black;"><center><i class="icofont icofont-ui-unlock"></i></center></a>';
+            } else {
+                // Active user
+                $btn .= '<a onclick="aktifkanData(\'' . $data->id . '\');" style="color:pink;"><center><i class="icofont icofont-ui-lock"></i></center></a>';
+            }
+        
+            // Continue with other buttons
+            $btn .= '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"' .
+                ' data-bs-toggle="modal"' .
+                ' data-title="Edit Data : ' . $data->name . '"' .
+                ' data-post-id="' . $data->id . '"' .
+                ' data-action-url="user/formEdit"' .
+                ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>' .
+        
+                '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>' .
+                '</div>' .
+                '</center>';
+            
+            return $btn;
+        })
+
+            // ->addColumn('btn', function ($data) {
+            //     $btn = '<center>' .
+            //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+            //     //non aktif
+
+            //     '<a onclick="nonaktifData(\'' . $data->id . '\');" style="color:pink;"><center><i class="icofont icofont-ui-unlock"></i></i></center></a>'.
+            //     //edit
+
+            //         '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
+            //         ' data-bs-toggle="modal"' .
+            //         ' data-title="Edit Data : ' . $data->name . '"' .
+            //         ' data-post-id="' . $data->id . '"' .
+            //         ' data-action-url="user/formEdit"' .
+            //         ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
+
+
+            //         '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
+            //         '</div>' .
+            //         '</center>';
+            //     return $btn;
+            // })
             ->rawColumns(['btn'])
             ->make(true);
     }
@@ -260,6 +295,94 @@ class UserController extends Controller
             DB::beginTransaction();
             $this->response = User::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function nonaktifData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $this->response = User::where('id', '=', $request->id)->update([
+                'is_active'      => 0
+            ]);
+            $this->message = "User berhasil dinon-aktifkan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function aktifkanData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $this->response = User::where('id', '=', $request->id)->update([
+                'is_active'      => 1
+            ]);
+            $this->message = "User berhasil diaktifkan-aktifkan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
