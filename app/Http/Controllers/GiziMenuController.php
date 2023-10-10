@@ -267,7 +267,6 @@ class GiziMenuController extends Controller
         ->join('barang_satuan', 'gizimenu_sub.satuan_id', '=', 'barang_satuan.id')
         ->select([
             'gizimenu_sub.gizimenu_id',
-            'gizimenu_sub.gizibahansub_id',
             'gizimenu_sub.nama',
             'gizimenu_sub.qty',
             'gizimenu_sub.stat',

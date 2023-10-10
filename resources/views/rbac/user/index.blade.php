@@ -27,7 +27,7 @@
                             <th>Nama Lengkap</th>
                             <th>Email</th>
                             <th>Unit</th>
-                            <th style="width: 100px;">Aksi</th>
+                            <th style="width: 100px;">Aksi</th> 
                         </tr>
                     </thead>
                     <tfoot>
