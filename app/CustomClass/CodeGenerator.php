@@ -156,4 +156,19 @@ class CodeGenerator
 
         return str_pad($code, 4, "0", STR_PAD_LEFT);
     }
+
+    public static function generateKodeBahanGizi()
+    {
+        $kode = DB::table('GiziBahanInput')->select([
+            DB::raw("MAX(id) AS kode"),
+        ])
+            ->first();
+        if (!$kode) {
+            $code = 1;
+        } else {
+            $code = $kode->kode + 1;
+        }
+
+        return str_pad($code, 4, "0", STR_PAD_LEFT);
+    }
 }
