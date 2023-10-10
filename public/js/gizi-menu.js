@@ -15,7 +15,7 @@ $(function () {
         columns: [
             {"data": "nama"},
             {"data": "qty"},
-            {"data": "satuan"},
+            {"data": "satuan"}, 
             {"data": "stat"},
             {"data": "btn"}
         ],

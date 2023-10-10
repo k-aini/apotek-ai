@@ -20,7 +20,7 @@
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">Cari Nomor RM/Nama Pasien <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="pasien/formAdd" data-bs-target="#form-modal">Pasien Baru</button></label>
-                                <select name="pasien_id" id="pasien_id" class="form-select ">
+                                <select name="pasien_id" id="pasien_id" class="form-select "> 
                                 </select>
                             </div>
                         </div>
