@@ -46,7 +46,7 @@ class RegistrasiController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'pasien_id'     => 'required',
-                'poli_id'    => 'required',
+                'poli_id'       => 'required',
                 'pegawai_id'    => 'required',
                 'keluhan'       => 'required',
             ]);

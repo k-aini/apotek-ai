@@ -20,7 +20,8 @@ $(function () {
         columns: [  
             {"data": "jenis.nama"},
             {"data": "gizibahan_sub_id"},
-            {"data": "NamaBahan"},  
+            {"data": "NamaBahan"},
+            {"data": "idb"},  
             {"data": "stok.stock"},
             {"data": "stok.stock_blmValidasi"},       
             {"data": "satuan.satuan"},                    
@@ -70,16 +71,17 @@ $(function () {
     $('#tableMain tbody').on('click', 'button.btn-edit', function () {
         var data = tableMain.row($(this).parents('tr')).data();
         console.log(data);
-        //getGiziBahanSub(data.barang_id);
-       
-        $("#id").val(data.id);
+        $("#id").val(data.idb);
         $("#qty").val(data.qty);
-        $("#nama").val(data.nama);
+        $("#qtylama").val(data.qty);
+        $("#nama").val(data.NamaBahan);
         $("#gizibahan_id").val(data.gizibahan_id);
-        getGiziBahanSub(data.BahanSub_id);
-        getSupplier(data.supplier);
+        getGizibahan(data.gizibahan_sub_id);
+        getSupplier(data.supplier_id);
+        $("#tgl_beli").val(data.tgl_beli);
         $("#pembayaran").val(data.pembayaran);
-        $("#satuan").val(data.satuan);
+        //$("#satuan").val(data.satuan);
+        getSatuan(data.satuan_id);
         $("#harga").val(data.harga);
         $("#keterangan").val(data.keterangan);
     });
@@ -87,7 +89,7 @@ $(function () {
 });
 
 
-$("#BahanSub_id").select2({
+$("#gizibahan_sub_id").select2({
     placeholder: 'Masukkan Nomor/Nama Barang',
     allowClear: true,
     width: 'resolve',
@@ -122,12 +124,12 @@ $("#BahanSub_id").select2({
     templateSelection: formatSelection
 });
 
-$('#BahanSub_id').on('select2:select', function (e) {
+$('#gizibahan_sub_id').on('select2:select', function (e) {
     $('#nama').val(e.params.data.nama );
     $('#gizibahan_id').val(e.params.data.gizibahan_id);
 });
 
-$("#supplier").select2({
+$("#supplier_id").select2({
     placeholder: 'Pilih Supplier',
     
     allowClear: true,
@@ -161,9 +163,9 @@ $("#supplier").select2({
     }
 });
 
-function getGiziBahanSub(id) {
+function getGizibahan(id) {
     if (id) {
-        var BahanSub_id = $('#BahanSub_id');
+        var gizibahan_sub_id = $('#gizibahan_sub_id');
         $.ajax({
             url: base_url('reference/getGizibahan'),
             type: 'GET',
@@ -179,10 +181,10 @@ function getGiziBahanSub(id) {
 
             $.each(data.results, function (i, val) {
                 var option = new Option(val.text, val.id, true, true);
-                BahanSub_id.append(option).trigger('change');
+                gizibahan_sub_id.append(option).trigger('change');
             });
 
-            BahanSub_id.trigger({
+            gizibahan_sub_id.trigger({
                 type: 'change.select2',
                 params: {
                     data: data
@@ -195,7 +197,7 @@ function getGiziBahanSub(id) {
 
 function getSupplier(id) {
     if (id) {
-        var supplier = $('#supplier');
+        var supplier_id = $('#supplier_id');
         $.ajax({
             url: base_url('reference/getSupplier'),
             type: 'GET',
@@ -212,11 +214,11 @@ function getSupplier(id) {
             // create the option and append to Select2
             $.each(data.results, function (i, val) {
                 var option = new Option(val.text, val.id, true, true);
-                supplier.append(option).trigger('change');
+                supplier_id.append(option).trigger('change');
             });
 
             // manually trigger the `select2:select` event
-            supplier.trigger({
+            supplier_id.trigger({
                 type: 'change.select2',
                 params: {
                     data: data
@@ -225,6 +227,41 @@ function getSupplier(id) {
         });
     }
 }
+
+function getSatuan(id) {
+    if (id) {
+        var satuan_id = $('#satuan_id');
+        $.ajax({
+            url: base_url('reference/getBarangSatuan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+
+            },
+        }).then(function (data) {
+
+            // create the option and append to Select2
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                satuan_id.append(option).trigger('change');
+            });
+
+            // manually trigger the `select2:select` event
+            satuan_id.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
+
+
 
 
 function submit() {
@@ -256,7 +293,7 @@ function submit() {
 }
 
 
-function deleteData(id,id2) {
+function deleteData(id,id2,qty) {
     swal({
         title: "Konfirmasi Hapus",
         text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -270,7 +307,8 @@ function deleteData(id,id2) {
                 url: base_url('gizi-input/deleteData'),
                 data: {
                     "id": id,
-                    "id2":id2
+                    "id2":id2,
+                    "qty":qty
                     , "stat": "delete"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
@@ -289,6 +327,17 @@ function deleteData(id,id2) {
         }
     });
 
+}
+
+function resetForm(){
+    $("#id").val('');
+    $("#nama").val('');
+    $("#qty").val('');
+    $("#harga").val('');
+    $("#gizibahan_sub_id").val(null).trigger('change');
+    $("#supplier_id").val(null).trigger('change');
+    $("#satuan").val(null).trigger('change');
+    $("#pembayaran").val(null).trigger('change');
 }
 
     
