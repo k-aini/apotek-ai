@@ -12,6 +12,9 @@
             <div class="card-body">
                 <div class="ml-1 mb-4">
                     <button class="btn btn-light btn-refresh">Refresh</button>
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Gizi" data-post-id="" data-action-url="gizi-input/listGiziStok" data-bs-target="#form-modal">
+                        List Stock
+                    </button>
                     @if($validasi == 1)
                     <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="gizi-input/formValidasi" data-bs-target="#form-modal">
                         Validasi Barang
@@ -23,17 +26,21 @@
 
                 <div class="card">
             <div class="card-body">
+            <div class="alert alert-info"> 
+                    <strong>Informasi</strong>
+                    Tolong memasukkan satuan terkecil pada aplikasi .
+                </div>
                 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
                     @csrf
-                    <input type="text" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Cari Bahan</label>
-                                <select name="BahanSub_id" id="BahanSub_id" class="form-select ">
+                                <select name="gizibahan_sub_id" id="gizibahan_sub_id" class="form-select ">
                                 </select>
-                                <input type="text" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                                <input type="text" name="gizibahan_id" id="gizibahan_id" value="{{ isset($data['gizibahan_id']) ? $data['gizibahan_id'] : '' }}">
+                                <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
+                                <input type="hidden" name="gizibahan_id" id="gizibahan_id" value="{{ isset($data['gizibahan_id']) ? $data['gizibahan_id'] : '' }}">
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -50,14 +57,15 @@
                             <div class="form-group mb-3">
                                 <label class="form-label">Qty</label> 
                                 <input type="text" class="form-control" name="qty" id="qty" value="0" required />
+                                <input type="hidden" class="form-control" name="qtylama" id="qtylama" value="0" />
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group mb-3">
                                 <label class="form-label">Satuan</label>
-                                <select class="form-control" name="satuan" id="satuan">
+                                <select class="form-control" name="satuan_id" id="satuan_id">
                                     @foreach($satuan as $val)
-                                    <option value="{{$val->id}}" {{ isset($data['satuan']) && $data['satuan']==$val->id ? 'selected' : '' }} >{{$val->satuan}}</option>
+                                    <option value="{{$val->id}}" {{ isset($data['satuan']) && $data['satuan']==$val->satuan ? 'selected' : '' }} >{{$val->satuan}}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -72,7 +80,7 @@
                         <div class="col-sm-3">
                             <div class="form-group mb-3">
                                 <label class="form-label">Supplier</label>
-                                <select name="supplier" id="supplier" class="form-select "></select>
+                                <select name="supplier_id" id="supplier_id" class="form-select "></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -106,8 +114,9 @@
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th>Nama Barang</th>
+                                <th>Jenis Barang</th>
                                 <th>Jenis</th>
+                                <th>Nama Barang</th>
                                 <th>Kode Barang</th>
                                 <th style="width: 100px;text-align: center;">stock</th>
                                 <th style="width: 100px;text-align: center;">stock blm validasi</th>
@@ -120,6 +129,7 @@
                             <tr>
                                 <th>Nama Barang</th>
                                 <th>Jenis</th>
+                                <th>Nama Barang</th>
                                 <th>Kode Barang</th>
                                 <th>stock</th>
                                 <th>stock blm validasi</th>
