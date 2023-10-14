@@ -363,7 +363,7 @@ class BookingRapatController extends Controller
             } else {
                 $tgl = $request->tgl_rencana;
             }
-            // dd($tgl);
+
 
             $this->response = BookingRapat::where('id_booking', '=', $request->booking_id)->update([
                 'id_booking'                    => $request->booking_id,
