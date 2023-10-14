@@ -954,7 +954,7 @@ Route::group([
         Route::get('/formEdit', [GiziInputBahanController::class, 'formEdit']);
         Route::get('/formEdit2', [GiziInputBahanController::class, 'formEdit2']);
         Route::get('/formValidasi', [GiziInputBahanController::class, 'formValidasi']);
-        Route::get('/listGiziBahan', [GiziInputBahanController::class, 'listGiziBahan']);
+        Route::get('/listGiziStok', [GiziInputBahanController::class, 'listGiziStok']); 
         Route::post('/validasiData', [GiziInputBahanController::class, 'validasiData']);
 
         Route::middleware('can:Insert')->post('/insertData', [GiziInputBahanController::class, 'insertData']);
