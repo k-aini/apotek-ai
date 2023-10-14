@@ -61,7 +61,6 @@ class GiziInputBahanController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        // $data = VwGiziStock::where('id_masuk', $request->id)->first();
         $data = GiziStock::where('id_masuk', $request->id)->first();
         $data2 = GiziStock::where('brgId', $request->id2)->first();
         return view('gizi.input-gizi-bahan.form', [
@@ -72,21 +71,6 @@ class GiziInputBahanController extends Controller
         ]);
     }
 
-    public function formEdit2(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        // $data = VwGiziStock::where('id_masuk', $request->id)->first();
-        $data = GiziStock::where('id_masuk', $request->id)->first();
-        $data2 = GiziStock::where('brgId', $request->id2)->first();
-        return view('gizi.input-gizi-bahan.form2', [
-            'url' => url('/gizi-input/updateData'),
-            'data' => $data,
-            'data2' => $data2,
-            'editdata' => 1,
-        ]);
-    }
 
     public function formValidasi(Request $request)
     {
@@ -99,16 +83,17 @@ class GiziInputBahanController extends Controller
         ]);
     }
 
-    public function listLogistik(Request $request)
+    public function listGiziStok(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
         $data = GiziStock::where('validasi', '=', 0)->get();
-        return view('gizi.input-gizi-bahan.formListLogistik', [
+        return view('gizi.input-gizi-bahan.formListGiziStok', [
             'url' => url('/gizi-input/formEdit'),
         ]);
     }
+
 
     public function insertData(Request $request)
     {
@@ -117,188 +102,143 @@ class GiziInputBahanController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'BahanSub_id'           => 'required',
-                'pembayaran'            => 'required',
-                'qty'                   => 'required',
-                'satuan'                => 'required',
-                'harga'                 => 'required',
-                'supplier'              => 'required',
-                'tgl_beli'              => 'required',
+                'gizibahan_sub_id'          => 'required',
+                'pembayaran'                => 'required',
+                'qty'                       => 'required',
+                'satuan_id'                 => 'required',
+                'harga'                     => 'required',
+                'supplier_id'               => 'required',
+                'tgl_beli'                  => 'required',
             ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
+                $this->code = 201;
                 return response()->json([
                     'metadata' => array(
                         'message' => errorValidasi($validator->errors()),
                         'code' => $this->code,
                     ),
                     'response' => $errors,
-                ], $this->code);
+                ], 200);
             }
-            DB::beginTransaction();
-            $tgl_beli1 = $request->tgl_beli;
-            $parts = explode('-', $tgl_beli1);
-            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-            $total=($request->harga)*($request->qty);
 
-            $this->response = GiziBahanInput::create([
-                'no_trans'                  => CodeGenerator::generateKodeBahanGizi(),
-                'gizibahan_sub_id'          => $request->BahanSub_id,               
-                'gizibahan_id'              => $request->gizibahan_id,
-                'nama'                      => $request->nama,
-                'qty'                       => $request->qty,
-                'satuan_id'                    => $request->satuan,
-                'harga'                     => $request->harga,
-                'total_harga'               => $total,
-                'tgl_beli'                  => $request->tgl_beli,
-                'pembayaran'                => $request->pembayaran,
-                'keterangan'                => $request->keterangan,
-                'validasi'                  => 0,
-                'created_by'                => Auth::user()->username,
-            ]);   
-                $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->BahanSub_id)->first();
-                if(!$cek){
-                    $this->response = GiziStock::create([
-                        'gizibahan_sub_id'          => $request->BahanSub_id,
-                        'gizibahan_id'              => $request->gizibahan_id,
-                        'nama'                      => $request->nama,
-                        //'stock_masuk'               => $request->qty,
-                        'stock_blmValidasi'        => $request->qty,
-                        'created_by'                => Auth::user()->username,
-                        'satuan_id'                 => $request->satuan,
+            DB::beginTransaction();
+           
+            //dd($request->tgl_beli);
+            if ($request->id) 
+            {
+               // dd($request->tgl_beli);
+                $tgl_beli1 = $request->tgl_beli;
+                    $parts = explode('-', $tgl_beli1);
+                    if (count($parts) === 3) {
+                        $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                        $tgl = date_create_from_format('Y-d-m', $formattedTgl); // Corrected format here
+                        if ($tgl !== false) {
+                            $formattedTglForDatabase = $tgl->format('Y-m-d');
+                            // Your code when the date is successfully created
+                        } else {
+                            // Handle the case when the date creation fails
+                            $tgl = $request->tgl_beli; // or provide a default value
+                        }
+                    } else {
+                        $tgl = $request->tgl_beli;
+                    }
+                
+                // Now $tgl should be in the format 'Y-m-d' and can be used in your database queries.
+                
+                $total=($request->harga)*($request->qty);
+                    $this->response = GiziBahanInput::where('id', '=', $request->id)->update([
+                        'qty'                   => $request->qty,
+                        'nama'                  => $request->nama,               
+                        'gizibahan_id'          => $request->gizibahan_id,
+                        'gizibahan_sub_id'      => $request->gizibahan_sub_id,
+                        'supplier_id'           => $request->supplier_id,
+                        'pembayaran'            => $request->pembayaran,
+                        'satuan_id'             => $request->satuan_id,
+                        'harga'                 => $request->harga,
+                        'total_harga'           => $total,
+                        'keterangan'            =>$request->keterangan,
+                        'tgl_beli'              => $tgl,
+                        'updated_by'            => Auth::user()->username,
                     ]);
-                }
-                else
-                {
-                    // if ($cek->stock_blmValidasi=0) {    
-                    //     $stockBlm = $request->qty;
-                    // } else {
-                        $stockBlm = ($cek->stock_blmValidasi + $request->qty);
-                    // }
-                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->BahanSub_id)->update([
-                        'stock_blmValidasi'       => $stockBlm,
+
+                $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
+                    $stockBlm = (($cek->stock_blmValidasi + $request->qty)-$request->qtylama);
+                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
+                        'stock_blmValidasi'        => $stockBlm,
                         'updated_by'               => Auth::user()->username,
                     ]);
-                }
-                
+            } 
+                    else {
+            
+                $tgl_beli1 = $request->tgl_beli;
+                $parts = explode('-', $tgl_beli1);
+                $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+                $total=($request->harga)*($request->qty);
 
-               
 
-           
+                $this->response = GiziBahanInput::create([
+                    'no_trans'                  => CodeGenerator::generateKodeBahanGizi(),
+                    'gizibahan_sub_id'          => $request->gizibahan_sub_id,               
+                    'gizibahan_id'              => $request->gizibahan_id,
+                    'nama'                      => $request->nama,
+                    'qty'                       => $request->qty,
+                    'satuan_id'                 => $request->satuan_id,
+                    'harga'                     => $request->harga,
+                    'total_harga'               => $total,
+                    'tgl_beli'                  => $tgl,
+                    'pembayaran'                => $request->pembayaran,
+                    'keterangan'                => $request->keterangan,
+                    'validasi'                  => 0,
+                    'supplier_id'               =>$request->supplier_id,
+                    'created_by'                => Auth::user()->username,
+                ]);   
+                    $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
+                    if(!$cek){
+                        $this->response = GiziStock::create([
+                            'gizibahan_sub_id'          => $request->gizibahan_sub_id,
+                            'gizibahan_id'              => $request->gizibahan_id,
+                            'nama'                      => $request->nama,
+                            //'stock_masuk'               => $request->qty,
+                            'stock_blmValidasi'         => $request->qty,
+                            'created_by'                => Auth::user()->username,
+                            'satuan_id'                 => $request->satuan_id,
+                        ]);
+                    }
+                    else
+                    {  
+                            $stockBlm = ($cek->stock_blmValidasi + $request->qty);
+                        
+                        $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
+                            'stock_blmValidasi'       => $stockBlm,
+                            'updated_by'               => Auth::user()->username,
+                        ]);
+                    }
+                $this->message = "Data berhasil disimpan";
+            }
 
-            $this->message = "Data berhasil disimpan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
+            $this->code = 201;
         }
 
 
         return response()->json([
             'metadata' => array(
                 'message' => $this->message,
-                'code' => $this->code,
+            'code' => $this->code,
             ),
             'response' => $this->response,
-        ], $this->code);
+        ], 200);
     }
 
-    public function updateData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'brgJenis'          => 'required',
-                'unit'              => 'required',
-                'brgTerima'         => 'required',
-                'brgNama'           => 'required',
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',               
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
-                'brgStok'           => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-
-            $brgTerima1 = $request->brgTerima;
-                        $parts = explode('-', $brgTerima1);
-                        if (count($parts) === 3) {
-                            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-                            if ($tgl !== false) {
-                                
-                            } else {
-                                
-                                $tgl = $request->brgTerima; 
-                                // ...
-                            }
-                        } else {
-                            $tgl = $request->brgTerima; 
-                            
-                        }
-
-            $this->response = GiziStock::where('brgId', '=', $request->brgId)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,               
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                'brgSatuan'                => $request->brgSatuan,
-                'brgJenis'                 => $request->brgJenis,
-                'brgUnit'                  => 0,
-                'created_by'               => Auth::user()->username,
-            ]);
-
-            $this->response = GiziBahanInput::where('id', '=', $request->id_masuk)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgTanggalTerima'         => $tgl,
-                'qty'                      =>  $request->brgStok,
-                
-                'brgGaransi'               => $request->brgGaransi,
-                'brgSupp'                  => $request->brgSupp,
-                'brgHarga'                 => $request->brgHarga,
-                'validasi'              => 0,
-                'created_by'               => Auth::user()->username,
-            ]);
-
-            $this->message = "Data berhasil diupdate";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
+    
 
 
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
 
     public function deleteData(Request $request)
     {
@@ -322,7 +262,29 @@ class GiziInputBahanController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+           
+       
+
+            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)
+                            ->where('stock_masuk', '=', 0)
+                            ->where('stock', '=', 0)
+                            ->first();
+//dd($cek);
+           if(!$cek){
             $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
+            $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->delete();
+           }
+           else{
+            $stockBlm = ($cek->stock_blmValidasi - $request->qty);
+                    $this->response = GiziStock::where('id', '=', $request->id2)->update([
+                        'stock_blmValidasi'        => $stockBlm,
+                        'updated_by'               => Auth::user()->username,
+                    ]);
+
+           }
+          
+            $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
+            
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -417,11 +379,7 @@ class GiziInputBahanController extends Controller
             return redirect('');
         }
 
-        //  $data = GiziStock::selectRaw('*,gizi_stock.nama as NamaBahan') 
-        //                 ->with(['GiziDetail','jenis','satuan'])
-        //                 ;
-
-        $data = GiziBahanInput::selectRaw('*,GiziBahanInput.nama as NamaBahan') 
+        $data = GiziBahanInput::selectRaw('*,GiziBahanInput.nama as NamaBahan,GiziBahanInput.id as idb,GiziBahanInput.harga as harga') 
                         ->with(['stok','jenis','satuan'])
                         ->where ('validasi',0)
                         ;
@@ -451,7 +409,7 @@ class GiziInputBahanController extends Controller
                 '<button class="btn btn-info btn-sm btn-edit">' .
                 'Edit' .
                 '</button>' .
-                    '<a onclick="deleteData(\'' . $data->id . '\',\''.$data->gizibahan_sub_id.'\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
+                    '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
                     '</div>' .
                     '</center>';
 
@@ -523,68 +481,5 @@ class GiziInputBahanController extends Controller
             ->make(true);
     }
 
-
-    public function insertQty(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'logistik_id'       => 'required',
-                'qty'               => 'required',
-                'brgTanggalTerima'  => 'required',
-                'garansi'           => 'required',
-                'supplier'          => 'required',
-                
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-
-            $brgTerima1 = $request->brgTanggalTerima;
-
-            $parts = explode('-', $brgTerima1);
-            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-
-                    $this->response = GiziBahanInput::create([
-                        'brgKode'                  => $request->logistik_id,
-                        'brgTanggalTerima'         => $tgl,
-                        'qty'                       => $request->qty,
-                        'brgGaransi'               => $request->garansi,
-                        'brgSupp'                => $request->supplier,
-                        'brgHarga'               => $request->brgHarga,
-                        'validasi'            => 0,
-                        'created_by'             => Auth::user()->username,
-                    ]);
-
-            $this->message = "Data berhasil disimpan";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
 
 }

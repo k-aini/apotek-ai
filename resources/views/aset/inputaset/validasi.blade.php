@@ -4,6 +4,7 @@
         <table id="tableValidasi" class="display">
             <thead>
                 <tr>
+                    <th>Tgl Terima</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
                     <th style="width: 100px;text-align: center;">Merk</th>
@@ -16,6 +17,7 @@
             </thead>
             <tfoot>
                 <tr>
+                    <th>Tgl Terima</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
                     <th>Merk</th>
