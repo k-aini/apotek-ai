@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\GiziStock;
+use App\Models\GiziStockView;
 use App\Models\GiziBahanInput;
 use App\Models\BarangSatuan;
 
@@ -72,7 +73,7 @@ class GiziInputBahanController extends Controller
     }
 
 
-    public function formValidasi(Request $request)
+    public function formValidasi(Request $request) 
     {
         if (!$request->ajax()) {
             return redirect('');
@@ -88,10 +89,10 @@ class GiziInputBahanController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = GiziStock::where('validasi', '=', 0)->get();
         return view('gizi.input-gizi-bahan.formListGiziStok', [
-            'url' => url('/gizi-input/formEdit'),
+            'url' => url('/gizi-input/validasiData'),
         ]);
+        // return view('gizi.input-gizi-bahan.formListGiziStok');
     }
 
 
@@ -269,7 +270,7 @@ class GiziInputBahanController extends Controller
                             ->where('stock_masuk', '=', 0)
                             ->where('stock', '=', 0)
                             ->first();
-//dd($cek);
+
            if(!$cek){
             $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
             $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->delete();
@@ -453,31 +454,11 @@ class GiziInputBahanController extends Controller
             return redirect('');
         }
 
+        $data = GiziStockView::select('*');
 
-        $data = GiziStock::where('validasi', '=', 1)
-                ->with(['jenis', 'unit', 'supplier','GiziBahanInput'])
-                ->get();
+
 
         return DataTables::of($data)
-       
-            ->addColumn('checkbox', function ($data) {
-                $user = Auth::user();
-                if($user->group_id == 1 ){
-                    $checkbox = '<center>' .
-                                '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
-                                ' data-bs-toggle="modal"' .
-                                ' data-title="Edit Data"' .
-                                ' data-post-id="' . $data->id_masuk . '"' . 
-                                ' data-post-id2="' . $data->brgId . '"' .   
-                                ' data-action-url="GiziStock/formEdit2"' .
-                                ' data-bs-target="#form-modal2"><center><i class="icofont icofont-edit"></i>'.
-                                '</center>';
-                 }else{
-                    $checkbox='';
-            }
-                return $checkbox;
-            })
-            ->rawColumns(['checkbox'])
             ->make(true);
     }
 

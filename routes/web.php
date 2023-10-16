@@ -949,7 +949,7 @@ Route::group([
         Route::get('/', [GiziInputBahanController::class, 'index']);
         Route::post('/tableMain', [GiziInputBahanController::class, 'tableMain']);
         Route::post('/tableValidasi', [GiziInputBahanController::class, 'tableValidasi']);
-        Route::post('/tableListGiziBahan', [GiziInputBahanController::class, 'tableListGiziBahan']);
+        Route::post('/tableListBahanGizi', [GiziInputBahanController::class, 'tableListBahanGizi']);
         Route::get('/formAdd', [GiziInputBahanController::class, 'formAdd']);
         Route::get('/formEdit', [GiziInputBahanController::class, 'formEdit']);
         Route::get('/formEdit2', [GiziInputBahanController::class, 'formEdit2']);
