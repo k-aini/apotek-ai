@@ -142,7 +142,7 @@ class InputAsetController extends Controller
                 'brgHarga'               => $request->brgHarga,
                 'brgGambar'              => $gambar,
                 'brgSudahMutasi'         => 0,
-                'brgValidasi'            => 0,
+                'brgValidasi'            => 1,
                 'created_by'             => Auth::user()->username,
             ]);
 
@@ -223,7 +223,7 @@ class InputAsetController extends Controller
                     'brgHarga'               => $request->brgHarga,
                     'brgGambar'              => $gambar,
                     'brgSudahMutasi'         => 0,
-                    'brgValidasi'            => 0,
+                    'brgValidasi'            => 1,
                     'updated_by'             => Auth::user()->username,
                 ]);
             }
@@ -243,7 +243,7 @@ class InputAsetController extends Controller
     
                     'brgHarga'               => $request->brgHarga,
                     'brgSudahMutasi'         => 0,
-                    'brgValidasi'            => 0,
+                    'brgValidasi'            => 1,
                     'updated_by'             => Auth::user()->username,
                 ]);
             }
