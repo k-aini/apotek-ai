@@ -45,6 +45,9 @@
                                 <th>Merk</th>
                                 <th>Tipe</th>
                                 <th>SN</th>
+                                <th>Harga</th>
+                                <th>Garansi (Tahun)</th>
+                                <th>Gambar</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
