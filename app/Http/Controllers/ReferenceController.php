@@ -1516,7 +1516,7 @@ class ReferenceController extends Controller
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
-        $offset = ($page - 1) * $limit;
+        $offset = ($page - 1) * $limit; 
 
 
         $num_data = Inputaset::select(['brgId'])->leftjoin('barang_unit', 'id', '=', 'brgUnit')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
@@ -1526,7 +1526,8 @@ class ReferenceController extends Controller
             $num_data->where('brgId', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -1536,7 +1537,8 @@ class ReferenceController extends Controller
             $row_data->where('brgId', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -1563,7 +1565,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id'      => $value->brgId,
-                'text'    => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgKode,
+                'text'    => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgMerk. ' - ' . $value->brgKode,
                 'name'    => $value->brgNama,
                 'kode'    => $value->brgKode,
                 'idunit'  => $value->brgUnit,

@@ -21,6 +21,7 @@ class GiziStock extends Model
       ,'stock_keluar'
       ,'stock_retur'
       ,'stock_blmValidasi'
+      ,'stock_rusak'
       ,'satuan_id'
       ,'created_at'
       ,'updated_at'

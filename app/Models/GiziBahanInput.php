@@ -9,7 +9,7 @@ class GiziBahanInput extends Model
 {
     use HasFactory;
 
-    protected $table = 'GiziBahanInput';
+    protected $table = 'GiziBahanInput'; 
     protected $primaryKey = 'id';
     protected $fillable = [
         
