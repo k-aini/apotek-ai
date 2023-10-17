@@ -52,6 +52,7 @@ use App\Http\Controllers\LaporanRapatController;
 use App\Http\Controllers\GiziBahanController;
 use App\Http\Controllers\GiziMenuController;
 use App\Http\Controllers\GiziInputBahanController;
+use App\Http\Controllers\GiziOutBahanController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -950,17 +951,34 @@ Route::group([
         Route::post('/tableMain', [GiziInputBahanController::class, 'tableMain']);
         Route::post('/tableValidasi', [GiziInputBahanController::class, 'tableValidasi']);
         Route::post('/tableListBahanGizi', [GiziInputBahanController::class, 'tableListBahanGizi']);
-        Route::get('/formAdd', [GiziInputBahanController::class, 'formAdd']);
+        // Route::get('/formAdd', [GiziInputBahanController::class, 'formAdd']);
         Route::get('/formEdit', [GiziInputBahanController::class, 'formEdit']);
-        Route::get('/formEdit2', [GiziInputBahanController::class, 'formEdit2']);
         Route::get('/formValidasi', [GiziInputBahanController::class, 'formValidasi']);
         Route::get('/listGiziStok', [GiziInputBahanController::class, 'listGiziStok']); 
         Route::post('/validasiData', [GiziInputBahanController::class, 'validasiData']);
 
         Route::middleware('can:Insert')->post('/insertData', [GiziInputBahanController::class, 'insertData']);
-        Route::middleware('can:Insert')->post('/insertQty', [GiziInputBahanController::class, 'insertQty']);
         Route::middleware('can:Update')->post('/updateData', [GiziInputBahanController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [GiziInputBahanController::class, 'deleteData']);
     });
+
+
+    Route::group([
+        'prefix' => 'gizi-out',
+    ], function () {
+        Route::get('/', [GiziOutBahanController::class, 'index']);
+        Route::post('/tableMain', [GiziOutBahanController::class, 'tableMain']);
+        Route::post('/tableValidasi', [GiziOutBahanController::class, 'tableValidasi']);
+        Route::post('/tableListBahanGizi', [GiziOutBahanController::class, 'tableListBahanGizi']);
+        Route::get('/formEdit', [GiziOutBahanController::class, 'formEdit']);
+        Route::get('/formValidasi', [GiziOutBahanController::class, 'formValidasi']);
+        Route::get('/listGiziStok', [GiziOutBahanController::class, 'listGiziStok']); 
+        Route::post('/validasiData', [GiziOutBahanController::class, 'validasiData']);
+
+        Route::middleware('can:Insert')->post('/insertData', [GiziOutBahanController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [GiziOutBahanController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziOutBahanController::class, 'deleteData']);
+    });
+
 
 });
