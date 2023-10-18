@@ -1,0 +1,46 @@
+<form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
+    @csrf
+    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+    <div class="row">
+        
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">Nama Bahan </label> 
+                <select name="NmBahan" id="NmBahan" class="form-select ">
+                </select>
+                <input type="text" class="form-control" name="nama" id="nama" required />
+                <input type="text" class="form-control" name="jenis" id="jenis" required />
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group mb-3">
+                <label class="form-label">Jumlah</label>
+                <input type="number" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required />
+            
+            </div>
+        </div>
+        <div class="col-sm-1">
+            <div class="form-group mb-1">
+                <label class="form-label">satuan</label>
+                <input type="text" class="form-control" name="satuan" id="satuan" required />
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-12">
+                <label class="form-label">Keterangan</label>
+                    <textarea rows="3" class="form-control" name="keterangan" id="keterangan">{{ isset($data['keterangan']) ? $data['keterangan'] : '' }}</textarea>
+            </div>
+        </div>
+        
+    </div>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary btn-sm btn-submit">
+            Simpan
+        </button>
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+            Tutup
+        </button>
+    </div>
+</form>
+<script src="{{  asset('/js/gizi-out-form.js?v=') . rand(1,9) }}"></script>
