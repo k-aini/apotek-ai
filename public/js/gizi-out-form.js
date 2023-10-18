@@ -9,7 +9,7 @@ $(function () {
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getGizibahan'), 
+            url: base_url('reference/getBahanStok'), 
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -40,7 +40,7 @@ $(function () {
     if(NmBahan){
         getNmBahan(NmBahan);
     }
-});
+});b
 
 $('#getNmBahan').on('select2:select', function (e) {
     $('#NmBahan').val(e.params.data.nama);

@@ -170,6 +170,7 @@ Route::group([
         Route::get('/getJenisRapat', [ReferenceController::class, 'getJenisRapat']);
         Route::get('/getUser', [ReferenceController::class, 'getUser']);
         Route::get('/getGizibahan', [ReferenceController::class, 'getGizibahan']);
+        Route::get('/getBahanStok', [ReferenceController::class, 'getBahanStok']);
     });
 
 
