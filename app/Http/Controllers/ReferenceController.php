@@ -1527,7 +1527,8 @@ class ReferenceController extends Controller
         } else {
             $num_data->where(function ($query) use ($q) {
                 $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'");
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -1538,7 +1539,8 @@ class ReferenceController extends Controller
         } else {
             $row_data->where(function ($query) use ($q) {
                 $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'");
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -2103,7 +2105,7 @@ class ReferenceController extends Controller
                     ->first();       
             $num_data = DB::table('VwGiziStock')
                         ->select('gizibahan_sub_id')
-                        ->where('Stok', '>', 0)
+                        ->where('Stock', '>', 0)
                         ->where('validasi','=',1 );       
 
         if (isset($request->id) && $request->id) {
@@ -2117,7 +2119,7 @@ class ReferenceController extends Controller
 
        
         $row_data = DB::table('VwGiziStock')->select('*')
-                    ->where('Stok', '>', 0)
+                    ->where('Stock', '>', 0)
                     ->where('validasi','=',1 );
 
         if (isset($request->id) && $request->id) {
@@ -2151,12 +2153,12 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id' => $value->gizibahan_sub_id,
                 'id_stock' => $value->id,
-                'text' => $value->nama . ' - ' . $value->brgHarga . ' - Stock=' . $value->brgStok,
+                'text' => $value->nama . ' - Stock=' . $value->stock,
                 'name' => $value->nama,
                 'stock' => $value->stock,
                 'stock' => $value->stock,
                 'stock' => $value->stock,
-                'harga' => $value->brgHarga,
+                // 'harga' => $value->harga,
             );
         }
         return $res_array;
