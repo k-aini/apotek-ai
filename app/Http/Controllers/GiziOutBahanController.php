@@ -39,7 +39,7 @@ class GiziOutBahanController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 3 || $group->id == 4 || $group->id == 1 ||$group->id == 6){ 
+        if($group->id == 13 || $group->id == 1 ){ 
             $validasi = 1;
         }
         else{
@@ -50,6 +50,18 @@ class GiziOutBahanController extends Controller
         return view('gizi.out-gizi-bahan.index', [
             'validasi'              => $validasi,
             'pembayaran'            => $this->pembayaran,
+            'satuan'                => BarangSatuan::all(),
+            'url'                  => url('/gizi-out/insertData'),
+
+        ]);
+    }
+
+    public function formAdd(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('gizi.out-gizi-bahan.form', [
             'satuan'                => BarangSatuan::all(),
             'url'                  => url('/gizi-out/insertData'),
 
@@ -381,9 +393,8 @@ class GiziOutBahanController extends Controller
         }
 
         $data = GiziBahanOut::selectRaw('*,GiziBahanOut.nama as NamaBahan,GiziBahanOut.id as idb,GiziBahanOut.harga as harga') 
-                        ->with(['stok','jenis','satuan'])
-                        ->where ('validasi',0)
-                        ;
+                            ->where ('validasi',0)                
+                            ->with(['stok','jenis','satuan']);
               
         
         return DataTables::of($data) 

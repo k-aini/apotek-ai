@@ -55,6 +55,7 @@ class GiziMenuController extends Controller
         $data = GiziMenu::where('id', $request->id)->first();
         return view('gizimaster.menu.form', [
             'url' => url('/gizimenu/updateData'),
+            'satuan'                => BarangSatuan::all(),
             'stat' => $this->stat,
             'data' => $data,
         ]);

@@ -1450,7 +1450,7 @@ class ReferenceController extends Controller
                     $num_data = DB::table('barang_jenis')->select(['id']);
                  }
                
-//dd($num_data);
+
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -1565,7 +1565,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id'      => $value->brgId,
-                'text'    => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgMerk. ' - ' . $value->brgKode,
+                'text'    => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgMerk. ' - ' . $value->brgTipe. ' - ' . $value->brgKode,
                 'name'    => $value->brgNama,
                 'kode'    => $value->brgKode,
                 'idunit'  => $value->brgUnit,
@@ -1904,7 +1904,7 @@ class ReferenceController extends Controller
                   
                
                
-//dd($num_data);
+
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -2084,6 +2084,79 @@ class ReferenceController extends Controller
                 'id'            => $value->id,
                 'satuan'        =>$value->satuan,
                 'text'          => $value->id . ' - ' . $value->satuan,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBahanStok(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)
+                    ->first();       
+            $num_data = DB::table('VwGiziStock')
+                        ->select('gizibahan_sub_id')
+                        ->where('Stok', '>', 0)
+                        ->where('validasi','=',1 );       
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('gizibahan_sub_id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(nama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+       
+        $row_data = DB::table('VwGiziStock')->select('*')
+                    ->where('Stok', '>', 0)
+                    ->where('validasi','=',1 );
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('validasi', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(nama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('gizibahan_sub_id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBahanStok($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+    protected function pharseBahanStok($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->gizibahan_sub_id,
+                'id_stock' => $value->id,
+                'text' => $value->nama . ' - ' . $value->brgHarga . ' - Stock=' . $value->brgStok,
+                'name' => $value->nama,
+                'stock' => $value->stock,
+                'stock' => $value->stock,
+                'stock' => $value->stock,
+                'harga' => $value->brgHarga,
             );
         }
         return $res_array;
