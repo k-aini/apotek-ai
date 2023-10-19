@@ -9,6 +9,8 @@
                 <select name="NmBahan" id="NmBahan" class="form-select ">
                 </select>
                 <input type="text" class="form-control" name="nama" id="nama" required />
+                <input type="text" class="form-control" name="gizibahan_sub_id" id="gizibahan_sub_id" required />
+                <input type="text" class="form-control" name="gizibahan_id" id="gizibahan_id" required />
                 <input type="text" class="form-control" name="jenis" id="jenis" required />
                 <input type="text" class="form-control" name="stock" id="stock" required />
                 <input type="text" class="form-control" name="harga" id="harga" required />
@@ -17,7 +19,7 @@
         <div class="col-sm-4">
             <div class="form-group mb-3">
                 <label class="form-label">Jumlah</label>
-                <input type="number" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required onkeyup="totalHrg(this.value)" />
+                <input type="number" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required onkeyup="total(this.value)" />
             
             </div>
         </div>
