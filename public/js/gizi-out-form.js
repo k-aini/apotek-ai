@@ -47,7 +47,9 @@ $('#NmBahan').on('select2:select', function (e) {
     $('#satuan').val(e.params.data.satuan);
     $('#harga').val(e.params.data.harga);
     $('#stock').val(e.params.data.stock);
-    $('#jenis').val(e.params.data.jenis)
+    $('#jenis').val(e.params.data.jenis);
+    $('#gizibahan_sub_id').val(e.params.data.id);
+    $('#gizibahan_id').val(e.params.data.gizibahan_id);
    
     
 });
@@ -115,7 +117,7 @@ function submit() {
     });
 }
 
-function totalHrg(val){ 
+function total(val){ 
     var qty          = document.getElementById('qty').value;
     var harga        = document.getElementById('harga').value;
 

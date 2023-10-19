@@ -2152,6 +2152,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id' => $value->gizibahan_sub_id,
+                'gizibahan_id' => $value->gizibahan_id,
                 'id_stock' => $value->id,
                 'text' => $value->nama . ' - Stock=' . $value->stock,
                 'nama' => $value->nama,
