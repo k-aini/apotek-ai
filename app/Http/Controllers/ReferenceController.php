@@ -2154,11 +2154,12 @@ class ReferenceController extends Controller
                 'id' => $value->gizibahan_sub_id,
                 'id_stock' => $value->id,
                 'text' => $value->nama . ' - Stock=' . $value->stock,
-                'name' => $value->nama,
+                'nama' => $value->nama,
+                'satuan'=>$value->satuan,
                 'stock' => $value->stock,
-                'stock' => $value->stock,
-                'stock' => $value->stock,
-                // 'harga' => $value->harga,
+                'stock_masuk' => $value->stock,
+                'jenis'=>$value->jenis,
+                'harga' => $value->harga,
             );
         }
         return $res_array;

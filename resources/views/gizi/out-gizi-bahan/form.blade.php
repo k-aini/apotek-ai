@@ -10,19 +10,27 @@
                 </select>
                 <input type="text" class="form-control" name="nama" id="nama" required />
                 <input type="text" class="form-control" name="jenis" id="jenis" required />
+                <input type="text" class="form-control" name="stock" id="stock" required />
+                <input type="text" class="form-control" name="harga" id="harga" required />
             </div>
         </div>
         <div class="col-sm-4">
             <div class="form-group mb-3">
                 <label class="form-label">Jumlah</label>
-                <input type="number" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required />
+                <input type="number" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required onkeyup="totalHrg(this.value)" />
             
             </div>
         </div>
-        <div class="col-sm-1">
+        <div class="col-sm-3">
             <div class="form-group mb-1">
                 <label class="form-label">satuan</label>
-                <input type="text" class="form-control" name="satuan" id="satuan" required />
+                <input type="text" class="form-control" name="satuan" id="satuan" required readonly  />
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group mb-3">
+                <label class="form-label">Harga</label>
+                <input type="text" class="form-control" name="totalHrg" id="totalHrg" required readonly  />
             </div>
         </div>
         <div class="col-sm-12">
