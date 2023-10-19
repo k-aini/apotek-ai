@@ -40,12 +40,14 @@ $(function () {
     if(NmBahan){
         getNmBahan(NmBahan);
     }
-});b
+});
 
-$('#getNmBahan').on('select2:select', function (e) {
-    $('#NmBahan').val(e.params.data.nama);
+$('#NmBahan').on('select2:select', function (e) {
+    $('#nama').val(e.params.data.nama);
     $('#satuan').val(e.params.data.satuan);
-    $('#jenis').val(e.params.data.gizibahan_id);
+    $('#harga').val(e.params.data.harga);
+    $('#stock').val(e.params.data.stock);
+    $('#jenis').val(e.params.data.jenis)
    
     
 });
@@ -111,4 +113,11 @@ function submit() {
             pharseError(event, errorThrown);
         }
     });
+}
+
+function totalHrg(val){ 
+    var qty          = document.getElementById('qty').value;
+    var harga        = document.getElementById('harga').value;
+
+    document.getElementById('totalHrg').value = (qty*harga);
 }
