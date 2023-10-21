@@ -11,7 +11,7 @@ use App\Models\GiziStock;
 use App\Models\GiziStockView;
 use App\Models\GiziBahanOut;
 use App\Models\BarangSatuan;
-
+use App\Models\GiziBahanInput;
 use App\Models\User;
 use App\Models\Groups;
 use Exception;
@@ -136,7 +136,9 @@ class GiziOutBahanController extends Controller
             
                
 
-
+            $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
+            $cekInput  =GiziBahanInput::where('id', '=', $request->input_id)->first();
+                    //dd($request->input_id,$cekInput->qty_sisa,$request->qty);
                 $this->response = GiziBahanOut::create([
                     'no_trans'                  => CodeGenerator::generateKodeGiziOut(),
                     'gizibahan_sub_id'          => $request->gizibahan_sub_id,               
@@ -150,15 +152,19 @@ class GiziOutBahanController extends Controller
                     'validasi'                  => 0,
                     'created_by'                => Auth::user()->username,
                 ]);   
-                    $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
-                            
+                    
                             $stocksisa = ($cek->stock - $request->qty);
                             $stockkeluar=($cek->stock_keluar + $request->qty);
+                            $qty_sisa=($cekInput->qty_sisa - $request->qty );
                             
                         
                         $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
                             'stock'                    => $stocksisa,
                             'stock_keluar'             => $stockkeluar,
+                            'updated_by'               => Auth::user()->username,
+                        ]);
+                        $this->response = GiziBahanInput::where('id', '=', $request->input_id)->update([
+                            'qty_sisa'                 => $qty_sisa,
                             'updated_by'               => Auth::user()->username,
                         ]);
                     
@@ -325,17 +331,16 @@ class GiziOutBahanController extends Controller
             return redirect('');
         }
 
-        $data = GiziBahanOut::selectRaw('*,GiziBahanOut.nama as NamaBahan,GiziBahanOut.id as idb,GiziBahanOut.harga as harga') 
+        $data = GiziBahanOut::selectRaw('*,GiziBahanOut.nama as NamaBahan,GiziBahanOut.id as idb,GiziBahanOut.total_harga as harga') 
                             ->where ('validasi',0)                
-                            ->with(['stok','jenis','satuan']);
+                            ->with(['stok','jenis']);
               
-        
         return DataTables::of($data) 
 
         ->addColumn('status', function ($data) {
             if($data->validasi == 0){
                 $status = '<center>' .
-                            '<td>Belum di validasi K.Unit</td>'.
+                            '<td>Belum di validasi K.Unit</td>'. 
                          '</center>';
             }
             else if($data->validasi == 1){
@@ -349,14 +354,23 @@ class GiziOutBahanController extends Controller
 
 
             ->addColumn('btn', function ($data) {
+
                 $btn = '<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-info btn-sm btn-edit">' .
-                'Edit' .
-                '</button>' .
-                    '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
-                    '</div>' .
-                    '</center>';
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm"' .
+                        ' data-bs-toggle="modal"' .
+                        ' data-title="Edit Data"' .
+                        ' data-post-id="' . $data->id . '"' .
+                        ' data-action-url="gizi-out/formEdit"' .
+                        ' data-bs-target="#form-modal">' .
+                        'Edit' .
+                        '</button>' .
+                        '<button class="btn btn-danger btn-sm"' .
+                        ' onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\');">' .
+                        'Hapus' .
+                        '</button>' .
+                        '</div>' .
+                        '</center>';
 
 
                     
