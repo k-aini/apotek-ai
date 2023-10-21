@@ -1589,7 +1589,7 @@ class ReferenceController extends Controller
 
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator'){
+        if($group->name == 'Admin aset' || $group->name == 'Admin Logistik' || $group->name == 'Kepala Aset&Logistik'|| $group->name == 'Administrator'){
             $num_data = DB::table('listbarangaset')->select(['lbId']);
         }
         else{
@@ -1606,7 +1606,7 @@ class ReferenceController extends Controller
         }
         $total_count = $num_data->count();
 
-        if($group->name == 'Admin' || $group->name == 'Administrator'){
+        if($group->name == 'Admin aset' || $group->name == 'Admin Logistik' || $group->name == 'Kepala Aset&Logistik'|| $group->name == 'Administrator'){
             $row_data = DB::table('listbarangaset')->select('*');
         }
         else{
@@ -2153,7 +2153,7 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id' => $value->gizibahan_sub_id,
                 'gizibahan_id' => $value->gizibahan_id,
-                'id_stock' => $value->id,
+                'input_id' => $value->id,
                 'text' => $value->nama . ' - Stock=' . $value->stock,
                 'nama' => $value->nama,
                 'satuan'=>$value->satuan,
