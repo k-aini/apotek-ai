@@ -1,4 +1,4 @@
-<h4 style="align:center;">HISTORY MUTASI ASET</h4>
+<h4 style="align :center;">HISTORY MUTASI ASET</h4>
 <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
     <tr  bgcolor='#808080'>
         <td style="width: 40px;">No.</td>
