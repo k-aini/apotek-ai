@@ -14,11 +14,11 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             {"data": "tgl_keluar"},
-            {"data": "jenis.jenis"},
+            {"data": "jenis.nama"},
             {"data": "idb"},
             {"data": "NamaBahan"},
             {"data": "qty"},
-            {"data": "satuan_id"}, 
+            {"data": "satuan"}, 
             {
                 "data": "total_harga",
                 render: function (data, type, row) {

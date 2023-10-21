@@ -50,6 +50,7 @@ $('#NmBahan').on('select2:select', function (e) {
     $('#jenis').val(e.params.data.jenis);
     $('#gizibahan_sub_id').val(e.params.data.id);
     $('#gizibahan_id').val(e.params.data.gizibahan_id);
+    $('#input_id').val(e.params.data.input_id);
    
     
 });
@@ -58,7 +59,7 @@ function getNmBahan(id){
     if (id) {
         var NmBahan = $('#NmBahan');
         $.ajax({
-            url: base_url('reference/getGizibahan'),
+            url: base_url('reference/getBahanStok'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
