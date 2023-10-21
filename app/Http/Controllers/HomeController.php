@@ -115,7 +115,7 @@ public function index(){
         $year = date("Y");
         $inv = Logistik_masuk::select([ 
                     DB::raw ("MONTH(brgTanggalTerima)as bulan"),
-                    DB::raw("SUM(brgHarga) AS nilai_perolehan"),
+                    DB::raw("SUM(total_harga ) AS nilai_perolehan"),
                     DB::raw("COUNT(id) AS jml_barang"),
                 ])
                 ->whereYear('brgTanggalTerima', $year)
