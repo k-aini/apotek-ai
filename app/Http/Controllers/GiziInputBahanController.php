@@ -151,6 +151,7 @@ class GiziInputBahanController extends Controller
                 $total=($request->harga)*($request->qty);
                     $this->response = GiziBahanInput::where('id', '=', $request->id)->update([
                         'qty'                   => $request->qty,
+                        'qty_sisa'              => $request->qty,
                         'nama'                  => $request->nama,               
                         'gizibahan_id'          => $request->gizibahan_id,
                         'gizibahan_sub_id'      => $request->gizibahan_sub_id,
@@ -186,6 +187,7 @@ class GiziInputBahanController extends Controller
                     'gizibahan_id'              => $request->gizibahan_id,
                     'nama'                      => $request->nama,
                     'qty'                       => $request->qty,
+                    'qty_sisa'                  => $request->qty,
                     'satuan_id'                 => $request->satuan_id,
                     'harga'                     => $request->harga,
                     'total_harga'               => $total,
