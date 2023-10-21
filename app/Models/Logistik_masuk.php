@@ -17,6 +17,7 @@ class Logistik_masuk extends Model
         'brgSupp',
         'brgGaransi',
         'brgHarga',
+        'total_harga',
         'created_by',
         'updated_by'
         
