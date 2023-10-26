@@ -32,7 +32,7 @@
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Barang</label>
-                <input type="text" class="form-control" name="brgNama" id="brgNama" value="{{ isset($data['brgNama']) ? $data['brgNama'] : '' }}" required />
+                <input type="text" class="form-control" name="brgNama" id="brgNama" oninput="removeDoubleSpaces()" value="{{ isset($data['brgNama']) ? $data['brgNama'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-3">
@@ -109,7 +109,18 @@
             Tutup
         </button>
     </div>
-</form>
+</form>   
+
+<script>
+    function removeDoubleSpaces() {
+        var inputField = document.getElementById('brgNama');
+        inputField.value = inputField.value.replace(/\s{2,}/g, ' ');
+        // inputField.value = inputField.value.trim();
+        inputField.value = inputField.value.replace(/^\s+/g, '');
+        // inputField.value = inputField.value.replace(/\s+$/g, '');
+    }
+</script>
+
 <script>
     // var barang_jenis_id = "{{ isset($data['barang_jenis_id']) ? $data['barang_jenis_id'] : '' }}";
     // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
