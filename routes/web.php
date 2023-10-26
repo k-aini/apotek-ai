@@ -45,6 +45,8 @@ use App\Http\Controllers\FormPinjamController;
 use App\Http\Controllers\FormKembaliController;
 use App\Http\Controllers\PermintaanLogistikController;
 
+use App\Http\Controllers\AntrianController;
+
 use App\Http\Controllers\RapatJenisController;
 use App\Http\Controllers\AbsenRapatController; 
 use App\Http\Controllers\BookingRapatController;
@@ -98,7 +100,20 @@ Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
     ]);
 })->name('historymutasiaset');
 
-
+// Route untuk tampilan antrian admisi
+Route::group([
+    'prefix' => 'antrianadmisi',
+], function () {
+    Route::get('/', [AntrianController::class, 'index']);
+    // Route::get('/formAdd', [UserController::class, 'formAdd']);
+    // Route::get('/formEdit', [UserController::class, 'formEdit']);
+    // Route::post('/tableMain', [UserController::class, 'tableMain']);
+    // //Route::get('/profile', [UserController::class, 'profile']);
+    // Route::middleware('can:Insert')->post('/insertData', [UserController::class, 'insertData']);
+    // Route::middleware('can:Update')->post('/updateData', [UserController::class, 'updateData']);
+    // Route::middleware('can:Delete')->post('/deleteData', [UserController::class, 'deleteData']);
+    // Route::post('/getUserGroup', [UserController::class, 'getUserGroup']);
+});
 
 
 // Group Routes untuk modul yang memerlukan login aplikasi
