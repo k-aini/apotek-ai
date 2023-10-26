@@ -27,6 +27,7 @@ use App\Http\Controllers\RptAsetController;
 use App\Http\Controllers\RptLogistikController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
+use App\Http\Controllers\RptGiziController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
@@ -53,6 +54,7 @@ use App\Http\Controllers\GiziBahanController;
 use App\Http\Controllers\GiziMenuController;
 use App\Http\Controllers\GiziInputBahanController;
 use App\Http\Controllers\GiziOutBahanController;
+use App\Http\Controllers\GiziMusnahBahanController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -998,6 +1000,40 @@ Route::group([
         Route::middleware('can:Update')->post('/uploadData', [DicomtojpgController::class, 'uploadData']);
         Route::middleware('can:Update')->post('/updateToken', [DicomtojpgController::class, 'updateToken']);
         Route::middleware('can:Delete')->post('/deleteData', [DicomtojpgController::class, 'deleteData']);
+
+    });
+
+    
+    Route::group([
+        'prefix' => 'gizi-musnah',
+    ], function () {
+        Route::get('/', [GiziMusnahBahanController::class, 'index']);
+        Route::post('/tableMain', [GiziMusnahBahanController::class, 'tableMain']);
+        Route::post('/tableValidasi', [GiziMusnahBahanController::class, 'tableValidasi']);
+        Route::post('/tableListBahanGizi', [GiziMusnahBahanController::class, 'tableListBahanGizi']);
+        Route::post('/tableDetail', [GiziMusnahBahanController::class, 'tableDetail']);
+        Route::get('/formAdd', [GiziMusnahBahanController::class, 'formAdd']);
+        Route::get('/formAddNota', [GiziMusnahBahanController::class, 'formAddNota']);
+        Route::get('/formEdit', [GiziMusnahBahanController::class, 'formEdit']);
+        Route::get('/formValidasi', [GiziMusnahBahanController::class, 'formValidasi']);
+        Route::get('/listGiziStok', [GiziMusnahBahanController::class, 'listGiziStok']); 
+        Route::post('/validasiData', [GiziMusnahBahanController::class, 'validasiData']);
+
+        Route::middleware('can:Insert')->post('/insertData', [GiziMusnahBahanController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertDataNota', [GiziMusnahBahanController::class, 'insertDataNota']);
+        Route::middleware('can:Update')->post('/updateData', [GiziMusnahBahanController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziMusnahBahanController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSub', [GiziMusnahBahanController::class, 'deleteSub']);
+
+        Route::get('/cetakBerita/{id}', [GiziMusnahBahanController::class, 'cetakBerita']);
+    });
+
+    Route::group([
+        'prefix' => 'RptGizi',
+    ], function () {
+        Route::get('/', [RptGiziController::class, 'index']);
+        Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
+        Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
     });
 
 

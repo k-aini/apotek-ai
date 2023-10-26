@@ -19,7 +19,8 @@ class GiziBahanInput extends Model
         ,'gizibahan_id'
         ,'nama'
         ,'qty'
-        ,'satuan_id'
+        ,'qty_sisa'
+        ,'satuan'
         ,'harga'
         ,'total_harga'
         ,'tgl_beli'
@@ -46,7 +47,7 @@ class GiziBahanInput extends Model
     }
     public function satuan()
     {
-        return $this->hasOne('App\Models\BarangSatuan', 'id', 'satuan_id');
+        return $this->hasOne('App\Models\BarangSatuan', 'satuan', 'satuan');
     }
   
     

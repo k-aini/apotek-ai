@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 
+use function PHPUnit\Framework\returnSelf;
 
 class ReferenceController extends Controller
 {
@@ -75,8 +76,7 @@ class ReferenceController extends Controller
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        );
-
+        ); 
         return json_encode($data);
     }
 
@@ -86,7 +86,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id' => $value->brgKode,
-                'text' => $value->brgId . ' - ' . $value->brgKode.'-'.$value->brgNama,
+                'text' => $value->brgId . ' - ' . $value->brgKode.'-'.$value->brgNama.'-'.$value->brgTipe,
             );
         }
         return $res_array;
@@ -2154,7 +2154,7 @@ class ReferenceController extends Controller
                 'id' => $value->gizibahan_sub_id,
                 'gizibahan_id' => $value->gizibahan_id,
                 'input_id' => $value->id,
-                'text' => $value->nama . ' - Stock=' . $value->stock,
+                'text' => $value->nama . ' , Stock=' . $value->qty_sisa . ' , Harga=' . $value->harga,
                 'nama' => $value->nama,
                 'satuan'=>$value->satuan,
                 'stock' => $value->stock,
