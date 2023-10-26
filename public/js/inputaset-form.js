@@ -181,13 +181,51 @@ function addkodebrg(val){
     var has = "";
 
     if(kataArray.length === 1){
-        has = nma.replace(/([AEIOU])/gi, '');
+        has = nma.replace(/([AEIOU ])/gi, '');
         has = has.substring(0, 3);
     }
     else{
-        for (var i = 0; i < kataArray.length; i++) {
-            if (i < 3) {
-                has += kataArray[i][0];
+        if(/\d/.test(nma)){
+            var karAngka = nma.match(/\d+/);
+            if(karAngka[0].length < 3){
+                for (var i = 0; i < kataArray.length; i++) {
+                    if(i == 1){
+                        if(karAngka[0].length == 1){
+                            has += '0'+karAngka[0];
+                        }
+                        else{
+                            has += karAngka[0];
+                        }
+                        break;
+                    }
+                    else{
+                        has += kataArray[i][0];
+                    }
+                }
+            }
+            else{
+                subAngka = karAngka[0].substring(karAngka[0].length - 2);
+                for (var i = 0; i < kataArray.length; i++) {
+                    if(i == 1){
+                        has += subAngka;
+                        break;
+                    }
+                    else{
+                        has += kataArray[i][0];
+                    }
+                }
+            }
+        }
+        else{
+            for (var i = 0; i < kataArray.length; i++) {
+                if (i < 3) {
+                    if (kataArray[i][0] === ' ') {
+                        break;
+                    }
+                    else{
+                        has += kataArray[i][0];
+                    }
+                }
             }
         }
     }
