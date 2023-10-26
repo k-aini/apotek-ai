@@ -56,6 +56,7 @@ use App\Http\Controllers\GiziOutBahanController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
+use App\Http\Controllers\DicomtojpgController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
@@ -982,6 +983,21 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [GiziOutBahanController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [GiziOutBahanController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [GiziOutBahanController::class, 'deleteData']);
+    });
+
+     // Route untuk K-Dicom DICOM to JPG
+     Route::group([
+        'prefix' => 'dicomreader',
+    ], function () {
+        Route::get('/', [DicomtojpgController::class, 'index']);
+        Route::post('/tableMain', [DicomtojpgController::class, 'tableMain']);
+        Route::post('/tableProses', [DicomtojpgController::class, 'tableProses']);
+        Route::get('/formUpload', [DicomtojpgController::class, 'formUpload']);
+        Route::get('/formProses', [DicomtojpgController::class, 'formProses']);
+        Route::middleware('can:Insert')->post('/prosesData', [DicomtojpgController::class, 'prosesData']);
+        Route::middleware('can:Update')->post('/uploadData', [DicomtojpgController::class, 'uploadData']);
+        Route::middleware('can:Update')->post('/updateToken', [DicomtojpgController::class, 'updateToken']);
+        Route::middleware('can:Delete')->post('/deleteData', [DicomtojpgController::class, 'deleteData']);
     });
 
 
