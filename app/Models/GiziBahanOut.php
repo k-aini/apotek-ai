@@ -15,14 +15,16 @@ class GiziBahanOut extends Model
         
         'id'
         ,'no_trans'
+        ,'no_trans_in'
         ,'gizibahan_sub_id'
         ,'gizibahan_id'
         ,'nama'
         ,'qty'
-        ,'satuan_id'
+        ,'satuan'
         ,'harga'
         ,'total_harga'
         ,'tgl_keluar'
+        ,'tgl_validasi'
         ,'pembayaran'
         ,'keterangan'
         ,'validasi'
@@ -45,7 +47,7 @@ class GiziBahanOut extends Model
     }
     public function satuan()
     {
-        return $this->hasOne('App\Models\BarangSatuan', 'id', 'satuan_id');
+        return $this->hasOne('App\Models\BarangSatuan', 'satuan', 'satuan');
     }
   
     

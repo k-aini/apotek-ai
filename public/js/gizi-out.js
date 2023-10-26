@@ -80,7 +80,7 @@ function clickedit(event){
     $('#form-modal').modal('show');
 }
 
-function deleteData(id) {
+function deleteData(id,id2,qty,input_id) {
     swal({
         title: "Konfirmasi Hapus",
         text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -93,7 +93,10 @@ function deleteData(id) {
                 type: "POST",
                 url: base_url('gizi-out/deleteData'),
                 data: {
-                    "id": id
+                    "id": id,
+                    "id2":id2,
+                    "qty":qty,
+                    "input_id":input_id
                     , "stat": "delete"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
@@ -111,4 +114,5 @@ function deleteData(id) {
             });
         }
     });
+
 }
