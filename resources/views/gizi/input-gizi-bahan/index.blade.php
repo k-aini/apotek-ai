@@ -65,7 +65,7 @@
                                 <label class="form-label">Satuan</label>
                                 <select class="form-control" name="satuan_id" id="satuan_id">
                                     @foreach($satuan as $val)
-                                    <option value="{{$val->id}}" {{ isset($data['satuan']) && $data['satuan']==$val->satuan ? 'selected' : '' }} >{{$val->satuan}}</option>
+                                    <option value="{{$val->satuan}}" {{ isset($data['satuan']) && $data['satuan']==$val->satuan ? 'selected' : '' }} >{{$val->satuan}}</option>
                                     @endforeach
                                 </select>
                             </div>
