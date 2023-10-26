@@ -82,7 +82,7 @@ $(function () {
 function submit() {
     $("#form_add").ajaxForm({
         type: "POST",
-        url: $("#form_add").attr('action'),
+        url: $("#form_add").attr('action'), 
         data: {
             "request": true
         },

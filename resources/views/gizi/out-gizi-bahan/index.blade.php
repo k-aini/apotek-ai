@@ -14,6 +14,9 @@
                     <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="gizi-out/formAdd" data-bs-target="#form-modal">
                         Tambah
                     </button>
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Keluar" data-post-id="" data-action-url="gizi-out/listGiziStok" data-bs-target="#form-modal">
+                        List Bahan Keluar Bulan ini
+                    </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     @if($validasi == 1)
                     <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="gizi-out/formValidasi" data-bs-target="#form-modal">
