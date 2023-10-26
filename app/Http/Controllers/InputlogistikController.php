@@ -269,6 +269,7 @@ class InputlogistikController extends Controller
                 'brgGaransi'               => $request->brgGaransi,
                 'brgSupp'                  => $request->brgSupp,
                 'brgHarga'                 => $request->brgHarga,
+                'total_harga '             => ($request->brgStok*$request->brgHarga),
                 'brgValidasi'              => 0,
                 'created_by'               => Auth::user()->username,
             ]);

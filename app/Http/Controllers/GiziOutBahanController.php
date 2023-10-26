@@ -8,11 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\GiziStock;
-use App\Models\GiziStockView;
 use App\Models\GiziBahanOut;
 use App\Models\BarangSatuan;
 use App\Models\GiziBahanInput;
-use App\Models\User;
+use Carbon\Carbon;
 use App\Models\Groups;
 use Exception;
 use Session;
@@ -133,21 +132,25 @@ class GiziOutBahanController extends Controller
             DB::beginTransaction();
            
            
-            
+                $tgl_keluar1 = $request->tgl_keluar;
+                $parts = explode('-', $tgl_keluar1);
+                $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                $tgl = date_create_from_format('Y-m-d', $formattedTgl);
                
 
             $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
             $cekInput  =GiziBahanInput::where('id', '=', $request->input_id)->first();
                     //dd($request->input_id,$cekInput->qty_sisa,$request->qty);
                 $this->response = GiziBahanOut::create([
-                    'no_trans'                  => CodeGenerator::generateKodeGiziOut(),
+                    'no_trans'                  => CodeGenerator::generateKodeGiziOut(),                   
+                    'no_trans_in'               =>$request->input_id,
                     'gizibahan_sub_id'          => $request->gizibahan_sub_id,               
                     'gizibahan_id'              => $request->gizibahan_id,
                     'nama'                      => $request->nama,
                     'qty'                       => $request->qty,
-                    'satuan_id'                 => $request->satuan,
+                    'satuan'                    => $request->satuan,
                     'total_harga'               => $request->totalHrg,
-                    'tgl_keluar'                => date('Y-m-d'),
+                    'tgl_keluar'                => $tgl,
                     'keterangan'                => $request->keterangan,
                     'validasi'                  => 0,
                     'created_by'                => Auth::user()->username,
@@ -216,24 +219,29 @@ class GiziOutBahanController extends Controller
             DB::beginTransaction();
            
        
-
-            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)
-                            ->where('stock_masuk', '=', 0)
-                            ->where('stock', '=', 0)
+            
+            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2) 
                             ->first();
+            $cekIn = GiziBahanInput::where('id', '=', $request->input_id) 
+                            ->first();
+                            
+            $stokIn=($cekIn->qty_sisa + $request->qty);
+            $stock = ($cek->stock + $request->qty);
+          
+            $stockmasuk= ($cek->stock_keluar - $request->qty);
 
-           if(!$cek){
-            $this->response = GiziBahanOut::where('id', '=', $request->id)->delete();
-            $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->delete();
-           }
-           else{
-            $stockBlm = ($cek->stock_blmValidasi - $request->qty);
-                    $this->response = GiziStock::where('id', '=', $request->id2)->update([
-                        'stock_blmValidasi'        => $stockBlm,
-                        'updated_by'               => Auth::user()->username,
+                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
+                        'stock'              => $stock,
+                        'stock_masuk'        =>$stockmasuk,
+                        'updated_by'         => Auth::user()->username,
                     ]);
 
-           }
+                    $this->response = GiziBahanInput::where('id', '=', $request->input_id)->update([
+                        'qty_sisa'           => $stokIn,
+                        'updated_by'         => Auth::user()->username,
+                    ]);
+
+           
           
             $this->response = GiziBahanOut::where('id', '=', $request->id)->delete();
             
@@ -280,33 +288,12 @@ class GiziOutBahanController extends Controller
             DB::beginTransaction();
 
 
-            //update validasi Gizi bahan masuk
+            //update validasi Gizi bahan keluar
             $this->response = GiziBahanOut::where('id', '=', $request->id)->update([
                 'validasi' => 1,
+                'tgl_validasi'=>date('Y-m-d'),
                 'updated_by'  => Auth::user()->username,
             ]);
-   
-                 //cek stock di tabel stock bahan
-                    $datastockBlm = GiziStock::select('stock_masuk','stock_blmValidasi','stock')
-                    ->whereRaw(" gizibahan_sub_id  ='".$request->id2."'")
-                    ->first();
-                //cek stock di bahan masuk
-                    $datastockmasuk = GiziBahanOut::select('qty')
-                    ->whereRaw(" id  ='".$request->id."'")
-                    ->first(); 
-            
-                    $stockBlmVal = $datastockBlm->stock_blmValidasi - $datastockmasuk->qty;
-                    $stockmasuk  = $datastockBlm->stock_masuk+$datastockmasuk->qty;
-                    $stockbahan  = $datastockBlm->stock+$datastockmasuk->qty;
-        //dd($stockBlmVal,$stockmasuk);
-            $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
-                'stock_masuk'               => $stockmasuk,
-                'stock'                     => $stockbahan,
-                'stock_blmValidasi'         => $stockBlmVal ,
-                'updated_by'    => Auth::user()->username,
-            ]);
-
-
             $this->message = "Data berhasil divalidasi";
             DB::commit();
         } catch (Exception $e) {
@@ -357,16 +344,9 @@ class GiziOutBahanController extends Controller
 
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                        '<button class="btn btn-info btn-sm"' .
-                        ' data-bs-toggle="modal"' .
-                        ' data-title="Edit Data"' .
-                        ' data-post-id="' . $data->id . '"' .
-                        ' data-action-url="gizi-out/formEdit"' .
-                        ' data-bs-target="#form-modal">' .
-                        'Edit' .
-                        '</button>' .
+                        
                         '<button class="btn btn-danger btn-sm"' .
-                        ' onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\');">' .
+                        ' onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\',\''.$data->no_trans_in.'\');">' .
                         'Hapus' .
                         '</button>' .
                         '</div>' .
@@ -389,9 +369,8 @@ class GiziOutBahanController extends Controller
             return redirect('');
         }
 
-       
         $data = GiziBahanOut::where('validasi', '=', 0)
-                ->with(['jenis', 'stok', 'satuan'])
+                ->with(['jenis', 'stok'])
                 ->get();
 
         return DataTables::of($data)
@@ -412,7 +391,11 @@ class GiziOutBahanController extends Controller
             return redirect('');
         }
 
-        $data = GiziStockView::select('*');
+        $currentMonth = Carbon::now()->month;
+        $data = GiziBahanOut::where('validasi', '=', 1)
+                ->whereMonth('tgl_keluar', '=', $currentMonth)
+                ->with(['jenis', 'stok'])
+                ->get();
 
 
 
