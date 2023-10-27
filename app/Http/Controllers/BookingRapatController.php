@@ -1134,22 +1134,43 @@ class BookingRapatController extends Controller
             }
             
             DB::beginTransaction();
-            $accountSid     = env('TWILIO_SID');
-            $authToken      = env('TWILIO_AUTH_TOKEN');
-            $twilioNumber   = env('TWILIO_WHATSAPP_NUMBER');
-
+            
             $getpeserta = RapatPeserta::where('id_booking', '=', $request->booking_id)->with(['user'])->get();
+            $detailRapat = Rapat::where('id_booking', '=', $request->booking_id)->first();
+            $notelp = [];
             foreach ($getpeserta as $key => $peserta) {
-                $pegawai = Pegawai::where('id', '=', $peserta->user->pegawai_id)->first();
-                $client = new Client($accountSid, $authToken);
-                $message = $client->messages->create(
-                    "whatsapp:".$pegawai->telp,
-                    [
-                        'from' => $twilioNumber,
-                        'body' => $request->isiundangan,
-                    ]
-                );
+                $pegawai  = Pegawai::where('id', '=', $peserta->user->pegawai_id)->first();
+                $notelp[] = $pegawai->telp;
             }
+
+            $telpString = implode(',', $notelp);
+            $curl       = curl_init();
+            $token      = env('TOKEN_WHATSAPP');
+
+                curl_setopt_array($curl, array(
+                CURLOPT_URL => 'https://api.fonnte.com/send',
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS => array(
+                'target'  => $telpString,
+                'message' => $request->isiundangan, 
+                // 'url' => url('bookingrapat/cetakUndangan/' . $request->booking_id), 
+                // 'filename' => 'SuratUndangan '.$detailRapat->tema.'.pdf', //optional, only works on file and audio
+                'delay'   => '2-3'
+                ),
+                CURLOPT_HTTPHEADER => array(
+                    'Authorization: '.$token //change TOKEN to your actual token
+                ),
+                ));
+
+                $response = curl_exec($curl);
+
+                curl_close($curl);
             
             $this->message = "Undangan berhasil dikirimkan";
             DB::commit();
