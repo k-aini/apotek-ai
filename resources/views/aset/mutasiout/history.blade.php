@@ -9,6 +9,7 @@
         <td style="width: 120px;">Merk</td>
         <td style="width: 80px;">Asal Unit</td>
         <td style="width: 250px;">Unit Sekarang</td> 
+        <td style="width: 250px;">No SN</td>
     
     </tr>
     @php
@@ -24,6 +25,7 @@
         <td style="text-align: center;">{{$val->barang->brgMerk}}</td>
         <td style="text-align: center;">{{$val->mbAsalUnitNama}}</td>
         <td style="text-align: center;">{{$val->mbUnitNama}}</td>
+        <td style="text-align: center;">{{$val->barang->brgSN}}</td>
     </tr>
     @php
         $no++;

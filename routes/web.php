@@ -1030,7 +1030,7 @@ Route::group([
         Route::get('/formAdd', [GiziMusnahBahanController::class, 'formAdd']);
         Route::get('/formAddNota', [GiziMusnahBahanController::class, 'formAddNota']);
         Route::get('/formEdit', [GiziMusnahBahanController::class, 'formEdit']);
-        Route::get('/formValidasi', [GiziMusnahBahanController::class, 'formValidasi']);
+        Route::get('/formDetail', [GiziMusnahBahanController::class, 'formDetail']);
         Route::get('/listGiziStok', [GiziMusnahBahanController::class, 'listGiziStok']); 
         Route::post('/validasiData', [GiziMusnahBahanController::class, 'validasiData']);
 
