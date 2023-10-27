@@ -106,7 +106,43 @@ function deleteData(id,id2,qty,input_id) {
                 }
             });
         }
-    });
+    }); 
 
 }
+
+function validasiData(id) {
+    swal({
+        title: "Konfirmasi Validasi",
+        text: "Data yang divalidasi, tidak dapat diedit lagi!",
+        icon: "info",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('gizi-musnah/validasiData'),
+                data: {
+                    "id": id
+                    , "stat": "info"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    }); 
+
+}
+
+
 
