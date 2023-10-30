@@ -18,11 +18,7 @@
                         List Berita
                     </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
-                    @if($validasi == 1)
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="gizi-musnah/formValidasi" data-bs-target="#form-modal">
-                        Validasi Barang
-                    </button>
-                    @endif
+                   
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">

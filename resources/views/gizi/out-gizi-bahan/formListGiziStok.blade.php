@@ -9,6 +9,7 @@
                                 <th>Kode Barang</th>
                                 <th>Jenis</th>
                                 <th>Nama Barang</th>
+                                <th>Jumlah</th>
                                 <th>Satuan</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Keluar</th>                              
                                 <th>Tanggal validasi</th>
@@ -21,6 +22,7 @@
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Jenis</th>
+                                <th>Jumlah</th>
                                 <th>Satuan</th>
                                 <th>Tanggal keluar</th>   
                                 <th>Tanggal validasi</th>                            

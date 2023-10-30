@@ -316,6 +316,7 @@ class AbsenRapatController extends Controller
             ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
             ->join('users', 'absensi_detail.id_user', '=', 'users.id')
+            ->whereMonth('rapat.tgl', '=', date('m'))
             ->get();
         }
         else{
@@ -340,12 +341,17 @@ class AbsenRapatController extends Controller
                 ' data-post-id="' . $data->id . '"' .
                 ' data-action-url="absen/show"' .
                 ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-sign-in"></i> Masuk</a>';
-
-                $btn .= '<a  style="color:white;"' .
-                ' data-title="Masuk"' .
-                ' data-action-url="absenkan"' .
-                ' onclick="absenkan(\'' . $data->id . '\', \'' . $data->id_booking . '\');"   ' . 
-                ' class="btn btn-sm btn-success"><i class="icofont icofont-pencil"></i> Absenkan</a>';
+                    if($data->absen_masuk=null){
+                        $btn .= '<a  style="color:white;"' .
+                        ' data-title="Masuk"' .
+                        ' data-action-url="absenkan"' .
+                        ' onclick="absenkan(\'' . $data->id . '\', \'' . $data->id_booking . '\');"   ' . 
+                        ' class="btn btn-sm btn-success"><i class="icofont icofont-pencil"></i> Absenkan</a>';
+                    }
+                    else{
+                        $btn .='';
+                    }
+               
         
                 // $btn .= '
                 // <button class="btn btn-sm btn-success" ' .
