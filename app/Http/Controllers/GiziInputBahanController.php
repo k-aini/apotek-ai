@@ -412,7 +412,7 @@ class GiziInputBahanController extends Controller
                 // '<button class="btn btn-info btn-sm btn-edit">' .
                 // '<i class="icofont icofont-ui-edit"></i>Edit' .
                 // '</button>' .
-                    '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>'.
+                    '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>'.
                     '</div>' .
                     '</center>';
 
