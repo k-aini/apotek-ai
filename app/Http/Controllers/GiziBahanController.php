@@ -218,7 +218,7 @@ class GiziBahanController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Sub Bahaan Gizi Data : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="gizibahan/formSubBahan/"' .
+                    ' data-action-url="gizibahan/formSubBahan"' .
                     ' data-bs-target="#form-modal">' .
                     'Sub Bahan' .
                     '</button>' .
