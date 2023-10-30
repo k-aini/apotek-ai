@@ -157,7 +157,7 @@ class RptGiziController extends Controller
             ->get();
         }
         else{           
-             $gizi = GiziBahanMusnah::select('*', 'tgl_rusak as tanggal')
+             $gizi = GiziBahanMusnah::select('*', 'tgl_musnah as tanggal')
             ->whereRaw(" tgl_musnah BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
             ->get();
         }

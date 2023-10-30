@@ -16,7 +16,7 @@ $(function () {
             data: function (params) {
                 var query = {
                     q: params.term,
-                    page: params.page || 1,
+                    page: params.page || 1, 
                     limit: 10
                 };
                 return query;
@@ -120,6 +120,7 @@ $(function () {
         $("#gizibahan_id").val(data.gizibahan_id);
         $("#qty").val(data.qty);
         $("#nama").val(data.nama);
+        $("#satuan").val(data.satuan);
         $("#bahan_id").val(data.gizibahansub_id); 
         $("#stat").val(data.stat);
     });

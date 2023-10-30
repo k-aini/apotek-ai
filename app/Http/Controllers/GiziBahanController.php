@@ -293,11 +293,12 @@ class GiziBahanController extends Controller
     public function submitSubBahan(Request $request)
     {
         try {
-            if (!$request->ajax()) {
+            if (!$request->ajax()) { 
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'gizibahan' => 'required|string|unique:gizibahan',
+                'kode' => 'required|string|unique:gizibahan_sub',
+                'nama' => 'required',   
             ]);
 
             if ($validator->fails()) {
@@ -318,8 +319,8 @@ class GiziBahanController extends Controller
                 $this->response = GiziBahanSub::where('id', $request->id)
                 ->update([
                     'gizibahan_id'  => $request->gizibahan_id,
+                    'nama'          => $request->nama,
                     'kode'          => $request->kode,
-                    'gizibahan_id'  => $request->gizibahan,
                     'stat'          => $request->stat,
                 ]);
                 $this->message = "Data berhasil diupdate";
@@ -327,7 +328,7 @@ class GiziBahanController extends Controller
                 $this->response = GiziBahanSub::create([
                     'gizibahan_id'  => $request->gizibahan_id,
                     'kode'          => $request->kode,
-                    'gizibahan_id'  => $request->gizibahan,
+                    'nama'          => $request->nama,
                     'stat'          => $request->stat,
                 ]);
                 $this->message = "Data berhasil disimpan";
