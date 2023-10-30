@@ -19,7 +19,7 @@ use Exception;
 use PHPUnit\Framework\Constraint\IsNull;
 use Session;
 use Yajra\DataTables\DataTables;
-use Mpdf\Mpdf;
+use Mpdf\Mpdf; 
 
 class GiziMusnahBahanController extends Controller
 {
@@ -356,7 +356,7 @@ class GiziMusnahBahanController extends Controller
 
             ]);
 
-            if ($validator->fails()) {
+            if ($validator->fails()) { 
                 $errors = json_decode($validator->errors(), true);
                 $this->code = 202;
                 return response()->json([
@@ -374,6 +374,14 @@ class GiziMusnahBahanController extends Controller
             $this->response = GiziBeritaMusnah::where('id', '=', $request->id)->update([
                 'validasi' => 1,
                 'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+
+            $this->response = GiziBahanMusnah::where('no_trans', '=', $request->id)->update([
+                'validasi' => 1,
+                'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
                 'updated_by'  => Auth::user()->username,
             ]);
             $this->message = "Data berhasil divalidasi";
