@@ -143,7 +143,7 @@ class GiziOutBahanController extends Controller
                     //dd($request->input_id,$cekInput->qty_sisa,$request->qty);
                 $this->response = GiziBahanOut::create([
                     'no_trans'                  => CodeGenerator::generateKodeGiziOut(),                   
-                    'no_trans_in'               =>$request->input_id,
+                    'no_trans_in'               =>$request->input_id, 
                     'gizibahan_sub_id'          => $request->gizibahan_sub_id,               
                     'gizibahan_id'              => $request->gizibahan_id,
                     'nama'                      => $request->nama,
@@ -228,11 +228,11 @@ class GiziOutBahanController extends Controller
             $stokIn=($cekIn->qty_sisa + $request->qty);
             $stock = ($cek->stock + $request->qty);
           
-            $stockmasuk= ($cek->stock_keluar - $request->qty);
+            $stockkeluar= ($cek->stock_keluar - $request->qty);
 
                     $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
                         'stock'              => $stock,
-                        'stock_masuk'        =>$stockmasuk,
+                        'stock_keluar'       =>$stockkeluar,
                         'updated_by'         => Auth::user()->username,
                     ]);
 
@@ -274,7 +274,7 @@ class GiziOutBahanController extends Controller
 
             ]);
 
-            if ($validator->fails()) {
+            if ($validator->fails()) { 
                 $errors = json_decode($validator->errors(), true);
                 $this->code = 202;
                 return response()->json([
@@ -292,6 +292,7 @@ class GiziOutBahanController extends Controller
             $this->response = GiziBahanOut::where('id', '=', $request->id)->update([
                 'validasi' => 1,
                 'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
                 'updated_by'  => Auth::user()->username,
             ]);
             $this->message = "Data berhasil divalidasi";

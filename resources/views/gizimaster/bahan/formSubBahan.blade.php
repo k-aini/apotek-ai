@@ -6,7 +6,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Kode Sub Bahan</label>
-                <input type="text" class="form-control" name="kode" id="kode" value="" />
+                <input type="text" class="form-control" name="kode" id="kode" value="" required />
             </div>
         </div>
         <div class="col-sm-12">

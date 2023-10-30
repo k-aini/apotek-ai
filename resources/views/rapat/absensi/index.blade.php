@@ -20,7 +20,7 @@
             </div>
         </div>
 
-                <div class="table-responsive">
+                <div class="table-responsive"> 
                     <table id="tableMain" class="display"> 
                         <thead>
                             <tr>

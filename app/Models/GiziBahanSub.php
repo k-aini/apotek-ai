@@ -15,7 +15,7 @@ class GiziBahanSub extends Model
         'kode',
         'nama',
         'stat',
-        'created_by',
+        'created_by', 
         'updated_by'
     ];
 
