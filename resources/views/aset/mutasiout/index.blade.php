@@ -22,6 +22,9 @@
                     <button class="btn btn-success" data-bs-toggle="modal" data-title="Mutasi Data" data-post-id="" data-action-url="mutasiout/formMutasiAwal" data-bs-target="#form-modal">
                         Mutasi Awal
                     </button>
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-title="Pembatalan Mutasi" data-post-id="" data-action-url="mutasiout/formPembatalan" data-bs-target="#form-modal">
+                        Pembatalan Mutasi Awal
+                    </button>
                     @endif
                 </div>
                 <div class="table-responsive">
