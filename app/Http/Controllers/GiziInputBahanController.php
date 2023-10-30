@@ -169,7 +169,7 @@ class GiziInputBahanController extends Controller
                     $stockBlm = (($cek->stock_blmValidasi + $request->qty)-$request->qtylama);
                     $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
                         'stock_blmValidasi'        => $stockBlm,
-                        'updated_by'               => Auth::user()->username,
+                        'updated_by'               => Auth::user()->username, 
                     ]);
             } 
                     else {
@@ -409,10 +409,10 @@ class GiziInputBahanController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-info btn-sm btn-edit">' .
-                'Edit' .
-                '</button>' .
-                    '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
+                // '<button class="btn btn-info btn-sm btn-edit">' .
+                // '<i class="icofont icofont-ui-edit"></i>Edit' .
+                // '</button>' .
+                    '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.'\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>'.
                     '</div>' .
                     '</center>';
 
@@ -441,7 +441,7 @@ class GiziInputBahanController extends Controller
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->gizibahan_sub_id.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i></center></a>'.
+                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->gizibahan_sub_id.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
 
                             '</center>';
                 return $checkbox;

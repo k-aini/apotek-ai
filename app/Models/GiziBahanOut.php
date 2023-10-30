@@ -25,6 +25,7 @@ class GiziBahanOut extends Model
         ,'total_harga'
         ,'tgl_keluar'
         ,'tgl_validasi'
+        ,'validasi_by'
         ,'pembayaran'
         ,'keterangan'
         ,'validasi'

@@ -1,15 +1,15 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="text" name="gizimenu_id" id="gizimenu_id" value="{{ isset($gizimenu_id) ? $gizimenu_id : '' }}">
-    <input type="text" name="id" id="id" value="">
+    <input type="hidden" name="gizimenu_id" id="gizimenu_id" value="{{ isset($gizimenu_id) ? $gizimenu_id : '' }}">
+    <input type="hidden" name="id" id="id" value="">
     <div class="row">
         <div class="col-sm-12">
-            <div class="form-group mb-3">
+            <div class="form-group mb-3"> 
                 <label class="form-label">Nama Bahan</label> 
                 <select name="gizibahan" id="gizibahan" class="form-select " required>
-                <input type="text" id="nama" name="nama" >
-                <input type="text" id="gizibahan_id" name="gizibahan_id" >
-                <input type="text" id="bahan_id" name="bahan_id" >
+                <input type="hidden" id="nama" name="nama" >
+                <input type="hidden" id="gizibahan_id" name="gizibahan_id" >
+                <input type="hidden" id="bahan_id" name="bahan_id" >
                 </select>
             </div>
         </div>

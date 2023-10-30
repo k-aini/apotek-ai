@@ -13,6 +13,7 @@ $(function () {
             { "data": "gizibahan_sub_id" },
             { "data": "jenis.nama" },
             { "data": "nama" },
+            { "data": "qty" },
             { "data": "satuan" },
             { "data": "tgl_keluar" },
             { "data": "tgl_validasi" },
