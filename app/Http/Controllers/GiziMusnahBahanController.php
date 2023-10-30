@@ -42,7 +42,7 @@ class GiziMusnahBahanController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 14 || $group->id == 1 || $group->id == 8 ){ 
+        if($group->id == 13 || $group->id == 1 || $group->id == 8 ){ 
             $validasi = 1;
         }
         else{
@@ -104,29 +104,19 @@ class GiziMusnahBahanController extends Controller
     }
 
 
-    public function formValidasi(Request $request) 
+    public function formDetail(Request $request) 
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-            $data = GiziBahanMusnah::where('validasi', '=', 0)->get();
-            return view('gizi.musnah-gizi-bahan.validasi', [
-                'url' => url('/gizi-musnah/validasiData'),
+        $data = GiziBeritaMusnah::where('id', $request->id)->first();
+        return view('gizi.musnah-gizi-bahan.detail', [
+            'data' => $data,
+            'id' => $request->id,
         ]);
     }
 
-    public function listGiziStok(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        return view('gizi.musnah-gizi-bahan.formListGiziStok', [
-            'url' => url('/gizi-musnah/validasiData'),
-        ]);
-        // return view('gizi.musnah-gizi-bahan.formListGiziStok');
-    }
-
-
+    
     public function insertData(Request $request)
     {
         try {
@@ -380,8 +370,8 @@ class GiziMusnahBahanController extends Controller
             DB::beginTransaction();
 
 
-            //update validasi Gizi bahan keluar
-            $this->response = GiziBahanMusnah::where('id', '=', $request->id)->update([
+           
+            $this->response = GiziBeritaMusnah::where('id', '=', $request->id)->update([
                 'validasi' => 1,
                 'tgl_validasi'=>date('Y-m-d'),
                 'updated_by'  => Auth::user()->username,
@@ -432,35 +422,65 @@ class GiziMusnahBahanController extends Controller
 
 
             ->addColumn('btn', function ($data) {
+                $user = Auth::user();
+                $group = Groups::where('id', $user->group_id)->first();
                 $btn = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' ;
-                        if($data->validasi == 1)
-                       {
-                        $btn.= 
-                        '<button class="btn btn-info active">' .
-                            '<a href="' . url('gizi-musnah/cetakBerita/' . $data->id) . '" target="_blank">' .
-                            '<i class="icofont icofont-print"></i> Cetak' .
-                            '</a>' .
-                        '</button>';
-                        
-                       }
-                       else{
-                       $btn.= '<button class="btn btn-info btn-sm"' .
-                                ' data-bs-toggle="modal"' .
-                                ' data-title="Edit Data"' .
-                                ' data-post-id="' . $data->id . '"' .
-                                ' data-action-url="gizi-musnah/formAdd"' .
-                                ' data-bs-target="#form-modal">' .
-                                '<i class="icofont icofont-ui-edit"></i> Edit' .
-                                '</button>' .
-                                '<button class="btn btn-danger btn-sm"' .
-                                    ' onclick="deleteDataBerita(\'' . $data->id . '\');">' .
-                                    '<i class="icofont icofont-bin"></i> Hapus' .
-                                    '</button>' .
-                                    '</div>' .
+                       
+                                if($data->validasi == 1)
+                            {
+                                $btn.= 
+                                '<button class="btn btn-info active">' .
+                                    '<a href="' . url('gizi-musnah/cetakBerita/' . $data->id) . '" target="_blank">' .
+                                    '<i class="icofont icofont-print"></i> Cetak' .
+                                    '</a>' .
+                                '</button>';
+                                
+                            }
+                            else{
+                                
+                            $btn.= '<button class="btn btn-info btn-sm"' .
+                                        ' data-bs-toggle="modal"' .
+                                        ' data-title="Edit Data"' .
+                                        ' data-post-id="' . $data->id . '"' .
+                                        ' data-action-url="gizi-musnah/formAdd"' .
+                                        ' data-bs-target="#form-modal">' .
+                                        '<i class="icofont icofont-ui-edit"></i> Edit' .
+                                        '</button>' ;
+                                        // '<button class="btn btn-danger btn-sm"' .
+                                        //     ' onclick="deleteDataBerita(\'' . $data->id . '\');">' .
+                                        //     '<i class="icofont icofont-bin"></i> Hapus' .
+                                        //     '</button>' ;
+                                    if ($group->id == 13 || $group->id == 1 || $group->id == 8) {
+                                        $btn .= '<button class="btn btn-success btn-sm"' .
+                                            ' onclick="validasiData(\'' . $data->id . '\');">' .
+                                            '<i class="icofont icofont-check"></i> Validasi' .
+                                            '</button>';
+                                    } else {
+                                                $btn.='';
+                                            }
+                                            
+                            }
+                            $btn.= 
+                            '<button class="btn btn-info btn-sm"' .
+                                        ' data-bs-toggle="modal"' .
+                                        ' data-title="Detail Data"' .
+                                        ' data-post-id="' . $data->id . '"' .
+                                        ' data-action-url="gizi-musnah/formDetail"' .
+                                        ' data-bs-target="#form-modal">' .
+                                        '<i class="icofont icofont-eye-alt"></i> Detail' .
+                                        '</button>' .
+                            
+                            // '<button class="btn btn-secondary btn-sm"' .
+                            // ' data-bs-toggle="modal"' .
+                            // ' data-title="Detail Data"' .
+                            // ' data-post-id="' . $data->id . '"' .
+                            // ' data-action-url="gizi-musnah/formDetail"' .
+                            // ' data-bs-target="#form-modal">' .
+                            // '<i class="icofont icofont-eye-alt"></i> Detail' .
+                            // '</button>' .
+                         '</div>' .
                         '</center>';
-                       }
-
                     
                 return $btn;
             })
@@ -501,7 +521,7 @@ class GiziMusnahBahanController extends Controller
             return redirect('');
         }
 
-        $data = GiziBahanMusnah::where('validasi', '=', 0)
+        $data = GiziBeritaMusnah::where('validasi', '=', 0)
                 ->with(['jenis', 'stok'])
                 ->get();
 
@@ -643,14 +663,10 @@ class GiziMusnahBahanController extends Controller
         $mpdf->WriteHTML(view('gizi.musnah-gizi-bahan.cetak-berita', [
             'data'          => $data,
             'tabel'         =>$tabel,
-            // 'tanggal'       => Carbon::parse($data->tgl_musnah)->translatedFormat('d F Y'),
+           
         ]));
         $mpdf->Image(public_path('storage/image/kop_bawah.jpg'), 5, 270, 200, 15);
 
-        // $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        // $mpdf->WriteHTML(view('gizi.musnah-gizi-bahan.cetak-berita', [
-        //     'data' => $data,
-        // ]));
 
         $mpdf->Output();
     }

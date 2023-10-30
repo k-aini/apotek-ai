@@ -641,9 +641,12 @@ Route::group([
         Route::get('/', [MutasioutController::class, 'index']);
         Route::post('/tableMain', [MutasioutController::class, 'tableMain']);
         Route::post('/tableListBarang', [MutasioutController::class, 'tableListBarang']);
+        Route::post('/tablePembatalan', [MutasioutController::class, 'tablePembatalan']);
+        Route::post('/batalData', [MutasioutController::class, 'batalData']);
         Route::get('/formMutasiAwal', [MutasioutController::class, 'formMutasiAwal']);
         Route::get('/formMutasiOut', [MutasioutController::class, 'formMutasiOut']);
         Route::get('/formListBarang', [MutasioutController::class, 'formListBarang']);
+        Route::get('/formPembatalan', [MutasioutController::class, 'formPembatalan']);
         Route::get('/printData', [MutasioutController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertMutasi', [MutasioutController::class, 'insertMutasi']);
@@ -1030,7 +1033,7 @@ Route::group([
         Route::get('/formAdd', [GiziMusnahBahanController::class, 'formAdd']);
         Route::get('/formAddNota', [GiziMusnahBahanController::class, 'formAddNota']);
         Route::get('/formEdit', [GiziMusnahBahanController::class, 'formEdit']);
-        Route::get('/formValidasi', [GiziMusnahBahanController::class, 'formValidasi']);
+        Route::get('/formDetail', [GiziMusnahBahanController::class, 'formDetail']);
         Route::get('/listGiziStok', [GiziMusnahBahanController::class, 'listGiziStok']); 
         Route::post('/validasiData', [GiziMusnahBahanController::class, 'validasiData']);
 
