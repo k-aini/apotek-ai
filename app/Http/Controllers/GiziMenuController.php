@@ -88,7 +88,7 @@ class GiziMenuController extends Controller
             $this->response = GiziMenu::create([
                 'nama'           => $request->nama,
                 'qty'            => $request->qty,
-                'satuan'         => $request->satuan,
+                'satuan_id'         => $request->satuan,
                 'stat'           => $request->stat,
                 'created_by'     => Auth::user()->name,
             ]);
@@ -139,6 +139,8 @@ class GiziMenuController extends Controller
             $this->response = GiziMenu::where('id', '=', $request->id)->update([
                 'nama'          => $request->nama,
                 'stat'          => $request->stat,
+                'qty'            => $request->qty,
+                'satuan_id'         => $request->satuan,
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -268,6 +270,7 @@ class GiziMenuController extends Controller
         ->join('barang_satuan', 'gizimenu_sub.satuan_id', '=', 'barang_satuan.id')
         ->select([
             'gizimenu_sub.gizimenu_id',
+            'gizimenu_sub.gizibahansub_id',
             'gizimenu_sub.nama',
             'gizimenu_sub.qty',
             'gizimenu_sub.stat',
@@ -281,9 +284,9 @@ class GiziMenuController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-info btn-sm btn-edit-detail">' .
-                    'Edit' .
-                    '</button>' .
+                    // '<button class="btn btn-info btn-sm btn-edit-detail">' .
+                    // 'Edit' .
+                    // '</button>' .
 
                     '<button class="btn btn-danger btn-sm btn-delete-detail">' .
                     'Hapus' .
