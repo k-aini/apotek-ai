@@ -219,7 +219,7 @@ class GiziMenuController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Sub Bahaan Gizi Data : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="gizimenu/formSubMenu/"' .
+                    ' data-action-url="gizimenu/formSubMenu"' .
                     ' data-bs-target="#form-modal">' .
                     'Sub Menu' .
                     '</button>' .
