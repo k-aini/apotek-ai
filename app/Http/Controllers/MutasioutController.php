@@ -82,6 +82,16 @@ class MutasioutController extends Controller
         ]);
     }
 
+    public function formPembatalan(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('aset.mutasiout.pembatalan', [
+            'url' => url('/mutasiout/batalData'),
+        ]);
+    }
+
     public function insertData(Request $request)
     {
         try {
@@ -118,6 +128,53 @@ class MutasioutController extends Controller
             }
             
             $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function batalData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            DB::beginTransaction();
+            $datamutasi = Mutasiaset::where('mbId', '=', $request->id)->first();
+            $this->response = Historymutasiaset::create([
+                    'hbNoMutasi'        => $datamutasi->mbNoMutasi,
+                    'hbBrgId'           => $datamutasi->mbBrgId,
+                    'hbBrgKode'         => $datamutasi->mbBrgKode,
+                    'hbBrgKodeMutasi'   => $datamutasi->mbBrgKodeMutasi,
+                    'hbBrgNama'         => $datamutasi->mbBrgNama,
+                    'hbTanggalMutasi'   => $datamutasi->mbTanggalMutasi,
+                    'hbAsalUnit'        => $datamutasi->mbAsalUnit,
+                    'hbAsalUnitNama'    => $datamutasi->mbAsalUnitNama,
+                    'hbUnit'            => $datamutasi->mbUnit,
+                    'hbUnitNama'        => $datamutasi->mbUnitNama,
+
+                    'hbStatusMutasi'    => $datamutasi->mbStatusMutasi,
+                    'hbStatusAwal'      => $datamutasi->mbStatusAwal,
+                    'hbApproval'        => $datamutasi->mbApproval,
+                    'hbApprovalKet'     => $datamutasi->mbApprovalKet,
+                    'created_by'        => $datamutasi->created_by,
+            ]);
+
+            Mutasiaset::where('mbId', '=', $request->id)->delete();  
+            $this->message = "Data berhasil dibatalkan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
@@ -261,6 +318,24 @@ class MutasioutController extends Controller
         })
         ->rawColumns(['btn'])
         ->make(true);
+    }
+
+    public function tablePembatalan(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $data = Mutasiaset::where('mbStatusMutasi', '=', 1)->where('mbStatusAwal', '=', 1)->whereIn('mbApproval', [2,4])->with(['barang']);
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = $checkbox = '<center>' .
+                    '<a onclick="batalData(\'' . $data->mbId . '\')" class="btn btn-sm btn-danger" title="Klik untuk Pembatalan"><center><i class="icofont icofont-undo"></i></center></a>';
+                return $btn;
+            })
+            
+            ->rawColumns(['btn'])
+            ->make(true);
     }
 
     public function printData(Request $request){

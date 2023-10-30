@@ -174,7 +174,7 @@ class ApprovalmutasiasetController extends Controller
                     case 3:
                         $this->response = Listbarangaset::where('lbId', '=', $request->id)->update([
                             'lbApproval'        => 2,
-                            'lbApprovalKet'     => '-',
+                            'lbApprovalKet'     => $request->ket,
                             'lbApprovalTanggal' => date('Y-m-d'),
                             'updated_by'        => Auth::user()->username,
                         ]);
@@ -182,7 +182,7 @@ class ApprovalmutasiasetController extends Controller
                     default:
                         $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
                             'mbApproval'        => 2,
-                            'mbApprovalKet'     => '-',
+                            'mbApprovalKet'     => $request->ket,
                             'mbApprovalTanggal' => date('Y-m-d'),
                             'updated_by'        => Auth::user()->username,
                         ]);
@@ -195,7 +195,7 @@ class ApprovalmutasiasetController extends Controller
                     case 3:
                         $this->response = Listbarangaset::where('lbId', '=', $request->id)->update([
                             'lbApproval'        => 4,
-                            'lbApprovalKet'     => '-',
+                            'lbApprovalKet'     => $request->ket,
                             'lbApprovalTanggal' => date('Y-m-d'),
                             'updated_by'        => Auth::user()->username,
                         ]);
@@ -203,7 +203,7 @@ class ApprovalmutasiasetController extends Controller
                     default:
                         $this->response = Mutasiaset::where('mbId', '=', $request->id)->update([
                             'mbApproval'        => 4,
-                            'mbApprovalKet'     => '-',
+                            'mbApprovalKet'     => $request->ket,
                             'mbApprovalTanggal' => date('Y-m-d'),
                             'updated_by'        => Auth::user()->username,
                         ]);
