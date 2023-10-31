@@ -3,12 +3,7 @@
     <input type="hidden" name="gizibahan_id" id="gizibahan_id" value="{{ isset($gizibahan_id) ? $gizibahan_id : '' }}">
     <input type="hidden" name="id" id="id" value="">
     <div class="row">
-        <div class="col-sm-12">
-            <div class="form-group mb-3">
-                <label class="form-label">Kode Sub Bahan</label>
-                <input type="text" class="form-control" name="kode" id="kode" value="" required />
-            </div>
-        </div>
+        
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Sub Bahan</label>
@@ -42,16 +37,16 @@
     <table id="tableDetail" class="display">
         <thead>
             <tr>
-                <th style="width: 90px;text-align: center;">Kode</th>
-                <th style="text-align: center;">Nama Sub Spesialis</th>
+                <th style="width: 90px;text-align: center;">ID</th>
+                <th style="text-align: center;">Nama Sub </th>
                 <th style="width: 90px;text-align: center;">Status</th>
                 <th style="width: 200px;text-align: center;">Aksi</th>
             </tr>
         </thead>
         <tfoot>
             <tr>
-                <th>Kode Sub Spesialis</th>
-                <th>Nama Sub Spesialis</th>
+                <th>ID Sub </th>
+                <th>Nama Sub </th>
                 <th>Status</th>
                 <th>ID</th>
             </tr> 

@@ -11,7 +11,7 @@ class GiziMenu extends Model
     protected $table = 'gizimenu';
     protected $primaryKey = 'id';
     protected $fillable = [
-        'kode',
+        'id',
         'nama',
         'qty',
         'satuan_id',
