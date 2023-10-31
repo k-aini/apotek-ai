@@ -11,7 +11,7 @@ class GiziBahan extends Model
     protected $table = 'gizibahan';
     protected $primaryKey = 'id';
     protected $fillable = [
-        'kode',
+        'id',
         'nama',
         'stat',
         'created_by', 

@@ -83,7 +83,7 @@ class GiziBahanController extends Controller
             DB::beginTransaction();
 
             $this->response = GiziBahan::create([
-                'kode'          => $request->kode,
+               // 'kode'          => $request->kode,
                 'nama'          => $request->nama,
                 'stat'          => $request->stat,
                 'created_by'    => Auth::user()->name,
@@ -115,7 +115,7 @@ class GiziBahanController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'kode' => ['required', 'string', 'max:10', Rule::unique('gizibahan')->ignore($request->id)],
+               // 'kode' => ['required', 'string', 'max:10', Rule::unique('gizibahan')->ignore($request->id)],
                 'nama' => ['required', 'string', 'max:255', Rule::unique('gizibahan')->ignore($request->id)],
             ]);
 
@@ -133,7 +133,7 @@ class GiziBahanController extends Controller
             DB::beginTransaction();
 
             $this->response = GiziBahan::where('id', '=', $request->id)->update([
-                'kode'      => ($request->kode),
+               // 'kode'      => ($request->kode),
                 'nama'          => $request->nama,
                 'stat'          => $request->stat,
             ]);
@@ -205,10 +205,10 @@ class GiziBahanController extends Controller
             return redirect('');
         }
         $table = GiziBahan::select([
-            'kode',
+            'id',
             'nama',
             'stat',
-            'id',
+            
         ]);
         return DataTables::of($table)
             ->addColumn('btn', function ($data) {
@@ -266,7 +266,6 @@ class GiziBahanController extends Controller
         $table = GiziBahanSub::where('gizibahan_id', $request->gizibahan_id)
         ->select([
             'gizibahan_sub.gizibahan_id',
-            'gizibahan_sub.kode',
             'gizibahan_sub.nama',
             'gizibahan_sub.stat',
             'gizibahan_sub.id',
@@ -297,8 +296,8 @@ class GiziBahanController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'kode' => 'required|string|unique:gizibahan_sub',
-                'nama' => 'required',   
+                //'kode' => 'required|string|unique:gizibahan_sub',
+                'nama' => 'required|string|unique:gizibahan_sub',   
             ]);
 
             if ($validator->fails()) {
@@ -320,14 +319,14 @@ class GiziBahanController extends Controller
                 ->update([
                     'gizibahan_id'  => $request->gizibahan_id,
                     'nama'          => $request->nama,
-                    'kode'          => $request->kode,
+                    //'kode'          => $request->kode,
                     'stat'          => $request->stat,
                 ]);
                 $this->message = "Data berhasil diupdate";
             }else{
                 $this->response = GiziBahanSub::create([
                     'gizibahan_id'  => $request->gizibahan_id,
-                    'kode'          => $request->kode,
+                    //'kode'          => $request->kode,
                     'nama'          => $request->nama,
                     'stat'          => $request->stat,
                 ]);

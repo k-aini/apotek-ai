@@ -39,7 +39,7 @@ class GiziInputBahanController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 3 || $group->id == 4 || $group->id == 1 ||$group->id == 6){ 
+        if($group->id == 13 || $group->id == 1 ||$group->id == 8){ 
             $validasi = 1;
         }
         else{
