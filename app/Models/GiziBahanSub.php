@@ -12,7 +12,7 @@ class GiziBahanSub extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'gizibahan_id',
-        'kode',
+        'id',
         'nama',
         'stat',
         'created_by', 

@@ -2,12 +2,7 @@
     @csrf
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <div class="row">
-        <div class="col-sm-12">
-            <div class="form-group mb-3">
-                <label class="form-label">Kode</label>
-                <input type="text" class="form-control" name="kode" id="kode" value="{{ isset($data['kode']) ? $data['kode'] : '' }}" />
-            </div>
-        </div>
+        
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Bahan </label>

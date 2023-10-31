@@ -26,7 +26,8 @@
       <td>&nbsp;</td>
       <td>Hari</td>
       <td>:</td>
-      <td>{{ \Carbon\Carbon::parse($data->first()->tgl_berita)->format('l') }}</td>
+      <td>
+      {{ \Carbon\Carbon::parse($data->first()->tgl_berita)->formatLocalized('%A') }}</td>
       <td></td>
       <td></td>
       <td></td>
@@ -133,8 +134,8 @@
       <td> </td>
       <td> </td>
       <td></td>
-      <td> </td>
-      <td colspan="2">Semarang,{{date('d mm Y')}}  </td>
+      
+      <td colspan="3">Semarang, {{ \Carbon\Carbon::now()->formatLocalized('%d %B %Y') }}  </td>
       <td> </td>
     </tr>
 	   <tr>
@@ -174,7 +175,7 @@
         <td></td>
         <td></td>
         <td></td>
-        <td colspan="2">Koordinator Dapur</td>
+        <td colspan="2">Pelaksana</td>
         
         <td> </td>
       </tr>
