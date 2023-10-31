@@ -14,7 +14,6 @@ class GiziMenuSub extends Model
         'gizimenu_id',
         'gizibahan_id',
         'gizibahansub_id',
-        'kode',
         'qty',
         'satuan_id',
         'nama',

@@ -1978,7 +1978,7 @@ class ReferenceController extends Controller
         } else {
             $num_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
             });
         }
@@ -1990,7 +1990,7 @@ class ReferenceController extends Controller
         } else {
             $row_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
             });
         }
