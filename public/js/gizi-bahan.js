@@ -13,7 +13,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "kode"},
+            {"data": "id"},
             {"data": "nama"},
             {"data": "stat"},
             {"data": "btn"}
