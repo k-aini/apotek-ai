@@ -172,8 +172,12 @@ class MutasioutController extends Controller
                     'hbApprovalKet'     => $datamutasi->mbApprovalKet,
                     'created_by'        => $datamutasi->created_by,
             ]);
-
+            
+            Inputaset::where('brgId', '=', $datamutasi->mbBrgId)->update([
+                'brgSudahMutasi' => 0
+            ]);
             Mutasiaset::where('mbId', '=', $request->id)->delete();  
+            
             $this->message = "Data berhasil dibatalkan";
             DB::commit();
         } catch (Exception $e) {
