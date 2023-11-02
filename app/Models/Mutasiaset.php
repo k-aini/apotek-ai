@@ -40,6 +40,6 @@ class Mutasiaset extends Model
 
     public function barang()
     {
-        return $this->hasOne('App\Models\Inputaset', 'brgId', 'mbBrgId');
+        return $this->hasOne('App\Models\Inputaset', 'brgKode ', 'mbBrgKode');
     }
 }
