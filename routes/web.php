@@ -93,7 +93,7 @@ Route::get('/', function () {
 Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
     
     $getdata = Mutasiaset::where('mbBrgKodeMutasi', '=', $kdbrg)->first();
-    $gethistory = Mutasiaset::with(['barang'])
+    $gethistory = Mutasiaset::leftjoin('barangaset', 'brgKode', '=', 'mbBrgKode')
                     ->where('mbBrgKode', '=', $getdata->mbBrgKode)->get();
                     // return $gethistory;
     return view('aset.mutasiout.history', [
