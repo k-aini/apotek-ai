@@ -4,7 +4,7 @@
     <div class="row">
         <div class="col-sm-6">
             <div class="form-group mb-12">
-                <label class="form-label">Jenis rapat</label>
+                <label class="form-label">Jenis rapat</label> 
                 
                 <select class="form-control" name="jenis_rapat" id="jenis_rapat" readonly>
                     @foreach($jenis_rapat as $val)
@@ -53,7 +53,7 @@
             </div>
         </div>
 
-        <!-- <div class="col-sm-6" id="pihakluarnama" style="display:none;">
+        <div class="col-sm-6" id="pihakluarnama" style="display:none;">
             <div class="form-group mb-12">
             <label class="form-label">Nama Pihak Luar</label>
                 <input type="text" name="namaluar" id="namaluar" class="form-control" placeholder="Isi nama pihak luar">
@@ -64,7 +64,7 @@
             <label class="form-label">Nomor WA Pihak Luar</label>
                 <input type="text" name="notelpluar" id="notelpluar" class="form-control" placeholder="Isi nomor pihak luar (+6281231241251)">
             </div>
-        </div> -->
+        </div>
      </div>
      <br>
         <div class="form-group">
