@@ -368,7 +368,7 @@ class MutasioutController extends Controller
             </tr>
         </table>');
 
-        $margin_left = 5;
+        $margin_left = 5; 
         $margin_right = 5;
         $margin_top = 25;
         $margin_bottom = 5;

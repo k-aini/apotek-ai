@@ -409,9 +409,9 @@ class GiziInputBahanController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                // '<button class="btn btn-info btn-sm btn-edit">' .
-                // '<i class="icofont icofont-ui-edit"></i>Edit' .
-                // '</button>' .
+                '<button class="btn btn-info btn-sm btn-edit">' .
+                '<i class="icofont icofont-ui-edit"></i>Edit' .
+                '</button>' .
                     '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>'.
                     '</div>' .
                     '</center>';
@@ -431,6 +431,7 @@ class GiziInputBahanController extends Controller
     {
         if (!$request->ajax()) {
             return redirect('');
+             
         }
 
        
