@@ -30,5 +30,5 @@
     @php
         $no++;
     @endphp
-    @endforeach
+    @endforeach 
 </table>
