@@ -382,7 +382,7 @@ class GiziInputBahanController extends Controller
             return redirect('');
         }
 
-        $data = GiziBahanInput::selectRaw('*,GiziBahanInput.nama as NamaBahan,GiziBahanInput.id as idb,GiziBahanInput.harga as harga') 
+        $data = GiziBahanInput::selectRaw('*,GiziBahanInput.nama as nama,GiziBahanInput.id as idb,GiziBahanInput.harga as harga') 
                         ->with(['stok','jenis','satuan'])
                         ->where ('validasi',0)
                         ;
