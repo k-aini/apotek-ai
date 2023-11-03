@@ -857,6 +857,7 @@ Route::group([
         Route::get('/alasanReschedule', [BookingRapatController::class, 'alasanReschedule']);
         Route::get('/absensi/{id_booking}', [BookingRapatController::class, 'absensi']);
         Route::get('/getPeserta', [BookingRapatController::class, 'getPeserta']);
+        Route::get('/show', [BookingRapatController::class, 'show']);
 
        
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);
@@ -874,6 +875,7 @@ Route::group([
         
 
         Route::middleware('can:Insert')->post('/insertData', [BookingRapatController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertUndangan', [BookingRapatController::class, 'insertUndangan']);
         Route::middleware('can:Insert')->post('/submitPeserta', [BookingRapatController::class, 'submitPeserta']);
         Route::middleware('can:Insert')->post('/submitUndangan', [BookingRapatController::class, 'submitUndangan']);
         Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']);
