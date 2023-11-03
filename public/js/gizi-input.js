@@ -20,7 +20,7 @@ $(function () {
         columns: [  
             {"data": "jenis.nama"},
             {"data": "gizibahan_sub_id"},
-            {"data": "NamaBahan"},
+            {"data": "nama"},
             {"data": "idb"},  
             {"data": "stok.stock"},
             {"data": "stok.stock_blmValidasi"},       
