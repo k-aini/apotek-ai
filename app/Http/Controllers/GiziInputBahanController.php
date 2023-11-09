@@ -269,17 +269,18 @@ class GiziInputBahanController extends Controller
        
 
             $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)
-                            ->where('stock_masuk', '=', 0)
-                            ->where('stock', '=', 0)
                             ->first();
+                            //dd($request->qty);
 
-           if(!$cek){
+           if($cek->stock_masuk=0){
             $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
             $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->delete();
            }
            else{
+           
             $stockBlm = ($cek->stock_blmValidasi - $request->qty);
-                    $this->response = GiziStock::where('id', '=', $request->id2)->update([
+           // dd($stockBlm);
+                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
                         'stock_blmValidasi'        => $stockBlm,
                         'updated_by'               => Auth::user()->username,
                     ]);
@@ -412,8 +413,8 @@ class GiziInputBahanController extends Controller
                 '<button class="btn btn-info btn-sm btn-edit">' .
                 '<i class="icofont icofont-ui-edit"></i>Edit' .
                 '</button>' .
-                    '<a onclick="deleteData(\'' . $data->idb . '\',\''.$data->gizibahan_sub_id.'\',\''.$data->qty.');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>'.
-                    '</div>' .
+                '<a onclick="deleteData(\'' . $data->idb . '\', \'' . $data->gizibahan_sub_id . '\', \'' . $data->qty . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
+                '</div>';
                     '</center>';
 
 

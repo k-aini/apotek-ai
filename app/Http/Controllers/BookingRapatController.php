@@ -174,6 +174,21 @@ class BookingRapatController extends Controller
         ]);
     }
 
+    public function formUndanganLuar(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = RapatPeserta::where('id_booking', $request->id)->first();
+        return view('rapat.booking.undanganLuar', [
+            'url'               => url('/bookingrapat/cetakUndanganLuar'),
+            'data'              => $data,
+            'id_booking'        =>$request->id,
+        ]);
+    }
+
+    
+
     public function formNote(Request $request)
     {
         if (!$request->ajax()) {
@@ -379,7 +394,7 @@ class BookingRapatController extends Controller
             RapatPeserta::where('id_booking', '=', $rapat->id_booking)
             ->where('id_user',$rapat->id_user)
             ->update([
-                'absen_masuk'   => DB::raw("convert(nvarchar, getdate(), 108)"),
+                'absen_masuk'   => DB::raw("coknvert(nvarchar, getdate(), 108)"),
                 'telat'         => $telat,
                 'updated_by'    => Auth::user()->name,
             ]);
@@ -893,7 +908,8 @@ class BookingRapatController extends Controller
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>'; 
                     // $btn .= '<a href= url("/bookingrapat/cetakUndangan"/ . $data->id_booking)  target="_blank" class="btn btn-primary mt-2 ml-auto">Undangan baru</a>';
-                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/cetakUndangan/' . $data->id_booking) . '" target="_blank">Undangan baru</a>';
+                    $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/cetakUndangan/' . $data->id_booking) . '" target="_blank">Undangan pdf</a>';
+                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Cetak Undangan Luar"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndanganLuar" data-bs-target="#form-modal">Cetak Undangan Luar</a>';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/absensiPdf/' . $data->id_booking) . '">PDF Absen</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Izin Peserta"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPermohonanIzin" data-bs-target="#form-modal">Lihat Permohonan Izin</a>';
 
@@ -1017,6 +1033,33 @@ class BookingRapatController extends Controller
                 return $checkbox;
             })
             ->rawColumns(['valueket','suket2', 'checkbox'])
+            ->make(true);
+    }
+
+    public function tableUndanganLuar(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+            $data = RapatPeserta::where('id_booking', $request->id_booking)
+                ->where('group_nama', 'LUAR')
+                ->with(['rapat'])
+                ->get();
+                
+
+
+
+        return DataTables::of($data)
+        
+            ->addColumn('print', function ($data) {
+                $print = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<a onclick="printQRLuar(\'' . $data->id . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i>Print</center></a>'.
+                    '</div>' .
+                    '</center>';
+                return $print;
+            })
+            ->rawColumns([ 'print'])
             ->make(true);
     }
 
@@ -1826,6 +1869,51 @@ class BookingRapatController extends Controller
             file_put_contents($path, $qr);
         
         return $filename;
+    }
+
+    public function printQrUndangan(Request $request){
+        $data = $this->getData($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Barcode QR';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        // Set header HTTP
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="preview.pdf"');
+
+        $header = headerPdf($title, 'KSH SEMARANG', 'Jl. Puri Anjasmoro No.G1 / 28, Tawangsari, Kec. Semarang Barat', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5; 
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'A6';
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        // $mpdf->WriteHTML(view('aset.mutasiout.pdf', [
+        //     'data' => $data,
+        // ]));
+        $mpdf->Image(public_path('storage/undangan/'.$data[0]->qr_undangan), 30, 10, 50, 50);
+
+        $mpdf->Output();
     }
     
 } 
