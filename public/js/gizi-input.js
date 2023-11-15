@@ -1,5 +1,44 @@
 
 $(function () {
+
+    $("#gizibahan_sub_id").select2({
+        placeholder: 'Masukkan Nomor/Nama Barang',
+        allowClear: true,
+        width: 'resolve',
+        ajax: {
+            url: base_url('reference/getGizibahan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        },
+        //templateResult: formatResultGiziBahan, 
+        templateSelection: formatSelection
+    });
+    // if($('#gizibahan_sub_id').val() != ''){
+    //     SetAutoSelect2("reference/getUnit", $('#brgUnit_hidden').val(), "brgUnit");
+    // }
+
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
@@ -20,7 +59,7 @@ $(function () {
         columns: [  
             {"data": "jenis.nama"},
             {"data": "gizibahan_sub_id"},
-            {"data": "NamaBahan"},
+            {"data": "nama"},
             {"data": "idb"},  
             {"data": "stok.stock"},
             {"data": "stok.stock_blmValidasi"},       
@@ -86,43 +125,12 @@ $(function () {
         $("#keterangan").val(data.keterangan);
     });
 
+
+
 });
 
 
-$("#gizibahan_sub_id").select2({
-    placeholder: 'Masukkan Nomor/Nama Barang',
-    allowClear: true,
-    width: 'resolve',
-    ajax: {
-        url: base_url('reference/getGizibahan'),
-        type: 'GET',
-        dataType: 'json',
-        delay: 500,
-        data: function (params) {
-            var query = {
-                q: params.term,
-                page: params.page || 1,
-                limit: 10
-            };
-            return query;
-        },
-        processResults: function (data, params) {
-            params.page = params.page || 1;
-            return {
-                results: data.results,
-                pagination: {
-                    more: (params.page * 10) < data.total_count
-                }
-            };
-        },
-        cache: true,
-    },
-    escapeMarkup: function (markup) {
-        return markup;
-    },
-    //templateResult: formatResultGiziBahan, 
-    templateSelection: formatSelection
-});
+
 
 $('#gizibahan_sub_id').on('select2:select', function (e) {
     $('#nama').val(e.params.data.nama );

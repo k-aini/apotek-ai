@@ -21,14 +21,14 @@
         <td style="text-align: center;">{{ datetime_short_id($val->mbTanggalMutasi) }}</td>
         <td style="text-align: center;">{{$val->mbBrgKodeMutasi}}</td>
         <td style="text-align: center;">{{$val->mbBrgNama}}</td>
-        <td style="text-align: center;">{{$val->barang->brgTipe}}</td>
-        <td style="text-align: center;">{{$val->barang->brgMerk}}</td>
+        <td style="text-align: center;">{{$val->brgTipe}}</td>
+        <td style="text-align: center;">{{$val->brgMerk}}</td>
         <td style="text-align: center;">{{$val->mbAsalUnitNama}}</td>
         <td style="text-align: center;">{{$val->mbUnitNama}}</td>
-        <td style="text-align: center;">{{$val->barang->brgSN}}</td>
+        <td style="text-align: center;">{{$val->brgSN}}</td>
     </tr>
     @php
         $no++;
     @endphp
-    @endforeach
+    @endforeach 
 </table>
