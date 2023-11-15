@@ -1974,7 +1974,7 @@ class ReferenceController extends Controller
 
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('nama', $request->id);
+            $num_data->where('id', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
@@ -1986,7 +1986,7 @@ class ReferenceController extends Controller
         $row_data = DB::table('gizibahan_sub')->select('*');
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('nama', $request->id);
+            $row_data->where('id', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
@@ -2105,7 +2105,7 @@ class ReferenceController extends Controller
                     ->first();       
             $num_data = DB::table('VwGiziStock')
                         ->select('gizibahan_sub_id')
-                        ->where('Stock', '>', 0)
+                        ->where('qty_sisa', '>', 0)
                         ->where('validasi','=',1 );       
 
         if (isset($request->id) && $request->id) {
@@ -2119,7 +2119,7 @@ class ReferenceController extends Controller
 
        
         $row_data = DB::table('VwGiziStock')->select('*')
-                    ->where('Stock', '>', 0)
+                    ->where('qty_sisa', '>', 0)
                     ->where('validasi','=',1 );
 
         if (isset($request->id) && $request->id) {

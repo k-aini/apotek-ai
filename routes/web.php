@@ -92,8 +92,9 @@ Route::get('/', function () {
 // Route untuk history mutasi aset
 Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
     
-    $gethistory = Mutasiaset::with(['barang'])
-                    ->where('mbBrgKodeMutasi', '=', $kdbrg)->get();
+    $getdata = Mutasiaset::where('mbBrgKodeMutasi', '=', $kdbrg)->first();
+    $gethistory = Mutasiaset::leftjoin('barangaset', 'brgKode', '=', 'mbBrgKode')
+                    ->where('mbBrgKode', '=', $getdata->mbBrgKode)->get();
                     // return $gethistory;
     return view('aset.mutasiout.history', [
         'data' => $gethistory
@@ -844,6 +845,7 @@ Route::group([
         Route::post('/tableDetail', [BookingRapatController::class, 'tableDetail']);
         Route::post('/tableAbsen/{id_booking}', [BookingRapatController::class, 'tableAbsen']);
         Route::post('/tableHasil', [BookingRapatController::class, 'tableHasil']);
+        Route::post('/tableUndanganLuar', [BookingRapatController::class, 'tableUndanganLuar']);
         Route::get('/formAdd', [BookingRapatController::class, 'formAdd']);
         Route::get('/formEdit', [BookingRapatController::class, 'formEdit']);
         Route::get('/formPeserta', [BookingRapatController::class, 'formPeserta']);
@@ -852,10 +854,13 @@ Route::group([
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
         Route::get('/formPembatalan', [BookingRapatController::class, 'formPembatalan']);
         Route::get('/formPermohonanIzin', [BookingRapatController::class, 'formPermohonanIzin']);
+        Route::get('/formUndanganLuar', [BookingRapatController::class, 'formUndanganLuar']);   
         Route::get('/formHasil', [BookingRapatController::class, 'formHasil']);
         Route::get('/alasanReschedule', [BookingRapatController::class, 'alasanReschedule']);
         Route::get('/absensi/{id_booking}', [BookingRapatController::class, 'absensi']);
         Route::get('/getPeserta', [BookingRapatController::class, 'getPeserta']);
+        Route::get('/show', [BookingRapatController::class, 'show']);
+        Route::get('/printQrUndangan', [BookingRapatController::class, 'printQrUndangan']);
 
        
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);
@@ -873,6 +878,7 @@ Route::group([
         
 
         Route::middleware('can:Insert')->post('/insertData', [BookingRapatController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertUndangan', [BookingRapatController::class, 'insertUndangan']);
         Route::middleware('can:Insert')->post('/submitPeserta', [BookingRapatController::class, 'submitPeserta']);
         Route::middleware('can:Insert')->post('/submitUndangan', [BookingRapatController::class, 'submitUndangan']);
         Route::middleware('can:Update')->post('/updateData', [BookingRapatController::class, 'updateData']);

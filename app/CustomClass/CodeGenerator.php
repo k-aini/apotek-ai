@@ -201,4 +201,18 @@ class CodeGenerator
 
         return str_pad($code, 6, "0", STR_PAD_LEFT);
     }
+    public static function generatePesertaLuar()
+    {
+        $kode = DB::table('absensi_detail')->select([
+            DB::raw("MAX(id) AS kode"),
+        ])
+            ->first();
+        if (!$kode) {
+            $code = 1;
+        } else {
+            $code = $kode->kode + 1;
+        }
+
+        return str_pad($code, 8, "0", STR_PAD_LEFT);
+    }
 }
