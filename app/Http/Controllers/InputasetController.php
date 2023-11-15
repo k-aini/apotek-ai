@@ -113,7 +113,7 @@ class InputAsetController extends Controller
                 ], $this->code);
             }
 
-            $countSN = Inputaset::where('brgSN', '=', $request->brgSN)->count();
+            $countSN = Inputaset::where('brgSN', '=', $request->brgSN)->where('brgNama', 'like', '%'.$request->brgNama.'%')->count();
 
             if($countSN > 0){
                 $errors = json_decode($validator->errors(), true);
