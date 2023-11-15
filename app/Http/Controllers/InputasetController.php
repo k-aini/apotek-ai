@@ -113,6 +113,20 @@ class InputAsetController extends Controller
                 ], $this->code);
             }
 
+            $countSN = Inputaset::where('brgSN', '=', $request->brgSN)->count();
+
+            if($countSN > 0){
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => 'NOMOR SERI BARANG SUDAH ADA',
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
             DB::beginTransaction();
             $gambar = NULL;
             if ($request->hasFile('brgGambar')) {
