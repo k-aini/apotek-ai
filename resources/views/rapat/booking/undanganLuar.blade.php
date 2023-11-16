@@ -1,7 +1,7 @@
 <form name="form_undangan" id="form_undangan" autocomplete="off" method="POST" action="{{url('bookingrapat/printQrUndangan')}}">
     @csrf
     <div class="table-responsive"> 
-    <input type="text" class="form-control" name="id_booking" id="id_booking" value="{{ isset($data['id_booking']) ? $data['id_booking'] : '' }}" required  />
+    <input type="hidden" class="form-control" name="id_booking" id="id_booking" value="{{ isset($data['id_booking']) ? $data['id_booking'] : '' }}" required  />
         <table id="tabelUndangan" class="display">
             <thead>
                 <tr>
@@ -25,7 +25,7 @@
                 </tr>
             </tfoot>
             <tbody>
-            </tbody>
+            </tbody> 
         </table>
     </div>
     <button type="submit" hidden id="printqrluar" class="btn btn-danger btn-print">Cetak</button>
