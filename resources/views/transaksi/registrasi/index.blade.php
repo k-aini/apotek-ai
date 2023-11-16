@@ -9,7 +9,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="alert alert-info">
+                <div class="alert alert-info"> 
                     <strong>Informasi</strong>
                     Jika ada pasien baru, klik pada tombol Pasien baru untuk menambah data pasien.
                 </div>
@@ -89,7 +89,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> 
         </div>
     </div>
 </div>

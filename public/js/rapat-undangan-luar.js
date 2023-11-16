@@ -12,14 +12,14 @@ $(function () {
 
             { "data": "id_user" },
             { "data": "nama" },
-            { "data": "no_tlpLuar," },
+            { "data": "no_tlpluar," },
             {
                 "data": null,
                 "render": function (data, type, row) {
                     return data.rapat.jam_mulai.substr(0, 5) + ' - ' + data.rapat.jam_selesai.substr(0, 5);
                 }
             },
-            { "data": "print" }
+            { "data": "print" } 
         ],
         order: [
             [0, "asc"],

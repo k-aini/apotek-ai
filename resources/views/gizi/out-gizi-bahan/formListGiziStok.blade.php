@@ -13,6 +13,7 @@
                                 <th>Satuan</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Keluar</th>                              
                                 <th>Tanggal validasi</th>
+                                <th>status</th>
 
                 </tr>
             </thead>
@@ -25,7 +26,8 @@
                                 <th>Jumlah</th>
                                 <th>Satuan</th>
                                 <th>Tanggal keluar</th>   
-                                <th>Tanggal validasi</th>                            
+                                <th>Tanggal validasi</th> 
+                                <th>status</th>                           
                                 
 
                 </tr>

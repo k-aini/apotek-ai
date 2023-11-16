@@ -10,7 +10,8 @@
                                 <th style="width: 100px;text-align: center;">Jumlah</th>
                                 <th style="width: 100px;text-align: center;">satuan</th>
                                 <th style="width: 100px;text-align: center;">Tanggal Keluar</th> 
-                                <th style="width: 100px;text-align: center;">total harga</th>                                
+                                <th style="width: 100px;text-align: center;">total harga</th> 
+                                <th>Tujuan</th>                               
                                 <th style="width: 150px;text-align: center;">Aksi</th>
 
                 </tr>
@@ -23,7 +24,8 @@
                                 <th>Jumlah</th>
                                 <th>Satuan</th> 
                                 <th>Tanggal keluar</th>
-                                <th>Total harga</th>                                                              
+                                <th>Total harga</th> 
+                                <th>Tujuan</th>                                                             
                                 <th>Id</th>
 
                 </tr>

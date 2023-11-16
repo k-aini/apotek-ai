@@ -3,6 +3,8 @@ $(function () {
         submit();
     });
 
+
+
     $("#NmBahan").select2({
         placeholder: 'Masukkan Bahan',
         allowClear: true,
@@ -40,7 +42,57 @@ $(function () {
     if(NmBahan){
         getNmBahan(NmBahan);
     }
+
+    $("#unit_tujuan").select2({
+        placeholder: 'Pilih Unit',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
 });
+
+$(document).ready(function () {
+    
+    // Listen for changes in the 'tujuan' dropdown
+    $("#tujuan").on("change", function () {
+        // Check if the selected value is 'UNIT'
+        if ($(this).val() == 'UNIT') {
+            // If yes, show the element with class 'unit'
+            $(".unit").show();
+        } else {
+            // If not, hide the element with class 'unit'
+            $(".unit").hide();
+        }
+    });
+});
+
 
 $('#NmBahan').on('select2:select', function (e) {
     $('#nama').val(e.params.data.nama);
@@ -124,3 +176,4 @@ function total(val){
 
     document.getElementById('totalHrg').value = (qty*harga);
 }
+

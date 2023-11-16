@@ -167,7 +167,7 @@ class InputlogistikController extends Controller
                 'brgSatuan'                 => $request->brgSatuan,
                 'brgJenis'                  => $request->brgJenis,
                 'brgUnit'                   => 0,
-                'created_by'                => Auth::user()->username,
+                'created_by'                => Auth::user()->username, 
             ]);
 
             $this->response = Logistik_masuk::create([
