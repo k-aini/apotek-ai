@@ -22,6 +22,7 @@ $(function () {
                 },
                 className: 'text-center'
             },
+            { "data": "tujuan" },
             { "data": "checkbox" }
         ],
         order: [
