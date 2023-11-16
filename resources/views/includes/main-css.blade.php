@@ -25,6 +25,8 @@
 
 <!-- Plugins css start-->
 <link rel="stylesheet" type="text/css" href="{{  asset('/theme/cuba/assets/css/vendors/scrollbar.css') }}">
+<!-- <link rel="stylesheet" type="text/css" href="{{  asset('/theme/cuba/assets/css/vendors/whether-icon.css') }}"> -->
+
 <link rel="stylesheet" type="text/css" href="{{  asset('/theme/cuba/assets/css/vendors/select2.css') }}">
 <link rel="stylesheet" type="text/css" href="{{  asset('/theme/cuba/assets/css/vendors/sweetalert2.css') }}">
 

@@ -17,6 +17,7 @@ $(function () {
             { "data": "satuan" },
             { "data": "tgl_keluar" },
             { "data": "tgl_validasi" },
+            { "data": "ket" },
           
         ],
         order: [
