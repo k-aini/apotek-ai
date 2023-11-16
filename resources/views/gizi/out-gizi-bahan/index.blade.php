@@ -35,6 +35,7 @@
                                 <th>Jumlah Keluar</th>
                                 <th>Satuan</th>
                                 <th>Harga</th>
+                                <th>Tujuan</th>
                                 <th>Ket</th>
                                 <th>Status</th>
                                 <th>Aksi</th>
@@ -49,6 +50,7 @@
                                 <th>Jumlah Keluar</th>
                                 <th>Satuan</th>
                                 <th>Harga</th>
+                                <th>Tujuan</th>
                                 <th>Ket</th>
                                 <th>Status</th>
                                 <th>ID</th>

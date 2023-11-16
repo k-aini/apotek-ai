@@ -22,7 +22,7 @@ class RapatPeserta extends Model
         'izinkan',
         'suket',
         'keterangan',
-        'no_tlpLuar',
+        'no_tlpluar',
         'qr_undangan',
         'created_by',
         'updated_by',
