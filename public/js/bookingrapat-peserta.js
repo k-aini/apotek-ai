@@ -143,7 +143,7 @@
         columns: [
             {"data": "id"},
             {"data": "nama"},
-            {"data": "group_nama"},
+            {"data": "user.unit_name"},
             {"data": "btn"}
         ],
         order: [
