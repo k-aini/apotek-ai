@@ -1244,7 +1244,7 @@ class BookingRapatController extends Controller
                         'id_group'     => 15,
                         'group_nama'   => 'LUAR',
                         'qr_undangan'  => $generateqr,
-                        'no_tlpLuar'   => $request->notelpluar,
+                        'no_tlpluar'   => $request->notelpluar,
                         'created_by'   => auth::user()->username,
                     ]);
                    
