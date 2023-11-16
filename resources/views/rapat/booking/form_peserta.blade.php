@@ -90,14 +90,14 @@
         </thead>
         <tfoot>
             <tr>
-                <th>Kode Sub Spesialis</th>
-                <th>Nama Sub Spesialis</th>
+                <th>Kode</th>
+                <th>Nama</th>
                 <th>Status</th>
                 <th>ID</th>
             </tr>
         </tfoot>
         <tbody>
-        </tbody>
+        </tbody> 
     </table>
 </div>
 
