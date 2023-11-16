@@ -269,25 +269,6 @@ function tipepeserta(val){
 
         document.getElementById('pihakluarnama').style.display = '';
         document.getElementById('pihakluarno').style.display = '';
-
-         $.ajax({
-            type: "GET",
-            url: base_url('bookingrapat/getPeserta'),
-            data: ({
-                "booking_id": $('#booking_id').val(),
-                "tipe1": tipe1,
-            }),
-            dataType: "json",
-            success: function(data) {
-                console.log(data);
-                if (data.metadata.code === 200) {
-                    toastbs(data.metadata.message, 'Berhasil', 'success');
-                    tableDetail.ajax.reload();
-                } else {
-                    toastbs(data.metadata.message, 'Kesalahan', 'error');
-                }
-            }
-          });
     }
     else{
         $('#unit_rapat').prop("disabled", false);
