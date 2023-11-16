@@ -1755,7 +1755,6 @@ class BookingRapatController extends Controller
                     'response' => $this->response,
                 ], 200);
         }
-        
         else{
             $getuser1 = User::where('unit', '=', $request->unit)->get();
             try {
