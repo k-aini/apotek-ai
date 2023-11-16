@@ -1214,7 +1214,7 @@ class BookingRapatController extends Controller
             else{
                 $validator = Validator::make($request->all(), [
                     'namaluar'      => 'required|string',
-                    'notelpluar'    => 'required|regex:/^\+\d+$/',
+                    'notelpluar'    => 'required|regex:/^62\d+$/',
                 ]);
             }
 
@@ -1533,9 +1533,14 @@ class BookingRapatController extends Controller
 
     public function cetakqrLuar($id)
     {
+
+        $data = RapatPeserta::with(['rapat'])
+            ->where('id', $id)
+            ->first();
+
         return view('rapat.booking.cetak-qr-luar', [
             'id'            => $id,
-            'absensi'       => RapatPeserta::firstWhere('id', $id),
+            'absensi'       => $data,
             'qr'            => $this->generateQr($id),
         ]);
     }
