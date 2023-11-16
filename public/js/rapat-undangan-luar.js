@@ -12,7 +12,7 @@ $(function () {
 
             { "data": "id_user" },
             { "data": "nama" },
-            { "data": "no_tlpluar," },
+            { "data": "no_tlpluar" },
             {
                 "data": null,
                 "render": function (data, type, row) {
