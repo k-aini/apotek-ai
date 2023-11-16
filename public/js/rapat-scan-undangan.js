@@ -43,7 +43,7 @@ swal({
   }).then((result) => {
     $.ajax({
       type: "POST",
-      url: base_url('absen/insertUndangan'),
+      url: base_url('bookingrapat/insertUndangan'),
       data: {
         "param": decodedText
         , '_token': $('meta[name="csrf-token"]').attr('content')
