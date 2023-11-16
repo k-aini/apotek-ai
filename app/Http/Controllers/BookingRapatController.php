@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use App\CustomClass\CodeGenerator;
+use App\CustomClass\CodeGenerator; 
 use Twilio\Rest\Client;
 use App\Models\Rapat;
 use App\Models\User;
@@ -66,6 +66,21 @@ class BookingRapatController extends Controller
             'absensi'       => $data,
             'id_booking'    =>$id_booking,
             'qr' => $this->generateQr($id_booking),
+        ]);
+    }
+
+    public function printQrUndangan( $id)
+    {
+
+        $data = RapatPeserta::with(['rapat'])
+            ->where('id', $id)
+            ->first();
+
+        return view('rapat.booking.absen', [
+            'url'           => url('/bookingrapat/updateabsenLuar'),
+            'absensi'       => $data,
+            'id_booking'    =>$id,
+            'qr' => $this->generateQrLuar($id),
         ]);
     }
 
@@ -1043,6 +1058,7 @@ class BookingRapatController extends Controller
         }
             $data = RapatPeserta::where('id_booking', $request->id_booking)
                 ->where('group_nama', 'LUAR')
+                ->whereNotNull('no_tlpluar')
                 ->with(['rapat'])
                 ->get();
                 
@@ -1054,7 +1070,8 @@ class BookingRapatController extends Controller
             ->addColumn('print', function ($data) {
                 $print = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="printQRLuar(\'' . $data->id . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i>Print</center></a>'.
+                    '<a  href="' . url('bookingrapat/cetakqrLuar/' . $data->id) . '" target="_blank"> <i class="icon-printer"></i>Print</a>'.
+                    // '<a onclick="printQRLuar(\'' . $data->id . '\');" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i>Print</center></a>'.
                     '</div>' .
                     '</center>';
                 return $print;
@@ -1514,6 +1531,15 @@ class BookingRapatController extends Controller
         ]);
     }
 
+    public function cetakqrLuar($id)
+    {
+        return view('rapat.booking.cetak-qr-luar', [
+            'id'            => $id,
+            'absensi'       => RapatPeserta::firstWhere('id', $id),
+            'qr'            => $this->generateQr($id),
+        ]);
+    }
+
     public function cetakUndangan($id_booking)
     {
         $cabang = DB::table('users')
@@ -1624,6 +1650,9 @@ class BookingRapatController extends Controller
 
         // return 'data:image/png;base64,' . base64_encode(file_get_contents(storage_path('qrcode/' . $md5 . '.png')));
     }
+
+
+   
 
     public function absensiPdf(Request $request)
     {
@@ -1871,7 +1900,7 @@ class BookingRapatController extends Controller
         return $filename;
     }
 
-    public function printQrUndangan(Request $request){
+    public function printQrUndangan1(Request $request){
         $data = $this->getData($request);
         if (!$data) {
             return redirect('');
