@@ -203,80 +203,98 @@
 });
 
 function tipepeserta(val){
-    if(val == 4 || val == 5){
-        $('#unit_rapat').prop("disabled", false);
-        $('#peserta_rapat').prop("disabled", false);
-    }
-    else if (val == 6){
-        $('#peserta_rapat').prop("disabled", true);
-        $('#unit_rapat').prop("disabled", true);
-    }
-    else{
-        $('#unit_rapat').prop("disabled", true);
-        $('#peserta_rapat').prop("disabled", false);
-    }
     if(val == 1){
-        var tipe1 = "Manajemen";
-        var tipe2 = "";
+        var tipe1 = "Struktural";
+
+        $('#unit_rapat').prop("disabled", true);
+        $('#peserta_rapat').prop("disabled", true);
 
         document.getElementById('pihakluarnama').style.display = 'none';
         document.getElementById('pihakluarno').style.display = 'none';
+
+        $.ajax({
+            type: "GET",
+            url: base_url('bookingrapat/getPeserta'),
+            data: ({
+                "booking_id": $('#booking_id').val(),
+                "tipe1": tipe1,
+                "unit" : 0,
+            }),
+            dataType: "json",
+            success: function(data) {
+                console.log(data);
+                if (data.metadata.code === 200) {
+                    toastbs(data.metadata.message, 'Berhasil', 'success');
+                    tableDetail.ajax.reload();
+                } else {
+                    toastbs(data.metadata.message, 'Kesalahan', 'error');
+                }
+            }
+          });
     }
     else if(val == 2){
-        var tipe1 = "Manajemen";
-        var tipe2 = "Struktural";
+        var tipe1 = "Struktural";
+
+        $('#unit_rapat').prop("disabled", false);
+        $('#peserta_rapat').prop("disabled", true);
 
         document.getElementById('pihakluarnama').style.display = 'none';
         document.getElementById('pihakluarno').style.display = 'none';
+
+        $.ajax({
+            type: "GET",
+            url: base_url('bookingrapat/getPeserta'),
+            data: ({
+                "booking_id": $('#booking_id').val(),
+                "tipe1": tipe1,
+            }),
+            dataType: "json",
+            success: function(data) {
+                console.log(data);
+                if (data.metadata.code === 200) {
+                    toastbs(data.metadata.message, 'Berhasil', 'success');
+                    tableDetail.ajax.reload();
+                } else {
+                    toastbs(data.metadata.message, 'Kesalahan', 'error');
+                }
+            }
+          });
     }
     else if(val == 3){
-        var tipe1 = "Struktural";
-        var tipe2 = "";
-
-        document.getElementById('pihakluarnama').style.display = 'none';
-        document.getElementById('pihakluarno').style.display = 'none';
-    }
-    else if(val == 4){
-        var tipe1 = "Struktural";
-        var tipe2 = "";
-
-        document.getElementById('pihakluarnama').style.display = 'none';
-        document.getElementById('pihakluarno').style.display = 'none';
-    }
-    else if(val == 6){
         var tipe1 = "LUAR";
-        var tipe2 = "";
+
+        $('#unit_rapat').prop("disabled", true);
+        $('#peserta_rapat').prop("disabled", true);
 
         document.getElementById('pihakluarnama').style.display = '';
-         document.getElementById('pihakluarno').style.display = '';
+        document.getElementById('pihakluarno').style.display = '';
+
+         $.ajax({
+            type: "GET",
+            url: base_url('bookingrapat/getPeserta'),
+            data: ({
+                "booking_id": $('#booking_id').val(),
+                "tipe1": tipe1,
+            }),
+            dataType: "json",
+            success: function(data) {
+                console.log(data);
+                if (data.metadata.code === 200) {
+                    toastbs(data.metadata.message, 'Berhasil', 'success');
+                    tableDetail.ajax.reload();
+                } else {
+                    toastbs(data.metadata.message, 'Kesalahan', 'error');
+                }
+            }
+          });
     }
     else{
-        var tipe1 = "";
-        var tipe2 = "";
+        $('#unit_rapat').prop("disabled", false);
+        $('#peserta_rapat').prop("disabled", false);
 
         document.getElementById('pihakluarnama').style.display = 'none';
         document.getElementById('pihakluarno').style.display = 'none';
     }
-    $.ajax({
-        type: "GET",
-        url: base_url('bookingrapat/getPeserta'),
-        data: ({
-            "booking_id": $('#booking_id').val(),
-            "tipe1": tipe1,
-            "tipe2": tipe2,
-            "unit" : 0,
-        }),
-        dataType: "json",
-        success: function(data) {
-            console.log(data);
-            if (data.metadata.code === 200) {
-                toastbs(data.metadata.message, 'Berhasil', 'success');
-                tableDetail.ajax.reload();
-            } else {
-                toastbs(data.metadata.message, 'Kesalahan', 'error');
-            }
-        }
-      });
 }
 
 function submitpeserta() {
