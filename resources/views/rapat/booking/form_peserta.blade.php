@@ -62,7 +62,7 @@
         <div class="col-sm-6" id="pihakluarno" style="display:none;">
             <div class="form-group mb-12">
             <label class="form-label">Nomor WA Pihak Luar</label>
-                <input type="text" name="notelpluar" id="notelpluar" class="form-control" placeholder="Isi nomor pihak luar (+6281231241251)">
+                <input type="text" name="notelpluar" id="notelpluar" class="form-control" placeholder="Isi Format nomor  (628111111111)">
             </div>
         </div>
      </div>
