@@ -115,6 +115,7 @@ class GiziOutBahanController extends Controller
                 'qty'                        => 'required',
                 'satuan'                     => 'required',
                 'totalHrg'                   => 'required',
+                'unit_tujuan' => $request->tujuan == 'UNIT' ? 'required' : '',
             ]);
 
             if ($validator->fails()) {
@@ -131,16 +132,21 @@ class GiziOutBahanController extends Controller
 
             DB::beginTransaction();
            
-           
+                if(!$request->unit_tujuan){
+                    $diterima=NULL;
+                }
+                else{
+                    $diterima=0;
+                }
                 $tgl_keluar1 = $request->tgl_keluar;
                 $parts = explode('-', $tgl_keluar1);
                 $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
                 $tgl = date_create_from_format('Y-m-d', $formattedTgl);
                
 
-            $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
-            $cekInput  =GiziBahanInput::where('id', '=', $request->input_id)->first();
-                    //dd($request->input_id,$cekInput->qty_sisa,$request->qty);
+                $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
+                $cekInput  =GiziBahanInput::where('id', '=', $request->input_id)->first();
+                    
                 $this->response = GiziBahanOut::create([
                     'no_trans'                  => CodeGenerator::generateKodeGiziOut(),                   
                     'no_trans_in'               =>$request->input_id, 
@@ -151,6 +157,9 @@ class GiziOutBahanController extends Controller
                     'satuan'                    => $request->satuan,
                     'total_harga'               => $request->totalHrg,
                     'tgl_keluar'                => $tgl,
+                    'tujuan'                    => $request->tujuan,
+                    'unit_id'                   => $request->unit_tujuan,
+                    'diterima'                  => $diterima,
                     'keterangan'                => $request->keterangan,
                     'validasi'                  => 0,
                     'created_by'                => Auth::user()->username,
@@ -398,10 +407,19 @@ class GiziOutBahanController extends Controller
                 ->with(['jenis', 'stok'])
                 ->get();
 
-
-
         return DataTables::of($data)
-            ->make(true);
+            ->addColumn('ket', function ($data) {
+                if ($data->diterima == NULL) {
+                    $ket = 'DAPUR';
+                } else if ($data->diterima == 1) {
+                    $ket = 'Sudah Diterima';
+                } else {
+                    $ket = 'Belum Diterima';
+                }
+                return $ket;
+            })
+        ->make(true);
+    
     }
 
 

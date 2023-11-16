@@ -26,6 +26,7 @@ $(function () {
                 },
                 className: 'text-center'
             },
+            {"data": "tujuan"},
             {"data": "keterangan"},
             {"data": "status"},
             {"data": "btn"}

@@ -860,7 +860,8 @@ Route::group([
         Route::get('/absensi/{id_booking}', [BookingRapatController::class, 'absensi']);
         Route::get('/getPeserta', [BookingRapatController::class, 'getPeserta']);
         Route::get('/show', [BookingRapatController::class, 'show']);
-        Route::get('/printQrUndangan', [BookingRapatController::class, 'printQrUndangan']);
+        // Route::get('/printQrUndangan', [BookingRapatController::class, 'printQrUndangan']);
+        Route::get('/cetakqrLuar/{id}', [BookingRapatController::class, 'cetakqrLuar']);
 
        
         Route::post('/validasiData', [BookingRapatController::class, 'validasiData']);

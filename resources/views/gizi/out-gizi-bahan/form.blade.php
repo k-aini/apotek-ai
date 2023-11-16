@@ -3,10 +3,10 @@
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <div class="row">
         
-        <div class="col-sm-12">
+        <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Bahan </label> 
-                <select name="NmBahan" id="NmBahan" class="form-select ">
+                <select name="NmBahan" id="NmBahan" class="form-select "> 
                 </select>
                 <input type="hidden" class="form-control" name="nama" id="nama" required />
                 <input type="hidden" class="form-control" name="gizibahan_sub_id" id="gizibahan_sub_id" required value="{{ isset($data['gizibahan_sub_id']) ? $data['gizibahan_sub_id'] : '' }}"/>
@@ -17,6 +17,25 @@
                 <input type="hidden" class="form-control" name="input_id" id="input_id" required />
             </div>
         </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Tujuan</label>
+                <select class="form-control" name="tujuan" id="tujuan">
+                    <option value="">--Tujuan Pengeluaran --</option> 
+                    <option value="DAPUR" >DAPUR</option>
+                    <option value="UNIT" >UNIT</option>           
+                </select>
+            </div>
+        </div>
+
+        <div class="col-sm-12 unit" style="display: none;">
+            <div class="form-group mb-3">
+                <label class="form-label">UNIT TUJUAN</label>
+                <select class="form-control" name="unit_tujuan" id="unit_tujuan">
+                </select>
+            </div>
+        </div>
+
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Jumlah</label>
