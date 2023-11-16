@@ -83,6 +83,7 @@
             url: base_url('bookingrapat/getPeserta'),
             data: ({
                 "booking_id": $('#booking_id').val(),
+                "tipe1": '',
                 "unit" : e.params.data.id,
             }),
             dataType: "json",
