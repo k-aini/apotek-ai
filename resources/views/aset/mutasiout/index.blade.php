@@ -34,10 +34,7 @@
                                 <th style="width: 150px;text-align: center;">Nomor Mutasi</th>
                                 <th style="width: 150px;text-align: center;">Kode Barang</th>
                                 <th style="width: 150px;text-align: center;">Nama Barang</th>
-                                <th>Tipe</th>
-                                <th>Merk</th>
-                                <th>SN</th>
-                                <th>Harga</th>
+                               
                                 <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
                                 <th style="width: 50px;text-align: center;">Asal Unit</th>
                                 <th style="width: 50px;text-align: center;">Unit Tujuan</th>
@@ -49,10 +46,7 @@
                                 <th>Nomor Mutasi</th>
                                 <th>Kode Barang</th>
                                 <th>Nama Barang</th>
-                                <th>Tipe</th>
-                                <th>Merk</th>
-                                <th>SN</th>
-                                <th>Harga</th>
+                                
                                 <th>Tanggal Mutasi</th>
                                 <th>Asal Unit</th>
                                 <th>Unit Tujuan</th>
