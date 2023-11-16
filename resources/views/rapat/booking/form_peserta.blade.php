@@ -28,13 +28,11 @@
                 <label class="form-label">Tipe Peserta Rapat</label>
                 <select class="form-control" name="tipepeserta_rapat" id="tipepeserta_rapat" onchange="tipepeserta(this.value)">
                     <option value="">-----Pilih Tipe Peserta Rapat------</option>
-                    <option value="1">Manajemen</option>
-                    <option value="2">Manajemen & Struktural</option>
-                    <option value="3">Struktural</option>
-                    <option value="4">Struktural & Unit (1 Unit)</option>
-                    <option value="5">Unit</option>
-                    <option value="6">Pihak Luar</option>
-                    <option value="7">Lainnya</option>
+                    <option value="1">Struktural</option>
+                    <option value="2">Struktural & Unit (1 Unit)</option>
+                    <option value="3">Unit</option>
+                    <option value="4">Pihak Luar</option>
+                    <option value="5">Lainnya</option>
                 </select>
             </div>
         </div>
