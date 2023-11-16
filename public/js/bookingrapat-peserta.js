@@ -261,7 +261,7 @@ function tipepeserta(val){
             }
           });
     }
-    else if(val == 3){
+    else if(val == 4){
         var tipe1 = "LUAR";
 
         $('#unit_rapat').prop("disabled", true);
