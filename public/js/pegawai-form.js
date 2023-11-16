@@ -13,7 +13,7 @@ $(function () {
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getPoli/'),
+            url: base_url('reference/getPoli'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -47,7 +47,7 @@ $(function () {
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getPoliSub/'),
+            url: base_url('reference/getPoliSub'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -115,7 +115,7 @@ function getPoli(id) {
     if (id) {
         var poli_id = $('#poli_id');
         $.ajax({
-            url: base_url('reference/getPoli/'),
+            url: base_url('reference/getPoli'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -148,7 +148,7 @@ function getPoliSub(id) {
     if (id) {
         var poli_sub_id = $('#poli_sub_id');
         $.ajax({
-            url: base_url('reference/getPoliSub/'),
+            url: base_url('reference/getPoliSub'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
