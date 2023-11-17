@@ -11,7 +11,7 @@ $(function () {
             "orderable": false, 
             "targets": 1
         }],
-        lengthMenu: [[10], [10]], 
+        lengthMenu: [[100], [100]],  
         columns: [
             {"data": "nama"},
             {"data": "group_nama"},  

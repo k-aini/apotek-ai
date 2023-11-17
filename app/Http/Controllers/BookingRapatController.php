@@ -391,6 +391,7 @@ class BookingRapatController extends Controller
             }
 
             DB::beginTransaction();
+            
             $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_user), 2)) = '$request->param') )")->first();
             $cek= Rapat::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$rapat->id_booking') )")->first();
             

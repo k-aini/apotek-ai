@@ -290,7 +290,7 @@ class AbsenRapatController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
+            $this->message = errorMessage($e->getMessage()); 
             $this->code = 202;
         }
 
@@ -311,7 +311,7 @@ class AbsenRapatController extends Controller
         $user    = Auth::user();
         if (($user->group_id == 1 || $user->group_id == 9)){
             $data = DB::table('absensi_detail')
-            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name','rapat.pembicara')
+            ->select('absensi_detail.*','absensi_detail.telat as terlambat', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name','rapat.pembicara')
             ->join('rapat', 'absensi_detail.id_booking', '=', 'rapat.id_booking')
             ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
@@ -321,15 +321,18 @@ class AbsenRapatController extends Controller
         }
         else{
             $data = DB::table('absensi_detail')
-            ->select('absensi_detail.*', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name','rapat.pembicara')
+            ->select('absensi_detail.*','absensi_detail.telat as terlambat', 'ruangan.nama as ruanganNama', 'rapat_jenis.nama AS jenisRapat','rapat.tgl','rapat.pic','rapat.jam_mulai','rapat.jam_selesai','users.name','rapat.pembicara')
             ->join('rapat', 'absensi_detail.id_booking', '=', 'rapat.id_booking')
             ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
             ->join('users', 'absensi_detail.id_user', '=', 'users.id')
             ->where('absensi_detail.id_user', '=', $user->id)
+            ->whereMonth('rapat.tgl', '=', date('m'))
             ->get();
         }
+       
         return DataTables::of($data) 
+        
         ->addColumn('btn', function ($data) {
             $user    = Auth::user();
             $btn = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
@@ -341,15 +344,16 @@ class AbsenRapatController extends Controller
                 ' data-post-id="' . $data->id . '"' .
                 ' data-action-url="absen/show"' .
                 ' data-bs-target="#form-modal" class="btn btn-sm btn-primary"><i class="icofont icofont-sign-in"></i> Masuk</a>';
-                    if($data->absen_masuk=null){
+                    if($data->terlambat!= null){
+                        $btn .='';
+                    }
+                    else{
+                        
                         $btn .= '<a  style="color:white;"' .
                         ' data-title="Masuk"' .
                         ' data-action-url="absenkan"' .
                         ' onclick="absenkan(\'' . $data->id . '\', \'' . $data->id_booking . '\');"   ' . 
                         ' class="btn btn-sm btn-success"><i class="icofont icofont-pencil"></i> Absenkan</a>';
-                    }
-                    else{
-                        $btn .='';
                     }
                
         
