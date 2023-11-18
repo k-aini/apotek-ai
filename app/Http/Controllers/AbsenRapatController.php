@@ -155,8 +155,8 @@ class AbsenRapatController extends Controller
             }
 
             DB::beginTransaction();
-            $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$request->param') )")->first();
-            $cek= Rapat::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$request->param') )")->first();
+            $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_user), 2)) = '$request->param') )")->first();
+            $cek= Rapat::where('id_booking', $rapat->id_booking)->first();
             
             if(!$rapat){
                 throw new Exception("ID Rapat Tidak Ditemukan!");
@@ -165,10 +165,11 @@ class AbsenRapatController extends Controller
                 $jamMulai = $cek->jam_mulai;
                 $jamMasuk = DB::raw("convert(nvarchar, getdate(), 108)");
 
-                if ($jamMasuk > $jamMulai) {
-                    $telat = 1;
-                } else {
+                if ($jamMasuk < $jamMulai) {
+                    
                     $telat = 0;
+                } else {
+                    $telat = 1;
                 }
             RapatPeserta::where('id_booking', '=', $rapat->id_booking)
             ->where('id_user',Auth::user()->id)
