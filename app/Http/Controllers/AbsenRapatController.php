@@ -155,8 +155,8 @@ class AbsenRapatController extends Controller
             }
 
             DB::beginTransaction();
-            $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_user), 2)) = '$request->param') )")->first();
-            $cek= Rapat::where('id_booking', $rapat->id_booking)->first();
+            $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$request->param') )")->first();
+            $cek= Rapat::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$request->param') )")->first();
             
             if(!$rapat){
                 throw new Exception("ID Rapat Tidak Ditemukan!");

@@ -393,8 +393,7 @@ class BookingRapatController extends Controller
             DB::beginTransaction();
             
             $rapat = RapatPeserta::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_user), 2)) = '$request->param') )")->first();
-            $cek= Rapat::whereRaw("(  (LOWER(CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2)) = '$rapat->id_booking') )")->first();
-            
+            $cek= Rapat::where('id_booking', $rapat->id_booking)->first();
             if(!$rapat){
                 throw new Exception("ID Peserta Tidak Ditemukan!");
             }
@@ -1716,16 +1715,60 @@ class BookingRapatController extends Controller
     public function getPeserta(Request $request)
     {
         if($request->unit == 0){
-            $tipe1 = !empty($request->tipe1) ? $request->tipe1 : 'ITKSH3SMG';
-            $pegawai1 = Pegawai::where('tipepegawai', '=', $tipe1)->get();
+            if($request->tipe2 == ''){
+                    $tipe1 = !empty($request->tipe1) ? $request->tipe1 : 'ITKSH3SMG';
+                    $pegawai1 = Pegawai::where('tipepegawai', '=', $tipe1)->get();
                     
+                    try {
+                        DB::beginTransaction();
+                        if(!empty($pegawai1)){
+                            foreach($pegawai1 as $peg1){
+                                $getuser1  = User::where('pegawai_id', '=', $peg1->id)->first();
+                                $getgroup1 = Groups::where('id', '=', $getuser1->group_id)->first();
+                                
+                                $countuser1 = RapatPeserta::where('id_user', '=', $getuser1->id)->count();
+                                if($countuser1 == 0){
+                                    $this->response = RapatPeserta::create([
+                                        'id_booking'            => $request->booking_id,
+                                        'id_user'               => $getuser1->id,
+                                        'nama'                  => $getuser1->name,
+                                        'id_group'              => $getgroup1->id,
+                                        'group_nama'            => $getgroup1->name,
+                                        'created_by'            => auth::user()->username,
+                                    ]);
+                                }
+                            }
+                        
+                        }
+            
+                        $this->message = "Data berhasil disimpan";
+                        DB::commit();
+                    } catch (Exception $e) {
+                        DB::rollBack();
+                        $this->message = errorMessage($e->getMessage());
+                        $this->res_code = 201;
+                    }
+                    return response()->json([
+                        'metadata' => array(
+                            'message' => $this->message,
+                            'code' => $this->res_code,
+                        ),
+                        'response' => $this->response,
+                    ], 200);
+                
+            }
+            else{
+                $tipe1 = !empty($request->tipe1) ? $request->tipe1 : 'ITKSH3SMG';
+                $tipe2 = !empty($request->tipe2) ? $request->tipe2 : 'ITKSH3SMG';
+                $pegawai1 = Pegawai::where('tipepegawai', '=', $tipe1)->get();
+                $pegawai2 = Pegawai::where('tipepegawai', '=', $tipe2)->get();
                 try {
                     DB::beginTransaction();
                     if(!empty($pegawai1)){
                         foreach($pegawai1 as $peg1){
                             $getuser1  = User::where('pegawai_id', '=', $peg1->id)->first();
                             $getgroup1 = Groups::where('id', '=', $getuser1->group_id)->first();
-                                
+
                             $countuser1 = RapatPeserta::where('id_user', '=', $getuser1->id)->count();
                             if($countuser1 == 0){
                                 $this->response = RapatPeserta::create([
@@ -1738,9 +1781,30 @@ class BookingRapatController extends Controller
                                 ]);
                             }
                         }
-                        
                     }
-            
+
+                    if(!empty($pegawai2)){
+                        foreach($pegawai2 as $peg2){
+                            $getuser2  = User::where('pegawai_id', '=', $peg2->id)->first();
+                            $getgroup2 = Groups::where('id', '=', $getuser2->group_id)->first();
+
+                            $countuser2 = RapatPeserta::where('id_user', '=', $getuser2->id)->count();
+                            if($countuser2 == 0){
+                                $this->response = RapatPeserta::create([
+                                    'id_booking'            => $request->booking_id,
+                                    'id_user'               => $getuser2->id,
+                                    'nama'                  => $getuser2->name,
+                                    'id_group'              => $getgroup2->id,
+                                    'group_nama'            => $getgroup2->name,
+                                    'created_by'            => auth::user()->username,
+                                ]);
+                            }     
+                        }
+                    }
+                    
+                    
+
+                    
                     $this->message = "Data berhasil disimpan";
                     DB::commit();
                 } catch (Exception $e) {
@@ -1755,7 +1819,9 @@ class BookingRapatController extends Controller
                     ),
                     'response' => $this->response,
                 ], 200);
+            }
         }
+        
         else{
             $getuser1 = User::where('unit', '=', $request->unit)->get();
             try {
