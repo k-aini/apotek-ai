@@ -33,7 +33,7 @@ $(function () {
 
 function onScanSuccess(decodedText, decodedResult) {
     console.log(decodedText)
-swal({
+swalgi({
     title: "Informasi",
     html: "<strong>Scan QrCode Berhasil</strong>",
     text: "scan absen ",
