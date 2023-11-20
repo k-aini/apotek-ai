@@ -36,6 +36,7 @@ function onScanSuccess(decodedText, decodedResult) {
 swal({
     title: "Informasi",
     html: "<strong>Scan QrCode Berhasil</strong>",
+    text: "scan absen ",
     icon: "info",
     allowOutsideClick: false,
     allowEscapeKey: false,
@@ -43,7 +44,7 @@ swal({
   }).then((result) => {
     $.ajax({
       type: "POST",
-      url: base_url('absen/insertData'),
+      url: base_url('absen/insertData'), 
       data: {
         "param": decodedText
         , '_token': $('meta[name="csrf-token"]').attr('content')
