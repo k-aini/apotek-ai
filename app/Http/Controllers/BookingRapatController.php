@@ -409,7 +409,7 @@ class BookingRapatController extends Controller
             RapatPeserta::where('id_booking', '=', $rapat->id_booking)
             ->where('id_user',$rapat->id_user)
             ->update([
-                'absen_masuk'   => DB::raw("coknvert(nvarchar, getdate(), 108)"),
+                'absen_masuk'   => DB::raw("convert(nvarchar, getdate(), 108)"),
                 'telat'         => $telat,
                 'updated_by'    => Auth::user()->name,
             ]);
