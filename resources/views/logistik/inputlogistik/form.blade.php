@@ -26,7 +26,7 @@
                 <label class="form-label">Tanggal terima</label>
             
                 <!-- <input type="date" class="form-control calendar" name="brgTerima" id="brgTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />     -->
-                <input type="text" class="form-control calendar" name="brgTerima" id="brgTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />    
+                <input type="text" class="form-control calendar" name="brgTerima" id="brgTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : date('d-m-Y') }}" required />    
             </div>
         </div>
         <div class="col-sm-3">
@@ -74,7 +74,7 @@
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Garansi (Bulan)</label>
-                <input type="number" class="form-control" name="brgGaransi" id="brgGaransi" value="{{ isset($data['brgGaransi']) ? $data['brgGaransi'] : '' }}" required />
+                <input type="number" class="form-control" name="brgGaransi" id="brgGaransi" value="{{ isset($data['brgGaransi']) ? $data['brgGaransi'] : '0' }}" required />
 
             </div>
         </div>
