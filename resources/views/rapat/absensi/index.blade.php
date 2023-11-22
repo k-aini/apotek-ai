@@ -28,7 +28,7 @@
                                 <th style="width: 100px;text-align: center;">Tgl rapat</th>
                                 <th style="width: 100px;text-align: center;">jam rapat</th>  
                                 <th >Penanggung Jawab</th>
-                                <th >Create by</th>
+                                <th >Nama</th>
                                 <th style="width: 150px;text-align: center;">Absen</th>
                             </tr>
                         </thead>
@@ -38,7 +38,7 @@
                                 <th>Tgl rapat</th>
                                 <th>jam rapat</th>    
                                 <th >Penanggung Jawab</th>
-                                <th >Create by</th>
+                                <th >Nama</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
@@ -50,7 +50,7 @@
         </div>
     </div>
 </div>
-@endsection
+@endsection 
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
