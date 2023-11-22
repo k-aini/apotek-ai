@@ -32,8 +32,21 @@ class RuanganController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        $user    = Auth::user();
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
+            $editable = 1;
+            $unit     = '';
+        }
+        else{
+            $editable = 0;
+            $unit     = Auth::user()->unit;
+        }
+
         return view('master.ruangan.form', [
-            'url' => url('/ruangan/insertData'),
+            'editdata' => 0,
+            'editable' => $editable,
+            'unit'     => $unit,
+            'url'      => url('/ruangan/insertData'),
         ]);
     }
 
@@ -45,6 +58,7 @@ class RuanganController extends Controller
         $data = Ruangan::where('id', $request->id)->first();
         return view('master.ruangan.form', [
             'url' => url('ruangan/updateData'),
+            'editdata' => 1,
             'data' => $data,
         ]);
     }
@@ -192,9 +206,17 @@ class RuanganController extends Controller
             return redirect('');
         }
        // $data = Ruangan::all();
-
-        $data = Ruangan::join('barang_unit', 'ruangan.unit_id', '=', 'barang_unit.id')
+       $user    = Auth::user();
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
+            $data = Ruangan::join('barang_unit', 'ruangan.unit_id', '=', 'barang_unit.id')
                 ->select('ruangan.*', 'barang_unit.nama as namaunit');
+        }
+        else{
+            $data = Ruangan::join('barang_unit', 'ruangan.unit_id', '=', 'barang_unit.id')
+                ->select('ruangan.*', 'barang_unit.nama as namaunit')->where('ruangan.unit_id', '=', Auth::user()->unit);
+        }
+
+        
                 
 
         return DataTables::of($data)
