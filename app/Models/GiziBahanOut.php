@@ -55,6 +55,10 @@ class GiziBahanOut extends Model
     {
         return $this->hasOne('App\Models\BarangSatuan', 'satuan', 'satuan');
     }
+    public function unit()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+    }
   
     
 
