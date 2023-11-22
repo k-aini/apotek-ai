@@ -8,9 +8,24 @@
 <div class="wrapper">
         <div class="container-fluid">
             <div class="row">
-                
+                <div class="col-sm-12 col-xl-12">
+                    <a href="{{ $urlUndangan }}"  data-action-url="bookingrapat/">
+                        <button type="button" class="btn btn-pill btn-primary btn-air-primary btn-primary-gradien">Undangan Rapat <h5 class="mt-2">{{ $rapat->count() }}</h5></button>
+                    </a>
+                    <a href="{{ $urlPermintaanLog }}" >
+                        <button type="button" class="btn btn-pill btn-secondary btn-air-secondary btn-secondary-gradien">Permintaan Logistik <h5 class="mt-2">{{ $permintaan->count() }}</h5></button>
+                    </a>
+                    <a href="{{ $urlrapat }}"  >
+                        <button type="button" class="btn btn-pill btn-success btn-air-success btn-success-gradien">Permintaan Rapat <h5 class="mt-2">{{ $permintaanRapat->count() }}</h5></button>
+                    </a>
+                    <a href="{{ $urlPenerimaanGizi }}"  >    
+                        <button type="button" class="btn btn-pill btn-info btn-air-info btn-info-gradien">Penerimaan Gizi <h5 class="mt-2">{{ $penerimaangizi->count() }}</h5></button>
+                    </a>
+                        <button type="button" class="btn btn-pill btn-warning btn-air-warning btn-warning-gradien">TETAP SENYUM <h5 class="mt-2"><i class="icofont icofont-emo-simple-smile"></i></h5></button>
+                        <!-- <button type="button" class="btn btn-pill btn-danger btn-air-danger btn-danger-gradien"><h5 class="mt-2"></h5></button> -->
+                </div>
 
-                <div class="col-sm-6 col-xl-3">
+                <!-- <div class="col-sm-6 col-xl-3">
                     <a href="{{ $urlUndangan }}" class="card" data-action-url="bookingrapat/">
                         <div class="card-heading p-2 d-flex align-items-center">
                             <div>
@@ -169,7 +184,7 @@
                             <h3 class="mt-4">{{ $permintaanRapat->count() }}</h3>
                         </div>
                     </a>
-                </div>                  
+                </div>                   -->
 
             </div>
             <div class="card">
