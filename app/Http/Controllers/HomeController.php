@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use App\Models\VwInputlogistik;
+use App\Models\GiziBahanOut;
 use App\Models\Inputaset;
 use App\Models\Logistik_masuk;
 use Illuminate\Support\Facades\DB;
@@ -14,44 +14,23 @@ use Carbon\Carbon;
 
 class HomeController extends Controller
 {
-    //
-
-//    public function index(){
-        
-        
-//         return view('home.index', [
-//             $user    = Auth::user(),
-//             $oneMonthAgo = Carbon::now()->subMonth(),
-//             if($user->group_id == 1||$user->group_id == 8){
-            
-//             }else{
-                
-//             }
-//             'rapat'         => Rapat::where ('aktif',1)
-//                                 ->where ('aktif',1),
-//             'user'          => User::all(),
-
-//             'permintaan'    =>DB::table('logistik_permintaan')
-//                                 ->select('logistik_permintaan.*')
-//                                 ->where('tgl', '>=', $oneMonthAgo)
-//                                 ->whereIn('approval', [0, 1]),
-
-//         ]);
-//     }
+ 
 
 public function index(){
     $user = Auth::user();
     $oneMonthAgo = Carbon::now()->subMonth();
-
+//permintaan logistik
     $permintaanQuery = DB::table('logistik_permintaan')
         ->select('logistik_permintaan.*')
         ->where('tgl', '>=', $oneMonthAgo)
         ->whereIn('approval', [0, 1]);
 
+//permintaan rapat
     $permintaanRapat = DB::table('booking_rapat')
         ->select('booking_rapat.*')
         ->where('approval', 0);
 
+//undangan rapat
     if ($user->group_id == 1 || $user->group_id == 8) {
         $rapatQuery = Rapat::where('aktif', 1)->get();
     } else {
@@ -65,17 +44,34 @@ public function index(){
        
     }
 
+//penerimaan gizi
+    if ($user->group_id == 1 || $user->group_id == 8) {
+        $penerimaangizi = GiziBahanOut::where('validasi', '=', 1)
+                    ->where('diterima','=',0) 
+                    ->get();
+    } else {
+        $user    = Auth::user();
+        $penerimaangizi = GiziBahanOut::where('validasi', '=', 1)
+                    ->where('diterima','=',0)
+                    ->where ('unit_id','=', $user->unit)
+                    ->get();
+    
+    }
+
 
     $data = [
-        'user' => $user,
-        'rapat' => $rapatQuery,
-        'permintaan' => $permintaanQuery->get(),
-        'permintaanRapat'=>$permintaanRapat->get(),
+        'user'              => $user,
+        'rapat'             => $rapatQuery,
+        'permintaan'        => $permintaanQuery->get(),
+        'permintaanRapat'   =>$permintaanRapat->get(),
+        'penerimaangizi'    =>$penerimaangizi,
 
         //Url
+        
         'urlUndangan'       =>url('absen/'),
         'urlrapat'          =>url('bookingrapat/'),
         'urlPermintaanLog'  =>url('permintaanlogistik/'),
+        'urlPenerimaanGizi' =>url('gizi-penerimaan/'),
     ];
 
     return view('home.index', $data);

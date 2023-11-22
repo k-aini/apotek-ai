@@ -57,6 +57,7 @@ use App\Http\Controllers\GiziMenuController;
 use App\Http\Controllers\GiziInputBahanController;
 use App\Http\Controllers\GiziOutBahanController;
 use App\Http\Controllers\GiziMusnahBahanController;
+use App\Http\Controllers\GiziPenerimaanController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -1059,6 +1060,16 @@ Route::group([
         Route::get('/', [RptGiziController::class, 'index']);
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
         Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
+    });
+
+    Route::group([
+        'prefix' => 'gizi-penerimaan',
+    ], function () {
+        Route::get('/', [GiziPenerimaanController::class, 'index']);
+        Route::post('/tableMain', [GiziPenerimaanController::class, 'tableMain']);
+        Route::post('/validasiData', [GiziPenerimaanController::class, 'validasiData']);
+
+        Route::middleware('can:Update')->post('/updateData', [GiziPenerimaanController::class, 'updateData']);
     });
 
 

@@ -9,11 +9,17 @@
         </div>
         <div class="nav-right col-8 pull-right right-header p-0">
             <ul class="nav-menus">
+            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <a href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();"><span>Log Out</span></a>
+             </form>
+            <!-- <a href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();"><span>Log Out</span></a> -->
                 <li>
                     <div class="mode"><i class="fa fa-moon-o"></i></div>
                 </li>
+
                 <li class="maximize"><a class="text-dark" href="#!" onclick="javascript:toggleFullScreen()"><i data-feather="maximize"></i></a></li>
-                <li class="profile-nav onhover-dropdown p-0 me-0">
+                <li class="profile-nav onhover-dropdown p-0 me-0"> 
                     <div class="media profile-media">
                         <div class="media-body"><span>{{ Auth::user()->name }}</span>
                             <p class="mb-0 font-roboto">Account Setting <i class="middle fa fa-angle-down"></i></p>
