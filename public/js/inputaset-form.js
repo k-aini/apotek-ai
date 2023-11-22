@@ -230,8 +230,8 @@ function addkodebrg(val){
         }
     }
 
-    if (val.length > 4) {
-        var v = val.substring(val.length - 4);
+    if (val.length >= 6) {
+        var v = val.substring(val.length - 6);
     }
     else{
         var v = val;

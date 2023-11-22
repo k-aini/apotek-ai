@@ -2,7 +2,11 @@ $(function () {
     $(".btn-submit").click(function () {
         submit();
     });
-    SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit_id");
+    
+    if($('#unit_hidden').val() != ''){
+        SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit");
+    }
+    
     $("#unit").select2({
         placeholder: 'Masukkan Kode Unit',
         allowClear: true,
@@ -43,7 +47,7 @@ $(function () {
 });
 if($('#editdata').val() == 1){
    
-    SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit_id");
+    SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit");
    
 }
 function getUnit(id){

@@ -1,12 +1,18 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
     <input type="hidden" name="id_ruangan" id="id_ruangan" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+    <input type="hidden" name="editdata" id="editdata" value="{{ isset($editdata) ? $editdata : '' }}">
+    <input type="hidden" name="editable" id="editable" value="{{ isset($editable) ? $editable : 0 }}">
     <div class="row">
     <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">kode Unit </label>
-                <input type="hidden" name="unit_hidden" id="unit_hidden" value="{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}">
+                <input type="hidden" name="unit_hidden" id="unit_hidden" value="{{ isset($data['unit_id']) ? $data['unit_id'] : $unit }}">
+                @if($editable == 1)
                 <select name="unit" id="unit" class="form-select " required >
+                @else
+                <select name="unit" id="unit" class="form-select " disabled >
+                @endif
                 </select>
             </div>
         </div>
