@@ -317,7 +317,9 @@ class AbsenRapatController extends Controller
             ->join('ruangan', 'rapat.id_ruangan', '=', 'ruangan.id')
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
             ->join('users', 'absensi_detail.id_user', '=', 'users.id')
+            ->where('rapat.pembicara', '=', null)
             ->whereMonth('rapat.tgl', '=', date('m'))
+            ->orderBy('absensi_detail.id', 'desc')
             ->get();
         }
         else{
@@ -328,7 +330,9 @@ class AbsenRapatController extends Controller
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
             ->join('users', 'absensi_detail.id_user', '=', 'users.id')
             ->where('absensi_detail.id_user', '=', $user->id)
-            ->whereMonth('rapat.tgl', '=', date('m'))
+            ->where('absensi_detail.pembicara', '=', null)
+            ->whereMonth('rapat.tgl', '=', date('m'))  
+            ->orderBy('absensi_detail.id', 'desc')
             ->get();
         }
        
@@ -356,14 +360,7 @@ class AbsenRapatController extends Controller
                         ' onclick="absenkan(\'' . $data->id . '\', \'' . $data->id_booking . '\');"   ' . 
                         ' class="btn btn-sm btn-success"><i class="icofont icofont-pencil"></i> Absenkan</a>';
                     }
-               
-        
-                // $btn .= '
-                // <button class="btn btn-sm btn-success" ' .
-                //     ' onclick="absenkan(\'' . $data->id . '\');">' .
-                //     '<i class="icofont icofont-pencil"></i>'.
-                //     'Absenkan' .
-                //     '</button>' .
+
                 $btn .= '<a  style="color:white;"' .
                 ' data-bs-toggle="modal"' .
                 ' data-title="izin"' .
@@ -385,17 +382,7 @@ class AbsenRapatController extends Controller
                     ' data-bs-target="#form-modal" class="btn btn-sm btn-warning"><i class="icofont icofont-edit"></i> izin</a>';
             }
                     
-                    if ($data->pembicara != null){
-                        $btn .= '<a  style="color:white;"' .
-                        ' data-bs-toggle="modal"' .
-                        ' data-title="Hasil Rapat"' .
-                        ' data-post-id="' . $data->id_booking . '"' .
-                        ' data-action-url="absen/formHasil"' .
-                        ' data-bs-target="#form-modal" class="btn btn-sm btn-info"><i class="icofont icofont-eye"></i> Notulen</a>';
-                    }
-                    else{
-                        $btn .='';
-                    }
+
             
             return $btn;
         })
