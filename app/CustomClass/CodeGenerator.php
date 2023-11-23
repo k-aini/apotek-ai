@@ -213,6 +213,6 @@ class CodeGenerator
             $code = $kode->kode + 1;
         }
 
-        return str_pad($code, 8, "0", STR_PAD_LEFT);
+        return str_pad($code, 1, "0", STR_PAD_LEFT);
     }
 }

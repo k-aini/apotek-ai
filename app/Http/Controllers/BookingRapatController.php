@@ -1090,9 +1090,7 @@ class BookingRapatController extends Controller
         $table = RapatPeserta::select([
             '*',
         ])
-            ->where('id_booking', $request->booking_id)
-
-            ->with(['group']);
+            ->where('id_booking', $request->booking_id);
         //dd($table->toSql());
         return DataTables::of($table)
             ->addColumn('btn', function ($data) {

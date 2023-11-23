@@ -34,7 +34,7 @@ class MutasioutLogistikController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin' || $group->name == 'Administrator'){
+        if($group->name == 'Admin Logistik' || $group->name == 'Administrator' || $group->name == 'Kepala Aset&Logistik'){
             $mutasiawal = 1;
         }
         else{
