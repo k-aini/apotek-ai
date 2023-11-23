@@ -115,7 +115,7 @@ class BookingRapatController extends Controller
         ]);
     }
 
-    public function formPeserta(Request $request)
+    public function formPeserta(Request $request) 
     {
         if (!$request->ajax()) {
             return redirect('');
@@ -1092,7 +1092,7 @@ class BookingRapatController extends Controller
         ])
             ->where('id_booking', $request->booking_id)
 
-            ->with(['group', 'user']);
+            ->with(['group']);
         //dd($table->toSql());
         return DataTables::of($table)
             ->addColumn('btn', function ($data) {
