@@ -330,7 +330,7 @@ class AbsenRapatController extends Controller
             ->join('rapat_jenis', 'rapat.jenis_rapat', '=', 'rapat_jenis.id')
             ->join('users', 'absensi_detail.id_user', '=', 'users.id')
             ->where('absensi_detail.id_user', '=', $user->id)
-            ->where('absensi_detail.pembicara', '=', null)
+            ->where('rapat.pembicara', '=', null)
             ->whereMonth('rapat.tgl', '=', date('m'))  
             ->orderBy('absensi_detail.id', 'desc')
             ->get();
