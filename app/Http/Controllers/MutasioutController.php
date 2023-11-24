@@ -142,6 +142,10 @@ class MutasioutController extends Controller
                 'updated_by'        => $request->username
             ]);
 
+            Listbarangaset::where('lbBrgKode', '=', $request->mbBrgKode)->update([
+                'lbTempApprove' => 1
+            ]);
+
             $this->message = "Data berhasil dimutasi";
             DB::commit();
         } catch (Exception $e) {
@@ -256,6 +260,10 @@ class MutasioutController extends Controller
                 'created_by'        => $request->username,
             ]);
 
+            Listbarangaset::where('lbBrgKode', '=', $request->mboBrgKode)->update([
+                'lbTempApprove' => 1
+            ]);
+
             $this->message = "Data berhasil dimutasi";
             DB::commit();
         } catch (Exception $e) {
@@ -297,6 +305,9 @@ class MutasioutController extends Controller
             }
             DB::beginTransaction();
             $getdata = Mutasiaset::where('mbId', '=', $request->id)->first();
+            Listbarangaset::where('lbBrgKode', '=', $getdata->mbBrgKode)->update([
+                'lbTempApprove'    => 0,
+            ]);
             Inputaset::where('brgId', '=', $getdata->mbBrgId)->update([
                 'brgSudahMutasi'    => 0,
                 'updated_by'        => $request->username
@@ -382,6 +393,19 @@ class MutasioutController extends Controller
         }
        
         return DataTables::of($data)
+        ->addColumn('ruangan', function ($data) {
+            if($data->lbRuangan == NULL){
+                $ruangan = '<center>' .
+                                '<td>-</td>'.
+                            '</center>';
+            }
+            else{
+                $ruangan = '<center>' .
+                                '<td>'.$data->lbRuanganNama.'</td>'.
+                            '</center>';
+            }
+            return $ruangan;
+        })
         ->addColumn('btn', function ($data) {
             $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -390,7 +414,7 @@ class MutasioutController extends Controller
                 '</center>';
             return $btn;
         })
-        ->rawColumns(['btn'])
+        ->rawColumns(['ruangan','btn'])
         ->make(true);
     }
 
@@ -420,7 +444,7 @@ class MutasioutController extends Controller
 
         $kdbrg = !empty($request->kdbrg) ? $request->kdbrg : 'ITKSH3SMG';
         $unit = !empty($request->unit) ? $request->unit : '0000000';
-        $data = Mutasiaset::where('mbNoMutasi', '=', $kdbrg)->where('mbUnit', '=', $unit)->where('mbApproval', '=', 0);
+        $data = Mutasiaset::where('mbNoMutasi', '=', $kdbrg)->where('mbUnit', '=', $unit)->where('mbApproval', '=', 0)->where('mbStatusMutasi', '=', 1);
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
@@ -441,7 +465,7 @@ class MutasioutController extends Controller
 
         $kdbrg = !empty($request->kdbrg) ? $request->kdbrg : 'ITKSH3SMG';
         $unit = !empty($request->unit) ? $request->unit : '0000000';
-        $data = Mutasiaset::where('mbNoMutasi', '=', $kdbrg)->where('mbUnit', '=', $unit)->where('mbApproval', '=', 0);
+        $data = Mutasiaset::where('mbNoMutasi', '=', $kdbrg)->where('mbUnit', '=', $unit)->where('mbApproval', '=', 0)->where('mbStatusMutasi', '=', 1);
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
