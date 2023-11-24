@@ -16,16 +16,6 @@ $(function () {
             {"data": "mbNoMutasi"},
             {"data": "mbBrgKodeMutasi"},
             {"data": "mbBrgNama"},
-            {"data": "barang.brgTipe"},
-            {"data": "barang.brgMerk"},
-            {"data": "barang.brgSN"},
-            {
-                "data": "barang.brgHarga",
-                render: function (data, type, row) {
-                    return numeral(data).format('0,0');
-                },
-                className: 'text-center'
-            },
             {"data": "mbTanggalMutasi"},
             {"data": "mbAsalUnitNama"},
             {"data": "mbUnitNama"},
