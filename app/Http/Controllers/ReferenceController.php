@@ -1718,7 +1718,7 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id' => $value->brgId,
                 'id_keluar' => $value->id,
-                'text' => $value->brgNama . ' - ' . $value->brgHarga . ' - Stock=' . $value->brgStok,
+                'text' => $value->brgNama . ' - ' . $value->brgHarga . ' - ' . $value->brgTipe . ' - Stock=' . $value->brgStok,
                 'name' => $value->brgNama,
                 'kode' => $value->brgKode,
                 'qty' => $value->qty,
