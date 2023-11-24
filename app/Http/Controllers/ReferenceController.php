@@ -1567,7 +1567,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id'      => $value->brgId,
-                'text'    => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgMerk. ' - ' . $value->brgTipe. ' - ' . $value->brgKode,
+                'text'    => $value->brgId . ' - ' . $value->brgNama . ' - ' . $value->brgMerk. ' - ' . $value->brgTipe. ' - ' . $value->brgKode. ' - ' . $value->brgTipe,
                 'name'    => $value->brgNama,
                 'kode'    => $value->brgKode,
                 'idunit'  => $value->brgUnit,
