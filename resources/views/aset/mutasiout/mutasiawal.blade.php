@@ -6,17 +6,17 @@
         <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Tujuan Unit</label>
-                <input type="hidden" id="mbUnitNama" value="{{ isset($data['mbUnitNama']) ? $data['mbUnitNama'] : '' }}">
-                <input type="hidden" id="mbUnit_hidden" value="{{ isset($data['mbUnit']) ? $data['mbUnit'] : '' }}">
+                <input type="hidden" id="mbUnitNama" name="mbUnitNama" value="{{ isset($data['mbUnitNama']) ? $data['mbUnitNama'] : '' }}">
+                <input type="hidden" id="mbUnit_hidden" name="mbUnit_hidden" value="{{ isset($data['mbUnit']) ? $data['mbUnit'] : '' }}">
                 <select name="mbUnit" id="mbUnit" class="form-select "></select>
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Barang</label>
-                <input type="hidden" id="mbAsalUnit" value="{{ isset($data['mbAsalUnit']) ? $data['mbAsalUnit'] : $unitid }}">
-                <input type="hidden" id="mbAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
-                <input type="hidden" id="mbBrgId_hidden" value="{{ isset($data['mbBrgId']) ? $data['mbBrgId'] : '' }}">
+                <input type="hidden" id="mbAsalUnit" name="mbAsalUnit" value="{{ isset($data['mbAsalUnit']) ? $data['mbAsalUnit'] : $unitid }}">
+                <input type="hidden" id="mbAsalUnitNama" name="mbAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
+                <input type="hidden" id="mbBrgId_hidden" name="mbBrgId_hidden" value="{{ isset($data['mbBrgId']) ? $data['mbBrgId'] : '' }}">
                 <select name="mbBrgId" id="mbBrgId" class="form-select "></select>
             </div>
         </div>
@@ -43,18 +43,22 @@
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Kode Barang</label>
-                <input type="hidden" name="idx" id="idx" />
                 <input type="text" readonly class="form-control" name="mbBrgKodeMutasi" id="mbBrgKodeMutasi" value="{{ isset($data['mbBrgKodeMutasi']) ? $data['mbBrgKodeMutasi'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-3">
-            <div class="form-group mb-3">
-                <button type="button" class="btn btn-primary" onclick="tambahdetail()">Tambah</button>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-sm btn-submit">
+                    Simpan
+                </button>
+                <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>
     <div class="table-responsive">
-        <table id="tableDetail" class="table">
+        <table id="tableDetailAwal" class="display">
             <thead>
                 <tr>
                     <th style="width: 150px;text-align: center;">Nomor Mutasi</th>
@@ -70,20 +74,10 @@
             </tbody>
         </table>
     </div>
-
-    <br>
-    <div class="form-group">
-        <button type="submit" class="btn btn-primary btn-sm btn-submit">
-            Simpan
-        </button>
-        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
-            Tutup
-        </button>
-    </div>
 </form>
 <script>
     // var barang_jenis_id = "{{ isset($data['barang_jenis_id']) ? $data['barang_jenis_id'] : '' }}";
     // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
     // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
 </script>
-<script src="{{  asset('/js/mutasiout-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/mutasiout-formawal.js?v=') . rand(1,9) }}"></script>
