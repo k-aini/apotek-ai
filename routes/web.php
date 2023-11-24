@@ -644,14 +644,17 @@ Route::group([
         Route::post('/tableMain', [MutasioutController::class, 'tableMain']);
         Route::post('/tableListBarang', [MutasioutController::class, 'tableListBarang']);
         Route::post('/tablePembatalan', [MutasioutController::class, 'tablePembatalan']);
+        Route::post('/tableDetailAwal', [MutasioutController::class, 'tableDetailAwal']);
+        Route::post('/tableDetailOut', [MutasioutController::class, 'tableDetailOut']);
         Route::post('/batalData', [MutasioutController::class, 'batalData']);
         Route::get('/formMutasiAwal', [MutasioutController::class, 'formMutasiAwal']);
         Route::get('/formMutasiOut', [MutasioutController::class, 'formMutasiOut']);
         Route::get('/formListBarang', [MutasioutController::class, 'formListBarang']);
         Route::get('/formPembatalan', [MutasioutController::class, 'formPembatalan']);
         Route::get('/printData', [MutasioutController::class, 'printData']);
-        Route::middleware('can:Insert')->post('/insertData', [MutasioutController::class, 'insertData']);
-        Route::middleware('can:Insert')->post('/insertMutasi', [MutasioutController::class, 'insertMutasi']);
+        Route::middleware('can:Insert')->post('/insertMutasiAwal', [MutasioutController::class, 'insertMutasiAwal']);
+        Route::middleware('can:Insert')->post('/insertMutasiOut', [MutasioutController::class, 'insertMutasiOut']);
+        Route::middleware('can:Delete')->post('/deleteData', [MutasioutController::class, 'deleteData']);
     });
 
     // Route untuk modul mutasi IN
