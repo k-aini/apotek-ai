@@ -664,10 +664,12 @@ Route::group([
         Route::get('/', [MutasiinController::class, 'index']);
         Route::post('/tableMain', [MutasiinController::class, 'tableMain']);
         Route::post('/tableListBarang', [MutasiinController::class, 'tableListBarang']);
+        Route::post('/tableDetailIn', [MutasiinController::class, 'tableDetailIn']);
         Route::get('/formMutasiIn', [MutasiinController::class, 'formMutasiIn']);
         Route::get('/formListBarang', [MutasiinController::class, 'formListBarang']);
         Route::get('/printData', [MutasiinController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasiinController::class, 'insertData']);
+        Route::middleware('can:Delete')->post('/deleteData', [MutasiinController::class, 'deleteData']);
     });
 
     // Route untuk modul penempatan ruangan

@@ -173,6 +173,7 @@ function submit() {
                 if (obj.metadata.code === 200) {
                     toastbs(obj.metadata.message, 'Berhasil', 'success');
                     tableDetail.ajax.reload();
+                    tableMain.ajax.reload();
                     $("#pinjIdListBrg").val('').trigger('change');
                     // $('#form-modal').modal("hide");
                 } else {

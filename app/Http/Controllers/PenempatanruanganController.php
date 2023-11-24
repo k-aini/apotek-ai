@@ -81,7 +81,7 @@ class PenempatanruanganController extends Controller
             $this->response = Listbarangaset::where('lbId', '=', $request->lbId)->update([
                 'lbRuanganTemp'         => $request->lbRuangan,
                 'lbRuanganTempNama'     => $request->lbRuanganNama,
-                'lbApproval'            => 0,
+                'lbApproval'            => 5,
                 'lbApprovalKet'         => '-',
                 'lbApprovalTanggal'     => date('Y-m-d'),
                 'updated_by'            => Auth::user()->username,
@@ -134,7 +134,7 @@ class PenempatanruanganController extends Controller
                 return $ruangan;
             })
             ->addColumn('status', function ($data) {
-                if($data->lbApproval == 0){
+                if($data->lbApproval == 5){
                     $status = '<center>' .
                                 '<td>Proses persetujuan aset</td>'.
                             '</center>';

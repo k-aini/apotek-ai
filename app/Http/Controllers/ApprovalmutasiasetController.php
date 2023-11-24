@@ -176,6 +176,7 @@ class ApprovalmutasiasetController extends Controller
                             'lbApproval'        => 2,
                             'lbApprovalKet'     => $request->ket,
                             'lbApprovalTanggal' => date('Y-m-d'),
+                            'lbTempApprove'     => 0,
                             'updated_by'        => Auth::user()->username,
                         ]);
                     break;
@@ -184,6 +185,11 @@ class ApprovalmutasiasetController extends Controller
                             'mbApproval'        => 2,
                             'mbApprovalKet'     => $request->ket,
                             'mbApprovalTanggal' => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                        $getdata = Mutasiaset::where('mbId', '=', $request->id)->first();
+                        Listbarangaset::where('lbBrgKode', '=', $getdata->mbBrgKode)->update([
+                            'lbTempApprove'     => 0,
                             'updated_by'        => Auth::user()->username,
                         ]);
                     break;
@@ -197,6 +203,7 @@ class ApprovalmutasiasetController extends Controller
                             'lbApproval'        => 4,
                             'lbApprovalKet'     => $request->ket,
                             'lbApprovalTanggal' => date('Y-m-d'),
+                            'lbTempApprove'     => 0,
                             'updated_by'        => Auth::user()->username,
                         ]);
                     break;
@@ -205,6 +212,11 @@ class ApprovalmutasiasetController extends Controller
                             'mbApproval'        => 4,
                             'mbApprovalKet'     => $request->ket,
                             'mbApprovalTanggal' => date('Y-m-d'),
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                        $getdata = Mutasiaset::where('mbId', '=', $request->id)->first();
+                        Listbarangaset::where('lbBrgKode', '=', $getdata->mbBrgKode)->update([
+                            'lbTempApprove'     => 0,
                             'updated_by'        => Auth::user()->username,
                         ]);
                     break;
@@ -319,7 +331,7 @@ class ApprovalmutasiasetController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data    = Listbarangaset::whereIn('lbApproval', [0,1])->with(['barang']);
+        $data    = Listbarangaset::whereIn('lbApproval', [5,1])->with(['barang']);
         return DataTables::of($data)
             ->addColumn('valueket', function ($data) {
                 $valueket = '<center>' .
@@ -328,7 +340,7 @@ class ApprovalmutasiasetController extends Controller
                 return $valueket;
             })
             ->addColumn('btn', function ($data) {
-                if($data->mbApproval == 0){
+                if($data->lbApproval == 5){
                     $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                         '<a onclick="approvedata(\'' . $data->lbId . '\', 3, 1);" style="color:green;margin-right:10px;font-size:20px;" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
