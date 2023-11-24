@@ -1590,10 +1590,10 @@ class ReferenceController extends Controller
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
         if($group->name == 'Admin aset' || $group->name == 'Admin Logistik' || $group->name == 'Kepala Aset&Logistik'|| $group->name == 'Administrator'){
-            $num_data = DB::table('listbarangaset')->select(['lbId']);
+            $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbTempApprove', '=', 0);
         }
         else{
-            $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbUnit', '=', $user->unit);
+            $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
         }
 
 
@@ -1607,10 +1607,10 @@ class ReferenceController extends Controller
         $total_count = $num_data->count();
 
         if($group->name == 'Admin aset' || $group->name == 'Admin Logistik' || $group->name == 'Kepala Aset&Logistik'|| $group->name == 'Administrator'){
-            $row_data = DB::table('listbarangaset')->select('*');
+            $row_data = DB::table('listbarangaset')->select('*')->where('lbTempApprove', '=', 0);
         }
         else{
-            $row_data = DB::table('listbarangaset')->select('*')->where('lbUnit', '=', $user->unit);
+            $row_data = DB::table('listbarangaset')->select('*')->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
         }
 
         if (isset($request->id) && $request->id) {

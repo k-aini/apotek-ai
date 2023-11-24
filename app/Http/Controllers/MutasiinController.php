@@ -68,32 +68,100 @@ class MutasiinController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $requestData = json_decode($request->input('data'), true);
+            $validator = Validator::make($request->all(), [
+                'mbiNoMutasi'        => 'required',
+                'mbiTanggalMutasi'   => 'required',
+                'mbiBrgNama'         => 'required',
+                'mbiBrgKodeMutasi'   => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
 
             DB::beginTransaction();
-            foreach ($requestData['detail'] as $detailData) {
-                $this->response = Mutasiaset::create([
-                    'mbNoMutasi'        => $detailData['mutasi'],
-                    'mbBrgId'           => $detailData['idBrg'],
-                    'mbBrgKode'         => $detailData['kdBrgLm'],
-                    'mbBrgKodeMutasi'   => $detailData['kdBrg'],
-                    'mbBrgNama'         => $detailData['nmBrg'],
-                    'mbTanggalMutasi'   => $detailData['tglMut'],
-                    'mbAsalUnit'        => $detailData['aUniId'],
-                    'mbAsalUnitNama'    => $detailData['aUniNm'],
-                    'mbUnit'            => $detailData['uniId'],
-                    'mbUnitNama'        => $detailData['uniNm'],
-                    'mbAlasanMutasi'    => $detailData['alasan'],
+            $this->response = Mutasiaset::create([
+                'mbNoMutasi'        => $request->mbiNoMutasi,
+                'mbBrgId'           => $request->mbiBrgId,
+                'mbBrgKode'         => $request->mbiBrgKode,
+                'mbBrgKodeMutasi'   => $request->mbiBrgKodeMutasi,
+                'mbBrgNama'         => $request->mbiBrgNama,
+                'mbTanggalMutasi'   => $request->mbiTanggalMutasi,
+                'mbAsalUnit'        => $request->mbiAsalUnit,
+                'mbAsalUnitNama'    => $request->mbiAsalUnitNama,
+                'mbUnit'            => $request->mbiUnit_hidden,
+                'mbUnitNama'        => $request->mbiUnitNama,
+                'mbAlasanMutasi'    => $request->mbiAlasanMutasi,
 
-                    'mbStatusMutasi'    => 2,
-                    'mbStatusAwal'      => 0,
-                    'mbApproval'        => 0,
-                    'mbApprovalKet'     => '-',
-                    'created_by'        => $request->username,
-                ]);
+                'mbStatusMutasi'    => 2,
+                'mbStatusAwal'      => 0,
+                'mbApproval'        => 0,
+                'mbApprovalKet'     => '-',
+                'created_by'        => $request->username,
+            ]);
+
+            Listbarangaset::where('lbBrgKode', '=', $request->mbiBrgKode)->update([
+                'lbTempApprove' => 1
+            ]);
+
+            $this->message = "Data berhasil dimutasi";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function deleteData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
             }
-            
-            $this->message = "Data berhasil disimpan";
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $getdata = Mutasiaset::where('mbId', '=', $request->id)->first();
+            Listbarangaset::where('lbBrgKode', '=', $getdata->mbBrgKode)->update([
+                'lbTempApprove'    => 0,
+            ]);
+            Inputaset::where('brgId', '=', $getdata->mbBrgId)->update([
+                'brgSudahMutasi'    => 0,
+                'updated_by'        => $request->username
+            ]);
+            $this->response = Mutasiaset::where('mbId', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
@@ -123,7 +191,7 @@ class MutasiinController extends Controller
         }
         else{
             $tgllalu = Carbon::now()->subDays(3);
-            $data    = Mutasiaset::where('mbStatusMutasi', '=', 2)->where('mbTanggalMutasi', '>=', $tgllalu)->where('mbUnit', '=', Auth::user()->unit)->with(['barang']);
+            $data    = Mutasiaset::where('mbStatusMutasi', '=', 2)->where('mbTanggalMutasi', '>=', $tgllalu)->where('mbAsalUnit', '=', Auth::user()->unit)->with(['barang']);
         }
         return DataTables::of($data)
             ->addColumn('status', function ($data) {
@@ -173,6 +241,19 @@ class MutasiinController extends Controller
         }
        
         return DataTables::of($data)
+        ->addColumn('ruangan', function ($data) {
+            if($data->lbRuangan == NULL){
+                $ruangan = '<center>' .
+                                '<td>-</td>'.
+                            '</center>';
+            }
+            else{
+                $ruangan = '<center>' .
+                                '<td>'.$data->lbRuanganNama.'</td>'.
+                            '</center>';
+            }
+            return $ruangan;
+        })
         ->addColumn('btn', function ($data) {
             $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -181,11 +262,33 @@ class MutasiinController extends Controller
                 '</center>';
             return $btn;
         })
-        ->rawColumns(['btn'])
+        ->rawColumns(['ruangan','btn'])
         ->make(true);
     }
 
-    public function printData(Request $request){
+    public function tableDetailIn(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $kdbrg = !empty($request->kdbrg) ? $request->kdbrg : 'ITKSH3SMG';
+        $unit = !empty($request->unit) ? $request->unit : '0000000';
+        $data = Mutasiaset::where('mbNoMutasi', '=', $kdbrg)->where('mbAsalUnit', '=', $unit)->where('mbApproval', '=', 0)->where('mbStatusMutasi', '=', 2);
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                        '<a onclick="deleteDataForm(\'' . $data->mbId . '\');" style="color:red;font-size:20px;"><center><i class="icofont icofont-trash"></i></center></a>'.
+                    '</center>';
+                return $btn;
+            })
+            
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function printData(Request $request)
+    {
         $data = $this->getData($request);
         if (!$data) {
             return redirect('');
@@ -226,7 +329,8 @@ class MutasiinController extends Controller
         $mpdf->Output();
     }
 
-    private function getData($request){
+    private function getData($request)
+    {
         $listbarang = Listbarangaset::with(['barang'])
             ->where('lbId', '=', $request->idbarang)
             ->get();
