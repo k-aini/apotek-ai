@@ -4,7 +4,7 @@ $(function () {
     });
 
     SetAutoSelect2("reference/getUnit", $('#mbiUnit_hidden').val(), "mbiUnit");
-
+    
     $("#mbiBrgId").select2({
         placeholder: 'Pilih Barang',
         dropdownParent: $("#form-modal"),
@@ -99,19 +99,22 @@ $(function () {
         $('#mbiUnit').prop('disabled', true);
     });
 
-    tableListBarang = $('#tableListBarang').DataTable({
+    tableDetailIn = $('#tableDetailIn').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
             "orderable": false,
             "targets": 1
         }],
-        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        lengthMenu: [[3, 5, 7, 9, 10], [3, 5, 7, 9, 10]],
         columns: [
-            {"data": "lbBrgKodeMutasi"},
-            {"data": "lbBrgNama"},
-            {"data": "barang.brgTanggalTerima"},
-            {"data": "lbUnitNama"},
+            {"data": "mbNoMutasi"},
+            {"data": "mbBrgKodeMutasi"},
+            {"data": "mbBrgNama"},
+            {"data": "mbTanggalMutasi"},
+            {"data": "mbAsalUnitNama"},
+            {"data": "mbUnitNama"},
+            {"data": "mbAlasanMutasi"},
             {"data": "btn"},
         ],
         order: [
@@ -122,11 +125,15 @@ $(function () {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
             beforeSend: function () {
-                if (tableListBarang.hasOwnProperty('settings')) {
-                    tableListBarang.settings()[0].jqXHR.abort();
+                if (tableDetailIn.hasOwnProperty('settings')) {
+                    tableDetailIn.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('mutasiin/tableListBarang'),
+            url: base_url('mutasiin/tableDetailIn'),
+            data: function (d) {
+                d.kdbrg = $("#mbiNoMutasi").val(),
+                d.unit = $("#mbiAsalUnit").val()
+            },
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
@@ -134,24 +141,24 @@ $(function () {
     });
 
 
-    $('#tableListBarang tfoot th').each(function () {
-        var title = $('#tableListBarang tfoot th').eq($(this).index()).text();
+    $('#tableDetailIn tfoot th').each(function () {
+        var title = $('#tableDetailIn tfoot th').eq($(this).index()).text();
         if (title !== "ID") {
             $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
         } else {
             $(this).html('');
         }
     });
-    tableListBarang.columns().every(function () {
-        var that = this;
-        $('input', this.footer()).on('keyup change', function (ev) {
-            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
-            that
-                .search(this.value)
-                .draw();
-            //}
-        });
-    });
+    // tableDetailIn.columns().every(function () {
+    //     var that = this;
+    //     $('input', this.footer()).on('keyup change', function (ev) {
+    //         //if (ev.keyCode == 13) { //only on enter keypress (code 13)
+    //         that
+    //             .search(this.value)
+    //             .draw();
+    //         //}
+    //     });
+    // });
 
 });
 
@@ -177,129 +184,65 @@ function SetAutoSelect2(url, idx, field){
       });
 }
 
-function tambahdetailin(){
-    var idx         = ($('#idx').val() != '') ? $('#idx').val() : 1;
-    var idbarang    = document.getElementById('mbiBrgId_hidden').value;
-    var nomutasi    = document.getElementById('mbiNoMutasi').value;
-    var kdbarang    = document.getElementById('mbiBrgKodeMutasi').value;
-    var kdbaranglm  = document.getElementById('mbiBrgKode').value;
-    var nmbarang    = document.getElementById('mbiBrgNama').value;
-    var tglmutasi   = document.getElementById('mbiTanggalMutasi').value;
-    var asalunitid  = document.getElementById('mbiAsalUnit').value;
-    var asalunitnm  = document.getElementById('mbiAsalUnitNama').value;
-    var idunit      = document.getElementById('mbiUnit_hidden').value;
-    var nmunit      = document.getElementById('mbiUnitNama').value;
-    var alasan      = document.getElementById('mbiAlasanMutasi').value;
-
-    var row = '<tr class="trdetail'+idx+'">'+
-                '<td hidden>'+idx+'</td>'+
-                '<td><center>'+nomutasi+'</center><input type="hidden" id="idbarang'+idx+'" value="'+idbarang+'"><input type="hidden" id="nomutasi'+idx+'" value="'+nomutasi+'"></td>'+
-                '<td><center>'+kdbarang+'</center><input type="hidden" id="kdbaranglm'+idx+'" value="'+kdbaranglm+'"><input type="hidden" id="kdbarang'+idx+'" value="'+kdbarang+'"></td>'+
-                '<td><center>'+nmbarang+'</center><input type="hidden" id="nmbarang'+idx+'" value="'+nmbarang+'"></td>'+
-                '<td><center>'+tglmutasi+'</center><input type="hidden" id="tglmutasi'+idx+'" value="'+tglmutasi+'"></td>'+
-                '<td><center>'+asalunitnm+'</center><input type="hidden" id="asalunitid'+idx+'" value="'+asalunitid+'"><input type="hidden" id="asalunitnm'+idx+'" value="'+asalunitnm+'"></td>'+
-                '<td><center>'+nmunit+'</center><input type="hidden" id="idunit'+idx+'" value="'+idunit+'"><input type="hidden" id="nmunit'+idx+'" value="'+nmunit+'"></td>'+
-                '<td><center>'+alasan+'</center><input type="hidden" id="alasan'+idx+'" value="'+alasan+'"></td>'+
-                '<td class="deleterow" style="color:red;"><center><i class="icon-close"></i></center></td>'+
-              '</tr>';
-    $('#tableDetail').append(row);
-    idx++;
-    $('#idx').val(idx);
-    $('#mbiBrgId').val('').trigger('change');
-
-}
-
-$(document).on('click', '.deleterow', function() {
-    var idx = $(this).closest('tr').attr('class').replace('trdetail', '');
-    
-    $('.trdetail' + idx).remove();
-});
-
-function printQR(id){
-    $('#idbarang').val(id);
-    document.getElementById('printqr').click();
-}
-
 function submitin() {
     getMoney();
-
-    var tabel = document.getElementById('tableDetail');
-    var nrow = tabel.rows.length;
-
-    var requestData = {
-        "request": true,
-        "detail": [] 
-    };
-
-    var idxidx=[];
-    for(var i=1;i<nrow;i++){
-        var nmut       = 'nomutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valnmut    = $('#'+nmut).val();
-        var idbrg      = 'idbarang'+tabel.rows[i].cells[0].innerHTML;
-        var validbrg   = $('#'+idbrg).val();
-        var kdbrglm    = 'kdbaranglm'+tabel.rows[i].cells[0].innerHTML;
-        var valkdbrglm = $('#'+kdbrglm).val();
-        var kdbrg      = 'kdbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valkdbrg   = $('#'+kdbrg).val();
-        var nmbrg      = 'nmbarang'+tabel.rows[i].cells[0].innerHTML;
-        var valnmbrg   = $('#'+nmbrg).val();
-        var tglmt      = 'tglmutasi'+tabel.rows[i].cells[0].innerHTML;
-        var valtglmt   = $('#'+tglmt).val();
-        var auniid     = 'asalunitid'+tabel.rows[i].cells[0].innerHTML;
-        var valauniid  = $('#'+auniid).val();
-        var auninm     = 'asalunitnm'+tabel.rows[i].cells[0].innerHTML;
-        var valauninm  = $('#'+auninm).val();
-        var idunit     = 'idunit'+tabel.rows[i].cells[0].innerHTML;
-        var validunit  = $('#'+idunit).val();
-        var nmunit     = 'nmunit'+tabel.rows[i].cells[0].innerHTML;
-        var valnmunit  = $('#'+nmunit).val();
-        var alasan     = 'alasan'+tabel.rows[i].cells[0].innerHTML;
-        var valalasan  = $('#'+alasan).val();
-
-        idxidx[i] = tabel.rows[i].cells[0].innerHTML;
-
-        var detail = {
-            'mutasi'    : valnmut,
-            'idBrg'     : validbrg,
-            'kdBrg'     : valkdbrg,
-            'kdBrgLm'   : valkdbrglm,
-            'nmBrg'     : valnmbrg,
-            'tglMut'    : valtglmt,
-            'aUniId'    : valauniid,
-            'aUniNm'    : valauninm,
-            'uniId'     : validunit,
-            'uniNm'     : valnmunit,
-            'alasan'    : valalasan
-        };
-
-        requestData.detail.push(detail);
-    }
-
-    var ajaxData = {
-        "data": JSON.stringify(requestData)
-    };
     $("#form_mutasiin").ajaxForm({
         type: "POST",
         url: $("#form_mutasiin").attr('action'),
-        data: ajaxData,
+        data: {
+            "request": true
+        },
         beforeSend: function (result) {
             disabled();
         },
         success: function (obj) {
-            // console.log(obj);
             enabled();
-            if (obj.metadata.code === 200) {
-                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                tableMain.ajax.reload();
-                $('#form-modal').modal("hide");
-            } else {
-                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-            }
+                if (obj.metadata.code === 200) {
+                    tableDetailIn.ajax.reload();
+                    tableMain.ajax.reload();
+                    $('#mbiBrgId').val('').trigger('change');
+                } else {
+                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                }
             setMoney();
         },
         error: function (event, textStatus, errorThrown) {
             enabled();
-            pharseError(event, errorThrown);
+        pharseError(event, errorThrown);
+        }
+    });
+}
+
+function deleteDataForm(id) {
+    swal({
+        title: "Konfirmasi Hapus",
+        text: "Data yang dihapus, tidak dapat dikembalikan!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('mutasiin/deleteData'),
+                data: {
+                    "id": id
+                    , "stat": "delete"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        // toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        tableDetailIn.ajax.reload();
+                        tableMain.ajax.reload();
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
         }
     });
 }

@@ -24,10 +24,10 @@
                                 <th>Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Merk</th>
                                 <th style="width: 100px;text-align: center;">Tipe</th>
-                                <th style="width: 100px;text-align: center;">Unit</th>
+                                <th style="width: 50px;text-align: center;">Unit</th>
                                 <th style="width: 100px;text-align: center;">Ruangan</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
-                                <th style="width: 150px;text-align: center;">Aksi</th>
+                                <th style="width: 50px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>

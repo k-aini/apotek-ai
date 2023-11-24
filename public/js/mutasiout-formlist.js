@@ -13,6 +13,7 @@ $(function () {
             {"data": "barang.brgTipe"},
             {"data": "barang.brgTanggalTerima"},
             {"data": "lbUnitNama"},
+            {"data": "ruangan"},
             {"data": "btn"},
         ],
         order: [

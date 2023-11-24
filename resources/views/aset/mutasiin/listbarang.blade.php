@@ -9,6 +9,7 @@
                     <th>Nama Barang</th>
                     <th style="width: 100px;text-align: center;">Tanggal Terima</th>
                     <th style="width: 100px;text-align: center;">Unit</th>
+                    <th style="width: 100px;text-align: center;">Ruangan</th>
                     <th style="width: 150px;text-align: center;">Aksi</th>
                 </tr>
             </thead>
@@ -18,6 +19,7 @@
                     <th>Nama Barang</th>
                     <th>Tanggal Terima</th>
                     <th>Unit</th>
+                    <th>Ruangan</th>
                     <th>ID</th>
                 </tr>
             </tfoot>
@@ -32,4 +34,4 @@
     // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
     // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
 </script>
-<script src="{{  asset('/js/mutasiin-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/mutasiin-formlist.js?v=') . rand(1,9) }}"></script>
