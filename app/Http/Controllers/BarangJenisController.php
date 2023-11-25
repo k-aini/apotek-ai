@@ -66,7 +66,7 @@ class BarangJenisController extends Controller
             $validator = Validator::make($request->all(), [
                 'nama_jenis_barang'     => 'required',
                 'user_input'            => Auth::user()->name,
-                'image'                 =>'image|file|max:1024',
+                'image'                 =>'image|file|max:1024', 
             ]);
  
             if ($validator->fails()) {

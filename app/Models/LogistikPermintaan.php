@@ -9,17 +9,20 @@ class logistikPermintaan extends Model
 {
     use HasFactory;
     protected $table = 'logistik_permintaan';
-    protected $primaryKey = 'permintaan_id';
+    protected $primaryKey = 'id';
     protected $fillable = [
-        'id',
         'permintaan_id',
         'pic',
         'tgl',
         'kUnit',
+        'tgl_approvalKU',
+        'approvalKU_by',
         'tgl_approvalKL',
         'approvalKL',
+        'approvalKL_by',
         'approval',
         'tgl_approval',
+        'approval_by',
         'perkiraan_harga',
         'harga_satuan',
         'status_barang',
@@ -34,7 +37,9 @@ class logistikPermintaan extends Model
         'created_at',
         'created_by',
         'updated_at',
-        'updated_by'
+        'updated_by',
+        'image',
+        'id_masuk'
         
     ];
 
