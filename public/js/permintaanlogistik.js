@@ -43,6 +43,7 @@ $(function () {
         $('#harga').val(e.params.data.harga);
         $('#brgStok').val(e.params.data.brgStok);
         $('#barang_id').val(e.params.data.id);
+        $('#id_masuk').val(e.params.data.id_masuk);
         
         //var nm_unit  = $('#nm_unit').val();
         var unit      = $('#unit').val();
@@ -71,6 +72,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
+          
             {"data": "tgl"},
             {"data": "permintaan_id"},
             {"data": "pic"},
@@ -127,7 +129,7 @@ $(function () {
     $('#tableMain tbody').on('click', 'button.btn-edit', function () {
         var data = tableMain.row($(this).parents('tr')).data();
         console.log(data);
-        getLogistikformutasi(data.barang_id);
+        getLogistikformutasi(data.id_masuk);
        
         $("#id").val(data.id);
         $("#jumlah").val(data.qty);
@@ -137,6 +139,7 @@ $(function () {
         $("#kodeBarang").val(data.barang_kode);
         $("#hargaSatuan").val(data.harga_satuan);
         $("#nmBarang").val(data.nama);
+        $("#id_masuk").val(data.id_masuk);
         $("#spesifikasi").val(data.spesifikasi);
     });
 });
@@ -205,7 +208,7 @@ $(function () {
 
     function getLogistikformutasi(id) {
         if (id) {
-            var barang_id = $('#logistik_id');
+            var id_masuk = $('#logistik_id');
             $.ajax({
                 url: base_url('reference/getLogistikformutasi'),
                 type: 'GET',
@@ -221,10 +224,10 @@ $(function () {
     
                 $.each(data.results, function (i, val) {
                     var option = new Option(val.text, val.id, true, true);
-                    barang_id.append(option).trigger('change');
+                    id_masuk.append(option).trigger('change');
                 });
     
-                barang_id.trigger({
+                id_masuk.trigger({
                     type: 'change.select2',
                     params: {
                         data: data
@@ -332,6 +335,57 @@ $(function () {
         });
     }
 
+    function batalApprove1(id) {
+        swal({
+            title: "Konfirmasi",
+            text: "Masukkan alasan pembatalan",
+            icon: "info",
+            content: "input",
+            buttons: true,
+            dangerMode: true,
+        }).then((value) => {
+            if (value == '') {
+                swal({
+                    title: "Kesalahan",
+                    text: "Alasan pembatalan wajib diisi!",
+                    icon: "error",
+                }).then((value) => {
+                    batalApprove()
+                });
+            } else {
+                
+                if(value!==null){
+                    $.ajax({
+                        type: "POST",
+                        url: base_url('permintaanlogistik/batalApprove1'),
+                        data: {
+                            "id": id
+                            , "alasan_tolak": value
+                            , '_token': $('meta[name="csrf-token"]').attr('content')
+                        },
+                        success: function (obj) {
+                            if (obj.metadata.code === 200) {
+                                $(".btn-refresh").click();
+                                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                                swal({
+                                    title: "Sukses",
+                                    text: "Permintaan berhasil dibatalkan!",
+                                    icon: "success",
+                                });
+                            } else {
+                                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                            }
+                        },
+                        error: function (event, textStatus, errorThrown) {
+                            pharseError(event, errorThrown);
+                        }
+                    });
+                }
+                
+            }
+        });
+    }
+
     function batalApprove2(id) {
         swal({
             title: "Konfirmasi Kepala",
@@ -385,7 +439,7 @@ $(function () {
 
     function approvedata(id) {
         if($('#qty_approval'+id).val() == ''){
-            toastbs('Harap diisi keterangan reject sebelum klik tombol', 'Kesalahan', 'error');
+            toastbs('Harap diisi  Qty approval sebelum klik tombol', 'Kesalahan', 'error');
         }else{
             swal({
                 title: "Konfirmasi Approve",
@@ -424,10 +478,52 @@ $(function () {
         }
     }
 
+    function approvedata1(id) {
+        if($('#qty_approval'+id).val() == ''){
+            toastbs('Harap diisi Qty approval sebelum klik tombol', 'Kesalahan', 'error');
+        }else{
+            swal({
+                title: "Konfirmasi Approve",
+                text: "Pastikan Qty sudah diberikan sebelum klik ok!",
+                icon: "warning",
+                buttons: true,
+            }).then((result) => {
+                if (result) {
+                    $.ajax({
+                        type: "POST",
+                        url: base_url('permintaanlogistik/approvedata1'),
+                        data: {
+                            "id"  : id,
+                            "qty_approval" : $('#qty_approval'+id).val()
+                            , '_token': $('meta[name="csrf-token"]').attr('content')
+                        },
+                        success: function (obj) {
+                            if (obj.metadata.code === 200) {
+                                $(".btn-refresh").click();
+                                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                                swal({
+                                    title: "Sukses",
+                                    text: "Pendaftaran berhasil divalidasi!",
+                                    icon: "success",
+                                });
+                            } else {
+                                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                            }
+                        },
+                        error: function (event, textStatus, errorThrown) {
+                            pharseError(event, errorThrown);
+                        }
+                    }); 
+                }
+            });
+        }
+    }
+
+
     function approvedata2(id,brgHarga,brgKode,status_barang) {
         //console.log('Isi dari status_barang:', status_barang);
         if($('#qty_approval'+id).val() == ''){
-            toastbs('Harap diisi keterangan reject sebelum klik tombol', 'Kesalahan', 'error');
+            toastbs('Harap diisi Qty approval sebelum klik tombol', 'Kesalahan', 'error');
         }else{
             swal({
                 title: "Konfirmasi Approve",
