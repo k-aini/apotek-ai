@@ -782,20 +782,26 @@ Route::group([
     ], function () {
         Route::get('/', [PermintaanLogistikController::class, 'index']);
         Route::post('/tableMain', [PermintaanLogistikController::class, 'tableMain']);
+        Route::post('/tableDetail', [PermintaanLogistikController::class, 'tableDetail']);
         Route::post('/tableListBarang', [PermintaanLogistikController::class, 'tableListBarang']);
         Route::get('/formPermintaan', [PermintaanLogistikController::class, 'formPermintaan']);
         Route::get('/formValidasi', [PermintaanLogistikController::class, 'formValidasi']);
         Route::get('/formEdit', [PermintaanLogistikController::class, 'formEdit']);
-        Route::post('/approvedata', [PermintaanLogistikController::class, 'approvedata']);
-        Route::post('/approvedata2', [PermintaanLogistikController::class, 'approvedata2']);
+
+
+        Route::middleware('can:Update')->post('/approvedata', [PermintaanLogistikController::class, 'approvedata']);
+        Route::middleware('can:Update')->post('/approvedata1', [PermintaanLogistikController::class, 'approvedata1']);
+        Route::middleware('can:Update')->post('/approvedata2', [PermintaanLogistikController::class, 'approvedata2']);
        
         Route::middleware('can:Insert')->post('/insertData', [PermintaanLogistikController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertBaru', [PermintaanLogistikController::class, 'insertBaru']);
         Route::middleware('can:Insert')->post('/insertValidasi', [PermintaanLogistikController::class, 'insertValidasi']);
         Route::middleware('can:Update')->post('/updateData', [PermintaanLogistikController::class, 'updateData']);
         Route::middleware('can:Update')->post('/batalApprove2', [PermintaanLogistikController::class, 'batalApprove2']);
+        Route::middleware('can:Update')->post('/batalApprove1', [PermintaanLogistikController::class, 'batalApprove1']);
         Route::middleware('can:Update')->post('/batalApprove', [PermintaanLogistikController::class, 'batalApprove']);
         Route::middleware('can:Delete')->post('/deleteData', [PermintaanLogistikController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteDetail', [PermintaanLogistikController::class, 'deleteDetail']);
     });
 
     // Route untuk report aset
