@@ -39,12 +39,16 @@ class PermintaanLogistikController extends Controller
 
     public function formPermintaan(Request $request)
     {
-        if (!$request->ajax()) {
+        if (!$request->ajax()) { 
             return redirect('');
         }
-
+        $tgl2 = now(); 
+        $bln = $tgl2->month;
+        $tgl3 = $tgl2->day;
+        $thn = $tgl2->year;
         return view('logistik.permintaan-logistik.form', [
             'url' => url('/permintaanlogistik/insertBaru'),
+            'noPermintaan'=>Auth::user()->unit . $bln . $tgl3 . $thn,
             'username'   => Auth::user()->username,
             'unitid'     => Auth::user()->unit,
             'unitname'   => Auth::user()->unit_name,
@@ -81,6 +85,7 @@ class PermintaanLogistikController extends Controller
                 'kodeBarang'       => 'required',
                 'hargaBarang'    => 'required',
                 'NoPermintaan'       => 'required',
+               
             ]);
 
             if ($validator->fails()) {
@@ -116,10 +121,11 @@ class PermintaanLogistikController extends Controller
             } else {
 
                 $this->response = LogistikPermintaan::create([
+                    'id_masuk'              =>$request->id_masuk,
                     'permintaan_id'         => $request->NoPermintaan,
                     'pic'                   => Auth::user()->name,
                     'tgl'                   => date('Y-m-d'),
-                    'kUnit'                 => 'K '.Auth::user()->unit_name,
+                    'kUnit'                 => Auth::user()->unit_name,
                     'nama'                  => $request->nmBarang,
                     'barang_id'             => $request->barang_id,
                     'barang_kode'           => $request->kodeBarang,
@@ -151,42 +157,121 @@ class PermintaanLogistikController extends Controller
         ], 200);
     }
 
+    // public function insertBaru(Request $request)
+    // {
+    //     try {
+    //         if (!$request->ajax()) {
+    //             return redirect('');
+    //         }
+
+    //         $validator = Validator::make($request->all(), [
+    //             'jumlah'     => 'required',
+    //             'kodeBarang'       => 'required',
+    //             'hargaBarang'    => 'required',
+    //             'NoPermintaan'       => 'required',
+               
+    //         ]);
+
+    //         $requestData = json_decode($request->input('data'), true);
+
+    //         DB::beginTransaction();
+    //         foreach ($requestData['detail'] as $detailData) { 
+    //             $this->response = LogistikPermintaan::create([
+
+    //                 'permintaan_id'         => $detailData['noPermintaan'],
+    //                 'pic'                   => Auth::user()->unit_name,
+    //                 'qty'                   => $detailData['qty'],  
+    //                 'spesifikasi'           => $detailData['spes'],
+    //                 'tgl'                   => date('Y-m-d'),
+    //                 'kUnit'                 => 'K '.Auth::user()->unit_name,    
+    //                 'nama'                  => $detailData['nmLogistik'],
+    //                 'barang_id'             => 0,
+    //                 'perkiraan_harga'       => $detailData['perkiraan_harga'],
+    //                 'approval'              => 0,
+    //                 'status_barang'         =>'BARU',
+    //                 'created_by'            => Auth::user()->unit_name,
+    //                 'unit'                  => Auth::user()->unit,
+                   
+    //             ]);
+
+    //         }
+            
+    //         $this->message = "Data berhasil disimpan";
+    //         DB::commit();
+    //     } catch (Exception $e) {
+    //         DB::rollBack();
+    //         $this->message = errorMessage($e->getMessage());
+    //         $this->code = 202;
+    //     }
+
+
+    //     return response()->json([
+    //         'metadata' => array(
+    //             'message' => $this->message,
+    //             'code' => $this->code,
+    //         ),
+    //         'response' => $this->response,
+    //     ], $this->code);
+    // }
+
     public function insertBaru(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $requestData = json_decode($request->input('data'), true);
+            $validator = Validator::make($request->all(), [
+                'nmLogistik'            => 'required',
+                'qty'                   => 'required',
+                'perkiraan_harga'       => 'required',
+                'noPermintaan'          => 'required',
+                'image'                 =>'image|file|max:400', 
+               
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
 
             DB::beginTransaction();
-            foreach ($requestData['detail'] as $detailData) { 
+         
+
                 $this->response = LogistikPermintaan::create([
 
-                    'permintaan_id'         => $detailData['noPermintaan'],
-                    'pic'                   => Auth::user()->unit_name,
-                    'qty'                   => $detailData['qty'],  
-                    'spesifikasi'           => $detailData['spes'],
-                    'tgl'                   => date('Y-m-d'),
-                    'kUnit'                 => 'K '.Auth::user()->unit_name,    
-                    'nama'                  => $detailData['nmLogistik'],
-                    'barang_id'             => 0,
-                    'perkiraan_harga'       => $detailData['perkiraan_harga'],
-                    'approval'              => 0,
-                    'status_barang'         =>'BARU',
-                    'created_by'            => Auth::user()->unit_name,
-                    'unit'                  => Auth::user()->unit,
-                   
-                ]);
+                                            'permintaan_id'         => $request->noPermintaan,
+                                            'pic'                   => Auth::user()->name,
+                                            'qty'                   => $request->qty,  
+                                            'spesifikasi'           => $request->spes,
+                                            'tgl'                   => date('Y-m-d'),
+                                            'kUnit'                 => Auth::user()->unit_name,    
+                                            'nama'                  => $request->nmLogistik,
+                                            'barang_id'             => 0,
+                                            'perkiraan_harga'       => $request->perkiraan_harga,
+                                            'approval'              => 0,
+                                            'status_barang'         =>'BARU',
+                                            'created_by'            => Auth::user()->name,
+                                            'unit'                  => Auth::user()->unit,
+                                           // 'image'                 => $request->image,
+                                           
+                                            ]);
+                                           //dd($this->response->id);
 
-            }
-            
-            $this->message = "Data berhasil disimpan";
+                                        $this->uploadImage($this->response->id, $request);
+                                        $this->message = "Data berhasil disimpan";
+
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
+            $this->code = 201;
         }
 
 
@@ -196,7 +281,7 @@ class PermintaanLogistikController extends Controller
                 'code' => $this->code,
             ),
             'response' => $this->response,
-        ], $this->code);
+        ], 200);
     }
 
     public function updateData(Request $request)
@@ -253,6 +338,54 @@ class PermintaanLogistikController extends Controller
     }
 
     public function batalApprove(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id'                => 'required',
+                'alasan_tolak'  => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+            $this->response = LogistikPermintaan::where('id', $request->id)
+                ->update([
+                    'approval'              => 1,
+                    'tgl_approval'          => date('Y-m-d H:i:s'),
+                    'updated_by'            => Auth::user()->name,
+                ]);
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function batalApprove1(Request $request)
     {
         try {
             if (!$request->ajax()) {
@@ -450,6 +583,55 @@ class PermintaanLogistikController extends Controller
         ], 200);
     }
 
+    public function approvedata1(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id'                => 'required',
+                'qty_approval'  => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+            $this->response = LogistikPermintaan::where('id', $request->id)
+                ->update([
+                    'approval'              => 2,
+                    'alasan_tolak'          => $request->alasan_tolak,
+                    'tgl_approval'          => date('Y-m-d H:i:s'),
+                    'updated_by'            => Auth::user()->name,
+                ]);
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
     public function batalApprove2(Request $request)
     {
         try {
@@ -507,18 +689,18 @@ class PermintaanLogistikController extends Controller
         }
         $user    = Auth::user();
         $oneMonthAgo = Carbon::now()->subMonth();
-        if($user->group_id == 1||$user->group_id == 8){
+        if($user->group_id == 1||$user->group_id == 8||$user->group_id == 4||$user->group_id == 6){
             $table = DB::table('logistik_permintaan')
                     ->select('logistik_permintaan.*')
                     ->where('tgl', '>=', $oneMonthAgo)
-                    ->whereIn('approval', [0, 1, 2, 3]);
+                    ->whereIn('approval', [0, 1, 2, 3,4,5,6]);
         }
         else{
             $table = DB::table('logistik_permintaan')
                     ->select('logistik_permintaan.*')
                     ->where('tgl', '>=', $oneMonthAgo)
                     ->where('unit', $user->unit)
-                    ->whereIn('approval', [0, 1, 2, 3]);
+                    ->whereIn('approval', [0, 1, 2, 3,4,5,6]);
         }
         
         return DataTables::of($table)
@@ -526,21 +708,31 @@ class PermintaanLogistikController extends Controller
             
                 if ($data->approval == 0) {
                     $keterangan = '<center>' .
-                        '<td>Belum di ACC logistik</td>' .
+                        '<td>Pengajuan ke K.Unit</td>' .
                         '</center>';
                 } else if ($data->approval == 1) {
                     $keterangan = '<center>' .
-                        '<td>ACC Admin</td>' .
+                        '<td>ACC K.Unit -> admin</td>' .
                         '</center>';
                 }
                 else if ($data->approval == 2) {
                     $keterangan = '<center>' .
-                        '<td>Tolak Admin Logistik </td>' .
+                        '<td>Tolak K.unit </td>' .
                         '</center>';
                 }
                 else if ($data->approval == 3) {
                     $keterangan = '<center>' .
-                        '<td>ACC Kepala Logistik </td>' .
+                        '<td>ACC Admin Logistik -> K.logistik </td>' .
+                        '</center>';
+                }
+                else if ($data->approval == 4) {
+                    $keterangan = '<center>' .
+                        '<td>Tolak Admin Unit</td>' .
+                        '</center>';
+                }
+                else if ($data->approval == 5) {
+                    $keterangan = '<center>' .
+                        '<td>Barang Bisa di ambil</td>' .
                         '</center>';
                 }
                 
@@ -552,7 +744,7 @@ class PermintaanLogistikController extends Controller
             ->addColumn('qty_approval', function ($data) {
                 $user    = Auth::user();
                     if($user->group_id == 1 || $user->group_id == 3 || $user->group_id == 4 || $user->group_id == 6 || $user->group_id == 8){
-                            if($data->approval == 0 ||$data->approval == 1)
+                            if($data->approval == 0 ||$data->approval == 1 ||$data->approval == 3)
                         {
                         $qty_approval = '<center>' .
                                     '<td><input type="text" class="form-control" id="qty_approval'.$data->id.'" value='.$data->qty.' name="qty_approval'.$data->id.'" placeholder="Qty Approval" required></td>'.
@@ -575,7 +767,7 @@ class PermintaanLogistikController extends Controller
             ->addColumn('btn', function ($data) {
                 $user    = Auth::user();
                 if( $user->group_id == 3 || $user->group_id == 4 ){
-                    if($data->approval < 1){
+                    if($data->approval = 1){
                         $btn = '<center>' .
                                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                         '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>'.
@@ -589,12 +781,20 @@ class PermintaanLogistikController extends Controller
                 }
                 else if ( $user->group_id == 6 ) {
 
-                    if($data->approval < 1){
+                    if ($data->approval == 1 || $data->approval == 0){
                     $btn = '<center>' .
-                        'Admin Logistik' .
+                        'K.Unit' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                         '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
                         '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
+                        '</div>' .
+                        '</center>' .
+
+                        '<center>' .
+                        'Admin Logistik' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<a onclick="approvedata1(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
+                        '<a onclick="batalApprove1(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
                         '</div>' .
                         '</center>' .
                         
@@ -608,7 +808,7 @@ class PermintaanLogistikController extends Controller
                         '</center>';
                    
                     }
-                    else if($data->approval== 1 || $data->approval == 2) {
+                    else if($data->approval== 3 || $data->approval == 4) {
                         $btn = 
                         '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -623,7 +823,7 @@ class PermintaanLogistikController extends Controller
                     }
                     return $btn;
                 }
-                else if($user->group_id == 1  ) {
+                else if($user->group_id == 1 ||$user->group_id == 8 ) {
                  
                     if($data->approval < 1){
                         if ($data->status_barang == 'BARU') {
@@ -642,15 +842,23 @@ class PermintaanLogistikController extends Controller
                                 '</button>' .
                                 '</div></center> <br/>' .
                                 
-                                
+                            //app k unit                            
                                 '<center>' .
-                                'Admin Logistik' .
+                                'Kepala Unit' .
                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                 '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
                                 '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
                                 '</div>' .
                                 '</center>' .
-                                
+                            //app admin logistik
+                                '<center>' .
+                                'Admin Logistik' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata1(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
+                                '<a onclick="batalApprove1(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
+                                '</div>' .
+                                '</center>' .
+                            //app k.logistik                            
                                 '<center>' .
                                 'Kepala logistik' .
                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -672,10 +880,18 @@ class PermintaanLogistikController extends Controller
                                 '</div>' .
                                 '</center>'.
                                 '<center>' .
-                                'Admin Logistik' .
+                                'Kepala unit' .
                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                 '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
                                 '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
+                                '</div>' .
+                                '</center>' .
+
+                                '<center>' .
+                                'Admin Logistik' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata1(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
+                                '<a onclick="batalApprove1(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
                                 '</div>' .
                                 '</center>' .
                                 
@@ -690,7 +906,7 @@ class PermintaanLogistikController extends Controller
                         }
                         
                     }
-                    else if($data->approval== 1 || $data->approval == 2) {
+                    else if($data->approval== 1 || $data->approval == 3) {
                         $btn = '<center>' .
                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                 '<button class="btn btn-info btn-sm btn-edit">' .
@@ -759,6 +975,56 @@ class PermintaanLogistikController extends Controller
             ->make(true);
     }
 
+    public function tableDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $user    = Auth::user();
+        $tgl2 = now(); 
+        $bln = $tgl2->month;
+        $tgl3 = $tgl2->day;
+        $thn = $tgl2->year;
+        if($user->group_id == 1||$user->group_id == 8||$user->group_id == 4||$user->group_id == 6){
+                $data = DB::table('logistik_permintaan')
+                            ->select('logistik_permintaan.*')
+                            ->where('status_barang','=','BARU')
+                            ->where('permintaan_id', Auth::user()->unit . $bln . $tgl3 . $thn)
+                            ->where('approval','=', 0);
+        }
+        else{
+            $data = DB::table('logistik_permintaan')
+                            ->select('logistik_permintaan.*')
+                            ->where('unit', $user->unit)
+                            ->where('status_barang','=','BARU')
+                            ->where('permintaan_id', Auth::user()->unit . $bln . $tgl3 . $thn)
+                            ->where('approval','=', 0);
+        }
+        return DataTables::of($data)
+            ->addColumn('image', function ($data) {
+                $url = !empty($data->image) ? asset("storage/permintaanLgt/$data->image") : asset("storage/image/image-14.png") ;
+                $image = '<img src="'.$url.'" border="0" width="40" class="img-rounded" align="center" />';
+                return $image;
+            })
+
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm btn-edit-detail">' .
+                    'Edit' .
+                    '</button>' .
+
+                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['image','btn'])
+            ->make(true);
+    }
+
     public function deleteData(Request $request)
     {
         try {
@@ -798,6 +1064,70 @@ class PermintaanLogistikController extends Controller
             ),
             'response' => $this->response,
         ], $this->code);
+    }
+
+
+    protected function uploadImage($id, $request)
+    {
+        if ($request->hasFile('image')) {
+            if ($request->file('image')->isValid()) {
+                $image = NULL;
+                if ($request->file('image')->isValid()) {
+                    $file       = $request->file('image');
+                    $filename   = 'permintaan-'. $id .'.'. $file->getClientOriginalExtension();
+                    $image      = $filename;
+                    $path       = public_path('storage/permintaanLgt'); 
+                    $file->move($path, $filename);
+                }
+
+                LogistikPermintaan::where('id', '=', $id)->update([
+                    'image' =>  $image,
+                ]);
+            }
+        }
+    }
+
+    public function deleteDetail(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            DB::beginTransaction();
+            $this->response = LogistikPermintaan::where('id', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
     }
 
     
