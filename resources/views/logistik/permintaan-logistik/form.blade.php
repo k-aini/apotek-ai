@@ -40,7 +40,7 @@
         </div>
 
         <div class="col-sm-12">
-            <img id="image-preview" src="" alt="Preview Image" style="max-width: 100%; display: none;">
+            <img id="image-preview1" src="" alt="Preview Image" style="height: 5cm; width: 5cm; display: none;">
         </div>
 
         <div class="col-sm-12">

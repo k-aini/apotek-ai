@@ -1725,6 +1725,7 @@ class ReferenceController extends Controller
                 'brgStok'   => $value->qty_sisa,
                 'harga'     => $value->brgHarga,
                 'id_masuk'  =>$value->id_masuk,
+                'image'     =>$value->image,
             );
         }
         return $res_array;
