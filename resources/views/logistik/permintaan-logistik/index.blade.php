@@ -32,9 +32,13 @@
                                 <input type="hidden"  class="form-control" name="brgStok" id="brgStok"  />
                                 <input type="hidden"  class="form-control" name="NoPermintaan" id="NoPermintaan"  />
                                 <input type="hidden"  class="form-control" name="hargaSatuan" id="hargaSatuan"  />
+                                <input type="hidden"  class="form-control" name="gambar" id="gambar"  />
                             </div>
                         </div>
                         <div class="col-sm-12">
+                            <img id="image-preview" src="" alt="Preview Image" style="height: 5cm; width: 5cm; display: none" >
+                        </div> 
+                        <div class="col-sm-12"> 
                             <div class="form-group mb-3">
                                 <label class="form-label">Jumlah</label>
                                 <input type="number"  class="form-control" name="jumlah" id="jumlah" required onkeyup="addharga(this.value)"/>
@@ -113,4 +117,8 @@
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{  asset('/js/permintaanlogistik.js') }}"></script> 
+
+<script>
+    var baseUrl = "{{ asset('storage/image/') }}";
+</script>
 @endpush

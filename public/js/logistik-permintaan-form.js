@@ -10,7 +10,7 @@ $(function () {
 
     tableDetail = $('#tableDetail').DataTable({
         bProcessing: true,
-        bServerSide: true,
+        bServerSide: true, 
         columnDefs: [{
             "orderable": false,
             "targets": 2
@@ -133,7 +133,7 @@ function addharga(val) {
 
 
 function previewImage(input) {
-    var preview = document.getElementById('image-preview');
+    var preview = document.getElementById('image-preview1');
     var file = input.files[0];
     var reader = new FileReader();
 

@@ -21,7 +21,7 @@ $(function () {
                 };
                 return query;
             },
-            processResults: function (data, params) {
+            processResults: function (data, params) { 
                 params.page = params.page || 1;
                 return {
                     results: data.results,
@@ -44,6 +44,14 @@ $(function () {
         $('#brgStok').val(e.params.data.brgStok);
         $('#barang_id').val(e.params.data.id);
         $('#id_masuk').val(e.params.data.id_masuk);
+        $('#gambar').val(e.params.data.image);
+
+      
+       // var imageSrc = e.params.data.image ? baseUrl + e.params.data.image : baseUrl + 'image-14.png';
+        var imageSrc = e.params.data.image ? baseUrl + '/' + e.params.data.image : baseUrl + '/image-14.png';
+
+        $('#image-preview').attr('src', imageSrc);
+        $('#image-preview').show();
         
         //var nm_unit  = $('#nm_unit').val();
         var unit      = $('#unit').val();
@@ -127,8 +135,11 @@ $(function () {
 
 
     $('#tableMain tbody').on('click', 'button.btn-edit', function () {
+        $('html, body').animate({
+            scrollTop: 0
+        }, 500);
         var data = tableMain.row($(this).parents('tr')).data();
-        console.log(data);
+        //console.log(data);
         getLogistikformutasi(data.id_masuk);
        
         $("#id").val(data.id);
@@ -141,6 +152,13 @@ $(function () {
         $("#nmBarang").val(data.nama);
         $("#id_masuk").val(data.id_masuk);
         $("#spesifikasi").val(data.spesifikasi);
+        $("#gambar").val(data.image);
+
+        var imageSrc = data.image ? baseUrl + '/' + data.image : baseUrl + '/image-14.png';
+        console.log(imageSrc);
+        $('#image-preview').attr('src', imageSrc);
+        $('#image-preview').show();
+
     });
 });
 
@@ -314,6 +332,7 @@ $(function () {
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
                                 $(".btn-refresh").click();
                                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                                 swal({
@@ -365,6 +384,7 @@ $(function () {
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
                                 $(".btn-refresh").click();
                                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                                 swal({
@@ -416,6 +436,7 @@ $(function () {
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
                                 $(".btn-refresh").click();
                                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                                 swal({
@@ -458,6 +479,7 @@ $(function () {
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
                                 $(".btn-refresh").click();
                                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                                 swal({
@@ -499,6 +521,7 @@ $(function () {
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
                                 $(".btn-refresh").click();
                                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                                 swal({
@@ -520,7 +543,7 @@ $(function () {
     }
 
 
-    function approvedata2(id,brgHarga,brgKode,status_barang) {
+    function approvedata2(id,brgHarga,brgKode,status_barang,id_masuk) {
         //console.log('Isi dari status_barang:', status_barang);
         if($('#qty_approval'+id).val() == ''){
             toastbs('Harap diisi Qty approval sebelum klik tombol', 'Kesalahan', 'error');
@@ -541,11 +564,13 @@ $(function () {
                             "brgKode": brgKode,
                             "brgHarga":brgHarga,
                             "status_barang":status_barang,
+                            "id_masuk":id_masuk,
                             "qty_approval" : $('#qty_approval'+id).val()
                             , '_token': $('meta[name="csrf-token"]').attr('content')
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
                                 $(".btn-refresh").click();
                                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                                 swal({
