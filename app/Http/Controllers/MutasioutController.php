@@ -478,7 +478,8 @@ class MutasioutController extends Controller
             ->make(true);
     }
 
-    public function printData(Request $request){
+    public function printData(Request $request)
+    {
         $data = $this->getData($request);
         if (!$data) {
             return redirect('');

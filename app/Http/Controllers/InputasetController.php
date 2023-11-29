@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Inputaset;
+use App\Models\Listbarangaset;
 use App\Models\BarangUnit;
 use App\Models\User;
 use App\Models\Groups;
@@ -77,6 +78,18 @@ class InputAsetController extends Controller
         $data = Inputaset::where('brgValidasi', '=', 0)->get();
         return view('aset.inputaset.validasi', [
             'url' => url('/inputaset/validasiData'),
+            'idaset'=> '', 
+        ]);
+    }
+
+    public function formLacak(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Listbarangaset::join('barangaset', 'lbBrgKode', '=', 'brgKode')->get();
+        return view('aset.inputaset.lacak', [
+            'url' => url('/inputaset/lacakData'),
             'idaset'=> '', 
         ]);
     }
@@ -379,7 +392,7 @@ class InputAsetController extends Controller
                 return $image;
             })
             ->addColumn('btn', function ($data) {
-                if(($data->brgValidasi == 1 && Auth::user()->group_id == 6) || $data->brgValidasi == 0){
+                if(($data->brgValidasi == 1 && Auth::user()->group_id == 6) || $data->brgSudahMutasi == 0){
                     $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;font-size:20px;"'.
@@ -440,6 +453,17 @@ class InputAsetController extends Controller
                 return $checkbox;
             })
             ->rawColumns(['checkbox'])
+            ->make(true);
+    }
+
+    public function tableLacak(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Listbarangaset::with(['barang']);
+        return DataTables::of($data)
+           
             ->make(true);
     }
 }

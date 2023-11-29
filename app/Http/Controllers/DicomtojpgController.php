@@ -141,34 +141,25 @@ class DicomtojpgController extends Controller
         ], $this->code);
     }
 
-    public function updateToken(Request $request)
+    public function prosesDicom(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|string',
-            ]);
 
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-            $this->response = Prosesdicom::where('id', '=', $request->id)->update([
-                'token'         => $request->random_string,
-                'updated_by'    =>auth::user()->username,
+            // Jalankan skrip Python dengan data yang diterima
+            $output = shell_exec("python ".public_path('apiorthanc.py')." $request->notrans $request->norm $request->namapasien");
+
+            return response()->json(['output' => $output]);
+                    
+            // DB::beginTransaction();
+            // $this->response = Prosesdicom::where('id', '=', $request->id)->update([
+            //     'token'         => $request->random_string,
+            //     'updated_by'    =>auth::user()->username,
                 
-            ]);
-            DB::commit();
+            // ]);
+            // DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
@@ -242,52 +233,13 @@ class DicomtojpgController extends Controller
         }
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
-                if($data->token == NULL){
-                    $btn = '<center>' .
-                    '<button class="btn btn-info btn-sm"' .
-                    ' onclick="copydata(\'' . $data->id . '\');">' .
-                    'Token' .
-                    '</button>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-success btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Upload Gambar"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="dicomreader/formUpload"' . 
-                    ' data-bs-target="#form-modal">' .
-                    'Upload ERM' .
-                    '</button>' .
-                    // '<a href="http://53.2.0.210/RADIKS-PROD/html/index.php" target="_blank">'.
-                    //     '<button class="btn btn-success btn-sm">Link RADIKS</button>'.
-                    // '</a>'.
-                    '<button class="btn btn-danger btn-sm"' .
-                    ' onclick="deleteData(\'' . $data->id . '\');">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
-                }
-                else{
-                    $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-success btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Upload Gambar"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="dicomreader/formUpload"' . 
-                    ' data-bs-target="#form-modal">' .
-                    'Upload ERM' .
-                    '</button>' .
-                    '<a href="http://53.2.0.210/RADIKS-PROD/html/index.php" target="_blank">'.
-                        '<button class="btn btn-info btn-sm">Link RADIKS</button>'.
-                    '</a>'.
-                    '<button class="btn btn-danger btn-sm"' .
-                    ' onclick="deleteData(\'' . $data->id . '\');">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
-                }  
+                $btn = '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                '<a onclick="prosesDicom(\'' . $data->id_pasien . '\', \'' . $data->namapasien . '\');" style="color:purple;font-size:25px;"><center><i class="icofont icofont-autism"></i></center></a>'.
+                // '<a onclick="prosesDicom(\'' . $data->id . '\');" style="color:green;font-size:25px;"><center><i class="icofont icofont-file-image"></i></center></a>'.
+                '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;font-size:25px;"><center><i class="icofont icofont-trash"></i></center></a>'.
+                '</div>' .
+                '</center>';
                 return $btn;
             })
             ->rawColumns(['btn'])

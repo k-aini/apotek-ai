@@ -592,9 +592,11 @@ Route::group([
         Route::post('/tableMain', [InputasetController::class, 'tableMain']);
         Route::post('/tableValidasi', [InputasetController::class, 'tableValidasi']);
         Route::post('/tableDetail', [InputasetController::class, 'tableDetail']);
+        Route::post('/tableLacak', [InputasetController::class, 'tableLacak']);
         Route::get('/formAdd', [InputasetController::class, 'formAdd']);
         Route::get('/formEdit', [InputasetController::class, 'formEdit']);
         Route::get('/formValidasi', [InputasetController::class, 'formValidasi']);
+        Route::get('/formLacak', [InputasetController::class, 'formLacak']);
         Route::post('/validasiData', [InputasetController::class, 'validasiData']);
         Route::middleware('can:Insert')->post('/insertData', [InputasetController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [InputasetController::class, 'updateData']);
@@ -1029,7 +1031,7 @@ Route::group([
         Route::get('/formProses', [DicomtojpgController::class, 'formProses']);
         Route::middleware('can:Insert')->post('/prosesData', [DicomtojpgController::class, 'prosesData']);
         Route::middleware('can:Update')->post('/uploadData', [DicomtojpgController::class, 'uploadData']);
-        Route::middleware('can:Update')->post('/updateToken', [DicomtojpgController::class, 'updateToken']);
+        Route::middleware('can:Update')->post('/prosesDicom', [DicomtojpgController::class, 'prosesDicom']);
         Route::middleware('can:Delete')->post('/deleteData', [DicomtojpgController::class, 'deleteData']);
 
     });
