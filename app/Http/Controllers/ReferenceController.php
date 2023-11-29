@@ -1673,7 +1673,7 @@ class ReferenceController extends Controller
                         ->where('brgvalidasi','=',1 );       
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('brgId', $request->id);
+            $num_data->where('id_masuk', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
                 $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
@@ -1687,14 +1687,14 @@ class ReferenceController extends Controller
                     ->where('brgvalidasi','=',1 );
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('brgId', $request->id);
+            $row_data->where('id_masuk', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
                 $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
             });
         }
 
-        $row_data->orderBy('brgId', 'ASC');
+        $row_data->orderBy('id_masuk', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -1716,14 +1716,16 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->brgId,
+                'id'        => $value->brgId,
                 'id_keluar' => $value->id,
-                'text' => $value->brgNama . ' - ' . $value->brgHarga . ' - ' . $value->brgTipe . ' - Stock=' . $value->brgStok,
-                'name' => $value->brgNama,
-                'kode' => $value->brgKode,
-                'qty' => $value->qty,
-                'brgStok' => $value->brgStok,
-                'harga' => $value->brgHarga,
+                'text'      => $value->brgNama . ' - ' . $value->brgHarga . ' - ' . $value->brgTipe . ' - Stock=' . $value->qty_sisa,
+                'name'      => $value->brgNama,
+                'kode'      => $value->brgKode,
+                'qty'       => $value->qty,
+                'brgStok'   => $value->qty_sisa,
+                'harga'     => $value->brgHarga,
+                'id_masuk'  =>$value->id_masuk,
+                'image'     =>$value->image,
             );
         }
         return $res_array;
