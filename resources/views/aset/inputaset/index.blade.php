@@ -19,6 +19,9 @@
                     <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="inputaset/formValidasi" data-bs-target="#form-modal">
                         Validasi Barang
                     </button>
+                    <button class="btn btn-secondary" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formLacak" data-bs-target="#form-modal">
+                        Track Data
+                    </button>
                     @endif
                 </div>
                 <div class="table-responsive">

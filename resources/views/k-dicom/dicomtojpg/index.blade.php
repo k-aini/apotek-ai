@@ -24,7 +24,7 @@
                                 <th>No RM</th>
                                 <th>Nama Pasien</th>
                                 <th>Tanggal Masuk</th>
-                                <th style="width: 150px;text-align: center;">Aksi</th>
+                                <th style="width: 200px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
