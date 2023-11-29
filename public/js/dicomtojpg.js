@@ -59,38 +59,19 @@ $(function () {
     });
 });
 
-function copydata(id){
-    const characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    let randomString = '';
-    const length = 20;
-
-    for (let i = 0; i < length; i++) {
-        const randomIndex = Math.floor(Math.random() * characters.length);
-        randomString += characters.charAt(randomIndex);
-    }
+function prosesDicom(norm, namapasien){
     $.ajax({
         type: "POST",
-        url: base_url('dicomreader/updateToken'),
+        url: base_url('dicomreader/prosesDicom'),
         data: {
-            "id": id
-            , "random_string": randomString
+            "norm": norm
+            ,"namapasien": namapasien
             , '_token': $('meta[name="csrf-token"]').attr('content')
         },
         success: function (obj) {
-            if (obj.metadata.code === 200) {
-                $(".btn-refresh").click();
-                const input = document.createElement('input');
-                input.style.position = 'fixed';
-                input.style.opacity = 0;
-                input.value = randomString;
-                document.body.appendChild(input);
-                input.select();
-                document.execCommand('copy');
-                document.body.removeChild(input);
-                swal('Selamat!', 'Teks berhasil di-copy!', 'success');
-            } else {
-                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-            }
+            console.log(obj);
+            $(".btn-refresh").click();
+            swal('Selamat!', 'Masuk Python', 'success');
         },
         error: function (event, textStatus, errorThrown) {
             pharseError(event, errorThrown);

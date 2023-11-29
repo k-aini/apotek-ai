@@ -70,7 +70,7 @@
             </div>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-4">
             <div class="form-group mb-3">
                 <label class="form-label">Supplier</label>
                 <input type="hidden" id="brgSupp_hidden" value="{{ isset($data['brgSupp']) ? $data['brgSupp'] : '' }}">
