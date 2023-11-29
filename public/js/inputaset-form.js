@@ -176,6 +176,8 @@ function addkodebrg(val){
     var tgl3    = tgl2.getDate();
     var thn     = tgl2.getFullYear();
     var nma     = document.getElementById('brgNama').value;
+
+    document.getElementById('brgKode').value = hasil + '-' + val;
     
     var kataArray = nma.split(" ");
     var has = "";
@@ -234,11 +236,21 @@ function addkodebrg(val){
         var v = val.substring(val.length - 6);
     }
     else{
-        var v = val;
-
+        if(val.length < 6){
+            var v = "0".repeat(6 - val.length) + val;
+        }
+        else{
+            var v = val;
+        }
     }
-   
-    document.getElementById('brgKode').value = has + '-' + kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + v;
+    
+    var hasil = '';
+    for (var i = 0; i < 3; i++) {
+        var rand    = Math.floor(Math.random() * (90 - 65 + 1)) + 65;
+        hasil  += String.fromCharCode(rand);
+    }
+    document.getElementById('brgKode').value = has + '-' + tgl3 + bln + thn + '-' + v + '-' + hasil;
+    // document.getElementById('brgKode').value = has + '-' + kat + gol + jen + uni + '-' + tgl3 + bln + thn + '-' + v;
 }
 
 function SetAutoSelect2(url, idx, field){
