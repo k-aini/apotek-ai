@@ -14,6 +14,7 @@ class Logistik_masuk extends Model
         'brgKode',
         'brgTanggalTerima',
         'qty',
+        'qty_sisa',
         'brgSupp',
         'brgGaransi',
         'brgHarga',

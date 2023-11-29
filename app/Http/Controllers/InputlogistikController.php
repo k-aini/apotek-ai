@@ -177,6 +177,7 @@ class InputlogistikController extends Controller
                 'brgKode'                   => $request->brgKode,
                 'brgTanggalTerima'          => $tgl,
                 'qty'                       =>  $request->brgStok,
+                'qty_sisa'                  => $request->brgStok,
                 'brgGaransi'                => $request->brgGaransi,
                 'brgSupp'                   => $request->brgSupp,
                 'brgHarga'                  => $request->brgHarga,
@@ -270,6 +271,7 @@ class InputlogistikController extends Controller
                 'brgKode'                  => $request->brgKode,
                 'brgTanggalTerima'         => $tgl,
                 'qty'                      =>  $request->brgStok,
+                'qty_sisa'                 =>  $request->brgStok,
                 'brgGaransi'               => $request->brgGaransi,
                 'brgSupp'                  => $request->brgSupp,
                 'brgHarga'                 => $request->brgHarga,
@@ -574,10 +576,11 @@ class InputlogistikController extends Controller
             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
 
                     $this->response = Logistik_masuk::create([
-                        'brgKode'                  => $request->logistik_id,
-                        'brgTanggalTerima'         => $tgl,
-                        'qty'                       => $request->qty,
-                        'brgGaransi'               => $request->garansi,
+                        'brgKode'                => $request->logistik_id,
+                        'brgTanggalTerima'       => $tgl,
+                        'qty'                    => $request->qty,
+                        'qty_sisa'               => $request->qty,
+                        'brgGaransi'             => $request->garansi,
                         'brgSupp'                => $request->supplier,
                         'brgHarga'               => $request->brgHarga,
                         'brgValidasi'            => 0,
