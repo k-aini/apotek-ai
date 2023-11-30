@@ -138,6 +138,7 @@ class InputlogistikController extends Controller
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
                 'brgStok'           => 'required',
+                'brgKode'           => 'required|string|unique:baranglogistik',
 
             ]);
 
@@ -413,12 +414,7 @@ class InputlogistikController extends Controller
             return redirect('');
         }
 
-        /**$data = VwInputlogistik::with(['jenis', 'unit', 'supplier','logistik_masuk']);
-        if((Auth::user()->group_id==6)  )
-        {
-            $data->whereRaw(" brgValidasi  ='1'");
-       }
-       */
+       
          $data = VwInputlogistik::select('id_masuk','brgId','brgvalidasi','nama','brgKode','brgNama','brgMerk','brgTipe',
                         DB::raw('SUM(brgStok) as brgStok'),'image', 
                         DB::raw('SUM(brgHarga) as brgHarga'),
