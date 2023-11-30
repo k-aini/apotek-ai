@@ -20,7 +20,8 @@ class Logistik_masuk extends Model
         'brgHarga',
         'total_harga',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'id_masuk'
         
     ];
 
