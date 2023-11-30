@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Inputaset;
 use App\Models\Listbarangaset;
+use App\Models\Barangsupplier;
 use App\Models\BarangUnit;
 use App\Models\User;
 use App\Models\Groups;
@@ -463,7 +464,11 @@ class InputAsetController extends Controller
         }
         $data = Listbarangaset::with(['barang']);
         return DataTables::of($data)
-           
+            ->addColumn('supplier', function ($supplier) {
+                $nmsup = Barangsupplier::where('id', '=', $supplier->barang->brgSupp)->first();
+                return '<td>'.!empty($nmsup->nama) ? $nmsup->nama : '-';''.'</td>';
+            })
+            ->rawColumns(['supplier'])
             ->make(true);
     }
 }
