@@ -93,6 +93,7 @@ class MutasioutLogistikController extends Controller
 
             DB::beginTransaction();
             foreach ($requestData['detail'] as $detailData) { 
+               // dd($detailData['id_masuk']);
                 $this->response = Logistik_keluar::create([
 
                     'idMutasi'          => $detailData['mutasi'],
@@ -107,6 +108,7 @@ class MutasioutLogistikController extends Controller
                     'ApprovalKet'       => '-',
                     'created_by'        => $request->username,
                     'id_asal'           =>0,
+                    'id_masuk'          => $detailData['id_masuk'],
                 ]);
 
                 $qtylogistik = $detailData['brgqtyawal'] - $detailData['qty'];
@@ -133,7 +135,7 @@ class MutasioutLogistikController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
+            $this->message = errorMessage($e->getMessage()); 
             $this->code = 202;
         }
 
@@ -226,7 +228,7 @@ class MutasioutLogistikController extends Controller
         }
         $user    = Auth::user();
         $group   = Groups::where('id', $user->group_id)->first();
-        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
+        if($group->id == 1|| $group->id == 4 || $group->id == 6 ){
             $data    = Mutasilogistik::with(['barang']);
         }
         else{

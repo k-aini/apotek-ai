@@ -791,7 +791,7 @@ Route::group([
         Route::get('/formPermintaan', [PermintaanLogistikController::class, 'formPermintaan']);
         Route::get('/formValidasi', [PermintaanLogistikController::class, 'formValidasi']);
         Route::get('/formEdit', [PermintaanLogistikController::class, 'formEdit']);
-
+ 
 
         Route::middleware('can:Update')->post('/approvedata', [PermintaanLogistikController::class, 'approvedata']);
         Route::middleware('can:Update')->post('/approvedata1', [PermintaanLogistikController::class, 'approvedata1']);
