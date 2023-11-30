@@ -15,10 +15,18 @@ $(function () {
             {"data": "barang.brgTipe"},
             {"data": "barang.brgSN"},    
             {"data": "lbUnitNama"},   
-            {"data": "lbRuanganNama"}    
+            {"data": "lbRuanganNama"},    
+            {
+                "data": "barang.brgHarga",
+                render: function (data, type, row) {
+                    return numeral(data).format('0,0');
+                },
+                className: 'text-center'
+            },
+            {"data": "supplier"},    
         ],
         order: [
-            [0, "desc"],
+            [1, "desc"],
         ],
         ajax: {
             headers: {

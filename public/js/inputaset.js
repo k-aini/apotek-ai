@@ -31,7 +31,7 @@ $(function () {
             {"data": "btn"}
         ],
         order: [
-            [0, "asc"],
+            [1, "desc"],
         ],
         ajax: {
             headers: {
