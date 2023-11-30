@@ -12,6 +12,8 @@
                     <th style="width: 100px;text-align: center;">SN</th>
                     <th style="width: 100px;text-align: center;">Unit</th>
                     <th style="width: 100px;text-align: center;">Ruangan</th>
+                    <th style="width: 100px;text-align: center;">Harga</th>
+                    <th style="width: 100px;text-align: center;">Supplier</th>
                 </tr>
             </thead>
             <tfoot>
@@ -24,6 +26,8 @@
                     <th>SN</th>
                     <th>Unit</th>
                     <th>Ruangan</th>
+                    <th></th>
+                    <th>Supplier</th>
                 </tr>
             </tfoot>
             <tbody>
