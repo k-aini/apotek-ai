@@ -122,8 +122,8 @@
 </script>
 
 <script>
-    // var barang_jenis_id = "{{ isset($data['barang_jenis_id']) ? $data['barang_jenis_id'] : '' }}";
-    // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
-    // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
+     var brgJenis = "{{ isset($data['brgJenis']) ? $data['brgJenis'] : '' }}";
+     var brgSatuan = "{{ isset($data['brgSatuan']) ? $data['brgSatuan'] : '' }}";
+     var brgSupp = "{{ isset($data['brgSupp']) ? $data['brgSupp'] : '' }}";
 </script>
 <script src="{{  asset('/js/inputlogistik-form.js?v=') . rand(1,9) }}"></script>

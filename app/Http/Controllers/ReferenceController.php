@@ -1589,7 +1589,7 @@ class ReferenceController extends Controller
 
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->name == 'Admin aset' || $group->name == 'Admin Logistik' || $group->name == 'Kepala Aset&Logistik'|| $group->name == 'Administrator'){
+        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6|| $group->id == 8){
             $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbTempApprove', '=', 0);
         }
         else{
@@ -1606,7 +1606,7 @@ class ReferenceController extends Controller
         }
         $total_count = $num_data->count();
 
-        if($group->name == 'Admin aset' || $group->name == 'Admin Logistik' || $group->name == 'Kepala Aset&Logistik'|| $group->name == 'Administrator'){
+        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6|| $group->id == 8){
             $row_data = DB::table('listbarangaset')->select('*')->where('lbTempApprove', '=', 0);
         }
         else{
@@ -1718,7 +1718,7 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id'        => $value->brgId,
                 'id_keluar' => $value->id,
-                'text'      => $value->brgNama . ' - ' . $value->brgHarga . ' - ' . $value->brgTipe . ' - Stock=' . $value->qty_sisa,
+                'text'      => $value->brgNama . ' - ' . $value->brgMerk . ' - ' . $value->brgHarga . ' - ' . $value->brgTipe . ' - Stock=' . $value->qty_sisa,
                 'name'      => $value->brgNama,
                 'kode'      => $value->brgKode,
                 'qty'       => $value->qty,

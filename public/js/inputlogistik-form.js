@@ -37,6 +37,13 @@ $(function () {
         }
     });
 
+    if(brgJenis){
+        getbrgJenis(brgJenis);
+    }
+
+    
+
+
     $('#brgJenis').on('select2:select', function (e) {
         $('#brgKat').val(e.params.data.kat);
         $('#brgGol').val(e.params.data.gol);
@@ -149,6 +156,13 @@ $(function () {
         }
     });
 
+    if(brgSatuan){
+        getbrgSatuan(brgSatuan);
+    }
+    if(brgSupp){
+        getbrgSupp(brgSupp);
+    }
+
  
 
 });
@@ -247,4 +261,103 @@ function submit() {
             pharseError(event, errorThrown);
         }
     });
+}
+
+function getbrgJenis(id){
+    if (id) {
+        var icd9 = $('#brgJenis');
+        $.ajax({
+            url: base_url('reference/getJenis'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+ 
+            },
+        }).then(function (data) {
+ 
+            // create the option and append to Select2
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                icd9.append(option).trigger('change');
+            });
+ 
+            // manually trigger the `select2:select` event
+            icd9.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
+
+function getbrgSatuan(id){
+    if (id) {
+        var icd9 = $('#brgSatuan');
+        $.ajax({
+            url: base_url('reference/getBarangSatuan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+ 
+            },
+        }).then(function (data) {
+ 
+            // create the option and append to Select2
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                icd9.append(option).trigger('change');
+            });
+ 
+            // manually trigger the `select2:select` event
+            icd9.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
+
+function getbrgSupp(id){
+    if (id) {
+        var icd9 = $('#brgSupp');
+        $.ajax({
+            url: base_url('reference/getSupplier'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+ 
+            },
+        }).then(function (data) {
+ 
+            // create the option and append to Select2
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                icd9.append(option).trigger('change');
+            });
+ 
+            // manually trigger the `select2:select` event
+            icd9.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
 }
