@@ -45,11 +45,22 @@ class RptGiziController extends Controller
             } else {
                 $statusText = 'Bahan Pemusnahan';
             }
+
+        $jenis='';
+        if ($request->jenis == 2) {
+            $jenis = 'Basah';
+        } else if ($request->jenis == 3) {
+            $jenis = 'Kering';
+        }
+        else{
+            $jenis = 'Basah-Kering';
+        }
         return view('laporan.gizi.pdf', [
             'data' => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
             'status' => $statusText,
+            'Jenis'         =>$jenis,
         ]);
     }
     public function previewDataInOut(Request $request){
@@ -64,11 +75,24 @@ class RptGiziController extends Controller
             } else {
                 $statusText = 'Bahan Pemusnahan';
             }
+
+            
+        $jenis='';
+        if ($request->jenis == 2) {
+            $jenis = 'Basah';
+        } else if ($request->jenis == 3) {
+            $jenis = 'Kering';
+        }
+        else{
+            $jenis = 'Basah-Kering';
+        }
+
         return view('laporan.gizi.pdf-inout', [
-            'data' => $data,
+            'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
-            'status' => $statusText,
+            'status'        => $statusText,
+            'jenis'         =>$jenis,
         ]);
     }
   
@@ -163,11 +187,21 @@ class RptGiziController extends Controller
             } else {
                 $statusText = 'Bahan Pemusnahan';
             }
+
+            if ($request->jenis == 2) {
+                $jenis = 'Basah';
+            } else if ($request->jenis == 3) {
+                $jenis = 'Kering';
+            }
+            else{
+                $jenis = 'Basah-Kering';
+            }
         $mpdf->WriteHTML(view('laporan.gizi.pdf-inout', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
-            'status' => $statusText,
+            'status'        => $statusText,
+            'jenis'         =>$jenis,
 
         ]));
 
@@ -176,14 +210,21 @@ class RptGiziController extends Controller
 
 
     private function getDataInOut($request){
-
-        $tgl_mulai = $request->tgl_mulai;
-        $tgl_selesai = $request->tgl_selesai;
+        if ($request->jenis == 2) {
+            $jenis = '2,4,5';
+        } else if($request->jenis == 3) {
+            $jenis = '3';
+        }
+        else{
+            $jenis = '2,3,4,5';
+        }
+        
         if ($request->status==1){
 
         
         $gizi = GiziBahanInput::select('*', 'tgl_beli as tanggal')
             ->whereRaw(" tgl_beli BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
+            ->whereRaw("gizibahan_id IN ($jenis)") 
             ->with('jenis')
             ->orderBy('tanggal', 'asc')
             ->get();
@@ -193,6 +234,7 @@ class RptGiziController extends Controller
         {
             $gizi = GiziBahanOut::select('*', 'tgl_keluar as tanggal')
             ->whereRaw(" tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
+            ->whereRaw("gizibahan_id IN ($jenis)") 
             ->orderBy('tanggal', 'asc')
             ->get();
         }
@@ -200,12 +242,14 @@ class RptGiziController extends Controller
         {
             $gizi = GiziBahanRetur::select('*' ,'tgl_retur as tanggal')
             ->whereRaw(" tgl_retur BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
+            ->whereRaw("gizibahan_id IN ($jenis)") 
             ->orderBy('tanggal', 'asc')
             ->get();
         }
         else{           
              $gizi = GiziBahanMusnah::select('*', 'tgl_musnah as tanggal')
             ->whereRaw(" tgl_musnah BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
+            ->whereRaw("gizibahan_id IN ($jenis)") 
             ->orderBy('tanggal', 'asc')
             ->get();
         }
