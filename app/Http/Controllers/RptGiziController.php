@@ -35,14 +35,40 @@ class RptGiziController extends Controller
 
     public function previewData(Request $request){
         $data = $this->getData($request);
+        $statusText = '';
+            if ($request->status == 1) {
+                $statusText = 'Bahan Masuk';
+            } else if ($request->status == 2) {
+                $statusText = 'Bahan Keluar';
+            } else if ($request->status == 3) {
+                $statusText = 'Bahan Retur';
+            } else {
+                $statusText = 'Bahan Pemusnahan';
+            }
         return view('laporan.gizi.pdf', [
             'data' => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+            'status' => $statusText,
         ]);
     }
     public function previewDataInOut(Request $request){
         $data = $this->getDataInOut($request);
+        $statusText = '';
+            if ($request->status == 1) {
+                $statusText = 'Pembelian';
+            } else if ($request->status == 2) {
+                $statusText = 'Pengeluaran';
+            } else if ($request->status == 3) {
+                $statusText = 'Bahan Retur';
+            } else {
+                $statusText = 'Bahan Pemusnahan';
+            }
         return view('laporan.gizi.pdf-inout', [
             'data' => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+            'status' => $statusText,
         ]);
     }
   
@@ -126,9 +152,23 @@ class RptGiziController extends Controller
         $margin_bottom = 5;
         $paper_type = 'Legal';
 
-        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $statusText = '';
+            if ($request->status == 1) {
+                $statusText = 'Pembelian';
+            } else if ($request->status == 2) {
+                $statusText = 'Pengeluaran';
+            } else if ($request->status == 3) {
+                $statusText = 'Bahan Retur';
+            } else {
+                $statusText = 'Bahan Pemusnahan';
+            }
         $mpdf->WriteHTML(view('laporan.gizi.pdf-inout', [
-            'data' => $data,
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+            'status' => $statusText,
+
         ]));
 
         $mpdf->Output();
@@ -136,31 +176,41 @@ class RptGiziController extends Controller
 
 
     private function getDataInOut($request){
+
+        $tgl_mulai = $request->tgl_mulai;
+        $tgl_selesai = $request->tgl_selesai;
         if ($request->status==1){
 
         
         $gizi = GiziBahanInput::select('*', 'tgl_beli as tanggal')
             ->whereRaw(" tgl_beli BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
             ->with('jenis')
+            ->orderBy('tanggal', 'asc')
             ->get();
+            
         }
         else if ($request->status==2)
         {
             $gizi = GiziBahanOut::select('*', 'tgl_keluar as tanggal')
             ->whereRaw(" tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
+            ->orderBy('tanggal', 'asc')
             ->get();
         }
         else if ($request->status==3)
         {
             $gizi = GiziBahanRetur::select('*' ,'tgl_retur as tanggal')
             ->whereRaw(" tgl_retur BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
+            ->orderBy('tanggal', 'asc')
             ->get();
         }
         else{           
              $gizi = GiziBahanMusnah::select('*', 'tgl_musnah as tanggal')
             ->whereRaw(" tgl_musnah BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
+            ->orderBy('tanggal', 'asc')
             ->get();
         }
+       
+
         return $gizi;
     }
 
