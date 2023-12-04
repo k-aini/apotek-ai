@@ -29,8 +29,8 @@
     <br>
         <div class="col-sm-12">
             <div class="form-group mb-12">
-                <label class="form-label">Undangan</label>
-                <textarea rows="6" class="form-control" name="isiundangan" id="isiundangan" placeholder="Isi Undangan"></textarea>
+                <label class="form-label">Link Zoom</label>
+                <textarea rows="6" class="form-control" name="link" id="link" placeholder="Isi link zoom jika ada"></textarea>
             </div>
         </div>
         
