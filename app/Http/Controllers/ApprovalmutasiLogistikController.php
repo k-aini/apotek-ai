@@ -94,14 +94,20 @@ class ApprovalmutasiLogistikController extends Controller
                         case 2:
                             switch ($getmutasi->kondisiId){
                                 case 0:
-                                    // dd($request->id_masuk);
-                                    Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
-                                        'qtyKeluar' => $qtykeluar,
-                                        'brgStok'   => $brgStok,
-                                        ]);
-                                        Logistik_masuk::where('id', '=', $request->id_masuk)->update([
-                                            'qty_sisa'        => ($Logistik_masuk->qty_sisa-$getmutasi->qty),
-                                        ]);
+                                      
+                                    
+                                        if($getmutasi->unitAwal == 0){
+                                            Logistik_masuk::where('id', '=', $request->id_masuk)->update([
+                                                'qty_sisa'        => ($Logistik_masuk->qty_sisa-$getmutasi->qty),
+                                            ]);
+                                            Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
+                                                'qtyKeluar' => $qtykeluar,
+                                                'brgStok'   => $brgStok,
+                                                ]);
+                                        }
+                                        
+                                        
+                                        
                                 break;
                             
                             default:

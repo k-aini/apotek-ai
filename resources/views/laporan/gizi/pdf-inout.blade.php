@@ -1,3 +1,5 @@
+<h1 style="text-align: center;">Laporan {{$status}}  Bahan Makanan Kering/Basah {{$tgl_mulai}} sampai {{$tgl_selesai}} Tahun {{date('Y', strtotime($tgl_selesai))}}</h1>
+
 <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
     <tr  bgcolor='#808080'>
         <td style="width: 40px;">No.</td>
@@ -6,6 +8,7 @@
         <td>nama</td>
         <td style="width: 80px;">Jumlah Barang</td>
         <td style="width: 120px;">Satuan</td>
+        <td style="width: 120px;">Total Harga</td>
   
         
     
@@ -22,6 +25,9 @@
         <td style="text-align: center;">{{$val->nama}}</td>
         <td style="text-align: center;">{{$val->qty}}</td>
         <td style="text-align: center;">{{$val->satuan}}</td>
+        <td style="text-align: left;">Rp {{ number_format($val->total_harga, 0, ',', '.') }},-</td>
+
+     
     </tr>
     @php
         $no++;
