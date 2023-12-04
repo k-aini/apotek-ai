@@ -1,4 +1,4 @@
-<h1 style="text-align: center;">Laporan {{$status}}  Bahan Makanan Kering/Basah {{$tgl_mulai}} sampai {{$tgl_selesai}} Tahun {{date('Y', strtotime($tgl_selesai))}}</h1>
+<h1 style="text-align: center;">Laporan {{$status}}  Bahan Makanan {{$jenis}} {{$tgl_mulai}} sampai {{$tgl_selesai}} Tahun {{date('Y', strtotime($tgl_selesai))}}</h1>
 
 <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
     <tr  bgcolor='#808080'>

@@ -94,6 +94,7 @@ function previewDataInOut(){
     var tgl_mulai   = $('#tgl_mulai').val();
     var tgl_selesai = $('#tgl_selesai').val();
     var status      =$('#status').val();
+    var jenis      =$('#jenis').val();
     var unit = $('#previewunit').val();
     $.ajax({
         type: "GET",
@@ -102,7 +103,8 @@ function previewDataInOut(){
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
             ,"status"       : status
-            , "unit"        : unit    
+            , "unit"        : unit
+            , "jenis"       : jenis     
         },
         success: function (obj) {
             console.log(obj);
