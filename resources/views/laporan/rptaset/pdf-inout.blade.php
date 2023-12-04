@@ -16,7 +16,7 @@
     @endphp
     @if(count($data) > 0)
     @foreach($data as $key => $val) 
-    dd($data);
+    
     <tr>
         <td style="text-align: center;">{{$no}}</td>
         <td style="text-align: center;">{{ datetime_short_id($val->mbTanggalMutasi) }}</td>
