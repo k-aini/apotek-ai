@@ -862,6 +862,7 @@ Route::group([
         Route::get('/formEdit', [BookingRapatController::class, 'formEdit']);
         Route::get('/formPeserta', [BookingRapatController::class, 'formPeserta']);
         Route::get('/formUndangan', [BookingRapatController::class, 'formUndangan']);
+        Route::get('/formUndanganpdf', [BookingRapatController::class, 'formUndanganpdf']);
         Route::get('/formNote', [BookingRapatController::class, 'formNote']);
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
         Route::get('/formPembatalan', [BookingRapatController::class, 'formPembatalan']);
