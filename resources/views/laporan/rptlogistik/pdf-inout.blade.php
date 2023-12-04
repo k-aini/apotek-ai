@@ -4,6 +4,7 @@
         <td style="width: 150px;">Tanggal Mutasi</td>
         <td style="width: 250px;">Kode Barang</td>
         <td style="width: 250px;">Nama Barang</td>
+        <td >Tipe</td>
         <td style="width: 80px;">Lokasi awal</td>
         <td style="width: 120px;">Lokasi Tujuan</td>
         <td style="width: 150px;">Status</td>
@@ -21,6 +22,7 @@
         <td style="text-align: center;">{{ datetime_short_id($val->tgl_mutasi) }}</td>
         <td style="text-align: center;">{{$val->brgKode}}</td>
         <td style="text-align: center;">{{$val->brgNama}}</td>
+        <td style="text-align: center;">{{$val->brgTipe}}</td>
         <td style="text-align: center;">{{$val->unitAwal}}</td>
         <td style="text-align: center;">{{$val->unitTujuan}}</td>
         <td style="text-align: center;">{{$val->status}}</td>  
