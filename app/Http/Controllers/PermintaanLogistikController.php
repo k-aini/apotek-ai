@@ -872,6 +872,58 @@ class PermintaanLogistikController extends Controller
                     }
                     return $btn;
                 }
+
+                else if ( $user->group_id == 18 ) {
+
+                    if (in_array($data->approval, [0])) {
+                        if ($data->status_barang == 'BARU') {
+                            $btn = '<a style="color:white;"' .
+                                ' data-bs-toggle="modal"' .
+                                ' data-title="Edit Data"' .
+                                ' data-post-id="' . $data->id . '"' .
+                                ' data-action-url="permintaanlogistik/formEdit"' .
+                                ' data-bs-target="#form-modal" class="btn btn-sm btn-success"> Edit</a>'.
+                                '<center>' .
+                                'Kepala Unit' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
+                                '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
+                                '</div>' .
+                                '</center>' ;
+                        } else {
+                            $btn = '<center>' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<button class="btn btn-info btn-sm btn-edit">' .
+                                'Edit' .
+                                '</button>' .
+                                '</div>' .
+                                '</center>'.
+                                '<center>' .
+                                'Kepala unit' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
+                                '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
+                                '</div>' .
+                                '</center>' ;
+                        }
+                    }
+                    else if($data->approval== 1 ) {
+                        $btn = 'ACC k unit';
+                    }
+
+                    else if( $data->approval == 3) {
+                        $btn = 'ACC Admin Logistik';
+                    }
+                    else if( $data->approval == 5) {
+                        $btn = 'DI SETUJUI';
+                    }
+                    else {
+                        $btn = 'DITOLAK :'.$data->alasan_tolak;
+                    }
+                     
+                    return $btn;
+                }
+
                 else if($user->group_id == 1 ||$user->group_id == 8 ) {
                  
                     if($data->approval < 1){
@@ -1037,8 +1089,18 @@ class PermintaanLogistikController extends Controller
                                 '</div>' .
                                 '</center>';
                         }
-                    } else {
-                        $btn = 'TOLAK:'.$data->alasan_tolak;
+                    }  else if($data->approval== 1 ) {
+                        $btn = 'ACC k unit';
+                    }
+
+                    else if( $data->approval == 3) {
+                        $btn = 'ACC Admin Logistik';
+                    }
+                    else if( $data->approval == 5) {
+                        $btn = 'DI SETUJUI';
+                    }
+                    else {
+                        $btn = 'DITOLAK :'.$data->alasan_tolak;
                     }
             
                     $btn .= '<center>' .
