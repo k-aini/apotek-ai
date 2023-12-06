@@ -58,6 +58,9 @@ use App\Http\Controllers\GiziInputBahanController;
 use App\Http\Controllers\GiziOutBahanController;
 use App\Http\Controllers\GiziMusnahBahanController;
 use App\Http\Controllers\GiziPenerimaanController;
+use App\Http\Controllers\GiziTesterController;
+
+use App\Http\Controllers\KasbonController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -1082,6 +1085,29 @@ Route::group([
         Route::post('/validasiData', [GiziPenerimaanController::class, 'validasiData']);
 
         Route::middleware('can:Update')->post('/updateData', [GiziPenerimaanController::class, 'updateData']);
+    });
+
+    Route::group([
+        'prefix' => 'gizi-tester',
+    ], function () {
+        Route::get('/', [GiziTesterController::class, 'index']);
+        Route::post('/tableMain', [GiziTesterController::class, 'tableMain']);
+
+        Route::post('/validasiData', [GiziTesterController::class, 'validasiData']);
+
+        Route::middleware('can:Update')->post('/updateData', [GiziTesterController::class, 'updateData']);
+    });
+
+
+    Route::group([
+        'prefix' => 'kasbon',
+    ], function () {
+        Route::get('/', [KasbonController::class, 'index']);
+        Route::post('/tableMain', [KasbonController::class, 'tableMain']);
+
+
+        Route::middleware('can:Update')->post('/validasiData', [KasbonController::class, 'validasiData']);
+        Route::middleware('can:Update')->post('/updateData', [KasbonController::class, 'updateData']);
     });
 
 
