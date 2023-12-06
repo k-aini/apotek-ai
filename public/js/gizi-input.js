@@ -10,7 +10,7 @@ $(function () {
             type: 'GET',
             dataType: 'json',
             delay: 500,
-            data: function (params) {
+            data: function (params) { 
                 var query = {
                     q: params.term,
                     page: params.page || 1,
@@ -108,12 +108,17 @@ $(function () {
 
 
     $('#tableMain tbody').on('click', 'button.btn-edit', function () {
+
+        $('html, body').animate({
+            scrollTop: 0
+        }, 500);
+
         var data = tableMain.row($(this).parents('tr')).data();
         console.log(data);
         $("#id").val(data.idb);
         $("#qty").val(data.qty);
         $("#qtylama").val(data.qty);
-        $("#nama").val(data.NamaBahan);
+        $("#nama").val(data.nama);
         $("#gizibahan_id").val(data.gizibahan_id);
         getGizibahan(data.gizibahan_sub_id);
         getSupplier(data.supplier_id);
