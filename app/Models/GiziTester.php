@@ -15,13 +15,15 @@ class GiziTester extends Model
       ,'nama_menu'
       ,'tanggal'
       ,'unit'
-      ,'boga'
+      ,'boga_id'
+      ,'boga_nama'
       ,'penilaian'
       ,'keterangan'
       ,'created_by'
       ,'created_at'
       ,'updated_by'
       ,'updated_at'
+      ,'tester_id'
     ];
 
     protected $hidden = [];

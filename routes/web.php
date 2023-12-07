@@ -196,6 +196,9 @@ Route::group([
         Route::get('/getUser', [ReferenceController::class, 'getUser']);
         Route::get('/getGizibahan', [ReferenceController::class, 'getGizibahan']);
         Route::get('/getBahanStok', [ReferenceController::class, 'getBahanStok']);
+        Route::get('/getGiziMenu', [ReferenceController::class, 'getGiziMenu']);
+        Route::get('/getBoga', [ReferenceController::class, 'getBoga']);
+        Route::get('/getPegawai', [ReferenceController::class, 'getPegawai']);
     });
 
 
@@ -1098,6 +1101,7 @@ Route::group([
         Route::post('/validasiData', [GiziTesterController::class, 'validasiData']);
 
         Route::middleware('can:Update')->post('/updateData', [GiziTesterController::class, 'updateData']);
+        Route::middleware('can:Insert')->post('/insertData', [GiziTesterController::class, 'insertData']);
     });
 
 

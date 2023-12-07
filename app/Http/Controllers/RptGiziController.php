@@ -80,7 +80,7 @@ class RptGiziController extends Controller
         $jenis='';
         if ($request->jenis == 2) {
             $jenis = 'Basah';
-        } else if ($request->jenis == 3) {
+        } else if ($request->jenis == 3) { 
             $jenis = 'Kering';
         }
         else{

@@ -71,7 +71,7 @@ class ApprovalmutasiLogistikController extends Controller
 
                     $qtykeluar  =($getstock->qtyKeluar) + ($getmutasi->qty);
                     $brgStok    =($getstock->brgStok) - ($getmutasi->qty);
-             //dd($Logistik_masuk->qty_sisa,$getmutasi->qty);
+            
                     switch ($getmutasi->status) {
                         case 1:     
                             switch ($getmutasi->unitAwal){
@@ -290,13 +290,19 @@ class ApprovalmutasiLogistikController extends Controller
                 
             })
             ->addColumn('btn2', function ($data) {
-                $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 1, 2,' . $data->id_masuk .');" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 1, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
-                        '</div>' .
-                    '</center>';
-                return $btn;
+                $user    = Auth::user();
+                if(($user->group_id == 1 || $user->group_id == 8|| $user->group_id == 6) ){
+                    $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata(\'' . $data->id . '\', 1, 2,' . $data->id_masuk .');" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                                '<a onclick="rejectdata(\'' . $data->id . '\', 1, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '</div>' .
+                        '</center>';
+                    return $btn;
+                }
+                else{
+                    $btn ='';
+                }
             })
             ->rawColumns(['valueket','btn','btn2'])
             ->make(true);
@@ -330,12 +336,18 @@ class ApprovalmutasiLogistikController extends Controller
             }
             })
             ->addColumn('btn2', function ($data) {
-                $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 2, 2);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 2, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
-                        '</div>' .
-                    '</center>';
+                $user    = Auth::user();
+                if(($user->group_id == 1 || $user->group_id == 8|| $user->group_id == 6) ){
+                    $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata(\'' . $data->id . '\', 2, 2);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                                '<a onclick="rejectdata(\'' . $data->id . '\', 2, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '</div>' .
+                        '</center>';
+                }
+                else{
+                    $btn ='';
+                }
                 return $btn;
             })
             ->rawColumns(['valueket','btn', 'btn2'])
@@ -375,13 +387,20 @@ class ApprovalmutasiLogistikController extends Controller
                 return '';
             }
             })
+            
             ->addColumn('btn2', function ($data) {
-                $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                            '<a onclick="approvedata(\'' . $data->id . '\', 3, 2);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
-                            '<a onclick="rejectdata(\'' . $data->id . '\', 3, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
-                        '</div>' .
-                    '</center>';
+                $user    = Auth::user();
+            if(($user->group_id == 1 || $user->group_id == 8|| $user->group_id == 6) ){
+                    $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata(\'' . $data->id . '\', 3, 2);" class="btn btn-sm btn-success" title="Klik untuk Approve"><center><i class="icofont icofont-verification-check"></i></center></a>'.
+                                '<a onclick="rejectdata(\'' . $data->id . '\', 3, 2);" class="btn btn-sm btn-danger" title="Klik untuk Tolak"><center><i class="icofont icofont-minus-circle"></i></center></a>'.
+                            '</div>' .
+                        '</center>';
+            }
+            else{
+                $btn ='';
+            }
                 return $btn;
             })
             ->rawColumns(['valueket','btn', 'btn2'])
