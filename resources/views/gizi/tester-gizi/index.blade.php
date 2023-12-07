@@ -8,107 +8,93 @@
 
 <div class="row">
     <div class="col-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="ml-1 mb-4">
-                    <button class="btn btn-light btn-refresh">Refresh</button>
-                    <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Gizi" data-post-id="" data-action-url="gizi-input/listGiziStok" data-bs-target="#form-modal">
-                        List Stock
-                    </button>
-                    @if($validasi == 1)
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="gizi-input/formValidasi" data-bs-target="#form-modal">
-                        Validasi Barang
-                    </button>
-                   
-                    @endif
-                </div>
-
-
-                <div class="card">
-            <div class="card-body">
-            <div class="alert alert-info"> 
-                    <strong>Informasi</strong>
-                    Tolong memasukkan satuan terkecil pada aplikasi .
-                </div>
-                <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
-                    @csrf
-                    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Cari Bahan</label>
-                                <select name="gizibahan_sub_id" id="gizibahan_sub_id" class="form-select ">
-                                </select>
-                                <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                                <input type="hidden" name="gizibahan_id" id="gizibahan_id" value="{{ isset($data['gizibahan_id']) ? $data['gizibahan_id'] : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Pembayaran</label>
-                                <select class="form-control" name="pembayaran" id="pembayaran">
-                                    @foreach($pembayaran as $val)
-                                    <option value="{{$val}}" {{ isset($data['pembayaran']) && $data['pembayaran']==$val ? 'selected' : '' }}>{{$val}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Qty</label> 
-                                <input type="text" class="form-control" name="qty" id="qty" value="0" required />
-                                <input type="hidden" class="form-control" name="qtylama" id="qtylama" value="0" />
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Satuan</label>
-                                <select class="form-control" name="satuan_id" id="satuan_id">
-                                    @foreach($satuan as $val)
-                                    <option value="{{$val->satuan}}" {{ isset($data['satuan']) && $data['satuan']==$val->satuan ? 'selected' : '' }} >{{$val->satuan}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Harga</label><small>*satuan</small>
-                                <input type="text" class="form-control money" name="harga" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required />
-                            </div>
-                         </div>
-
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Supplier</label>
-                                <select name="supplier_id" id="supplier_id" class="form-select "></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                             <div class="form-group mb-3">
-                                <label class="form-label">Tanggal terima</label>
-                                <input type="text" class="form-control calendar" name="tgl_beli" id="tgl_beli" value="{{ isset($data['tgl_beli']) ? $data['tgl_beli'] : '' }}" required />
-                             </div>
-                        </div>          
-                        <div class="col-sm-12">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Keterangan</label>
-                                <textarea rows="3" class="form-control" name="keterangan" id="keterangan">{{ isset($data['keterangan']) ? $data['keterangan'] : '' }}</textarea>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="form-group right">
-                        <button type="submit" class="btn btn-primary btn-sm btn-submit-inputgizibahan">
-                            Simpan
+        @if($user == 1)
+            <div class="card">
+                <div class="card-body">
+                    <div class="ml-1 mb-4">
+                        <button class="btn btn-light btn-refresh">Refresh</button>
+                        
+                        @if($validasi == 1)
+                        <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="gizi-tester/formValidasi" data-bs-target="#form-modal">
+                            Validasi Barang
                         </button>
-                        <a href="{{url('gizi-input')}}" class="btn btn-light btn-sm">
-                            Reset
-                        </a>
+                    
+                        @endif
                     </div>
-                </form>
+
+
+                    <div class="card">
+                <div class="card-body">
+                <div class="alert alert-info"> 
+                        <strong>Informasi</strong>
+                        Tolong memasukkan satuan terkecil pada aplikasi .
+                    </div>
+                    <form name="form_tester" id="form_tester" autocomplete="off" method="POST" action="{{$url}}">
+                        @csrf
+                        <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Cari Bahan</label>
+                                    <select name="gizimenu_id" id="gizimenu_id" class="form-select ">
+                                    </select>
+                                    <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
+                                    
+                                </div>
+                            </div>
+                            
+                            <div class="col-sm-4">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Pic</label> 
+                                    <input type="text" class="form-control" name="pic" id="pic" value="{{Auth::user()->name}}" readonly />
+                                </div>
+                            </div>
+                            
+                            
+
+                            <div class="col-sm-4">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Boga</label>
+                                    <select name="boga_id" id="boga_id" class="form-select "></select>
+                                    <input type="hidden" name="boga_nama" id="boga_nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Tester</label>
+                                    <select name="nama_tester[]" id="nama_tester" class="form-select" multiple></select>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Tanggal Tester</label>
+                                    <input type="text" class="form-control calendar" name="tgl_tester" id="tgl_tester" value="{{ isset($data['tgl_tester']) ? $data['tgl_tester'] : date('d-m-Y') }}" required />
+                                </div>
+                            </div>          
+                            <div class="col-sm-12">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Keterangan</label>
+                                    <textarea rows="3" class="form-control" name="keterangan" id="keterangan">{{ isset($data['keterangan']) ? $data['keterangan'] : '' }}</textarea>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="form-group right">
+                            <button type="submit" class="btn btn-primary btn-sm btn-submit-tester">
+                                Simpan
+                            </button>
+                            <a href="{{url('gizi-tester')}}" class="btn btn-light btn-sm">
+                                Reset
+                            </a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
+            
+            @endif
 
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
@@ -150,5 +136,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/gizi-input.js?v='.rand(1,9)) }}"></script>
+<script src="{{  asset('/js/gizi-tester.js?v='.rand(1,9)) }}"></script>
 @endpush

@@ -2168,6 +2168,219 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    public function getGiziMenu(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('gizimenu')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('gizimenu')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetGiziMenu($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetGiziMenu($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->nama,
+                'text'          => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBoga(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('users')->select(['id'])
+                ->where("unit",7);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id)
+                        ->where("unit",7);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(name) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("unit=7");
+            });
+            
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('users')->select('*')
+                    ->where("unit",7);
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id)
+                    ->whereRaw("unit=7");
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(name) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("unit=7");
+            });
+            
+        }
+
+        $row_data->orderBy('name', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetBoga($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetBoga($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->name,
+                'text'          => $value->id . ' - ' . $value->name,
+            );
+        }
+        return $res_array;
+    }
+
+
+    
+
+    
+
+    public function getPegawai(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('pegawai')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('nama', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('pegawai')->select('*');
+                   
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('nama', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+        
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetPegawai($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetPegawai($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->nama,
+                'text'          => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+     
 
 }
 
