@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\GiziMenu;
 use App\Models\GiziTester;
+use App\Models\GiziTesterDetail;
 use App\Models\Groups;
 use Exception;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,9 @@ class GiziTesterController extends Controller
         'Laki-Laki',
         'Perempuan',
     ];
+   
+        
+
 
   
     
@@ -38,6 +42,12 @@ class GiziTesterController extends Controller
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
 
+        if ($group && in_array($group->id, [13, 5, 1, 8])) {
+            $user = 1;
+        } else {
+            $user = 0;
+        }
+
         if($group->id == 13 || $group->id == 1 ||$group->id == 8){ 
             $validasi = 1;
         }
@@ -46,8 +56,10 @@ class GiziTesterController extends Controller
         }
 
         return view('gizi.tester-gizi.index', [
-            'validasi'            => $validasi,
-            'menu'                => GiziMenu::all(),
+            'validasi'              => $validasi,
+            'menu'                  => GiziMenu::all(),
+            'url'                   => url('/gizi-tester/insertData'),
+            'user'                  => $user,
         ]);
     }
 
@@ -83,9 +95,10 @@ class GiziTesterController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama_pasien'   => 'required',
-                'tgl_lahir'     => 'required|max:10',
+                'gizimenu_id'   => 'required',
+                'boga_id'       => 'required',
             ]);
+            //dd($request->nama_tester);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
@@ -99,33 +112,39 @@ class GiziTesterController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            // throw new Exception(CodeGenerator::generateKodePasien($request->nama_pasien));
-            // die;
+            
             $this->response = GiziTester::create([
-                'no_rm'             => CodeGenerator::generateKodePasien($request->nama_pasien),
-                'nama_pasien'       => $request->nama_pasien,
-                'no_identitas'      => $request->no_identitas, 
-                'asuransi_id'       => $request->asuransi_id, 
-                'no_asuransi'       => $request->no_asuransi, 
-                'tgl_lahir'         => dateconvert($request->tgl_lahir), 
-                'tmp_lahir'         => $request->tmp_lahir, 
-                'jenis_kelamin'     => $request->jenis_kelamin, 
-                'agama'             => $request->agama, 
-                'pekerjaan'         => $request->pekerjaan, 
-                'gol_darah'         => $request->gol_darah, 
-                'pendidikan'        => $request->pendidikan, 
-                'alamat'            => $request->alamat, 
-                'prov_id'           => $request->prov_id, 
-                'kota_id'           => $request->kota_id, 
-                'kec_id'            => $request->kec_id, 
-                'kel_id'            => $request->kel_id, 
-                'no_telp'           => $request->no_telp, 
-                'email'             => $request->email, 
-                'alergi'            => $request->alergi, 
-                'penyakit'          => $request->penyakit, 
-                'foto'              => $request->foto, 
-                'user_id'           => Auth::user()->id,
+                'gizimenu_id'       =>$request->gizimenu_id
+                ,'nama_menu'        =>$request->nama
+                ,'tanggal'          =>$request->tgl_tester
+                ,'unit'             =>Auth::user()->unit_name
+                ,'boga_id'          =>$request->boga_id
+                ,'boga_nama'        =>$request->boga_nama
+                ,'keterangan'       =>$request->keterangan
+                ,'tester_id'       =>json_encode($request->nama_tester)
+                ,'created_by'       =>Auth::user()->name    
             ]);
+
+            $nama_testers = $request->nama_tester;
+            $pegawai_ids = json_encode($nama_testers);
+
+            foreach ($nama_testers as $tester) {
+                
+
+               // dd($nama_testers);
+                GiziTesterDetail::create([
+                    'GiziTester_id'     => $this->response->id,
+                    'gizimenu_id'       => $request->gizimenu_id,
+                    'nama_menu'         =>$request->nama,
+                    'tester_nama'       => $request->nama,
+                    'pegawai_id'        =>$tester,
+                    'tgl_tester'        => $request->tgl_tester,
+                    'created_by'        => Auth::user()->name,
+                ]);
+            }
+            
+
+
 
             $this->message = "Data berhasil disimpan";
             DB::commit();

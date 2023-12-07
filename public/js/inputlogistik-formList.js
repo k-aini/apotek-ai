@@ -15,7 +15,7 @@ $(function () {
             { "data": "brgNama" },
             { "data": "brgMerk" },
             { "data": "brgTipe" },
-            { "data": "qty" },
+            { "data": "qty_sisa" }, 
 
             {
                 "data": "brgHarga",
