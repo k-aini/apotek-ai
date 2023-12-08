@@ -49,6 +49,10 @@ class GiziBahanInput extends Model
     {
         return $this->hasOne('App\Models\BarangSatuan', 'satuan', 'satuan');
     }
+    public function supplier()
+    {
+        return $this->hasOne('App\Models\BarangSupplier', 'id', 'supplier_id');
+    }
   
     
 
