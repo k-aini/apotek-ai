@@ -6,7 +6,7 @@
         <td style="width: 120px;">Nama Barang</td>
         <td style="width: 80px;">Merk</td>
         <td style="width: 250px;">Tipe</td>
-        
+        <td style="width: 150px;">Jumlah</td>
         <td style="width: 150px;">Harga</td>
         
         <td style="width: 100px;">Gambar</td>
@@ -23,7 +23,9 @@
         <td style="text-align: center;">{{$val->brgNama}}</td>
         <td style="text-align: center;">{{$val->brgMerk}}</td>
         <td style="text-align: center;">{{$val->brgTipe}}</td>
-        <td style="text-align: center;">{{$val->brgHarga}}</td>     
+        <td style="text-align: center;">{{$val->qty}}</td>
+        <td style="text-align: center;">{{$val->brgHarga}}</td>
+             
         <td style="text-align: center;"><img src="/storage/image/{{ $val->image ?? 'image-14.png'}}" alt="image" height="42" width="42"></td> 
          
 
