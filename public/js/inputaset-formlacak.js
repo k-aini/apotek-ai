@@ -8,22 +8,22 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "barang.brgTanggalTerima"},
+            {"data": "brgTanggalTerima"},
             {"data": "lbBrgKode"},
             {"data": "lbBrgNama"},
-            {"data": "barang.brgMerk"},
-            {"data": "barang.brgTipe"},
-            {"data": "barang.brgSN"},    
+            {"data": "brgMerk"},
+            {"data": "brgTipe"},
+            {"data": "brgSN"},    
             {"data": "lbUnitNama"},   
             {"data": "lbRuanganNama"},    
             {
-                "data": "barang.brgHarga",
+                "data": "brgHarga",
                 render: function (data, type, row) {
                     return numeral(data).format('0,0');
                 },
                 className: 'text-center'
             },
-            {"data": "supplier"},    
+            {"data": "nama"},    
         ],
         order: [
             [1, "desc"],

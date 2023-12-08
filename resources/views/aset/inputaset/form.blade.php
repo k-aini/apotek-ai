@@ -77,10 +77,16 @@
                 <select name="brgSupp" id="brgSupp" class="form-select "></select>
             </div>
         </div>
-        <div class="col-sm-6">
+        <div class="col-sm-4">
             <div class="form-group mb-3">
                 <label class="form-label">Kode Barang</label>
                 <input type="text" readonly class="form-control" name="brgKode" id="brgKode" value="{{ isset($data['brgKode']) ? $data['brgKode'] : '' }}" />
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group mb-3">
+                <label class="form-label">Keterangan Barang</label>
+                <input type="text" class="form-control" name="brgKet" id="brgKet" value="{{ isset($data['brgKet']) ? $data['brgKet'] : '-' }}" />
             </div>
         </div>
         <div class="col-sm-12">
