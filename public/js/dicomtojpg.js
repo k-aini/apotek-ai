@@ -59,13 +59,16 @@ $(function () {
     });
 });
 
-function prosesDicom(norm, namapasien){
+function prosesDicom(norm, notrans, namapasien){
+    // console.log(namapasien);
+    var nmpasien = namapasien.replace(/\s/g, '');
     $.ajax({
         type: "POST",
         url: base_url('dicomreader/prosesDicom'),
         data: {
             "norm": norm
-            ,"namapasien": namapasien
+            ,"notrans": notrans
+            ,"namapasien": nmpasien
             , '_token': $('meta[name="csrf-token"]').attr('content')
         },
         success: function (obj) {

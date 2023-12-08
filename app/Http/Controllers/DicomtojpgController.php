@@ -149,7 +149,7 @@ class DicomtojpgController extends Controller
             }
 
             // Jalankan skrip Python dengan data yang diterima
-            $output = shell_exec("python ".public_path('apiorthanc.py')." $request->notrans $request->norm $request->namapasien");
+            $output = shell_exec("python ".public_path('apiorthanc.py')." $request->norm $request->notrans $request->namapasien");
 
             return response()->json(['output' => $output]);
                     
@@ -235,7 +235,7 @@ class DicomtojpgController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<a onclick="prosesDicom(\'' . $data->id_pasien . '\', \'' . $data->namapasien . '\');" style="color:purple;font-size:25px;"><center><i class="icofont icofont-autism"></i></center></a>'.
+                '<a onclick="prosesDicom(\'' . $data->id_pasien . '\', \'' . $data->id_trans . '\', \'' . $data->namapasien . '\');" style="color:purple;font-size:25px;"><center><i class="icofont icofont-autism"></i></center></a>'.
                 // '<a onclick="prosesDicom(\'' . $data->id . '\');" style="color:green;font-size:25px;"><center><i class="icofont icofont-file-image"></i></center></a>'.
                 '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;font-size:25px;"><center><i class="icofont icofont-trash"></i></center></a>'.
                 '</div>' .
