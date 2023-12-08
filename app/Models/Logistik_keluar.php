@@ -31,6 +31,7 @@ class Logistik_keluar extends Model
         'kondisi',
         'ruangan',
         'id_asal',
+        'id_masuk',
     
     ];
 

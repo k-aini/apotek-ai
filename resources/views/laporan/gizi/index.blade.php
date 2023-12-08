@@ -25,7 +25,7 @@
                             </div>
                         
                     
-                            <div class="col-sm-4">                        
+                            <div class="col-sm-12">                        
                                 <div class="form-group">                           
                                     <label>Status</label>
                                     <div class="input-group mb-3">
@@ -35,9 +35,24 @@
                                             <option value="3">Retur</option>
                                             <option value="4">Rusak</option>
                                         </select>
+                                        
+                                    </div>
+                                </div>
+
+                                <div class="form-group">                           
+                                    <label>Jenis</label>
+                                    <div class="input-group mb-3">
+                                        <select name="jenis" id="jenis" class="form-select " required>
+                                            <option value="2">Basah-Buah-Frozen</option>
+                                            <option value="3">Kering</option>  
+                                            <option value="1">Semua</option>                                       
+                                        </select>
                                     </div>
                                 </div>
                             </div>
+
+                            
+
                     </div>  
                 </div>
 

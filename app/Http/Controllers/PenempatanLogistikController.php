@@ -76,7 +76,7 @@ class PenempatanLogistikController extends Controller
             $this->response = Logistik_keluar::where('id', '=', $request->lbId)->update([
                 'ApprovalKet'       => '-',
                 'updated_by'        => Auth::user()->name,
-                'qty'               =>($getlogistik->qty)-($request->qty),
+                'qty'               =>($getlogistik->qty)-($request->qty), 
                 'brgHarga'          =>($getlogistik->brgHarga)-($request->harga),
             ]);
             
@@ -92,6 +92,7 @@ class PenempatanLogistikController extends Controller
                 'approval'          =>0,
                 'brgHarga'          =>$request->harga,
                 'ApprovalKet'       =>'-',
+                'd_masuk'           =>$getlogistik->id_masuk,
                 'created_by'        =>auth::user()->name,
             ]);
 

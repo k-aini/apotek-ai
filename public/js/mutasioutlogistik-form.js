@@ -13,7 +13,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getLogistikformutasi'),
+            url: base_url('reference/getLogistikformutasi'),  
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -50,6 +50,8 @@ $(function () {
         $('#harga').val(e.params.data.harga);
         $('#brgqtyawal').val(e.params.data.brgStok);
         $('#id_keluar').val(e.params.data.id_keluar);
+        $('#id_masuk').val(e.params.data.id_masuk);
+        
 
         var idmutasi  = $('#mbUnit_hidden').val();
         //var qty       =$('#qty').val();
@@ -109,6 +111,7 @@ $(function () {
         $('#harga').val(e.params.data.harga);
         $('#brgqtyawal').val(e.params.data.brgStok);
         $('#id_keluar').val(e.params.data.id_keluar);
+       // $('#id_masuk').val(e.params.data.id_masuk);
 
         var idmutasi  = $('#mbUnit_hidden').val();
         //var qty       =$('#qty').val();
@@ -178,7 +181,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "brgKode"},
+            {"data": "brgKode"}, 
             {"data": "brgNama"},
             {"data": "tgl_mutasi"},
             {"data": "unitTujuan"}, 
@@ -227,6 +230,8 @@ $(function () {
 });
 
 function tambahdetail(){
+
+    
     var idx         = ($('#idx').val() != '') ? $('#idx').val() : 1;
     var idbarang    = document.getElementById('mbBrgId_hidden').value;
     var nomutasi    = document.getElementById('mbNoMutasi').value;
@@ -239,14 +244,19 @@ function tambahdetail(){
     var idunit      = document.getElementById('mbUnit_hidden').value;
     var nmunit      = document.getElementById('mbUnitNama').value;
     var qty         = document.getElementById('qty').value;
+    if (!qty || qty.trim() === '') {
+        alert('Qty tidak boleh kosong!');
+        return;
+    }
     var qtyawal     = document.getElementById('qtyawal').value;
     var brgqtyawal  = document.getElementById('brgqtyawal').value;
     var hargaBarang = document.getElementById('hargaBarang').value;
+    var id_masuk    = document.getElementById('id_masuk').value;
 
     var row = '<tr class="trdetail'+idx+'">'+
                 '<td hidden>'+idx+'</td>'+
                 '<td><center>'+nomutasi+'</center><input type="hidden" id="idbarang'+idx+'" value="'+idbarang+'"><input type="hidden" id="nomutasi'+idx+'" value="'+nomutasi+'"></td>'+
-                '<td><center>'+kdbarang+'</center><input type="hidden" id="kdbarang'+idx+'" value="'+kdbarang+'"></td>'+
+                '<td><center>'+kdbarang+'</center><input type="hidden" id="kdbarang'+idx+'" value="'+kdbarang+'"> <input type="hidden" id="id_masuk'+idx+'" value="'+id_masuk+'"></td> '+
                 '<td><center>'+nmbarang+'</center><input type="hidden" id="nmbarang'+idx+'" value="'+nmbarang+'"></td>'+
                 '<td><center>'+tglmutasi+'</center><input type="hidden" id="tglmutasi'+idx+'" value="'+tglmutasi+'"></td>'+
                 '<td><center>'+asalunitnm+'</center><input type="hidden" id="asalunitid'+idx+'" value="'+asalunitid+'"><input type="hidden" id="asalunitnm'+idx+'" value="'+asalunitnm+'"></td>'+
@@ -259,6 +269,8 @@ function tambahdetail(){
     idx++;
     $('#idx').val(idx);
     $('#mbBrgId').val('').trigger('change');
+
+    $('#qty').val('');
 
 }
 
@@ -359,6 +371,9 @@ function submit() {
         var valid_keluar    = $('#'+id_keluar).val();
         var mutasilama      = 'mutasilama'+tabel.rows[i].cells[0].innerHTML;
         var valmutasilama   = $('#'+mutasilama).val();
+
+        var id_masuk      = 'id_masuk'+tabel.rows[i].cells[0].innerHTML;
+        var valid_masuk   = $('#'+id_masuk).val();
         
 
         idxidx[i] = tabel.rows[i].cells[0].innerHTML;
@@ -379,7 +394,8 @@ function submit() {
             'hargaawal'     : valhargaawal,
             'harga'         : valharga,
             'id_keluar'     : valid_keluar,
-            'mutasilama'    : valmutasilama
+            'mutasilama'    : valmutasilama,
+            'id_masuk'      : valid_masuk
             
         };
 
@@ -462,6 +478,8 @@ function submitout() {
         var valid_keluar    = $('#'+id_keluar).val();
         var mutasilama      = 'mutasilama'+tabel.rows[i].cells[0].innerHTML;
         var valmutasilama   = $('#'+mutasilama).val();
+        var id_masuk      = 'id_masuk'+tabel.rows[i].cells[0].innerHTML;
+        var valid_masuk   = $('#'+id_masuk).val();
 
         idxidx[i] = tabel.rows[i].cells[0].innerHTML;
 
@@ -481,7 +499,8 @@ function submitout() {
             'hargaawal'     : valhargaawal,
             'harga'         : valharga,
             'id_keluar'     : valid_keluar,
-            'mutasilama'    : valmutasilama
+            'mutasilama'    : valmutasilama,
+            'id_masuk'      : valid_masuk
         };
 
         requestData.detail.push(detail);

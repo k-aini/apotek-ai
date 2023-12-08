@@ -16,6 +16,7 @@ use App\Models\Ruangan;
 use App\Models\RapatPeserta;
 use App\Models\RapatJenis;
 use App\Models\BookingRapat;
+use App\Models\Manager;
 use Carbon\Carbon;
 use App\Models\Groups;
 use Exception;
@@ -146,6 +147,26 @@ class BookingRapatController extends Controller
             'jenis_rapat'   => RapatJenis::all(),
             'peserta'       => User::all(),
             'editdata'      => 1,
+        ]);
+    }
+
+    public function formUndanganpdf(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Rapat::where('id_booking', $request->id)->first();
+        $ruangan = Ruangan::where('id', $data->id_ruangan)->first();
+        return view('rapat.booking.undanganpdf', [
+            'url'           => url('/bookingrapat/submitUndanganpdf'),
+            'data'          => $data,
+            'ruangan'       => $ruangan->nama,
+            'id'            => $request->id,
+            'jenis_rapat'   => RapatJenis::all(),
+            'peserta'       => User::all(),
+            'editdata'      => 1,
+            'direktur'      => Manager::where('manager','Direktur')
+                                ->where ('is_active',1)->first(),
         ]);
     }
 
@@ -921,7 +942,9 @@ class BookingRapatController extends Controller
                     $btn .= '<button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-bs-target="#form-modal">Aksi</button>';
                     $btn .= '<div class="dropdown-menu">';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
-                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>'; 
+                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>';
+                    
+                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat pdf"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndanganpdf" data-bs-target="#form-modal">Undangan pdf new</a>';
                     // $btn .= '<a href= url("/bookingrapat/cetakUndangan"/ . $data->id_booking)  target="_blank" class="btn btn-primary mt-2 ml-auto">Undangan baru</a>';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/cetakUndangan/' . $data->id_booking) . '" target="_blank">Undangan pdf</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Cetak Undangan Luar"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndanganLuar" data-bs-target="#form-modal">Cetak Undangan Luar</a>';

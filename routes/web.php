@@ -58,6 +58,9 @@ use App\Http\Controllers\GiziInputBahanController;
 use App\Http\Controllers\GiziOutBahanController;
 use App\Http\Controllers\GiziMusnahBahanController;
 use App\Http\Controllers\GiziPenerimaanController;
+use App\Http\Controllers\GiziTesterController;
+
+use App\Http\Controllers\KasbonController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -193,6 +196,9 @@ Route::group([
         Route::get('/getUser', [ReferenceController::class, 'getUser']);
         Route::get('/getGizibahan', [ReferenceController::class, 'getGizibahan']);
         Route::get('/getBahanStok', [ReferenceController::class, 'getBahanStok']);
+        Route::get('/getGiziMenu', [ReferenceController::class, 'getGiziMenu']);
+        Route::get('/getBoga', [ReferenceController::class, 'getBoga']);
+        Route::get('/getPegawai', [ReferenceController::class, 'getPegawai']);
     });
 
 
@@ -791,7 +797,7 @@ Route::group([
         Route::get('/formPermintaan', [PermintaanLogistikController::class, 'formPermintaan']);
         Route::get('/formValidasi', [PermintaanLogistikController::class, 'formValidasi']);
         Route::get('/formEdit', [PermintaanLogistikController::class, 'formEdit']);
-
+ 
 
         Route::middleware('can:Update')->post('/approvedata', [PermintaanLogistikController::class, 'approvedata']);
         Route::middleware('can:Update')->post('/approvedata1', [PermintaanLogistikController::class, 'approvedata1']);
@@ -864,6 +870,7 @@ Route::group([
         Route::get('/formEdit', [BookingRapatController::class, 'formEdit']);
         Route::get('/formPeserta', [BookingRapatController::class, 'formPeserta']);
         Route::get('/formUndangan', [BookingRapatController::class, 'formUndangan']);
+        Route::get('/formUndanganpdf', [BookingRapatController::class, 'formUndanganpdf']);
         Route::get('/formNote', [BookingRapatController::class, 'formNote']);
         Route::get('/formValidasi', [BookingRapatController::class, 'formValidasi']);
         Route::get('/formPembatalan', [BookingRapatController::class, 'formPembatalan']);
@@ -1083,6 +1090,30 @@ Route::group([
         Route::post('/validasiData', [GiziPenerimaanController::class, 'validasiData']);
 
         Route::middleware('can:Update')->post('/updateData', [GiziPenerimaanController::class, 'updateData']);
+    });
+
+    Route::group([
+        'prefix' => 'gizi-tester',
+    ], function () {
+        Route::get('/', [GiziTesterController::class, 'index']);
+        Route::post('/tableMain', [GiziTesterController::class, 'tableMain']);
+
+        Route::post('/validasiData', [GiziTesterController::class, 'validasiData']);
+
+        Route::middleware('can:Update')->post('/updateData', [GiziTesterController::class, 'updateData']);
+        Route::middleware('can:Insert')->post('/insertData', [GiziTesterController::class, 'insertData']);
+    });
+
+
+    Route::group([
+        'prefix' => 'kasbon',
+    ], function () {
+        Route::get('/', [KasbonController::class, 'index']);
+        Route::post('/tableMain', [KasbonController::class, 'tableMain']);
+
+
+        Route::middleware('can:Update')->post('/validasiData', [KasbonController::class, 'validasiData']);
+        Route::middleware('can:Update')->post('/updateData', [KasbonController::class, 'updateData']);
     });
 
 
