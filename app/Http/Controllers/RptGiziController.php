@@ -68,12 +68,16 @@ class RptGiziController extends Controller
         $statusText = '';
             if ($request->status == 1) {
                 $statusText = 'Pembelian';
+                $mutasi     =1;
             } else if ($request->status == 2) {
                 $statusText = 'Pengeluaran';
+                $mutasi     =0;
             } else if ($request->status == 3) {
                 $statusText = 'Bahan Retur';
+                $mutasi     =0;
             } else {
                 $statusText = 'Bahan Pemusnahan';
+                $mutasi     =0;
             }
 
             
@@ -87,12 +91,14 @@ class RptGiziController extends Controller
             $jenis = 'Basah-Kering';
         }
 
+
         return view('laporan.gizi.pdf-inout', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
             'status'        => $statusText,
             'jenis'         =>$jenis,
+            'mutasi'        => $mutasi,
         ]);
     }
   
@@ -225,9 +231,9 @@ class RptGiziController extends Controller
         $gizi = GiziBahanInput::select('*', 'tgl_beli as tanggal')
             ->whereRaw(" tgl_beli BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
             ->whereRaw("gizibahan_id IN ($jenis)") 
-            ->with('jenis')
+            ->with('jenis','supplier')
             ->orderBy('tanggal', 'asc')
-            ->get();
+            ->get(); 
             
         }
         else if ($request->status==2)
