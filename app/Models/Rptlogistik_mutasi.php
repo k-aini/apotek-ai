@@ -31,6 +31,7 @@ class Rptlogistik_mutasi extends Model
         ,'unitAwalId'
         ,'kondisi'
         ,'kondisiId'
+        ,'nama_suplier'
         ,'brgId'
     ];
 

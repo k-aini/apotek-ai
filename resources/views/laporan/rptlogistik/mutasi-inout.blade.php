@@ -22,7 +22,7 @@
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('Rptlogistik/printDataInOut')}}">
                 <div class="row">
-                    <div class="col-sm-6">                        
+                    <div class="col-sm-12">                        
                         <div class="form-group">                           
                             <label>Filter Tanggal</label>
                             <div class="input-group mb-3">
@@ -35,6 +35,15 @@
                                     <option value="2">Mutasi In</option>
                                     <option value="3">Pinjam</option>
                                 </select>
+
+                                <span class="input-group-text">Unit</span>
+                                <select name="unit_tujuan" id="unit_tujuan" class="form-select " >
+                                    <option value="All">All</option>
+                                    @foreach($unit_tujuan as $val)
+                                        <option value="{{$val->id}}" {{ isset($data['nama']) && $data['nama']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                                    @endforeach
+                                </select>
+                                
                                 <button type="button" class="btn btn-light btn-preview-inout">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print-inOut">Cetak</button>
                             </div>
