@@ -70,72 +70,70 @@ class ApprovalmutasiLogistikController extends Controller
                     $getLogistikKeluar  =logistik_keluar::where('id', '=', $request->id)->first();
                     $getInputLogistik   =Inputlogistik::where ('brgKode','=',$getLogistikKeluar->brgKode)->first();
                     $getLogistikMasuk=Logistik_masuk::where ('id','=',$getLogistikKeluar->id_masuk)->first();
-
-            
-                    switch ($getLogistikKeluar->status) {
-                        //mutasi out
-                        case 1:     
-                            switch ($getLogistikKeluar->unitAwal){
-                                case 0:
-                                        Inputlogistik::where('brgKode', $getLogistikKeluar->brgKode)->update([
-                                            'qtyKeluar' => ($getInputLogistik->qtyKeluar+$getLogistikKeluar->qty),
-                                            'brgStok'   => ($getInputLogistik->brgStok-$getLogistikKeluar->qty)        
-                                        ]);
-                                    Logistik_masuk::where ('id','=',$getLogistikKeluar->id_masuk)->update([
-                                            'qty_sisa'  => ($getLogistikMasuk->qty_sisa-$getLogistikKeluar->qty),       
-                                    ]);
-                                break;
-                                    default:
-                            
-                                        logistik_keluar::where('id',  $request->id)->update([
-                                            'updated_by'        => Auth::user()->name,
-                                            
-                                        ]);
-                                break;
-                            break;
-                             }
-                             //mutasi in
-                        case 2:
-                            switch ($getLogistikKeluar->kondisiId){
-                                case 0:
-                                        if($getLogistikKeluar->unitAwal == 0){
-                                            Logistik_masuk::where('id', '=', $request->id_masuk)->update([
-                                                'qty_sisa'        => ($getLogistikMasuk->qty_sisa+$getLogistikKeluar->qty),
-                                            ]);
-                                            Inputlogistik::where('brgKode', $getLogistikKeluar->brgKode)->update([
-                                                'qtyKeluar' => $getInputLogistik->qtyKeluar-$getLogistikKeluar->qty,
-                                                'brgStok'   => $getInputLogistik->brgStok+$getLogistikKeluar->qty,
-                                                ]);
-                                        }
-                                        
-                                        
-                                        
-                                break;
-                                case 1:
-                                    Logistik_rusak::create([
-                                        'idMutasi'          => $getLogistikKeluar->idMutasi,
-                                        'brgKode'           => $getLogistikKeluar->brgKode,
-                                        'qty'               => $getLogistikKeluar->qty,
-                                        'unitAwal'          => $getLogistikKeluar->unitAwal,
-                                        'unitTujuan'        => $getLogistikKeluar->unitTujuan,
-                                        'tgl_mutasi'        => $getLogistikKeluar->tgl_mutasi,
-                                        'brgHarga'          => $getLogistikKeluar->brgHarga,
-                                        'created_by'        => Auth::user()->username,
-                                        'aktif'             => 1,
-                                    ]);
-
-                                break;
-                                default:
+                    //$test   =($getInputLogistik->qtyKeluar+$getLogistikKeluar->qty) ;
+                   // dd( ($getInputLogistik->qtyKeluar+$getLogistikKeluar->qty));
+                   //mutasi out
+                    if ($getLogistikKeluar->status==1) {
+                                if ($getLogistikKeluar->unitAwal==0){
                                     
-                                break;
+                                            Inputlogistik::where('brgKode', $getLogistikKeluar->brgKode)->update([
+                                                'qtyKeluar' => ($getInputLogistik->qtyKeluar+$getLogistikKeluar->qty),
+                                                'brgStok'   => ($getInputLogistik->brgStok-$getLogistikKeluar->qty)        
+                                            ]);
+                                        Logistik_masuk::where ('id','=',$getLogistikKeluar->id_masuk)->update([
+                                                'qty_sisa'  => ($getLogistikMasuk->qty_sisa-$getLogistikKeluar->qty),       
+                                        ]);
+                                    
+                                        
+                                
+                                            
+                                
+                                }
+                                logistik_keluar::where('id',  $request->id)->update([
+                                    'updated_by'        => Auth::user()->name,
+                                    
+                                ]);
                             }
-                            logistik_keluar::where('id', '=', $request->id)->update([
-                                'updated_by'        => Auth::user()->username,
-                            ]);
-                        break;
-                    
-                        
-                    }
+                    else if ($getLogistikKeluar->status==2){
+                            
+                             //mutasi in
+                                     if ($getLogistikKeluar->kondisiId==0){
+                                            
+                                                if($getLogistikKeluar->unitAwal == 0){
+                                                    Logistik_masuk::where('id', '=', $request->id_masuk)->update([
+                                                        'qty_sisa'        => ($getLogistikMasuk->qty_sisa+$getLogistikKeluar->qty),
+                                                    ]);
+                                                    Inputlogistik::where('brgKode', $getLogistikKeluar->brgKode)->update([
+                                                        'qtyKeluar' => $getInputLogistik->qtyKeluar-$getLogistikKeluar->qty,
+                                                        'brgStok'   => $getInputLogistik->brgStok+$getLogistikKeluar->qty,
+                                                        ]);
+                                                        }
+                                                        
+                                                        
+                                                        
+                                                    }
+                                                else{ 
+                                                    Logistik_rusak::create([
+                                                        'idMutasi'          => $getLogistikKeluar->idMutasi,
+                                                        'brgKode'           => $getLogistikKeluar->brgKode,
+                                                        'qty'               => $getLogistikKeluar->qty,
+                                                        'unitAwal'          => $getLogistikKeluar->unitAwal,
+                                                        'unitTujuan'        => $getLogistikKeluar->unitTujuan,
+                                                        'tgl_mutasi'        => $getLogistikKeluar->tgl_mutasi,
+                                                        'brgHarga'          => $getLogistikKeluar->brgHarga,
+                                                        'created_by'        => Auth::user()->username,
+                                                        'aktif'             => 1,
+                                                    ]);
+                                                }
+                            }
+                            else{
+                                    //pindah ruangan
+                                            logistik_keluar::where('id', '=', $request->id)->update([
+                                                'updated_by'        => Auth::user()->username,
+                                            ]);
+                                    
+                                        
+                                    }
                 }
             
             $this->message = "Data berhasil diterima";
