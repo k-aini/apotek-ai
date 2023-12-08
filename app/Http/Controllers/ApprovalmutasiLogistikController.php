@@ -46,16 +46,18 @@ class ApprovalmutasiLogistikController extends Controller
            
 
             DB::beginTransaction();
+            //roll 1= admin
                 if($request->role == 1){
                     $this->response = logistik_keluar::where('id', '=', $request->id)->update([
                         'approval'          => 1,
-                        'approval_at'       => date('Y-m-d'),
+                        'approval_at'       => date('Y-m-d'),  
                         'approval_by'       => Auth::user()->username,
                         'updated_by'        => Auth::user()->username,
                     ]);
     
                 }
                 else{
+                    //role2 kepala
                     
                     $this->response = logistik_keluar::where('id', '=', $request->id)->update([
                         'approval'          => 3,
@@ -65,21 +67,22 @@ class ApprovalmutasiLogistikController extends Controller
                         'updated_by'        => Auth::user()->username,
                     ]);
     
-                    $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
-                    $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
-                    $Logistik_masuk=Logistik_masuk::where ('id','=',$getmutasi->id_masuk)->first();
+                    $getLogistikKeluar  =logistik_keluar::where('id', '=', $request->id)->first();
+                    $getInputLogistik   =Inputlogistik::where ('brgKode','=',$getLogistikKeluar->brgKode)->first();
+                    $getLogistikMasuk=Logistik_masuk::where ('id','=',$getLogistikKeluar->id_masuk)->first();
 
-                    $qtykeluar  =($getstock->qtyKeluar) + ($getmutasi->qty);
-                    $brgStok    =($getstock->brgStok) - ($getmutasi->qty);
             
-                    switch ($getmutasi->status) {
+                    switch ($getLogistikKeluar->status) {
+                        //mutasi out
                         case 1:     
-                            switch ($getmutasi->unitAwal){
+                            switch ($getLogistikKeluar->unitAwal){
                                 case 0:
-                                        Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
-                                            'qtyKeluar' => $brgStok,
-                                        
-                                            
+                                        Inputlogistik::where('brgKode', $getLogistikKeluar->brgKode)->update([
+                                            'qtyKeluar' => ($getInputLogistik->qtyKeluar+$getLogistikKeluar->qty),
+                                            'brgStok'   => ($getInputLogistik->brgStok-$getLogistikKeluar->qty)        
+                                        ]);
+                                    Logistik_masuk::where ('id','=',$getLogistikKeluar->id_masuk)->update([
+                                            'qty_sisa'  => ($getLogistikMasuk->qty_sisa-$getLogistikKeluar->qty),       
                                     ]);
                                 break;
                                     default:
@@ -91,47 +94,46 @@ class ApprovalmutasiLogistikController extends Controller
                                 break;
                             break;
                              }
+                             //mutasi in
                         case 2:
-                            switch ($getmutasi->kondisiId){
+                            switch ($getLogistikKeluar->kondisiId){
                                 case 0:
-                                      
-                                    
-                                        if($getmutasi->unitAwal == 0){
+                                        if($getLogistikKeluar->unitAwal == 0){
                                             Logistik_masuk::where('id', '=', $request->id_masuk)->update([
-                                                'qty_sisa'        => ($Logistik_masuk->qty_sisa-$getmutasi->qty),
+                                                'qty_sisa'        => ($getLogistikMasuk->qty_sisa+$getLogistikKeluar->qty),
                                             ]);
-                                            Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
-                                                'qtyKeluar' => $qtykeluar,
-                                                'brgStok'   => $brgStok,
+                                            Inputlogistik::where('brgKode', $getLogistikKeluar->brgKode)->update([
+                                                'qtyKeluar' => $getInputLogistik->qtyKeluar-$getLogistikKeluar->qty,
+                                                'brgStok'   => $getInputLogistik->brgStok+$getLogistikKeluar->qty,
                                                 ]);
                                         }
                                         
                                         
                                         
                                 break;
-                            
-                            default:
+                                case 1:
                                     Logistik_rusak::create([
-                                        'idMutasi'          => $getmutasi->idMutasi,
-                                        'brgKode'           => $getmutasi->brgKode,
-                                        'qty'               => $getmutasi->qty,
-                                        'unitAwal'          => $getmutasi->unitAwal,
-                                        'unitTujuan'        => $getmutasi->unitTujuan,
-                                        'tgl_mutasi'        => $getmutasi->tgl_mutasi,
-                                        'brgHarga'          => $getmutasi->brgHarga,
+                                        'idMutasi'          => $getLogistikKeluar->idMutasi,
+                                        'brgKode'           => $getLogistikKeluar->brgKode,
+                                        'qty'               => $getLogistikKeluar->qty,
+                                        'unitAwal'          => $getLogistikKeluar->unitAwal,
+                                        'unitTujuan'        => $getLogistikKeluar->unitTujuan,
+                                        'tgl_mutasi'        => $getLogistikKeluar->tgl_mutasi,
+                                        'brgHarga'          => $getLogistikKeluar->brgHarga,
                                         'created_by'        => Auth::user()->username,
                                         'aktif'             => 1,
                                     ]);
+
+                                break;
+                                default:
+                                    
                                 break;
                             }
                             logistik_keluar::where('id', '=', $request->id)->update([
                                 'updated_by'        => Auth::user()->username,
                             ]);
-
-                            
-
-                            
-                            break;
+                        break;
+                    
                         
                     }
                 }
@@ -185,7 +187,7 @@ class ApprovalmutasiLogistikController extends Controller
                 $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
                 $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
                 $getstock2  =logistik_keluar::where ('idMutasi', '=', $getmutasi->id_asal)->where ('brgKode', '=', $getmutasi->brgKode)->first();
-                //dd($getstock2->qty);
+                
                 switch ($getmutasi->status) {
                     case 1:
                         switch ($getmutasi->unitAwal){
