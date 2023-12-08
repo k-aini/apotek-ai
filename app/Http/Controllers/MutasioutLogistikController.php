@@ -111,23 +111,23 @@ class MutasioutLogistikController extends Controller
                     'id_masuk'          => $detailData['id_masuk'],
                 ]);
 
-                $qtylogistik = $detailData['brgqtyawal'] - $detailData['qty'];
+                // $qtylogistik = $detailData['brgqtyawal'] - $detailData['qty'];
 
-                Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])
-                    ->update([
-                        'brgStok'       => $qtylogistik,
-                        'updated_by'    => $request->username,  
-                    ]);
+                // Inputlogistik::where('brgKode', '=', $detailData['kdBrg'])
+                //     ->update([
+                //         'brgStok'       => $qtylogistik,
+                //         'updated_by'    => $request->username,  
+                //     ]);
                 
                
 
-                $qtymasuk = $detailData['qtyawal'] - $detailData['qty'];
+                // $qtymasuk = $detailData['qtyawal'] - $detailData['qty'];
 
-                Logistik_masuk::where('id', '=', $detailData['idBrg'])
-                    ->update([
-                        'qty' => $qtymasuk,
-                        'updated_by' => $request->username
-                    ]);
+                // Logistik_masuk::where('id', '=', $detailData['idBrg'])
+                //     ->update([
+                //         'qty' => $qtymasuk,
+                //         'updated_by' => $request->username
+                //     ]);
 
             }
             
