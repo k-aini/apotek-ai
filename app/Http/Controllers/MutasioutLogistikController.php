@@ -149,7 +149,7 @@ class MutasioutLogistikController extends Controller
         ], $this->code);
     }
 
-    public function insertMutasi(Request $request)
+    public function insertMutasi(Request $request) 
     {
         try {
             if (!$request->ajax()) {
