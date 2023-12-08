@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Inputaset;
+use App\Models\Rptlistbarang;
 use App\Models\Listbarangaset;
 use App\Models\Barangsupplier;
 use App\Models\BarangUnit;
@@ -113,6 +114,7 @@ class InputAsetController extends Controller
                 'brgMasaSusut'      => 'required',
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
+                'brgKet'            => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -168,6 +170,7 @@ class InputAsetController extends Controller
                 'brgSupp'                => $request->brgSupp,
     
                 'brgHarga'               => $request->brgHarga,
+                'brgKet'                 => $request->brgKet,
                 'brgGambar'              => $gambar,
                 'brgSudahMutasi'         => 0,
                 'brgValidasi'            => 1,
@@ -211,6 +214,7 @@ class InputAsetController extends Controller
                 'brgMasaSusut'      => 'required',
                 'brgSupp'           => 'required',
                 'brgKode'           => 'required',
+                'brgKet'            => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -249,6 +253,7 @@ class InputAsetController extends Controller
                     'brgSupp'                => $request->brgSupp,
     
                     'brgHarga'               => $request->brgHarga,
+                    'brgKet'                 => $request->brgKet,
                     'brgGambar'              => $gambar,
                     'brgSudahMutasi'         => 0,
                     'brgValidasi'            => 1,
@@ -270,6 +275,7 @@ class InputAsetController extends Controller
                     'brgSupp'                => $request->brgSupp,
     
                     'brgHarga'               => $request->brgHarga,
+                    'brgKet'                 => $request->brgKet,
                     'brgSudahMutasi'         => 0,
                     'brgValidasi'            => 1,
                     'updated_by'             => Auth::user()->username,
@@ -462,13 +468,8 @@ class InputAsetController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Listbarangaset::with(['barang']);
+        $data = Rptlistbarang::all();
         return DataTables::of($data)
-            ->addColumn('supplier', function ($supplier) {
-                $nmsup = Barangsupplier::where('id', '=', $supplier->barang->brgSupp)->first();
-                return '<td>'.!empty($nmsup->nama) ? $nmsup->nama : '-';''.'</td>';
-            })
-            ->rawColumns(['supplier'])
             ->make(true);
     }
 }

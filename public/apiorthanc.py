@@ -12,12 +12,9 @@ orthanc = simple_orthanc.Orthanc(host='localhost', port=8042, username='KSHSEMAR
 # print(query)
 
 # files = orthanc.download("C:/laragon/www/simksh3semarang/public/storage/DICOM")
+norm        = sys.argv[1]
+notrans     = sys.argv[2]
+nmpasien    = sys.argv[3]
 
-# Mengambil nilai argumen dari baris perintah
-norm = sys.argv[1]
-namapasien = sys.argv[2]
-
-# Melakukan operasi atau pengolahan data sesuai kebutuhan
-# Misalnya, mencetak nilai yang diambil dari baris perintah
-print(f"Norm: {norm}, Nama Pasien: {namapasien}")
+print(f"Norm: {norm}, No-trans: {notrans}, Nama Pasien: {nmpasien}")
 
