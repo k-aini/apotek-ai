@@ -80,6 +80,7 @@ function previewData(){
         data: {
             "tgl_mulai": tgl_mulai
             , "tgl_selesai": tgl_selesai
+
         },
         success: function (obj) {
             $('.preview-data').html(obj);
@@ -95,6 +96,7 @@ function previewDataInOut(){
     var tgl_mulai   = $('#tgl_mulai').val();
     var tgl_selesai = $('#tgl_selesai').val();
     var status      =$('#status').val();
+    var unit_tujuan =$('#unit_tujuan').val();
     var unit        =$('#previewunit').val();
     $.ajax({
         type: "GET",
@@ -104,6 +106,7 @@ function previewDataInOut(){
             , "tgl_selesai" : tgl_selesai
             ,"status"       : status
             ,"unit"         : unit
+            ,"unit_tujuan"  : unit_tujuan
         },
         success: function (obj) {
             $('.preview-data').html(obj);
