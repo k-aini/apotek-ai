@@ -7,6 +7,7 @@ use App\Models\Rptlogistik_mutasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
+use App\Models\Unit;
 
 class RptLogistikController extends Controller
 {
@@ -26,7 +27,9 @@ class RptLogistikController extends Controller
     }
 
     public function mutasi_inout(){
-        return view('laporan.rptlogistik.mutasi-inout', []);
+        return view('laporan.rptlogistik.mutasi-inout', [
+            'unit_tujuan'  => Unit::all(),
+        ]);
     }
    
 
@@ -39,7 +42,8 @@ class RptLogistikController extends Controller
     public function previewDataInOut(Request $request){
         $data = $this->getDataInOut($request);
         return view('laporan.rptlogistik.pdf-inout', [
-            'data' => $data,
+            'data'  => $data,
+            
         ]);
     }
   
@@ -120,7 +124,7 @@ class RptLogistikController extends Controller
         $margin_left = 5;
         $margin_right = 5;
         $margin_top = 25;
-        $margin_bottom = 5;
+        $margin_bottom = 5; 
         $paper_type = 'Legal';
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
@@ -133,10 +137,20 @@ class RptLogistikController extends Controller
 
 
     private function getDataInOut($request){
-        $logistik = Rptlogistik_mutasi::select(['*'])
+       // dd($request->unit_tujuan);
+        if($request->unit_tujuan=="All"){
+            $logistik = Rptlogistik_mutasi::select(['*'])
             ->whereRaw(" tgl_mutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND statusid= $request->status ")
-            // ->whereRaw('statusid', '=', $request->status)
             ->get();
+        }
+        else{
+           
+            $logistik = Rptlogistik_mutasi::select(['*'])
+            ->whereRaw(" tgl_mutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND statusid= $request->status AND unitTujuanId= $request->unit_tujuan" )
+           // ->whereRaw('unitTujuanId', '=', $request->unit)
+            ->get();
+        }
+       
         return $logistik;
     }
 
