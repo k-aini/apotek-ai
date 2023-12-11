@@ -126,8 +126,6 @@ class InputlogistikController extends Controller
                 'brgJenis'          => 'required',
                 'unit'              => 'required',
                 'brgTerima'         => 'required',
-               // 'brgNama'           => 'required',
-                //'brgNama'           => 'required|string|unique:baranglogistik',
                 'brgNama' => 'required|string|unique:baranglogistik,brgNama,NULL,id,brgMerk,' . request('brgMerk'),
 
                 'brgMerk'           => 'required',
@@ -579,7 +577,7 @@ class InputlogistikController extends Controller
                         'brgGaransi'             => $request->garansi,
                         'brgSupp'                => $request->supplier,
                         'brgHarga'               => $request->brgHarga,
-                        'total_harga'            => ($request->brgHarga*$request->brgStok),
+                        'total_harga'            => ($request->brgHarga*$request->qty),
                         'brgValidasi'            => 0,
                         'created_by'             => Auth::user()->username,
                     ]);
