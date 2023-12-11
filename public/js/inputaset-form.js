@@ -176,8 +176,6 @@ function addkodebrg(val){
     var tgl3    = tgl2.getDate();
     var thn     = tgl2.getFullYear();
     var nma     = document.getElementById('brgNama').value;
-
-    document.getElementById('brgKode').value = hasil + '-' + val;
     
     var kataArray = nma.split(" ");
     var has = "";
