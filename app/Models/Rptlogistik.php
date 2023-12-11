@@ -27,7 +27,8 @@ class Rptlogistik extends Model
         'brgGaransi',
         'brgSupp',
         'brgValidasi',
-        'brgSudahMutasi', 
+        'brgSudahMutasi',
+        'nama_suplier', 
         'image',
     ];
 
