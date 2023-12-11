@@ -1097,8 +1097,9 @@ Route::group([
     ], function () {
         Route::get('/', [GiziTesterController::class, 'index']);
         Route::post('/tableMain', [GiziTesterController::class, 'tableMain']);
-
+        Route::get('/Penilaian_detail', [GiziTesterController::class, 'Penilaian_detail']);
         Route::post('/validasiData', [GiziTesterController::class, 'validasiData']);
+        Route::post('/tableDetail', [GiziPenerimaanController::class, 'tableDetail']);
 
         Route::middleware('can:Update')->post('/updateData', [GiziTesterController::class, 'updateData']);
         Route::middleware('can:Insert')->post('/insertData', [GiziTesterController::class, 'insertData']);
