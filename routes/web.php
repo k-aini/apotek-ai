@@ -32,6 +32,7 @@ use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InputasetController;
+use App\Http\Controllers\KoreksiasetController;
 use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
@@ -607,6 +608,17 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [InputasetController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [InputasetController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputasetController::class, 'deleteData']);
+    });
+
+    // Route untuk modul koreksi aset
+    Route::group([
+        'prefix' => 'koreksiaset',
+    ], function () {
+        Route::get('/', [KoreksiasetController::class, 'index']);
+        Route::post('/tableMain', [KoreksiasetController::class, 'tableMain']);
+        Route::post('/getData', [KoreksiasetController::class, 'getData']);
+        Route::middleware('can:Update')->post('/updateData', [KoreksiasetController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [KoreksiasetController::class, 'deleteData']);
     });
 
     // Route untuk modul input aset
