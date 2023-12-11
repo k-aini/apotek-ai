@@ -186,30 +186,28 @@ class ApprovalmutasiLogistikController extends Controller
                 $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
                 $getstock2  =logistik_keluar::where ('idMutasi', '=', $getmutasi->id_asal)->where ('brgKode', '=', $getmutasi->brgKode)->first();
                 
-                switch ($getmutasi->status) {
-                    case 1:
-                        switch ($getmutasi->unitAwal){
-                            case 0:
+                if ($getmutasi->status==1) {
+                 
+                        if ($getmutasi->unitAwal==0){
+                            $this->response ='';
                             
-                                $this->response = Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
-                                    'qtyKeluar'         => ($getstock->brgStok) - ($getmutasi->qty),
-                                    'brgStok'           => ($getstock->brgStok) + ($getmutasi->qty)
-                                ]);
-                            break;
-                          
-                        default:
-                                $this->response = logistik_keluar::where('idMutasi', $getmutasi->id_asal)
-                                                ->where('brgKode', $getmutasi->brgKode)
-                                                ->update([
-                                    'qty' => ($getmutasi->qty) + ($getstock2->qty)
-                                                ]);
-                            break;
+                            // $this->response = Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
+                            //     'brgValidasi'         => 4,
+                            // ]);
+                                                       
+                            }
+                        else{
+                            $this->response = logistik_keluar::where('idMutasi', $getmutasi->id_asal)
+                                                            ->where('brgKode', $getmutasi->brgKode)
+                                                            ->update([ 'qty' => ($getmutasi->qty) + ($getstock2->qty)
+                            ]);
+
                         }
-                    break;
-                    case 2:
-                        switch($getmutasi->kondisi){
-                            case 0:
                                 
+                          
+                }
+                   
+                else if($getmutasi->status==2){                             
                                     $this->response = Inputlogistik::where('brgKode', $getmutasi->brgKode)->update([
                                         'qtyKeluar'         => ($getstock->brgStok) - ($getmutasi->qty),
                                         'brgStok'           => ($getstock->brgStok) + ($getmutasi->qty)
@@ -217,31 +215,26 @@ class ApprovalmutasiLogistikController extends Controller
                                     $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
                                         'aktif'             => 0,
                                     ]);
-                            break; 
-                            default :
-                                    $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
-                                        'aktif'             => 0,
-                                    ]);
-                            break;
-                        }
-                    break;
+                            
+                            
+                }           
                     
+                else{
 
-                   
-
-                    default:    
-                    break;
                 }
-                
+               
             }
             
-            $this->message = "Data berhasil ditolak";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
+        
+            
+                $this->message = "Data berhasil ditolak";
+                DB::commit();
+        } 
+            catch (Exception $e) {
+                DB::rollBack();
+                $this->message = errorMessage($e->getMessage());
+                $this->code = 202;
+            }
 
 
         return response()->json([

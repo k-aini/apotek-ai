@@ -54,14 +54,12 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [  
-            {"data": "jenis.nama"},
-            {"data": "gizibahan_sub_id"},
-            {"data": "nama"},
-            {"data": "idb"},  
-            {"data": "stok.stock"},
-            {"data": "stok.stock_blmValidasi"},       
-            {"data": "satuan.satuan"},                    
-            {"data": "status"},
+            {"data": "id"},
+            {"data": "nama_menu"},
+            {"data": "boga_nama"},
+            {"data": "tanggal"},  
+            {"data": "created_at"},
+            {"data": "keterangan"},  
             {"data": "btn"}
         ],
         order: [
@@ -76,7 +74,7 @@ $(function () {
                     tableMain.settings()[0].jqXHR.abort();
                 }
             },
-            url: base_url('gizi-input/tableMain'),
+            url: base_url('gizi-tester/tableMain'),
             method: 'POST'
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
@@ -125,6 +123,58 @@ $(function () {
         getSatuan(data.satuan_id);
         $("#harga").val(data.harga);
         $("#keterangan").val(data.keterangan);
+    });
+
+
+    $(".btn-refresh-detail").click(function () {
+        tableDetail.ajax.reload();
+        tableMain.ajax.reload();
+    });
+
+    tableDetail = $('#tableDetail').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            "orderable": false, 
+            "targets": 2
+        }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [
+            {"data": "id"},
+            {"data": "nama_menu"},
+            {"data": "tester_nama"},
+            {"data": "penilaian"},
+            {"data": "note"},
+        ],  
+        order: [
+            [0, "asc"],
+        ],
+        ajax: {
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            beforeSend: function () {
+                if (tableDetail.hasOwnProperty('settings')) {
+                    tableDetail.settings()[0].jqXHR.abort();
+                }
+            },
+            url: base_url('gizi-tester/tableDetail'),
+            data: function (d) {
+                d.gizimenu_id = $("#gizimenu_id").val()
+            },
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
+    $('#tableDetail tfoot th').each(function () {
+        var title = $('#tableDetail tfoot th').eq($(this).index()).text();
+        if (title !== "ID") {
+            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+        } else {
+            $(this).html('');
+        }
     });
 
 
