@@ -57,7 +57,7 @@ class ApprovalmutasiLogistikController extends Controller
     
                 }
                 else{
-                    //role2 kepala
+            //role2 kepala
                     
                     $this->response = logistik_keluar::where('id', '=', $request->id)->update([
                         'approval'          => 3,
@@ -69,10 +69,8 @@ class ApprovalmutasiLogistikController extends Controller
     
                     $getLogistikKeluar  =logistik_keluar::where('id', '=', $request->id)->first();
                     $getInputLogistik   =Inputlogistik::where ('brgKode','=',$getLogistikKeluar->brgKode)->first();
-                    $getLogistikMasuk=Logistik_masuk::where ('id','=',$getLogistikKeluar->id_masuk)->first();
-                    //$test   =($getInputLogistik->qtyKeluar+$getLogistikKeluar->qty) ;
-                   // dd( ($getInputLogistik->qtyKeluar+$getLogistikKeluar->qty));
-                   //mutasi out
+                    $getLogistikMasuk   =Logistik_masuk::where ('id','=',$getLogistikKeluar->id_masuk)->first();
+                    
                     if ($getLogistikKeluar->status==1) {
                                 if ($getLogistikKeluar->unitAwal==0){
                                     

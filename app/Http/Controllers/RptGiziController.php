@@ -66,6 +66,7 @@ class RptGiziController extends Controller
     public function previewDataInOut(Request $request){
         $data = $this->getDataInOut($request);
         $statusText = '';
+        $mutasi='';
             if ($request->status == 1) {
                 $statusText = 'Pembelian';
                 $mutasi     =1;
@@ -184,15 +185,20 @@ class RptGiziController extends Controller
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $statusText = '';
-            if ($request->status == 1) {
-                $statusText = 'Pembelian';
-            } else if ($request->status == 2) {
-                $statusText = 'Pengeluaran';
-            } else if ($request->status == 3) {
-                $statusText = 'Bahan Retur';
-            } else {
-                $statusText = 'Bahan Pemusnahan';
-            }
+        if ($request->status == 1) {
+            $statusText = 'Pembelian';
+            $mutasi     =1;
+        } else if ($request->status == 2) {
+            $statusText = 'Pengeluaran';
+            $mutasi     =0;
+        } else if ($request->status == 3) {
+            $statusText = 'Bahan Retur';
+            $mutasi     =0;
+        } else {
+            $statusText = 'Bahan Pemusnahan';
+            $mutasi     =0;
+        }
+
 
             if ($request->jenis == 2) {
                 $jenis = 'Basah';
@@ -208,6 +214,7 @@ class RptGiziController extends Controller
             'tgl_selesai'   =>$request->tgl_selesai,
             'status'        => $statusText,
             'jenis'         =>$jenis,
+            'mutasi'        =>$mutasi,
 
         ]));
 

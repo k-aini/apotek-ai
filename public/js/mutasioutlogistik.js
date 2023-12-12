@@ -18,7 +18,7 @@ $(function () {
             {"data": "brgNama"},
             {"data": "qty"},
             {"data": "tgl_mutasi"}, 
-            {"data": "unitAwal"},
+            {"data": "unitAwal"}, 
             {"data": "unitTujuan"},
             {"data": "approval"},
         ],
