@@ -18,8 +18,8 @@ $(function () {
         lengthMenu: [[1, 2, 3], [1, 2, 3]],
         columns: [
             {"data": "brgKode"},
-            {"data": "brgTanggalTerima"},
             {"data": "brgNama"},
+            {"data": "brgTanggalTerima"},
             {"data": "brgMerk"},
             {"data": "brgTipe"},
             {"data": "brgSN"},
