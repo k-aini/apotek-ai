@@ -100,28 +100,24 @@
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th>Jenis Barang</th>
-                                <th>Jenis</th>
-                                <th>Nama Barang</th>
-                                <th>Kode Barang</th>
-                                <th style="width: 100px;text-align: center;">stock</th>
-                                <th style="width: 100px;text-align: center;">stock blm validasi</th>
-                                <th style="width: 100px;text-align: center;">satuan</th>
-                                <th>Status</th>
+                                <th>id</th>
+                                <th>Nama Makanan</th>
+                                <th>Boga</th>
+                                <th>Tanggal tester</th>
+                                <th style="width: 100px;text-align: center;">PIC</th>
+                                <th style="width: 100px;text-align: center;">Keterangan</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
-                                <th>Nama Barang</th>
-                                <th>Jenis</th>
-                                <th>Nama Barang</th>
-                                <th>Kode Barang</th>
-                                <th>stock</th>
-                                <th>stock blm validasi</th>
-                                <th>satuan</th>
-                                <th>status</th>
-                                <th>ID</th>
+                            <th>id</th>
+                                <th>Nama Makanan</th>
+                                <th>Boga</th>
+                                <th>Tanggal tester</th>
+                                <th>PIC</th>
+                                <th>Keterangan</th>
+                                <th>Aksi</th>
                             </tr>
                         </tfoot>
                         <tbody>
