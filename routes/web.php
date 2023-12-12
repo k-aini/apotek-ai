@@ -1099,10 +1099,12 @@ Route::group([
         Route::post('/tableMain', [GiziTesterController::class, 'tableMain']);
         Route::get('/Penilaian_detail', [GiziTesterController::class, 'Penilaian_detail']);
         Route::post('/validasiData', [GiziTesterController::class, 'validasiData']);
-        Route::post('/tableDetail', [GiziPenerimaanController::class, 'tableDetail']);
+        Route::post('/formPenilaian', [GiziTesterController::class, 'formPenilaian']);   
+        Route::post('/tableDetail', [GiziTesterController::class, 'tableDetail']);
 
         Route::middleware('can:Update')->post('/updateData', [GiziTesterController::class, 'updateData']);
         Route::middleware('can:Insert')->post('/insertData', [GiziTesterController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertPenilaian', [GiziTesterController::class, 'insertPenilaian']);
     });
 
 
