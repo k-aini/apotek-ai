@@ -73,19 +73,16 @@ class GiziTesterController extends Controller
         ]);
     }
 
-    public function formEdit(Request $request)
+    public function Penilaian_detail(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
         $data = GiziTester::where('id', $request->id)->first();
-        return view('gizi.tester-gizi.form', [
-            'url' => url('/gizi-tester/updateData'),
-            'jenis_kelamin' => $this->jenis_kelamin,
-
-            'prov_id' => DB::table('gizimenu')->get(),
-            'data' => $data,
+        return view('gizi.tester-gizi.penilain_detail', [
+            'tester_id' => $request->id,
         ]);
+
     }
 
     public function insertData(Request $request)
@@ -282,16 +279,58 @@ class GiziTesterController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-success btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Penilaian Gizi : ' . $data->nama_menu . '"' .
+                    ' data-post-id="' . $data->id . '"' .
+                    ' data-action-url="gizi-tester/Penilaian_detail"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Penilaian' .
+                    '</button>' .
+
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data"' .
+                    ' data-title="Edit Data : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="pasien/formEdit"' .
+                    ' data-action-url="gizimenu/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
+
                     '<button class="btn btn-danger btn-sm"' .
                     ' onclick="deleteData(\'' . $data->id . '\');">' .
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function tableDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        
+        $table = GiziTesterDetail::where('tester_id', $request->gizimenu_id)
+        ->select([
+            '*',      
+        ]);
+     
+
+
+        return DataTables::of($table)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    // '<button class="btn btn-info btn-sm btn-edit-detail">' .
+                    // 'Edit' .
+                    // '</button>' .
+
+                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
                     'Hapus' .
                     '</button>' .
                     '</div>' .
