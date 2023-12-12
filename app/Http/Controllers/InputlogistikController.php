@@ -116,7 +116,7 @@ class InputlogistikController extends Controller
         ]);
     }
 
-    public function insertData(Request $request)
+    public function insertData(Request $request) 
     {
         try {
             if (!$request->ajax()) {
