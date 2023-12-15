@@ -11,7 +11,7 @@ $(function () {
             {"data": "mbNoMutasi"},
             {"data": "mbBrgKode"},
             {"data": "mbBrgNama"},
-            {"data": "barang.brgTanggalTerima"},
+            {"data": "mbTanggalMutasi"},
             {"data": "mbUnitNama"},
             {"data": "btn"}
         ],
