@@ -30,4 +30,9 @@ class GiziTesterDetail extends Model
     {
         return $this->hasOne('App\Models\GiziMenu', 'id', 'gizimenu_id');
     }
+
+    public function tester()
+    {
+        return $this->hasOne('App\Models\Pegawai', 'id', 'pegawai_id');
+    }
 }

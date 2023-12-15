@@ -139,7 +139,7 @@ class MutasioutLogistikController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $requestData = json_decode($request->input('data'), true);
+            $requestData = json_decode($request->input('data'), true); 
 
             DB::beginTransaction();
             foreach ($requestData['detail'] as $detailData) {
