@@ -1,6 +1,7 @@
 
 
 <div class="table-responsive mt-3">
+<input type="hidden" name="GiziTester_id" id="GiziTester_id" value="{{ isset($GiziTester_id) ? $GiziTester_id : '' }}">
     <table id="tableDetail" class="display">
         <thead>
             <tr>
@@ -14,9 +15,9 @@
         <tfoot>
             <tr>
                 <th>ID Sub </th>
-                <th>Nama Sub </th>
+                <th>Nama Tester </th> 
                 <th>Status</th>
-                <th>ID</th>
+                <th>Penilaian</th>
                 <th>Note</th>
             </tr> 
         </tfoot>
@@ -24,4 +25,4 @@
         </tbody>
     </table>
 </div>
-<script src="{{  asset('/js/gizi-tester.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/gizi-tester-hasil.js?v=') . rand(1,9) }}"></script>

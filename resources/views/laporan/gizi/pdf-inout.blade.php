@@ -4,8 +4,8 @@
     <tr  bgcolor='#808080'>
         <td style="width: 40px;">No.</td>
         <td style="width: 150px;">Tanggal</td>
-        <td style="width: 250px;">Jenis Barang</td>
-        <td>nama</td>
+        <td style="width: 100px;">Jenis Barang</td>
+        <td  style="width: 250px;">nama</td>
         <td style="width: 80px;">Jumlah Barang</td>
         <td style="width: 120px;">Satuan</td>
         <td style="width: 120px;">Total Harga</td>

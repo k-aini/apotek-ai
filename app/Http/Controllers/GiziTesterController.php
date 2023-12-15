@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\GiziMenu;
 use App\Models\GiziTester;
+use App\Models\Pegawai;
 use App\Models\GiziTesterDetail;
 use App\Models\Groups;
 use Exception;
@@ -73,14 +74,26 @@ class GiziTesterController extends Controller
         ]);
     }
 
-    public function Penilaian_detail(Request $request)
+    public function formPenilaian(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
         $data = GiziTester::where('id', $request->id)->first();
+        return view('gizi.tester-gizi.formPenilaian', [
+            'url' => url('/gizi-tester/insertPenilaian'),
+            'data'      =>$data,
+        ]);
+    }
+
+    public function Penilaian_detail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        //$data = GiziTester::where('id', $request->id)->first();
         return view('gizi.tester-gizi.penilain_detail', [
-            'tester_id' => $request->id,
+            'GiziTester_id' => $request->id,
         ]);
 
     }
@@ -123,18 +136,17 @@ class GiziTesterController extends Controller
             ]);
 
             $nama_testers = $request->nama_tester;
-            $pegawai_ids = json_encode($nama_testers);
 
             foreach ($nama_testers as $tester) {
                 
-
-               // dd($nama_testers);
+                $pegawai = Pegawai::select('*')->where('id', $tester)->first();
+                
                 GiziTesterDetail::create([
                     'GiziTester_id'     => $this->response->id,
                     'gizimenu_id'       => $request->gizimenu_id,
-                    'nama_menu'         =>$request->nama,
-                    'tester_nama'       => $request->nama,
-                    'pegawai_id'        =>$tester,
+                    'nama_menu'         => $request->nama,
+                    'tester_nama'       => $pegawai->nama,
+                    'pegawai_id'        => $tester,
                     'tgl_tester'        => $request->tgl_tester,
                     'created_by'        => Auth::user()->name,
                 ]);
@@ -290,9 +302,9 @@ class GiziTesterController extends Controller
 
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->nama . '"' .
+                    ' data-title="Nilai : ' . $data->nama_menu . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="gizimenu/formEdit"' .
+                    ' data-action-url="gizi-tester/formPenilaian"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
@@ -314,30 +326,15 @@ class GiziTesterController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        
-        $table = GiziTesterDetail::where('tester_id', $request->gizimenu_id)
-        ->select([
-            '*',      
-        ]);
+        //dd($request->id);
+        $table = GiziTesterDetail::select([  '*'])
+                                    ->with(['tester'])
+        ->where('GiziTester_id', $request->GiziTester_id)    ; 
      
 
 
         return DataTables::of($table)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    // '<button class="btn btn-info btn-sm btn-edit-detail">' .
-                    // 'Edit' .
-                    // '</button>' .
-
-                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
-            ->rawColumns(['btn'])
+           
             ->make(true);
     }
 }
