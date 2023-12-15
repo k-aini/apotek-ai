@@ -17,7 +17,7 @@
                     <th>Kode Mutasi</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
-                    <th>Tanggal Terima</th>
+                    <th>Tanggal Mutasi</th>
                     <th>Unit</th>
                     <th>ID</th>
                 </tr>
