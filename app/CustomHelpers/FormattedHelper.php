@@ -80,12 +80,11 @@ function headerPdf($title, $company_name, $company_addr, $location_name)
     $header .= '<td style="text-align: left;">';
     $header .= '<small>' . $company_addr . '</small>';
     $header .= '</td>';
-    $header .= '<td style="text-align: right;">';
-    $header .= 'Cabang : ' . $location_name;
+    // $header .= '<td style="text-align: right;">';
+    // $header .= 'Cabang : ' . $location_name;
     $header .= '</td>';
     $header .= '</tr>';
     $header .= '</table>';
-    $header .= '<hr>';
 
     return $header;
 }
