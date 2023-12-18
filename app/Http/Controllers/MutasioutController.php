@@ -488,18 +488,24 @@ class MutasioutController extends Controller
         $mpdf = new Mpdf([
             'tempDir' =>  storage_path('framework'),
             'default_font' => 'Arial',
+            'format' => [58, 210],
         ]);
 
         // Set header HTTP
         header('Content-Type: application/pdf');
         header('Content-Disposition: inline; filename="preview.pdf"');
 
-        $header = headerPdf($title, 'My RS', 'Srikaton Selatan No. 31', 'Semarang');
+        $header = headerPdf('','RS Keluarga Sehat III Semarang', 'Jl. Puri Anjasmoro G1/28', 'Semarang');
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
 
         $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
         $mpdf->showWatermarkImage = true;
+
+        $paper_type = 'A4';
+
+        $mpdf->AddPage('L', $paper_type);
+        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 100, 10, 100, 100);
 
         $mpdf->SetHTMLFooter('
         <table width="100%">
@@ -508,18 +514,6 @@ class MutasioutController extends Controller
                 <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
             </tr>
         </table>');
-
-        $margin_left = 5; 
-        $margin_right = 5;
-        $margin_top = 5;
-        $margin_bottom = 5;
-        $paper_type = 'A6';
-
-        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        // $mpdf->WriteHTML(view('aset.mutasiout.pdf', [
-        //     'data' => $data,
-        // ]));
-        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 30, 10, 50, 50);
 
         $mpdf->Output();
     }
