@@ -1528,7 +1528,8 @@ class ReferenceController extends Controller
             $num_data->where(function ($query) use ($q) {
                 $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'");
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -1540,7 +1541,8 @@ class ReferenceController extends Controller
             $row_data->where(function ($query) use ($q) {
                 $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'");
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
             });
         }
 
