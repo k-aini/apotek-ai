@@ -488,32 +488,32 @@ class MutasioutController extends Controller
         $mpdf = new Mpdf([
             'tempDir' =>  storage_path('framework'),
             'default_font' => 'Arial',
-            'format' => [58, 210],
+            'format' => [60, 150],
         ]);
 
         // Set header HTTP
         header('Content-Type: application/pdf');
         header('Content-Disposition: inline; filename="preview.pdf"');
 
-        $header = headerPdf('','RS Keluarga Sehat III Semarang', 'Jl. Puri Anjasmoro G1/28', 'Semarang');
+        $header = headerPdf('',$data[0]->lbBrgKode, $data[0]->lbUnitNama, 'Semarang');
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
 
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
+        // $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        // $mpdf->showWatermarkImage = true;
 
         $paper_type = 'A4';
 
         $mpdf->AddPage('L', $paper_type);
-        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 100, 10, 100, 100);
+        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 100, 10);
 
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
+        // $mpdf->SetHTMLFooter('
+        // <table width="100%">
+        //     <tr>
+        //         <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+        //         <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+        //     </tr>
+        // </table>');
 
         $mpdf->Output();
     }
