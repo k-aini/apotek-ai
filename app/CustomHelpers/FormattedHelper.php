@@ -66,11 +66,10 @@ function terbilang($angka)
 
 function headerPdf($title, $company_name, $company_addr, $location_name)
 {
-
     $header = '<table width="100%">';
     $header .= '<tr>';
     $header .= '<td style="text-align: left;">';
-    $header .= '<h3>' . $company_name . '</h3>';
+    $header .= '<h3><strong>' . $company_name . '<strong></h3>';
     $header .= '</td>';
     $header .= '<td style="text-align: right;">';
     $header .= '<h3>' . $title . '</h3>';
@@ -78,7 +77,7 @@ function headerPdf($title, $company_name, $company_addr, $location_name)
     $header .= '</tr>';
     $header .= '<tr>';
     $header .= '<td style="text-align: left;">';
-    $header .= '<small>' . $company_addr . '</small>';
+    $header .= '<h4><strong>' . $company_addr . '<strong></h4>';
     $header .= '</td>';
     // $header .= '<td style="text-align: right;">';
     // $header .= 'Cabang : ' . $location_name;
