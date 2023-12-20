@@ -399,7 +399,8 @@ class InputAsetController extends Controller
                 return $image;
             })
             ->addColumn('btn', function ($data) {
-                if(($data->brgValidasi == 1 && Auth::user()->group_id == 6) || $data->brgSudahMutasi == 0){
+                // if(($data->brgValidasi == 1 && Auth::user()->group_id == 6) || $data->brgSudahMutasi == 0){
+                if($data->brgSudahMutasi == 0){
                     $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;font-size:20px;"'.
