@@ -51,6 +51,7 @@ class ApprovalmutasiasetController extends Controller
                                 'lbApproval'        => 1,
                                 'lbApprovalKet'     => '-',
                                 'lbApprovalTanggal' => date('Y-m-d'),
+                                'lbTempApprove'     => 0,
                                 'updated_by'        => Auth::user()->username,
                             ]);
                         break;
@@ -77,6 +78,7 @@ class ApprovalmutasiasetController extends Controller
                                 'lbRuanganNama'     => $getlistbarang->lbRuanganTempNama,
                                 'lbRuanganTemp'     => NULL,
                                 'lbRuanganTempNama' => NULL,
+                                'lbTempApprove'     => 0,
                                 'updated_by'        => Auth::user()->username,
                             ]);
 
@@ -118,7 +120,7 @@ class ApprovalmutasiasetController extends Controller
                                                 // 'lbBrgKodeMutasi'   => $getmutasi->mbBrgKodeMutasi,
                                                 'lbUnit'            => $getmutasi->mbUnit,
                                                 'lbUnitNama'        => $getmutasi->mbUnitNama,
-                            
+                                                'lbTempApprove'     => 0,
                                                 'updated_by'        => Auth::user()->username,
                                             ]);
                                         break;
