@@ -10,8 +10,8 @@ $(function () {
         columns: [
             {"data": "lbBrgKodeMutasi"},
             {"data": "lbBrgNama"},
-            {"data": "barang.brgTipe"},
-            {"data": "barang.brgTanggalTerima"},
+            {"data": "brgTipe"},
+            {"data": "brgTanggalTerima"},
             {"data": "lbUnitNama"},
             {"data": "ruangan"},
             {"data": "btn"},
