@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Mutasiaset;
+use App\Models\Rptlistbarang;
 use App\Models\Listbarangaset;
 use App\Models\Historymutasiaset;
 use App\Models\Inputaset;
@@ -386,10 +387,10 @@ class MutasioutController extends Controller
         }
         $user    = Auth::user();
         if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
-            $data    = Listbarangaset::with(['barang']);
+            $data    = Rptlistbarang::all();
         }
         else{
-            $data    = Listbarangaset::where('lbUnit', '=', Auth::user()->unit)->with(['barang']);
+            $data    = Rptlistbarang::where('lbUnit', '=', Auth::user()->unit);
         }
        
         return DataTables::of($data)
