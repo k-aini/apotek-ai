@@ -80,9 +80,11 @@ class GiziTesterController extends Controller
             return redirect('');
         }
         $data = GiziTester::where('id', $request->id)->first();
+        $dataDetail = GiziTesterDetail::where('GiziTester_id', $request->id)->first();    
         return view('gizi.tester-gizi.formPenilaian', [
-            'url' => url('/gizi-tester/insertPenilaian'),
-            'data'      =>$data,
+            'url'           => url('/gizi-tester/insertPenilaian'),
+            'data'          =>$data,
+            'datadetail'    =>$dataDetail,
         ]);
     }
 
@@ -122,11 +124,26 @@ class GiziTesterController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+
+            $tgl_tester = $request->tgl_tester;
+                $format_dmy = 'd-m-Y';
+                $format_ymd = 'Y-m-d';
+
+                $tgl = date_create_from_format($format_dmy, $tgl_tester);
+
+                if ($tgl !== false) {
+                    $tgl = date_format($tgl, $format_ymd);
+                    
+                } else {
+                    //echo "Format tanggal tidak valid: $tgl_tester";
+                }
+
+
             
             $this->response = GiziTester::create([
                 'gizimenu_id'       =>$request->gizimenu_id
                 ,'nama_menu'        =>$request->nama
-                ,'tanggal'          =>$request->tgl_tester
+                ,'tanggal'          =>$tgl
                 ,'unit'             =>Auth::user()->unit_name
                 ,'boga_id'          =>$request->boga_id
                 ,'boga_nama'        =>$request->boga_nama
@@ -140,14 +157,14 @@ class GiziTesterController extends Controller
             foreach ($nama_testers as $tester) {
                 
                 $pegawai = Pegawai::select('*')->where('id', $tester)->first();
-                
+               // dd($request->nama,$pegawai->nama,$tester,$tgl,Auth::user()->name);
                 GiziTesterDetail::create([
                     'GiziTester_id'     => $this->response->id,
                     'gizimenu_id'       => $request->gizimenu_id,
                     'nama_menu'         => $request->nama,
                     'tester_nama'       => $pegawai->nama,
                     'pegawai_id'        => $tester,
-                    'tgl_tester'        => $request->tgl_tester,
+                    'tgl_tester'        => $tgl,
                     'created_by'        => Auth::user()->name,
                 ]);
             }
@@ -173,15 +190,17 @@ class GiziTesterController extends Controller
         ], $this->code);
     }
 
-    public function updateData(Request $request)
+
+    public function insertPenilaian(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama_pasien'   => 'required',
-                'tgl_lahir'     => 'required|max:10',
+                'pegawai'        => 'required',
+                'note'           => 'required|max:50',
+                'penilaian'      => 'required|max:800',
             ]);
 
             if ($validator->fails()) {
@@ -197,29 +216,16 @@ class GiziTesterController extends Controller
             }
             DB::beginTransaction();
 
+            $this->response = GiziTesterDetail::where('GiziTester_id', '=', $request->id)
+                                                ->where('pegawai_id','=',$request->pegawai)->update([
+                'penilaian'         => $request->penilaian,
+                'note'              => $request->note, 
+                'tgl_tester'        => date('Y-m-d'), 
+                'updated_by'        => Auth::user()->name, 
+            ]);
             $this->response = GiziTester::where('id', '=', $request->id)->update([
-                'nama_pasien'       => $request->nama_pasien,
-                'no_identitas'      => $request->no_identitas, 
-                'asuransi_id'       => $request->asuransi_id, 
-                'no_asuransi'       => $request->no_asuransi, 
-                'tgl_lahir'         => dateconvert($request->tgl_lahir), 
-                'tmp_lahir'         => $request->tmp_lahir, 
-                'jenis_kelamin'     => $request->jenis_kelamin, 
-                'agama'             => $request->agama, 
-                'pekerjaan'         => $request->pekerjaan, 
-                'gol_darah'         => $request->gol_darah, 
-                'pendidikan'        => $request->pendidikan, 
-                'alamat'            => $request->alamat, 
-                'prov_id'           => $request->prov_id, 
-                'kota_id'           => $request->kota_id, 
-                'kec_id'            => $request->kec_id, 
-                'kel_id'            => $request->kel_id, 
-                'no_telp'           => $request->no_telp, 
-                'email'             => $request->email, 
-                'alergi'            => $request->alergi, 
-                'penyakit'          => $request->penyakit, 
-                'foto'              => $request->foto, 
-                'user_id'           => Auth::user()->id,
+                'lpenilaian'        => 1, 
+                'updated_by'        => Auth::user()->name, 
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -263,6 +269,7 @@ class GiziTesterController extends Controller
             }
             DB::beginTransaction();
             $this->response = GiziTester::where('id', '=', $request->id)->delete();
+            $this->response = GiziTesterDetail::where('GiziTester_id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -289,29 +296,65 @@ class GiziTesterController extends Controller
         $data = GiziTester::all();
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
+                
+
+                    
+                if ($data->lpenilaian == 0) {
+                    $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-success btn-sm"' .
+                        ' data-bs-toggle="modal"' .
+                        ' data-title="Penilaian Gizi : ' . $data->nama_menu . '"' .
+                        ' data-post-id="' . $data->id . '"' .
+                        ' data-action-url="gizi-tester/Penilaian_detail"' .
+                        ' data-bs-target="#form-modal">' .
+                        'Penilaian' .
+                        '</button>' .
+                        '<button class="btn btn-danger btn-sm"' .
+                        ' onclick="deleteData(\'' . $data->id . '\');">' .
+                        'Hapus' .
+                        '</button>' .
+                        '</div>' .
+                        '</center>';
+                } else {
+                    $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-success btn-sm"' .
+                        ' data-bs-toggle="modal"' .
+                        ' data-title="Penilaian Gizi : ' . $data->nama_menu . '"' .
+                        ' data-post-id="' . $data->id . '"' .
+                        ' data-action-url="gizi-tester/Penilaian_detail"' .
+                        ' data-bs-target="#form-modal">' .
+                        'Penilaian' .
+                        '</button>' .
+                        '</div>' .
+                        '</center>';
+                }
+                
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function tableMain2(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = GiziTesterDetail::select([  '*'])
+                                    ->with(['boga']);
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-success btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Penilaian Gizi : ' . $data->nama_menu . '"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="gizi-tester/Penilaian_detail"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Penilaian' .
-                    '</button>' .
-
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Nilai : ' . $data->nama_menu . '"' .
                     ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="gizi-tester/formPenilaian"' .
                     ' data-bs-target="#form-modal">' .
-                    'Edit' .
-                    '</button>' .
-
-                    '<button class="btn btn-danger btn-sm"' .
-                    ' onclick="deleteData(\'' . $data->id . '\');">' .
-                    'Hapus' .
+                    'Nilai' .
                     '</button>' .
                     '</div>' .
                     '</center>';
