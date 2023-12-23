@@ -47,4 +47,10 @@ class Inputaset extends Model
     {
         return $this->hasOne('App\Models\Supplier', 'id', 'brgSupp');
     }
+
+    public function scopeSameSerialAndName($query, $SN, $nama)
+    {
+        return $query->where('brgSN', $SN)
+                     ->where('brgNama', $nama);
+    }
 }
