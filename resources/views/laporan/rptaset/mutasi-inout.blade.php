@@ -16,6 +16,9 @@
                     <button class="btn btn-primary btn-mutasi-inout" data-title="Mutasi IN/OUT"  data-action-url="{{ url('Rptaset/mutasi_inout') }}" >
                       Mutasi In/Out
                     </button>
+                    <button class="btn btn-primary btn-track-data" data-title="TRACK DATA"  data-action-url="{{ url('Rptaset/trackdata') }}" >
+                      Track Data
+                    </button>
                     
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
@@ -60,7 +63,7 @@
                         <div class="form-group">                           
                             <label>Filter Unit Tujuan</label>
                             <div class="input-group mb-3">
-                                <select name="previewunit" id="previewunit" class="form-select " ></select>
+                                <select name="unit" id="unit" class="form-select " ></select>
                             </div>
                         </div>
                     </div>
