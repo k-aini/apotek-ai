@@ -11,10 +11,10 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             {"data": "id"},
-            {"data": "pegawai_id"},
-            {"data": "tester.nama"},
             {"data": "nama_menu"},
+            {"data": "tester.nama"},
             {"data": "penilaian"},
+            {"data": "note"},
            
         ],  
         order: [

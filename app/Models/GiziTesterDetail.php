@@ -35,4 +35,8 @@ class GiziTesterDetail extends Model
     {
         return $this->hasOne('App\Models\Pegawai', 'id', 'pegawai_id');
     }
+    public function boga()
+    {
+        return $this->hasOne('App\Models\GiziTester', 'id', 'GiziTester_id');
+    }
 }

@@ -38,6 +38,7 @@ $(function () {
 
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
+        tableMain2.ajax.reload();
     });
 
     $(".btn-submit-tester").click(function () {
@@ -81,6 +82,43 @@ $(function () {
         oLanguage: datatableLang
     });
 
+    tableMain2 = $('#tableMain2').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            "orderable": false,
+            "targets": 1
+        }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [  
+            {"data": "id"},
+            {"data": "nama_menu"},
+            {"data": "tester_nama"},
+            {"data": "boga.boga_nama"},
+            {"data": "tgl_tester"},  
+            {"data": "penilaian"},
+            {"data": "note"},  
+            {"data": "btn"}
+        ],
+        order: [
+            [3, "asc"],
+        ],
+        ajax: {
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            beforeSend: function () {
+                if (tableMain2.hasOwnProperty('settings')) {
+                    tableMain2.settings()[0].jqXHR.abort();
+                }
+            },
+            url: base_url('gizi-tester/tableMain2'),
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
 
     $('#tableMain tfoot th').each(function () {
         var title = $('#tableMain tfoot th').eq($(this).index()).text();
@@ -90,7 +128,26 @@ $(function () {
             $(this).html('');
         }
     });
+    $('#tableMain2 tfoot th').each(function () {
+        var title = $('#tableMain tfoot th').eq($(this).index()).text();
+        if (title !== "ID") {
+            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+        } else {
+            $(this).html('');
+        }
+    });
+
     tableMain.columns().every(function () {
+        var that = this;
+        $('input', this.footer()).on('keyup change', function (ev) {
+            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
+            that
+                .search(this.value)
+                .draw();
+            //}
+        });
+    });
+    tableMain2.columns().every(function () {
         var that = this;
         $('input', this.footer()).on('keyup change', function (ev) {
             //if (ev.keyCode == 13) { //only on enter keypress (code 13)
@@ -370,6 +427,7 @@ function submittester() {
             if (obj.metadata.code === 200) {
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                 tableMain.ajax.reload();
+                tableMain2.ajax.reload();
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
@@ -383,7 +441,7 @@ function submittester() {
 }
 
 
-function deleteData(id,id2,qty) {
+function deleteData(id) {
     swal({
         title: "Konfirmasi Hapus",
         text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -394,11 +452,9 @@ function deleteData(id,id2,qty) {
         if (result) {
             $.ajax({
                 type: "POST",
-                url: base_url('gizi-input/deleteData'),
+                url: base_url('gizi-tester/deleteData'),
                 data: {
-                    "id": id,
-                    "id2":id2,
-                    "qty":qty
+                    "id": id
                     , "stat": "delete"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },

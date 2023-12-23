@@ -24,6 +24,7 @@ class GiziTester extends Model
       ,'updated_by'
       ,'updated_at'
       ,'tester_id'
+      ,'lpenilaian'
     ];
 
     protected $hidden = [];
