@@ -29,6 +29,10 @@ class Rptaset extends Model
         'brgValidasi',
         'brgSudahMutasi', 
         'image',
+        'brgJenis',
+        'kat_id',
+        'namajenis',
+        'namakategori',
     ];
 
     protected $hidden = [];
