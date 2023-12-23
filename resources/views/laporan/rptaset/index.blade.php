@@ -16,6 +16,9 @@
                     <button class="btn btn-primary btn-mutasi-inout" data-title="Mutasi IN/OUT"  data-action-url="{{ url('Rptaset/mutasi_inout') }}" >
                       Mutasi In/Out
                     </button>
+                    <button class="btn btn-primary btn-track-data" data-title="TRACK DATA"  data-action-url="{{ url('Rptaset/trackdata') }}" >
+                      Track Data
+                    </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
             </div>
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('Rptaset/printData')}}">

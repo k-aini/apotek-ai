@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Rptaset;
 use App\Models\Historymutasiaset;
 use App\Models\Mutasiaset;
+use App\Models\BarangKategori;
+use App\Models\Rptlistbarang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -30,6 +32,13 @@ class RptAsetController extends Controller
         return view('laporan.rptaset.mutasi-inout', []);
     }
 
+    public function trackData(){
+        $data = BarangKategori::all();
+        return view('laporan.rptaset.trackdata', [
+            'data' => $data,
+        ]);
+    }
+
     public function previewData(Request $request){
         $data = $this->getData($request);
         return view('laporan.rptaset.pdf', [
@@ -39,6 +48,13 @@ class RptAsetController extends Controller
     public function previewDataInOut(Request $request){
         $data = $this->getDataInOut($request);
         return view('laporan.rptaset.pdf-inout', [
+            'data' => $data,
+        ]);
+    }
+
+    public function previewTrackData(Request $request){
+        $data = $this->getTrackData($request);
+        return view('laporan.rptaset.pdf-trackdata', [
             'data' => $data,
         ]);
     }
@@ -131,6 +147,46 @@ class RptAsetController extends Controller
         $mpdf->Output();
     }
 
+    public function printTrackData(Request $request){
+        $data = $this->getTrackData($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.rptaset.pdf-trackdata', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
 
     private function getDataInOut($request){
         if($request->unit == ''){
@@ -151,5 +207,19 @@ class RptAsetController extends Controller
              return $aset;   
         }
         
+    }
+
+    private function getTrackData($request){
+        if($request->unit == ''){
+            $aset = Rptlistbarang::whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND kat_id= $request->kategori ")
+            ->get();
+            return $aset;   
+        }
+        else{
+            $aset = Rptlistbarang::whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND kat_id= $request->kategori ")
+            ->where('lbUnit', $request->unit)
+            ->get();
+             return $aset;   
+        }   
     }
 }

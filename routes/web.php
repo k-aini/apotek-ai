@@ -832,10 +832,13 @@ Route::group([
     ], function () {
         Route::get('/', [RptAsetController::class, 'index']);
         Route::get('/mutasi_inout', [RptAsetController::class, 'mutasi_inout']);
+        Route::get('/trackdata', [RptAsetController::class, 'trackData']);
         Route::get('/previewData', [RptAsetController::class, 'previewData']);
         Route::get('/previewDataInOut', [RptAsetController::class, 'previewDataInOut']);
+        Route::get('/previewTrackData', [RptAsetController::class, 'previewTrackData']);
         Route::get('/printData', [RptAsetController::class, 'printData']);
         Route::get('/printDataInOut', [RptAsetController::class, 'printDataInOut']);
+        Route::get('/printTrackData', [RptAsetController::class, 'printTrackData']);
     });
 
     // Route untuk report logistik
