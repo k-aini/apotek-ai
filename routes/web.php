@@ -643,18 +643,7 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
     });
 
-    // Route untuk modul Permintaan aset
-    Route::group([
-        'prefix' => 'permintaan-aset',
-    ], function () {
-        Route::get('/', [PermintaanAsetController::class, 'index']);
-        Route::post('/tableMain', [PermintaanAsetController::class, 'tableMain']);
-        Route::get('/formAdd', [PermintaanAsetController::class, 'formAdd']);
-        Route::get('/formEdit', [PermintaanAsetController::class, 'formEdit']);
-        Route::middleware('can:Insert')->post('/insertData', [PermintaanAsetController::class, 'insertData']);
-        Route::middleware('can:Update')->post('/updateData', [PermintaanAsetController::class, 'updateData']);
-        Route::middleware('can:Delete')->post('/deleteData', [PermintaanAsetController::class, 'deleteData']);
-    }); 
+
     
     // Route untuk modul mutasi OUT
     Route::group([
@@ -1112,14 +1101,16 @@ Route::group([
     ], function () {
         Route::get('/', [GiziTesterController::class, 'index']);
         Route::post('/tableMain', [GiziTesterController::class, 'tableMain']);
+        Route::post('/tableMain2', [GiziTesterController::class, 'tableMain2']);
         Route::get('/Penilaian_detail', [GiziTesterController::class, 'Penilaian_detail']);
         Route::post('/validasiData', [GiziTesterController::class, 'validasiData']);
-        Route::post('/formPenilaian', [GiziTesterController::class, 'formPenilaian']);   
+        Route::get('/formPenilaian', [GiziTesterController::class, 'formPenilaian']);   
         Route::post('/tableDetail', [GiziTesterController::class, 'tableDetail']);
 
         Route::middleware('can:Update')->post('/updateData', [GiziTesterController::class, 'updateData']);
         Route::middleware('can:Insert')->post('/insertData', [GiziTesterController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertPenilaian', [GiziTesterController::class, 'insertPenilaian']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziTesterController::class, 'deleteData']);
     });
 
 
@@ -1128,10 +1119,20 @@ Route::group([
     ], function () {
         Route::get('/', [KasbonController::class, 'index']);
         Route::post('/tableMain', [KasbonController::class, 'tableMain']);
+        Route::get('/formAdd', [KasbonController::class, 'formAdd']);
+        Route::get('/formEdit', [KasbonController::class, 'formEdit']);
+        Route::get('/formAcc', [KasbonController::class, 'formAcc']);
+        Route::get('/formPengembalian', [KasbonController::class, 'formPengembalian']);
+        Route::get('/cetakBonSementara/{id_booking}', [KasbonController::class, 'cetakBonSementara']);
 
-
+        Route::middleware('can:Insert')->post('/insertData', [KasbonController::class, 'insertData']);
         Route::middleware('can:Update')->post('/validasiData', [KasbonController::class, 'validasiData']);
         Route::middleware('can:Update')->post('/updateData', [KasbonController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/updateKeuangan', [KasbonController::class, 'updateKeuangan']);
+        Route::middleware('can:Update')->post('/updatePengembalian', [KasbonController::class, 'updatePengembalian']);
+        Route::middleware('can:Update')->post('/approveBukti', [KasbonController::class, 'approveBukti']);
+        Route::middleware('can:Update')->post('/tolakBukti', [KasbonController::class, 'tolakBukti']);
+        Route::middleware('can:Delete')->post('/deleteData', [KasbonController::class, 'deleteData']);
     });
 
 

@@ -718,7 +718,7 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = BarangKategori::select(['id']);
+        $num_data = BarangKategori::select(['id']); 
 
 
         if (isset($request->id) && $request->id) {

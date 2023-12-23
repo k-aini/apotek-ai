@@ -15,8 +15,9 @@
                         <button class="btn btn-light btn-refresh">Refresh</button>
                         
                         @if($validasi == 1)
-                        <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="gizi-tester/formValidasi" data-bs-target="#form-modal">
-                            Validasi Barang
+                        
+                        <button class="btn btn-pill btn-primary btn-lg" data-bs-toggle="modal" data-title="Tambah menu" data-post-id="" data-action-url="gizimenu/formAdd" data-bs-target="#form-modal">
+                            + Master Menu
                         </button>
                     
                         @endif
@@ -27,7 +28,7 @@
                 <div class="card-body">
                 <div class="alert alert-info"> 
                         <strong>Informasi</strong>
-                        Tolong memasukkan satuan terkecil pada aplikasi .
+                        Tolong Periksa kembali sebelum di simpan .
                     </div>
                     <form name="form_tester" id="form_tester" autocomplete="off" method="POST" action="{{$url}}">
                         @csrf
@@ -95,7 +96,7 @@
             </div>
             
             @endif
-
+            @if(Auth::user()->group_id == 1||Auth::user()->group_id == 8)
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
@@ -124,7 +125,101 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+
+          
+                <div class="table-responsive">
+                        <table id="tableMain2" class="display">
+                            <thead>
+                                <tr>
+                                    <th>id</th>
+                                    <th>Nama Makanan</th>
+                                    <th>Nama Tester</th>
+                                    <th>Boga</th>
+                                    <th>Tanggal tester</th>
+                                    <th style="width: 100px;text-align: center;">Penilaian</th>
+                                    <th style="width: 100px;text-align: center;">Note</th>
+                                    <th style="width: 150px;text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                <th>id</th>
+                                    <th>Nama Makanan</th>
+                                    <th>Nama Tester</th>
+                                    <th>Boga</th>
+                                    <th>Tanggal tester</th>
+                                    <th>Penilaian</th>
+                                    <th>Note</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </tfoot>
+                            <tbody>
+                            </tbody>
+                        </table>
+                </div>
+                
+            @elseif(Auth::user()->group_id == 5 || Auth::user()->group_id == 13)
+                <div class="table-responsive">
+                        <table id="tableMain" class="display">
+                            <thead>
+                                <tr>
+                                    <th>id</th>
+                                    <th>Nama Makanan</th>
+                                    <th>Boga</th>
+                                    <th>Tanggal tester</th>
+                                    <th style="width: 100px;text-align: center;">PIC</th>
+                                    <th style="width: 100px;text-align: center;">Keterangan</th>
+                                    <th style="width: 150px;text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                <th>id</th>
+                                    <th>Nama Makanan</th>
+                                    <th>Boga</th>
+                                    <th>Tanggal tester</th>
+                                    <th>PIC</th>
+                                    <th>Keterangan</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </tfoot>
+                            <tbody>
+                            </tbody>
+                        </table>
+                </div>
+            @else
+                <div class="table-responsive">
+                        <table id="tableMain2" class="display">
+                            <thead>
+                                <tr>
+                                    <th>id</th>
+                                    <th>Nama Makanan</th>
+                                    <th>Nama Tester</th>
+                                    <th>Boga</th>
+                                    <th>Tanggal tester</th>
+                                    <th style="width: 100px;text-align: center;">Penilaian</th>
+                                    <th style="width: 100px;text-align: center;">Note</th>
+                                    <th style="width: 150px;text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                <th>id</th>
+                                    <th>Nama Makanan</th>
+                                    <th>Nama Tester</th>
+                                    <th>Boga</th>
+                                    <th>Tanggal tester</th>
+                                    <th>Penilaian</th>
+                                    <th>Note</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </tfoot>
+                            <tbody>
+                            </tbody>
+                        </table>
+                </div>
+                
+            @endif
         </div>
     </div>
 </div>
