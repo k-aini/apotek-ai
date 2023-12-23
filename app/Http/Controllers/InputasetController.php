@@ -129,9 +129,9 @@ class InputAsetController extends Controller
                 ], $this->code);
             }
 
-            $countSN = Inputaset::where('brgSN', '=', $request->brgSN)->where('brgNama', 'like', '%'.$request->brgNama.'%')->count();
+            $result = Inputaset::sameSerialAndName($request->brgSN, $request->brgNama)->exists();
 
-            if($countSN > 0){
+            if($result){
                 $errors = json_decode($validator->errors(), true);
                 $this->code = 202;
                 return response()->json([
