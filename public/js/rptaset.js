@@ -8,6 +8,9 @@ $(function () {
     $(".btn-preview-inout").click(function () {
         previewDataInOut();
     });
+    $(".btn-preview-trackdata").click(function () {
+        previewTrackData();
+    });
 
     $(".btn-print").click(function () {
         
@@ -37,7 +40,12 @@ $(function () {
         window.location.href = url;
       });
 
-    $("#previewunit").select2({
+    $('.btn-track-data').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+
+    $("#unit").select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
         width: '100%',
@@ -94,7 +102,7 @@ function previewDataInOut(){
     var tgl_mulai   = $('#tgl_mulai').val();
     var tgl_selesai = $('#tgl_selesai').val();
     var status      =$('#status').val();
-    var unit = $('#previewunit').val();
+    var unit = $('#unit').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptaset/previewDataInOut'), 
@@ -102,6 +110,30 @@ function previewDataInOut(){
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
             ,"status"       : status
+            , "unit"        : unit    
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewTrackData(){
+    var tgl_mulai   = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    var kategori      =$('#kategori').val();
+    var unit = $('#unit').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('Rptaset/previewTrackData'), 
+        data: {
+            "tgl_mulai"     : tgl_mulai
+            , "tgl_selesai" : tgl_selesai
+            ,"kategori"       : kategori
             , "unit"        : unit    
         },
         success: function (obj) {
