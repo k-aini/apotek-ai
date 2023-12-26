@@ -6,6 +6,9 @@
         <td style="width: 250px;">Nama Barang</td>
         <td style="width: 120px;">Unit</td>
         <td style="width: 150px;">SN</td>
+        <td style="width: 150px;">Harga</td>
+        <td >Tipe</td>
+        <td >Merk</td>
   
         
     
@@ -22,7 +25,10 @@
         <td style="text-align: center;">{{$val->lbBrgKode}}</td>
         <td style="text-align: center;">{{$val->lbBrgNama}}</td>
         <td style="text-align: center;">{{$val->lbUnitNama}}</td>
-        <td style="text-align: center;">{{$val->brgSN}}</td>     
+        <td style="text-align: center;">{{$val->brgSN}}</td> 
+        <td style="text-align: center;">{{$val->brgHarga}}</td>  
+        <td style="text-align: center;">{{$val->brgTipe}}</td>
+        <td style="text-align: center;">{{$val->brgMerk}}</td>  
     </tr>
     @php
         $no++;
