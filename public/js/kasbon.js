@@ -12,7 +12,7 @@ $(function () {
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
-            "orderable": false,
+            "orderable": true,
             "targets": 1
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
@@ -28,7 +28,7 @@ $(function () {
             {"data": "btn"}
         ],
         order: [
-            [0, "asc"],
+            [1, "desc"],
         ],
         ajax: {
             headers: {
