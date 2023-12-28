@@ -145,3 +145,10 @@ function previewTrackData(){
         }
     });
 }
+
+function exportData(type){
+    const fileName = 'exported-sheet.' + type
+    const table = document.getElementById("preview-data")
+    const wb = XLSX.utils.table_to_book(table)
+    XLSX.writeFile(wb, fileName)
+}

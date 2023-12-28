@@ -4,6 +4,7 @@
 @endpush
 
 @section('content')
+<script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -78,13 +79,14 @@
                         <div class="form-group"> 
                             <div class="input-group mb-3">
                                 <button type="button" class="btn btn-light btn-preview-trackdata">Preview</button>
-                                <button type="submit" class="btn btn-danger btn-print-inOut">Cetak</button>
+                                <button type="submit" class="btn btn-danger btn-print-inOut">Cetak PDF</button>
+                                <button type="button" class="btn btn-success" onclick="exportData('xlsx')">Cetak Excel</button>
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-4">
                     </div>
-                    <div class="col-sm-12 mt-5 preview-data table-responsive">
+                    <div class="col-sm-12 mt-5 preview-data table-responsive" id="preview-data">
                     </div>
                 </div>
 
@@ -97,4 +99,5 @@
 
 @push('script-default')
 <script src="{{  asset('/js/rptaset.js?v='.rand(1,999)) }}"></script>
+<script src="{{  asset('/js/sheet.js?v='.rand(1,999)) }}"></script>
 @endpush
