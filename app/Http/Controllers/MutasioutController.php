@@ -496,6 +496,7 @@ class MutasioutController extends Controller
         header('Content-Type: application/pdf');
         header('Content-Disposition: inline; filename="preview.pdf"');
 
+        $nmbarang = '';
         if (strlen($data[0]->lbBrgNama) > 30) {
             $nmbarang = substr($data[0]->lbBrgNama, 0, 30) . '...';
         }
