@@ -496,7 +496,11 @@ class MutasioutController extends Controller
         header('Content-Type: application/pdf');
         header('Content-Disposition: inline; filename="preview.pdf"');
 
-        $header = headerPdf('',$data[0]->lbBrgKode, $data[0]->lbUnitNama, 'Semarang');
+        if (strlen($data[0]->lbBrgNama) > 30) {
+            $nmbarang = substr($data[0]->lbBrgNama, 0, 30) . '...';
+        }
+
+        $header = headerPdfBarcode($nmbarang, $data[0]->lbBrgKode, $data[0]->lbUnitNama, $data[0]->barang->brgTipe, $data[0]->barang->brgMerk, $data[0]->barang->brgSN);
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
 
@@ -506,7 +510,7 @@ class MutasioutController extends Controller
         $paper_type = 'A4';
 
         $mpdf->AddPage('L', $paper_type);
-        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 100, 10);
+        $mpdf->Image(public_path('storage/barcode/'.$data[0]->lbQr), 100, 17);
 
         // $mpdf->SetHTMLFooter('
         // <table width="100%">

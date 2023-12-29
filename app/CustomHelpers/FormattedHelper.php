@@ -88,6 +88,44 @@ function headerPdf($title, $company_name, $company_addr, $location_name)
     return $header;
 }
 
+function headerPdfBarcode($nmbrg, $kdbrg, $unit, $tipe, $merk, $SN)
+{
+    $header = '<table width="100%" border="0">';
+    $header .= '<tr>';
+    $header .= '<td style="text-align: left;">';
+    $header .= '<h3><strong>' . $nmbrg . '<strong></h3>';
+    $header .= '</td>';
+    $header .= '</tr>';
+    $header .= '<tr>';
+    $header .= '<td style="text-align: left;">';
+    $header .= '<h4><strong>' . $kdbrg . '<strong></h4>';
+    $header .= '</td>';
+    $header .= '</tr>';
+    $header .= '<tr>';
+    $header .= '<td style="text-align: left;">';
+    $header .= '<h4><strong>' . $unit . '<strong></h4>';
+    $header .= '</td>';
+    $header .= '</tr>';
+    $header .= '<tr>';
+    $header .= '<td style="text-align: left;">';
+    $header .= '<h4><strong>' . $tipe . '<strong></h4>';
+    $header .= '</td>';
+    $header .= '</tr>';
+    $header .= '<tr>';
+    $header .= '<td style="text-align: left;">';
+    $header .= '<h4><strong>' . $merk . '<strong></h4>';
+    $header .= '</td>';
+    $header .= '</tr>';
+    $header .= '<tr>';
+    $header .= '<td style="text-align: left;">';
+    $header .= '<h4><strong>' . $SN . '<strong></h4>';
+    $header .= '</td>';
+    $header .= '</tr>';
+    $header .= '</table>';
+
+    return $header;
+}
+
 function getNumberFormat($money)
 {
     $cleanString = preg_replace('/([^0-9\.,])/i', '', $money);
