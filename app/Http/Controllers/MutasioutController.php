@@ -500,6 +500,9 @@ class MutasioutController extends Controller
         if (strlen($data[0]->lbBrgNama) > 30) {
             $nmbarang = substr($data[0]->lbBrgNama, 0, 30) . '...';
         }
+        else{
+            $nmbarang = $data[0]->lbBrgNama;
+        }
 
         $header = headerPdfBarcode($nmbarang, $data[0]->lbBrgKode, $data[0]->lbUnitNama, $data[0]->barang->brgTipe, $data[0]->barang->brgMerk, $data[0]->barang->brgSN);
         $mpdf->setTitle($title);
