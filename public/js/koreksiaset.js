@@ -70,6 +70,43 @@ $(function () {
             //}
         });
     });
+
+    $("#brgSupp_show").select2({
+        placeholder: 'Pilih Supplier',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getSupplier'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $('#brgSupp_show').on('select2:select', function (e) {
+        $('#brgSupp').val(e.params.data.id);
+    });
 });
 
 function addkodebrg(val){
@@ -172,6 +209,9 @@ function koreksiData(id){
                             $('#' + form[i].id).val(obj.response[form[i].id]);
                         }
                     }
+                    else{
+                        SetAutoSelect2("reference/getSupplier", $('#brgSupp').val(), "brgSupp_show");
+                    }
                 }
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -209,6 +249,28 @@ function submit() {
         error: function (event, textStatus, errorThrown) {
             enabled();
         pharseError(event, errorThrown);
+        }
+    });
+}
+
+function SetAutoSelect2(url, idx, field){
+    $.ajax({
+        type: "GET",
+        url: url,
+        data: ({
+          id: idx
+        }),
+        dataType: "json",
+        success: function(data) {
+            // console.log(data);
+          if (data.results[0].id) {
+            // Set selected
+            var $newOption = $("<option selected='selected'></option>").val(data.results[0].id).text(data.results[0].text);
+            $("#" + field).append($newOption).trigger('change');
+          } else {
+            $('#' + field).val(null).trigger('change');
+          }
+  
         }
     });
 }

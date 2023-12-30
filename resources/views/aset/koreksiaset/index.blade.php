@@ -100,6 +100,25 @@
                                 <input type="text" class="form-control" name="brgKet" id="brgKet" value="-" />
                             </div>
                         </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Supplier</label>
+                                <input type="hidden" class="form-control" name="brgSupp" id="brgSupp" value="" />
+                                <select name="brgSupp_show" id="brgSupp_show" class="form-select "></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-3">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-3">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-3">
+                            </div>
+                        </div>
 
                         <div class="col-sm-3">
                             <div class="form-group mb-3">
@@ -118,5 +137,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/koreksiaset.js') }}"></script>
+<script src="{{  asset('/js/koreksiaset.js?v=') . rand(1,99) }}"></script>
 @endpush

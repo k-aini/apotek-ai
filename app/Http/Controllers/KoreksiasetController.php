@@ -62,6 +62,7 @@ class KoreksiasetController extends Controller
                 'brgHarga'          => 'required',
                 'brgKode'           => 'required',
                 'brgKet'            => 'required',
+                'brgSupp'           => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -84,6 +85,7 @@ class KoreksiasetController extends Controller
                 'brgSN'                    => $request->brgSN,
     
                 'brgHarga'                 => $request->brgHarga,
+                'brgSupp'                  => $request->brgSupp,
                 'brgKet'                   => $request->brgKet,
                 'updated_by'               => Auth::user()->username,
             ]);
