@@ -43,7 +43,7 @@
     </tr>
   <tr>
     <td height="28"></td>
-    <td colspan="2">DI BERIKAN KEPADA</td>
+    <td colspan="2">DI BERIKAN KEPADA</td> 
     <td>: </td>
     <td colspan="4">KEUANGAN</td>
     </tr>
