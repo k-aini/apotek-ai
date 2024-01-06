@@ -29,8 +29,8 @@
         </div>
         <div class="col-sm-9">
             <div class="form-group mb-3">
-                <label class="form-label">Keterangan -> Jumlah</label>
-                <input type="text" class="form-control" name="ket_pakai" id="ket_pakai"  required  value="{{ isset($data['ket_pakai']) ? $data['ket_pakai'] : isset($data['keperluan']) }}"/>
+                <label class="form-label">Keterangan </label>
+                <input type="text" class="form-control" name="ket_pakai" id="ket_pakai"  required  value="{{ isset($data['ket_pakai']) ? $data['ket_pakai'] : isset($data['ket_pakai']) }}"/>
             </div>
         </div>
         <div class="col-sm-3">
