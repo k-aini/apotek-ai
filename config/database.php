@@ -108,6 +108,38 @@ return [
             'trust_server_sertificate'=>'true',
         ],
 
+        'sqlsrv_ri' => [
+            'driver' => 'sqlsrv',
+            'url' => env('DATABASE_URL'),
+            'host' => env('EMR_DB_HOST', 'localhost'),
+            'port' => env('EMR_DB_PORT', '1433'),
+            'database' => env('EMR_DB_DATABASE', 'forge'),
+            'username' => env('EMR_DB_USERNAME', 'forge'),
+            'password' => env('EMR_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            // 'collation' => 'utf8_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'encrypt'=>'false',
+            'trust_server_sertificate'=>'true',
+        ],
+
+        'sqlsrv_bill' => [
+            'driver' => 'sqlsrv',
+            'url' => env('DATABASE_URL'),
+            'host' => env('BILL_DB_HOST', 'localhost'),
+            'port' => env('BILL_DB_PORT', '1433'),
+            'database' => env('BILL_DB_DATABASE', 'forge'),
+            'username' => env('BILL_DB_USERNAME', 'forge'),
+            'password' => env('BILL_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            // 'collation' => 'utf8_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'encrypt'=>'false',
+            'trust_server_sertificate'=>'true',
+        ],
+
     ],
 
     /*
