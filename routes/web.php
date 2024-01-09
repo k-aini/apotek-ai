@@ -28,6 +28,7 @@ use App\Http\Controllers\RptLogistikController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\RptGiziController;
+use App\Http\Controllers\RptKasbonController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
@@ -1083,8 +1084,19 @@ Route::group([
         'prefix' => 'RptGizi',
     ], function () {
         Route::get('/', [RptGiziController::class, 'index']);
+        Route::get('/comstock', [RptGiziController::class, 'comstock']);
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
         Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
+        Route::get('/previewDataComstock', [RptGiziController::class, 'previewDataComstock']);
+        Route::get('/printDataComstock', [RptGiziController::class, 'printDataComstock']);
+    });
+
+    Route::group([
+        'prefix' => '/Rptkasbon',
+    ], function () {
+        Route::get('/', [RptKasbonController::class, 'index']);
+        Route::get('/previewData', [RptKasbonController::class, 'previewData']);
+        Route::get('/printData', [RptKasbonController::class, 'printData']);
     });
 
     Route::group([
@@ -1124,13 +1136,14 @@ Route::group([
        // Route::get('/formEdit', [GiziSkalaComstockController::class, 'formEdit']);
         Route::any('/formEdit', [GiziSkalaComstockController::class, 'formEdit']);
 
+        
+
 
         Route::middleware('can:Update')->post('/updateData', [GiziSkalaComstockController::class, 'updateData']);
         Route::middleware('can:Update')->post('/updateComstock', [GiziSkalaComstockController::class, 'updateComstock']);
         Route::middleware('can:Insert')->post('/exportData', [GiziSkalaComstockController::class, 'exportData']);
-        // Route::middleware('can:Insert')->post('/insertData', [GiziSkalaComstockController::class, 'insertData']);
-        // Route::middleware('can:Insert')->post('/insertPenilaian', [GiziSkalaComstockController::class, 'insertPenilaian']);
-        // Route::middleware('can:Delete')->post('/deleteData', [GiziSkalaComstockController::class, 'deleteData']);
+        Route::middleware('can:Insert')->post('/exportDataHarian', [GiziSkalaComstockController::class, 'exportDataHarian']);
+        
     });
 
 
