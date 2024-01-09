@@ -944,7 +944,7 @@ class BookingRapatController extends Controller
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Peserta Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formPeserta" data-bs-target="#form-modal">Peserta</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndangan" data-bs-target="#form-modal">Undangan</a>';
                     
-                    $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat pdf"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndanganpdf" data-bs-target="#form-modal">Undangan pdf new</a>';
+                   // $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Undangan Rapat pdf"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndanganpdf" data-bs-target="#form-modal">Undangan pdf new</a>';
                     // $btn .= '<a href= url("/bookingrapat/cetakUndangan"/ . $data->id_booking)  target="_blank" class="btn btn-primary mt-2 ml-auto">Undangan baru</a>';
                     $btn .= '<a class="dropdown-item" href="' . url('bookingrapat/cetakUndangan/' . $data->id_booking) . '" target="_blank">Undangan pdf</a>';
                     $btn .= '<a class="dropdown-item" data-bs-toggle="modal"  data-title="Cetak Undangan Luar"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formUndanganLuar" data-bs-target="#form-modal">Cetak Undangan Luar</a>';

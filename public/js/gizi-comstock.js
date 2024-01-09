@@ -9,6 +9,11 @@ $(function () {
         tableExport.ajax.reload();
     });
 
+    $(".btn-exportharian").click(function () {
+        submitharian();
+    });
+    
+
     
 
 
@@ -200,6 +205,39 @@ function exportData(id) {
                 data: {
                     "id": id
                     , "stat": "export"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+
+}
+
+function submitharian() {
+    swal({
+        title: "Konfirmasi Export Hari ini",
+        text: "Data sudah di export, tidak dapat dikembalikan!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('gizi-skala-comstock/exportDataHarian'),
+                data: {
+                     "stat": "export"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
                 },
                 success: function (obj) {
