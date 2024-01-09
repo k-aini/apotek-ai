@@ -20,7 +20,7 @@
                     <ul class="nav nav-tabs">
                         <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#step-1-tab">Data pasien</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#step-2-tab">Export data pasien</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#step-3-tab">Validasi</a></li>
+                        <!-- <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#step-3-tab">Validasi</a></li> -->
                     </ul>
                 </div>
                 <div class="card-body">
@@ -66,21 +66,22 @@
 
                             <!-- Step 2 -->
                             <div class="tab-pane fade" id="step-2-tab">
-                            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('gizi-skala-comstock/tableExport')}}">
+            <form name="form_print" id="form_print" autocomplete="off"  method="GET" action="{{url('gizi-skala-comstock/tableExport')}}">
+            @csrf    
                 <div class="row">
                                          
                         <div class="form-group">                           
-                            <label>Tanggal Permintaan</label>
+                            <!-- <label>Tanggal Permintaan</label>
                             <div class="input-group mb-3">
                                 <input class="form-control calendar" type="text" name="tgl_mulai" id="tgl_mulai" value="{{date('01-m-Y')}}" >
-                                <span class="input-group-text">S/D</span>
-                                <input class="form-control calendar" type="text" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" >
-                            </div>
+                                <span class="input-group-text">S/D</span> -->
+                                <!-- <input class="form-control calendar" type="hidden" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" > -->
+                            <!-- </div> -->
                         
                     
                             <div class="col-sm-12">                        
                                 <div class="form-group">                           
-                                    <label>Waktu Makan</label>
+                                    <!-- <label>Waktu Makan</label> -->
                                     <div class="input-group mb-3">
                                         <select name="waktu_makan" id="waktu_makan" class="form-select " required>
                                             <option value="">ALL</option>
@@ -91,7 +92,7 @@
                                     </div>
                                 </div>
                             </div>        
-                    </div>  
+                        </div>  
                 </div>
 
                 <div class="row">
@@ -100,8 +101,7 @@
                     <div class="col-sm-4">                        
                         <div class="form-group"> 
                             <div class="input-group mb-3">
-                                <button type="button" class="btn btn-light btn-preview-inOut">Preview</button>
-                                <button type="submit" class="btn btn-danger btn-print-inOut">Cetak</button>
+                                <button type="button" class="btn btn-primary btn-exportharian">Export hari ini</button>
                             </div>
                         </div>
                     </div>
@@ -113,7 +113,7 @@
 
             </form>
                 <div class="table-responsive">
-                    <!-- <table id="tableExport" class="display">
+                    <table id="tableExport" class="display">
                         <thead>
                             <tr>
                                 <th>Id_asal</th>
@@ -144,7 +144,7 @@
                         </tfoot>
                         <tbody>
                         </tbody>
-                    </table> -->
+                    </table>
                 </div>
                             </div>
 

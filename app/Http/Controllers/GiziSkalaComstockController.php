@@ -330,7 +330,6 @@ class GiziSkalaComstockController extends Controller
             }
             DB::beginTransaction();
            
-       
 
             $cek = DB::connection('sqlsrv_ri')
             ->table('RE_ERM_REQ_GIZI')
@@ -418,6 +417,182 @@ class GiziSkalaComstockController extends Controller
                     ,'detail'               =>$cek->DETAIL
                     ,'created_by'           => Auth::user()->username,
                             ]); 
+            
+            $this->message = "Data berhasil export";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function exportDataHarian(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+           
+            DB::beginTransaction();
+           
+
+            $data = DB::connection('sqlsrv_ri')
+            ->table('RE_ERM_REQ_GIZI')
+            ->where('RE_ERM_REQ_GIZI.STATUS', '=', 3)
+            ->join('KSHSEMARANG.dbo.PASIEN', 'RE_ERM_REQ_GIZI.KD_PASIEN', '=', 'KSHSEMARANG.dbo.PASIEN.KD_PASIEN')
+            ->select(
+                'RE_ERM_REQ_GIZI.PASIEN',
+                'RE_ERM_REQ_GIZI.TRANS',
+                'RE_ERM_REQ_GIZI.ORDER_ID',
+                
+                'RE_ERM_REQ_GIZI.STATUS',
+                'RE_ERM_REQ_GIZI.TANGGAL_PERMINTAAN',
+                'RE_ERM_REQ_GIZI.RUANG_ID',
+                'RE_ERM_REQ_GIZI.DETAIL',
+                DB::raw("CASE WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 1 THEN 'BH Cincang' 
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 2 THEN 'Bubur Halus' 
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 3 THEN 'Bubur Saring' 
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 4 THEN 'BUSUI'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 5 THEN 'Cair Susu'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 6 THEN 'Cair Tidak Susu'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 7 THEN 'Cincang'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 8 THEN 'Kentang Kukus'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 9 THEN 'Lunak'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 10 THEN 'Lunak Cincang'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 11 THEN 'MP-ASI'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 12 THEN 'Nasi'
+                            WHEN RE_ERM_REQ_GIZI.BENTUK_DIET = 13 THEN 'Nasi Tim'
+                            ELSE '-' END AS BENTUK_DIET"),
+                DB::raw("CASE WHEN RE_ERM_REQ_GIZI.WAKTU_MAKAN = 1 THEN 'Pagi' 
+                            WHEN RE_ERM_REQ_GIZI.WAKTU_MAKAN = 2 THEN 'Siang' 
+                            WHEN RE_ERM_REQ_GIZI.WAKTU_MAKAN = 3 THEN 'Malam' 
+                            ELSE '-' END AS WAKTU_MAKAN"),
+                DB::raw("CASE WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 1 THEN 'Busui' 
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 2 THEN 'DM' 
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 3 THEN 'Hepar' 
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 4 THEN 'Jantung' 
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 5 THEN 'Lambung'
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 6 THEN 'Nasi untuk Keluarga' 
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 7 THEN 'Rendah Garam'
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 8 THEN 'Rendah Lemak' 
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 9 THEN 'Rendah Protein'
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 10 THEN 'Rendah Purin'
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 11 THEN 'Rendah Serat'
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 12 THEN 'Tinggi Protein'
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 13 THEN 'Tinggi Serat'
+                            WHEN RE_ERM_REQ_GIZI.JENIS_DIET = 14 THEN 'TKTP'
+                            ELSE '-' END AS JENIS_DIET"),
+                'RE_ERM_REQ_GIZI.KD_PASIEN',
+                'RE_ERM_REQ_GIZI.KODE_ASAL',
+                'KSHSEMARANG.dbo.PASIEN.TGL_LAHIR',
+                DB::raw("CASE WHEN KSHSEMARANG.dbo.PASIEN.JENIS_KELAMIN = 1 THEN 'Laki-Laki' 
+                            WHEN KSHSEMARANG.dbo.PASIEN.JENIS_KELAMIN = 2 THEN 'Perempuan' 
+                            ELSE '-' END AS JENIS_KELAMIN")
+            )
+            ->whereDate('RE_ERM_REQ_GIZI.TANGGAL_PERMINTAAN', '=', now()->toDateString())
+            // ->where('RE_ERM_REQ_GIZI.TANGGAL_PERMINTAAN', '=', now()->toDateString())
+                            ->get();
+                            //dd($request->qty);
+                // if ($data->count() > 0) {
+                //     foreach ($data as $cek) {
+            
+                //         $this->response = GiziComstock::create([
+                //                 'kd_pasien'             =>$cek->KD_PASIEN
+                //                 ,'kd_asal'              =>$cek->KODE_ASAL
+                //                 ,'pasien'               =>$cek->PASIEN
+                //                 ,'jenis_kelamin'        =>$cek->JENIS_KELAMIN
+                //                 ,'tgl_lahir'            =>$cek->TGL_LAHIR
+                //                 ,'tgl_permintaan'       =>$cek->TANGGAL_PERMINTAAN
+                //                 ,'ruang_id'             =>$cek->RUANG_ID
+                //                 ,'bentuk_diet'          =>$cek->BENTUK_DIET
+                //                 ,'jenis_diet'           =>$cek->JENIS_DIET
+                //                 ,'waktu_makan'          =>$cek->WAKTU_MAKAN
+                //                 ,'detail'               =>$cek->DETAIL
+                //                 ,'created_by'           => Auth::user()->username,
+                //                         ]); 
+                //         $this->response = RE_ERM_REQ_GIZI::whereDate('TANGGAL_PERMINTAAN', '=', now()->toDateString())
+                //                                             ->where('STATUS', '=', 3) 
+                //                                             ->update([
+                //                 'STATUS'                   => 4,
+                //                         ]);
+                //         $this->response = RE_ERM_REQ_GIZI_STATUS::create([
+                //                 'TRANS'                 =>$cek->TRANS
+                //                 ,'KODE_ASAL'            =>$cek->KODE_ASAL
+                //                 ,'ORDER_ID'             =>3
+                //                 ,'STATUS'               =>4
+                //                 ,'DETAIL'               =>'sudah di export'
+                //                 ,'CREATED'              =>now()
+                //                 ,'CREATED_BY'           =>Auth::user()->name
+                //                 ,'detail'               =>$cek->DETAIL
+                //                 ,'created_by'           => Auth::user()->username,
+                //                         ]);
+                //     }
+                //     $this->message = "Data berhasil export";
+                // } else {
+                //         $this->message = "Tidak ada data untuk diekspor hari ini.";
+                // }
+                if ($data->count() > 0) {
+                    foreach ($data as $cek) {
+
+                        // Update RE_ERM_REQ_GIZI record
+                        RE_ERM_REQ_GIZI::whereBetween(DB::raw('CONVERT(date, TANGGAL_PERMINTAAN)'), [
+                            now()->startOfDay()->format('Y-m-d H:i:s'),
+                            now()->endOfDay()->format('Y-m-d H:i:s'),
+                        ])
+                        ->where('STATUS', '=', 3)
+                        ->where('KODE_ASAL', '=', $cek->KODE_ASAL)
+                        ->update([
+                            'STATUS' => 4,
+                        ]);
+
+                        // Create GiziComstock record
+                        GiziComstock::create([
+                            'kd_pasien'     => $cek->KD_PASIEN,
+                            'kd_asal'      => $cek->KODE_ASAL,
+                            'pasien'       => $cek->PASIEN,
+                            'jenis_kelamin'=> $cek->JENIS_KELAMIN,
+                            'tgl_lahir'    => $cek->TGL_LAHIR,
+                            'tgl_permintaan'=> $cek->TANGGAL_PERMINTAAN,
+                            'ruang_id'     => $cek->RUANG_ID,
+                            'bentuk_diet'  => $cek->BENTUK_DIET,
+                            'jenis_diet'   => $cek->JENIS_DIET,
+                            'waktu_makan'  => $cek->WAKTU_MAKAN,
+                            'detail'       => $cek->DETAIL,
+                            'created_by'   => Auth::user()->username,
+                        ]);
+                
+                        
+                        
+                
+                        // Create RE_ERM_REQ_GIZI_STATUS record
+                        RE_ERM_REQ_GIZI_STATUS::create([
+                            'TRANS'         => $cek->TRANS,
+                            'KODE_ASAL'     => $cek->KODE_ASAL,
+                            'ORDER_ID'      => 3,
+                            'STATUS'        => 4,
+                            'DETAIL'        => 'sudah di export',
+                            'CREATED'       => now(),
+                            'CREATED_BY'    => Auth::user()->name,
+                            'detail'        => $cek->DETAIL,
+                            'created_by'    => Auth::user()->username,
+                        ]);
+                    }
+                    $this->message = "Data berhasil export";
+                } else {
+                    $this->message = "Tidak ada data untuk diekspor hari ini.";
+                }
+                
+
             
             $this->message = "Data berhasil export";
             DB::commit();
@@ -589,6 +764,9 @@ class GiziSkalaComstockController extends Controller
                             WHEN KSHSEMARANG.dbo.PASIEN.JENIS_KELAMIN = 2 THEN 'Perempuan' 
                             ELSE 'Unknown' END AS JENIS_KELAMIN")
             )
+            
+            // ->whereRaw(" RE_ERM_REQ_GIZI.TANGGAL_PERMINTAAN BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."'")
+            // ->whereRaw("RE_ERM_REQ_GIZI.WAKTU_MAKAN IN ($request->waktu_makan)") 
             ->get();
         
         
