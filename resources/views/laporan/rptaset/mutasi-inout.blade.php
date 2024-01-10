@@ -19,7 +19,9 @@
                     <button class="btn btn-primary btn-track-data" data-title="TRACK DATA"  data-action-url="{{ url('Rptaset/trackdata') }}" >
                       Track Data
                     </button>
-                    
+                    <button class="btn btn-primary btn-track-data" data-title="TRACK DATA"  data-action-url="{{ url('Rptaset/countdata') }}" >
+                      Count Data
+                    </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
 

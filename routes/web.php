@@ -824,12 +824,15 @@ Route::group([
         Route::get('/', [RptAsetController::class, 'index']);
         Route::get('/mutasi_inout', [RptAsetController::class, 'mutasi_inout']);
         Route::get('/trackdata', [RptAsetController::class, 'trackData']);
+        Route::get('/countdata', [RptAsetController::class, 'countdata']);
         Route::get('/previewData', [RptAsetController::class, 'previewData']);
         Route::get('/previewDataInOut', [RptAsetController::class, 'previewDataInOut']);
         Route::get('/previewTrackData', [RptAsetController::class, 'previewTrackData']);
+        Route::get('/previewCountData', [RptAsetController::class, 'previewCountData']);
         Route::get('/printData', [RptAsetController::class, 'printData']);
         Route::get('/printDataInOut', [RptAsetController::class, 'printDataInOut']);
         Route::get('/printTrackData', [RptAsetController::class, 'printTrackData']);
+        Route::get('/printCountData', [RptAsetController::class, 'printCountData']);
     });
 
     // Route untuk report logistik
@@ -1044,6 +1047,7 @@ Route::group([
         'prefix' => 'dicomreader',
     ], function () {
         Route::get('/', [DicomtojpgController::class, 'index']);
+        Route::post('/showSeries', [DicomtojpgController::class, 'showSeries']);
         Route::post('/tableMain', [DicomtojpgController::class, 'tableMain']);
         Route::post('/tableProses', [DicomtojpgController::class, 'tableProses']);
         Route::get('/formUpload', [DicomtojpgController::class, 'formUpload']);
