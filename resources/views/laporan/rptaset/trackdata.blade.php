@@ -9,7 +9,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-            <h4>Laporan Mutasi In/Out Aset</h4>
+            <h4>Laporan lacak data</h4>
             <div class="ml-1 mb-4">
                     <button class="btn btn-primary btn-aset" data-title="aset"  data-action-url="{{ url('Rptaset') }}" >
                       Aset
@@ -20,7 +20,9 @@
                     <button class="btn btn-primary btn-track-data" data-title="TRACK DATA"  data-action-url="{{ url('Rptaset/trackdata') }}" >
                       Track Data
                     </button>
-                    
+                    <button class="btn btn-primary btn-track-data" data-title="TRACK DATA"  data-action-url="{{ url('Rptaset/countdata') }}" >
+                      Count Data
+                    </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
 
