@@ -173,6 +173,7 @@ class ApprovalmutasiLogistikController extends Controller
             }
             else{
                 $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                    'status'            => 2,
                     'approval'          => 4,
                     'ApprovalKet'       => $request->ApprovalKet,
                     'approval2_at'      => date('Y-m-d'),

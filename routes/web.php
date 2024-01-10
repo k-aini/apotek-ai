@@ -1172,6 +1172,8 @@ Route::group([
         Route::middleware('can:Update')->post('/updatePengembalian', [KasbonController::class, 'updatePengembalian']);
         Route::middleware('can:Update')->post('/approveBukti', [KasbonController::class, 'approveBukti']);
         Route::middleware('can:Update')->post('/tolakBukti', [KasbonController::class, 'tolakBukti']);
+        Route::middleware('can:Update')->post('/approveBuktiSpi', [KasbonController::class, 'approveBuktiSpi']);
+        Route::middleware('can:Update')->post('/tolakBuktiSpi', [KasbonController::class, 'approveBuktiSpi']);
         Route::middleware('can:Delete')->post('/deleteData', [KasbonController::class, 'deleteData']);
     });
 
