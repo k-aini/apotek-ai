@@ -6,10 +6,12 @@ use App\Models\Rptaset;
 use App\Models\Historymutasiaset;
 use App\Models\Mutasiaset;
 use App\Models\BarangKategori;
+use App\Models\Listbarangaset;
 use App\Models\Rptlistbarang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
+use DB;
 
 class RptAsetController extends Controller
 {
@@ -39,6 +41,10 @@ class RptAsetController extends Controller
         ]);
     }
 
+    public function countData(){
+        return view('laporan.rptaset.countdata', []);
+    }
+
     public function previewData(Request $request){
         $data = $this->getData($request);
         return view('laporan.rptaset.pdf', [
@@ -55,6 +61,13 @@ class RptAsetController extends Controller
     public function previewTrackData(Request $request){
         $data = $this->getTrackData($request);
         return view('laporan.rptaset.pdf-trackdata', [
+            'data' => $data,
+        ]);
+    }
+
+    public function previewCountData(Request $request){
+        $data = $this->getCountData($request);
+        return view('laporan.rptaset.pdf-countdata', [
             'data' => $data,
         ]);
     }
@@ -187,6 +200,46 @@ class RptAsetController extends Controller
         $mpdf->Output();
     }
 
+    public function printCountData(Request $request){
+        $data = $this->getcountData($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 5;
+        $margin_bottom = 5;
+        $paper_type = 'A4';
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.rptaset.pdf-countdata', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
 
     private function getDataInOut($request){
         if($request->unit == ''){
@@ -220,6 +273,31 @@ class RptAsetController extends Controller
             ->where('lbUnit', $request->unit)
             ->get();
              return $aset;   
+        }   
+    }
+
+    private function getcountData($request){
+        if($request->unit == '' && $request->namabarang == ''){
+            $aset = Rptlistbarang::select('lbBrgNama', DB::RAW("COUNT (lbBrgNama) AS countnama"))->whereRaw("brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai)."'")
+            ->groupBy('lbBrgNama')
+            ->get();
+            return $aset;   
+        }
+        else{
+            if($request->unit == ''){
+                $aset = Rptlistbarang::select('lbBrgNama', DB::RAW("COUNT (lbBrgNama) AS countnama"))->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai)."'")
+                ->where('lbBrgNama', '=', $request->namabarang)
+                ->groupBy('lbBrgNama')
+                ->get();
+                return $aset;   
+            }
+            else{
+                $aset = Rptlistbarang::select('lbBrgNama', DB::RAW("COUNT (lbBrgNama) AS countnama"))->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai)."'")
+                ->where('lbUnit', '=', $request->unit)
+                ->groupBy('lbBrgNama')
+                ->get();
+                return $aset;   
+            } 
         }   
     }
 }

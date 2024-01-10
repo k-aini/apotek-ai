@@ -1591,7 +1591,7 @@ class ReferenceController extends Controller
 
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6|| $group->id == 8){
+        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6 || $group->id == 8 || $group->id == 12){
             $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbTempApprove', '=', 0);
         }
         else{
