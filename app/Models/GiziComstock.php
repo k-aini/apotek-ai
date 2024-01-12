@@ -26,6 +26,8 @@ class GiziComstock extends Model
         ,'sisa_hewani'
         ,'sisa_nabati'
         ,'sisa_sayur'
+        ,'sisa_susu'
+        ,'rata_rata'
         ,'comstock_by'
         ,'created_at'
         ,'updated_at'
