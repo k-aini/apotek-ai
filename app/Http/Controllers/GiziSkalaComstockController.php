@@ -500,47 +500,9 @@ class GiziSkalaComstockController extends Controller
                             ELSE '-' END AS JENIS_KELAMIN")
             )
             ->whereDate('RE_ERM_REQ_GIZI.TANGGAL_PERMINTAAN', '=', now()->toDateString())
-            // ->where('RE_ERM_REQ_GIZI.TANGGAL_PERMINTAAN', '=', now()->toDateString())
-                            ->get();
-                            //dd($request->qty);
-                // if ($data->count() > 0) {
-                //     foreach ($data as $cek) {
             
-                //         $this->response = GiziComstock::create([
-                //                 'kd_pasien'             =>$cek->KD_PASIEN
-                //                 ,'kd_asal'              =>$cek->KODE_ASAL
-                //                 ,'pasien'               =>$cek->PASIEN
-                //                 ,'jenis_kelamin'        =>$cek->JENIS_KELAMIN
-                //                 ,'tgl_lahir'            =>$cek->TGL_LAHIR
-                //                 ,'tgl_permintaan'       =>$cek->TANGGAL_PERMINTAAN
-                //                 ,'ruang_id'             =>$cek->RUANG_ID
-                //                 ,'bentuk_diet'          =>$cek->BENTUK_DIET
-                //                 ,'jenis_diet'           =>$cek->JENIS_DIET
-                //                 ,'waktu_makan'          =>$cek->WAKTU_MAKAN
-                //                 ,'detail'               =>$cek->DETAIL
-                //                 ,'created_by'           => Auth::user()->username,
-                //                         ]); 
-                //         $this->response = RE_ERM_REQ_GIZI::whereDate('TANGGAL_PERMINTAAN', '=', now()->toDateString())
-                //                                             ->where('STATUS', '=', 3) 
-                //                                             ->update([
-                //                 'STATUS'                   => 4,
-                //                         ]);
-                //         $this->response = RE_ERM_REQ_GIZI_STATUS::create([
-                //                 'TRANS'                 =>$cek->TRANS
-                //                 ,'KODE_ASAL'            =>$cek->KODE_ASAL
-                //                 ,'ORDER_ID'             =>3
-                //                 ,'STATUS'               =>4
-                //                 ,'DETAIL'               =>'sudah di export'
-                //                 ,'CREATED'              =>now()
-                //                 ,'CREATED_BY'           =>Auth::user()->name
-                //                 ,'detail'               =>$cek->DETAIL
-                //                 ,'created_by'           => Auth::user()->username,
-                //                         ]);
-                //     }
-                //     $this->message = "Data berhasil export";
-                // } else {
-                //         $this->message = "Tidak ada data untuk diekspor hari ini.";
-                // }
+                            ->get();
+                            
                 if ($data->count() > 0) {
                     foreach ($data as $cek) {
 
@@ -555,7 +517,7 @@ class GiziSkalaComstockController extends Controller
                             'STATUS' => 4,
                         ]);
 
-                        // Create GiziComstock record
+                        // Create GiziComstock record 
                         GiziComstock::create([
                             'kd_pasien'     => $cek->KD_PASIEN,
                             'kd_asal'      => $cek->KODE_ASAL,
@@ -618,14 +580,23 @@ class GiziSkalaComstockController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $validator = Validator::make($request->all(), [
-                'pokok'     => 'required',
-                'hewani'    => 'required',
-                'nabati'    => 'required',
-                'sayur'     => 'required',
-                'id_asal'   => 'required',
+                if($request->bentuk_diet=='Cair Susu'){
+                    $validator = Validator::make($request->all(), [
+                        'susu'     => 'required',
+                        'id_asal'   => 'required',
 
-            ]);
+                    ]);
+                }
+                else{
+                    $validator = Validator::make($request->all(), [
+                        'pokok'     => 'required',
+                        'hewani'    => 'required',
+                        'nabati'    => 'required',
+                        'sayur'     => 'required',
+                        'id_asal'   => 'required',
+
+                    ]);
+                }
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
@@ -640,19 +611,35 @@ class GiziSkalaComstockController extends Controller
             }
             DB::beginTransaction();
 
-
-           
-            $this->response = GiziComstock::where('kd_asal', '=', $request->id_asal)->update([
-                'sisa_pokok'            => $request->pokok,
-                'sisa_hewani'           => $request->hewani ,
-                'sisa_nabati'           => $request->nabati ,
-                'sisa_sayur'            => $request->sayur ,
-                'status'                => 1 ,
-                'comstock_by'           => Auth::user()->name ,
-                'comstock_at'           => now(),
-                'updated_by'            => Auth::user()->username,
-            ]);
-
+//dd($request->bentuk_diet);
+           if($request->bentuk_diet=='Cair Susu'){
+                $this->response = GiziComstock::where('kd_asal', '=', $request->id_asal)->update([
+                    'sisa_susu'             => $request->susu,
+                    'sisa_pokok'            => 0,
+                    'sisa_hewani'           => 0,
+                    'sisa_nabati'           => 0,
+                    'sisa_sayur'            => 0,
+                    'status'                => 1 ,
+                    'rata_rata'             => $request->susu,
+                    'comstock_by'           => Auth::user()->name ,
+                    'comstock_at'           => now(),
+                    'updated_by'            => Auth::user()->username,
+                ]);
+           }
+           else{
+                $this->response = GiziComstock::where('kd_asal', '=', $request->id_asal)->update([
+                    'sisa_pokok'            => $request->pokok,
+                    'sisa_hewani'           => $request->hewani ,
+                    'sisa_nabati'           => $request->nabati ,
+                    'sisa_sayur'            => $request->sayur ,
+                    'sisa_susu'             => 0,
+                    'rata_rata'             => ($request->pokok+$request->hewani+$request->nabati+$request->sayur)/4,
+                    'status'                => 1 ,
+                    'comstock_by'           => Auth::user()->name ,
+                    'comstock_at'           => now(),
+                    'updated_by'            => Auth::user()->username,
+                ]);
+            }
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -708,7 +695,7 @@ class GiziSkalaComstockController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="gizi-skala-comstock/formEdit/"' .
+                    ' data-action-url="gizi-skala-comstock/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
