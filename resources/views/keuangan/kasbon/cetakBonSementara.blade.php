@@ -57,7 +57,7 @@
     <td height="28"></td>
     <td colspan="2">TERBILANG</td>
     <td>: </td>
-    <td colspan="4"><strong>{{ucwords(terbilang($data->jumlah))}}</strong></td>
+    <td colspan="4"><strong>{{ucwords(terbilang($data->jumlah)).' Rupiah'}}</strong></td>
     </tr>
   <tr>
     <td height="28"></td>
