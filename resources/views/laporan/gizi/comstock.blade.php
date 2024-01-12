@@ -7,7 +7,7 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-body">
+            <div class="card-body"> 
             <h4>Laporan Gizi Masuk Dan Keluar</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
