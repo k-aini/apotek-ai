@@ -1592,10 +1592,10 @@ class ReferenceController extends Controller
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
         if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6 || $group->id == 8 || $group->id == 12){
-            $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbTempApprove', '=', 0);
+            $num_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select(['lbId'])->where('lbTempApprove', '=', 0);
         }
         else{
-            $num_data = DB::table('listbarangaset')->select(['lbId'])->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
+            $num_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select(['lbId'])->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
         }
 
 
@@ -1603,7 +1603,10 @@ class ReferenceController extends Controller
             $num_data->where('lbId', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -1619,7 +1622,10 @@ class ReferenceController extends Controller
             $row_data->where('lbId', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -1646,7 +1652,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id'      => $value->lbId,
-                'text'    => $value->lbId . ' - ' . $value->lbBrgNama . ' - ' . $value->lbBrgKodeMutasi,
+                'text'    => 'N : ' . $value->brgNama . ' - M : ' . $value->brgMerk. ' - T : ' . $value->brgTipe. ' - K : ' . $value->brgKode. ' - SN :  ' . $value->brgSN,
                 'name'    => $value->lbBrgNama,
                 'kdlm'    => $value->lbBrgKode,
                 'kode'    => $value->lbBrgKodeMutasi,
