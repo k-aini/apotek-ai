@@ -9,7 +9,7 @@
         <td style="width: 80px;">Jumlah Barang</td>
         <td style="width: 120px;">Satuan</td>
         <td style="width: 120px;">Total Harga</td>
-        <td>Satuan</td>
+        
         @if($mutasi == 1)
         <td>Suplier</td>
         @endif
@@ -30,7 +30,7 @@
         <td style="text-align: center;">{{$val->qty}}</td>
         <td style="text-align: center;">{{$val->satuan}}</td>
         <td style="text-align: left;">Rp {{ number_format($val->total_harga, 0, ',', '.') }},-</td>
-        <td style="text-align: center;">{{$val->satuan}}</td>
+       
         @if($mutasi == 1)
         <td style="text-align: center;">{{$val->supplier->nama}}</td>
         @endif

@@ -37,6 +37,7 @@ public function index(){
       
         $rapatQuery = RapatPeserta::with(['rapat'])
                                     ->where('id_group', '=', $user->group_id)
+                                    ->where('id_user', '=', $user->id)
                                     ->whereHas('rapat', function($query) {
                                         $query->where('aktif', 1)
                                         ->whereDate('tgl', '>=', now());

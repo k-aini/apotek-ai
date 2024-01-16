@@ -28,6 +28,7 @@ use App\Http\Controllers\RptLogistikController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\RptGiziController;
+use App\Http\Controllers\RptKasbonController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
@@ -60,6 +61,7 @@ use App\Http\Controllers\GiziOutBahanController;
 use App\Http\Controllers\GiziMusnahBahanController;
 use App\Http\Controllers\GiziPenerimaanController;
 use App\Http\Controllers\GiziTesterController;
+use App\Http\Controllers\GiziSkalaComstockController;
 
 use App\Http\Controllers\KasbonController;
 use Illuminate\Support\Facades\Auth;
@@ -1095,8 +1097,19 @@ Route::group([
         'prefix' => 'RptGizi',
     ], function () {
         Route::get('/', [RptGiziController::class, 'index']);
+        Route::get('/comstock', [RptGiziController::class, 'comstock']);
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
         Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
+        Route::get('/previewDataComstock', [RptGiziController::class, 'previewDataComstock']);
+        Route::get('/printDataComstock', [RptGiziController::class, 'printDataComstock']);
+    });
+
+    Route::group([
+        'prefix' => '/Rptkasbon',
+    ], function () {
+        Route::get('/', [RptKasbonController::class, 'index']);
+        Route::get('/previewData', [RptKasbonController::class, 'previewData']);
+        Route::get('/printData', [RptKasbonController::class, 'printData']);
     });
 
     Route::group([
@@ -1126,6 +1139,26 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [GiziTesterController::class, 'deleteData']);
     });
 
+    
+    Route::group([
+        'prefix' => 'gizi-skala-comstock',
+    ], function () {
+        Route::get('/', [GiziSkalaComstockController::class, 'index']);
+        Route::post('/tableMain', [GiziSkalaComstockController::class, 'tableMain']);
+        Route::post('/tableExport', [GiziSkalaComstockController::class, 'tableExport']);
+       // Route::get('/formEdit', [GiziSkalaComstockController::class, 'formEdit']);
+        Route::any('/formEdit', [GiziSkalaComstockController::class, 'formEdit']);
+
+        
+
+
+        Route::middleware('can:Update')->post('/updateData', [GiziSkalaComstockController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/updateComstock', [GiziSkalaComstockController::class, 'updateComstock']);
+        Route::middleware('can:Insert')->post('/exportData', [GiziSkalaComstockController::class, 'exportData']);
+        Route::middleware('can:Insert')->post('/exportDataHarian', [GiziSkalaComstockController::class, 'exportDataHarian']);
+        
+    });
+
 
     Route::group([
         'prefix' => 'kasbon',
@@ -1135,8 +1168,11 @@ Route::group([
         Route::get('/formAdd', [KasbonController::class, 'formAdd']);
         Route::get('/formEdit', [KasbonController::class, 'formEdit']);
         Route::get('/formAcc', [KasbonController::class, 'formAcc']);
+        Route::get('/formGambar', [KasbonController::class, 'formGambar']);
         Route::get('/formPengembalian', [KasbonController::class, 'formPengembalian']);
         Route::get('/cetakBonSementara/{id_booking}', [KasbonController::class, 'cetakBonSementara']);
+        Route::get('/cetakBukti/{id_booking}', [KasbonController::class, 'cetakBukti']);
+       
 
         Route::middleware('can:Insert')->post('/insertData', [KasbonController::class, 'insertData']);
         Route::middleware('can:Update')->post('/validasiData', [KasbonController::class, 'validasiData']);
@@ -1145,6 +1181,8 @@ Route::group([
         Route::middleware('can:Update')->post('/updatePengembalian', [KasbonController::class, 'updatePengembalian']);
         Route::middleware('can:Update')->post('/approveBukti', [KasbonController::class, 'approveBukti']);
         Route::middleware('can:Update')->post('/tolakBukti', [KasbonController::class, 'tolakBukti']);
+        Route::middleware('can:Update')->post('/approveBuktiSpi', [KasbonController::class, 'approveBuktiSpi']);
+        Route::middleware('can:Update')->post('/tolakBuktiSpi', [KasbonController::class, 'approveBuktiSpi']);
         Route::middleware('can:Delete')->post('/deleteData', [KasbonController::class, 'deleteData']);
     });
 

@@ -72,6 +72,21 @@ class KasbonController extends Controller
         ]);
     }
 
+    public function formGambar(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+    
+        $data = Kasbon::findOrFail($request->id);
+    
+        return view('keuangan.kasbon.formGambar', [
+            
+            'data' => $data,
+        ]);
+    }
+    
+
     public function formPengembalian(Request $request)
     {
         if (!$request->ajax()) {
@@ -344,7 +359,7 @@ class KasbonController extends Controller
                                     'cash_kembali'        =>$request->cash_kembali,
                                     'jumlah_kembali'      =>$request->jumlah_kembali,
                                     'updated_by'          =>Auth::user()->name,
-                                ]);
+                                ]);  
                                            
 
            $this->uploadImage($request->id, $request);
@@ -512,6 +527,104 @@ class KasbonController extends Controller
         ], 200);
     }
 
+    public function approveBuktiSpi(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+           
+            
+            DB::beginTransaction();
+
+            $this->response = Kasbon::where('id', '=', $request->id)->update([
+                'app_buktiSpi_at'               =>date("Y-m-d"),
+                'app_bukti'                     =>2,
+                'app_buktiSpi_by'               =>Auth::user()->name,
+            ]);
+            $this->message = "Bukti berhasil diApproval";
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+    public function tolakBuktiSpi(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id'                => 'required',
+                'alasan_tolak'      => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+            $this->response = Kasbon::where('id', $request->id)
+                ->update([
+                    'app_bukti'             => 0,
+                    'app_buktiSpi_at'       => date('Y-m-d'),
+                    'app_buktiSpi_by'       => Auth::user()->name,
+                    'alasan_tolak_bukti'    => $request->alasan_tolak,
+                    'updated_by'            => Auth::user()->name,
+                ]);
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
@@ -522,7 +635,7 @@ class KasbonController extends Controller
         $data = Kasbon::select(['*'])
                     ->with(['unit']);
                 $user    = Auth::user();
-                if( $user->unit == 1 ||  $user->unit == 24) 
+                if( $user->unit == 1 ||  $user->unit == 24 ||  $user->unit == 59) 
                  {
                    
                 }
@@ -533,11 +646,20 @@ class KasbonController extends Controller
 
         return DataTables::of($data)
         
+        // ->addColumn('image', function ($data) {
+        //    $url = !empty($data->bukti_nota) ? asset("storage/kasbon/$data->bukti_nota") : asset("storage/image/image-14.png") ;
+        //    $image = '<img src="'.$url.'" border="0" width="40" class="img-rounded" align="center" />';
+        //     return $image;
+        // })
+
         ->addColumn('image', function ($data) {
-           $url = !empty($data->bukti_nota) ? asset("storage/kasbon/$data->bukti_nota") : asset("storage/image/image-14.png") ;
-           $image = '<img src="'.$url.'" border="0" width="40" class="img-rounded" align="center" />';
+            $url = !empty($data->bukti_nota) ? asset("storage/kasbon/$data->bukti_nota") : asset("storage/image/image-14.png");
+            $image = '<a href="#" data-bs-toggle="modal" data-title="view Nota" data-post-id="' . $data->id . '" data-action-url="kasbon/formGambar" data-bs-target="#form-modal">';
+            $image .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" />';
+            $image .= '</a>';
             return $image;
         })
+        
 
         ->addColumn('keterangan', function ($data) {
             
@@ -552,7 +674,20 @@ class KasbonController extends Controller
                     '</center>';
             } 
             else {
-                $keterangan = '<center>ACC</center>';
+                if($data->ket_pakai==NULL){
+                    $keterangan ='ACC KASBON';
+                }
+                else{
+                    if($data->tgl_penerimaan== NULL){
+                        $keterangan = '<center>PENGAJUAN KE SPI </center>';
+                    }
+                    if($data->tgl_penerimaan== 2){
+                        $keterangan = '<center>PENGAJUAN BUKTI PENERIMAAN </center>';
+                    }
+                    else{
+                        $keterangan = '<center>ACC</center>';
+                    }
+                }
             }
             return $keterangan;
         })
@@ -601,10 +736,16 @@ class KasbonController extends Controller
                             'Form Bukti' .
                             '</button>' .
                             '</div>' .
+                            'Unit Belum upload bukti' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                            '<a href="' . url('kasbon/cetakBonSementara/' . $data->id) . '" class="btn btn-info btn-sm" target="_blank">' .
+                            'Cetak Bon Sementara' .
+                            '</a>' .
+                            '</div>' .
                             '</center>';
                         }
                         else{
-                            if($data->app_bukti==Null){
+                            if($data->app_bukti==Null||$data->app_bukti==2){
                                 $btn ='<center>' .
                             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                             '<button class="btn btn-info btn-sm"' .
@@ -619,7 +760,13 @@ class KasbonController extends Controller
                             '</center>';
                             }
                             else if($data->app_bukti==1){
-                                $btn ='Sudah diapproval oleh: <b>'.$data->app_bukti_by.'</b>';
+                                $btn ='<center>' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a href="' . url('kasbon/cetakBukti/' . $data->id) . '" class="btn btn-warning btn-sm" target="_blank">' .
+                                'Cetak Bukti penerimaan' .
+                                '</a>' .
+                                '</div>' .
+                                '</center>';
                             }
                             else{
                                 $btn ='Sudah ditolak oleh: <b>'.$data->app_bukti_by.'</b> mohon upload kembali bukti';
@@ -660,22 +807,32 @@ class KasbonController extends Controller
                                 else{
                                 
                                     if($data->app_bukti==Null){
-                                        $btn ='<center>' .
-                                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                    '<button class="btn btn-info btn-sm"' .
-                                    ' onclick="approveBukti(\'' . $data->id . '\');">' .
-                                    'approve Bukti' .
-                                    '</button>'.
-                                    '<button class="btn btn-danger btn-sm"' .
-                                    ' onclick="tolakBukti(\'' . $data->id . '\');">' .
-                                    'Tolak Bukti' .
-                                    '</button>'.
-                                    '</div>' .
-                                    '</center>';
+                                        $btn ='Belum di ACC SPI';
                                     }
                                     else if($data->app_bukti==1){
-                                        $btn ='Sudah diapproval oleh: <b>'.$data->app_bukti_by.'</b>';
+                                        $btn ='<center>' .
+                                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                        '<a href="' . url('kasbon/cetakBukti/' . $data->id) . '" class="btn btn-warning btn-sm" target="_blank">' .
+                                        'Cetak Bukti penerimaan' .
+                                        '</a>' .
+                                        '</div>' .
+                                        '</center>';
                                     }
+                                    else if ($data->app_bukti==2){
+                                        $btn ='<center>' .
+                                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                        '<button class="btn btn-info btn-sm"' .
+                                        ' onclick="approveBukti(\'' . $data->id . '\');">' .
+                                        'approve Bukti' .
+                                        '</button>'.
+                                        '<button class="btn btn-danger btn-sm"' .
+                                        ' onclick="tolakBukti(\'' . $data->id . '\');">' .
+                                        'Tolak Bukti' .
+                                        '</button>'.
+                                        '</div>' .
+                                        '</center>';
+                                    }
+                                    
                                     else{
                                         $btn ='Sudah ditolak oleh: <b>'.$data->app_bukti_by.'</b> mohon upload kembali bukti';
                                     }
@@ -684,6 +841,40 @@ class KasbonController extends Controller
                         
                             
                 }
+
+                else if(Auth::user()->unit==59){
+                        
+                            if($data->app_bukti==Null){
+                                $btn ='<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                            '<button class="btn btn-info btn-sm"' .
+                            ' onclick="approveBuktiSpi(\'' . $data->id . '\');">' .
+                            'approve Bukti' .
+                            '</button>'.
+                            '<button class="btn btn-danger btn-sm"' .
+                            ' onclick="tolakBuktiSpi(\'' . $data->id . '\');">' .
+                            'Tolak Bukti' .
+                            '</button>'.
+                            '</div>' .
+                            '</center>';
+                            }
+                            else if($data->app_bukti==1){
+                                $btn ='<center>' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a href="' . url('kasbon/cetakBukti/' . $data->id) . '" class="btn btn-warning btn-sm" target="_blank">' .
+                                'Cetak Bukti penerimaan' .
+                                '</a>' .
+                                '</div>' .
+                                '</center>';
+                            }
+                            else{
+                                $btn ='Sudah ditolak oleh: <b>'.$data->app_bukti_by.'</b> mohon upload kembali bukti';
+                            }
+                        
+                    
+                
+                    
+        }
                
                 else{
                     if( $data->jumlah_acc==Null){
@@ -719,8 +910,19 @@ class KasbonController extends Controller
                         '</div>' .
                         '</center>';
                         }
+                        else if($data->app_bukti==2){
+                            $btn ='<center>' .
+                            'Sudah DI acc SPI'.
+                            '</center>';
+                        }
                         else if($data->app_bukti==1){
-                            $btn ='Sudah diapproval oleh: <b>'.$data->app_bukti_by.'</b>';
+                            $btn ='<center>' .
+                                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                        '<a href="' . url('kasbon/cetakBukti/' . $data->id) . '" class="btn btn-warning btn-sm" target="_blank">' .
+                                        'Cetak Bukti penerimaan' .
+                                        '</a>' .
+                                        '</div>' .
+                                        '</center>';
                         }
                         else{
                             $btn ='Sudah ditolak oleh: <b>'.$data->app_bukti_by.'</b> mohon upload kembali bukti'.
@@ -804,5 +1006,45 @@ class KasbonController extends Controller
 
         $mpdf->Output();
     }
+
+    public function cetakBukti($id)
+    {
+       
+        $data = Kasbon::where('id', $id) 
+        ->with('unit')  
+        ->first();
+      
+
+       
+
+        $title = 'Cetak Bon Sementara';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        // Set header HTTP
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="preview.pdf"');
+
+        $mpdf->setTitle($title);
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'A5';
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->Image(public_path('storage/image/kop_atas.jpg'), 10, 0, 200, 20);
+        $mpdf->WriteHTML(view('keuangan.kasbon.cetakBukti', [
+            'data'          => $data,
+          
+        ]));
+        
+
+        $mpdf->Output();
+    }
+
+  
 
 }

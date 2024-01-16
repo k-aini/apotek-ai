@@ -6,6 +6,7 @@ use App\Models\RptGizi;
 use App\Models\GiziBahanInput;
 use App\Models\GiziBahanOut;
 use App\Models\GiziBahanRetur;
+use App\Models\GiziComstock;
 use App\Models\GiziBahanMusnah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,8 +29,11 @@ class RptGiziController extends Controller
         return view('laporan.gizi.index', []);
     }
 
-    public function mutasi_inout(){
-        return view('laporan.gizi.mutasi-inout', []);
+
+    public function comstock(){
+        return view('laporan.gizi.comstock', [
+            
+        ]);
     }
    
 
@@ -102,6 +106,28 @@ class RptGiziController extends Controller
             'mutasi'        => $mutasi,
         ]);
     }
+
+    public function previewDataComstock(Request $request){
+        $data = $this->getDataComstock($request);
+       
+
+            
+        $waktu_makan='';
+        if ($request->waktu_makan == 4) {
+            $waktu_makan = 'Pagi-Siang-malam';
+        }
+        else{
+            $waktu_makan = $request->waktu_makan;
+        }
+
+
+        return view('laporan.gizi.pdf-comstock', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+            'waktu_makan'   =>$waktu_makan,
+        ]);
+    }
   
 
     public function printData(Request $request){
@@ -133,7 +159,7 @@ class RptGiziController extends Controller
         $margin_right = 5;
         $margin_top = 25;
         $margin_bottom = 5;
-        $paper_type = 'Legal';
+        $paper_type = 'Legal'; 
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.rptgizi.pdf', [
@@ -221,6 +247,57 @@ class RptGiziController extends Controller
         $mpdf->Output();
     }
 
+    public function printDataComstock(Request $request){
+        $data = $this->getDataComstock($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+     
+        $waktu_makan='';
+        if ($request->waktu_makan == 4) {
+            $waktu_makan = 'Pagi-Siang-malam';
+        }
+        else{
+            $waktu_makan = $request->waktu_makan;
+        }
+        $mpdf->WriteHTML(view('laporan.gizi.pdf-comstock', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+            'waktu_makan'         =>$waktu_makan,
+        ]));
+
+        $mpdf->Output();
+    }
+
 
     private function getDataInOut($request){
         if ($request->jenis == 2) {
@@ -270,6 +347,43 @@ class RptGiziController extends Controller
 
         return $gizi;
     }
+
+
+    private function getDataComstock($request){
+        
+        
+        if ($request->waktu_makan==4){
+
+        
+        $gizi = GiziComstock::select('*' )
+            ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."'")
+            ->orderBy('comstock_at', 'asc')
+            ->get(); 
+            
+        }
+        
+        else{           
+            if($request->waktu_makan==1){
+                $waktu='Pagi';
+            }
+            else if($request->waktu_makan==2){
+                $waktu='Siang';
+            }
+            else{
+                $waktu='Malam';
+            }
+             $gizi = GiziComstock::select('*')
+            ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."'")
+            ->whereRaw("waktu_makan = '$waktu'") 
+            ->orderBy('comstock_at', 'asc')
+            ->get();
+        }
+       
+
+        return $gizi;
+    }
+
+    
 
     
 }

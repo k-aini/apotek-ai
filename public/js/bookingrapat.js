@@ -18,6 +18,7 @@ $(function () {
         columns: [  
             {"data": "jenisrapat.nama"},
             {"data": "tgl"}, 
+            {"data": "tema"},
             {"data": "ruangrapat.nama"},
             {
                 "data": null,

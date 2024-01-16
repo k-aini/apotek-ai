@@ -504,7 +504,15 @@ class MutasioutController extends Controller
             $nmbarang = $data[0]->lbBrgNama;
         }
 
-        $header = headerPdfBarcode($nmbarang, $data[0]->lbBrgKode, $data[0]->lbUnitNama, $data[0]->barang->brgTipe, $data[0]->barang->brgMerk, $data[0]->barang->brgSN);
+        $tipe = '';
+        if (strlen($data[0]->barang->brgTipe) > 30) {
+            $tipe = substr($data[0]->barang->brgTipe, 0, 30) . '...';
+        }
+        else{
+            $tipe = $data[0]->barang->brgTipe;
+        }
+
+        $header = headerPdfBarcode($nmbarang, $data[0]->lbBrgKode, $data[0]->lbUnitNama, $tipe, $data[0]->barang->brgMerk, $data[0]->barang->brgSN);
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
 
