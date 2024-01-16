@@ -9,10 +9,19 @@ $(function () {
         previewDataInOut();
     });
 
+    $(".btn-preview-comstock").click(function () {
+        previewDataComstock();
+    });
+   
+
     $(".btn-print").click(function () {
         
     });
     $(".btn-print-inOut").click(function () {
+        
+    });
+
+    $(".btn-print-comstock").click(function () {
         
     });
 
@@ -36,6 +45,11 @@ $(function () {
         var url = $(this).data('action-url');
         window.location.href = url;
       });
+
+    $('.btn-comstock').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
 
     $("#previewunit").select2({
         placeholder: 'Pilih Unit',
@@ -98,13 +112,37 @@ function previewDataInOut(){
     var unit = $('#previewunit').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewDataInOut'), 
+        url: base_url('RptGizi/previewDataInOut'),  
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
             ,"status"       : status
             , "unit"        : unit
             , "jenis"       : jenis     
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+
+function previewDataComstock(){
+    var tgl_mulai   = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    var waktu_makan      =$('#waktu_makan').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('RptGizi/previewDataComstock'),  
+        data: {
+            "tgl_mulai"     : tgl_mulai
+            , "tgl_selesai" : tgl_selesai
+            , "waktu_makan" : waktu_makan
+               
         },
         success: function (obj) {
             console.log(obj);

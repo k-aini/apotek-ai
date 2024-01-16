@@ -11,7 +11,9 @@
             <h4>Laporan Gizi Masuk Dan Keluar</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
-                </div>
+                    <button class="btn btn-primary btn-comstock" data-title="Laporan Comstock"  data-action-url="{{ url('RptGizi/comstock') }}" > Laporan Comstock </button>
+                  
+            </div>
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataInOut')}}">
                 <div class="row">
