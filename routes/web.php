@@ -66,6 +66,7 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
 use App\Http\Controllers\DicomtojpgController;
+use App\Http\Controllers\DicomViewerController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
@@ -1054,6 +1055,14 @@ Route::group([
         Route::middleware('can:Update')->post('/uploadData', [DicomtojpgController::class, 'uploadData']);
         Route::middleware('can:Update')->post('/prosesDicom', [DicomtojpgController::class, 'prosesDicom']);
         Route::middleware('can:Delete')->post('/deleteData', [DicomtojpgController::class, 'deleteData']);
+
+    });
+
+     // Route untuk K-Dicom DICOM to JPG
+     Route::group([
+        'prefix' => 'dicomviewer',
+    ], function () {
+        Route::get('/', [DicomViewerController::class, 'index']);
 
     });
 

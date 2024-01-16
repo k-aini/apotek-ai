@@ -11,16 +11,27 @@ $(function () {
             "orderable": false,
             "targets": 1
         }],
-        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        lengthMenu: [[1, 2, 3], [1, 2, 3]],
         columns: [
-            {"data": "id_trans"},
-            {"data": "id_pasien"},
-            {"data": "namapasien"},
-            {"data": "tgl_masuk"},
-            {"data": "btn"}
+            {"data": "PatientMainDicomTags.PatientID"},
+            {"data": "PatientMainDicomTags.PatientName"},
+            {
+                "data": "PatientMainDicomTags.PatientBirthDate",
+                render: function (data, type, row) {
+                    return moment(data).format('YYYY-MM-DD');
+                }
+            },
+            {"data": "MainDicomTags.StudyDescription"},
+            {
+                "data": "MainDicomTags.StudyDate",
+                render: function (data, type, row) {
+                    return moment(data).format('YYYY-MM-DD');
+                }
+            },
+            {"data": "PatientMainDicomTags.PatientSex"}
         ],
         order: [
-            [0, "asc"],
+            [4, "desc"],
         ],
         ajax: {
             headers: {
@@ -57,7 +68,47 @@ $(function () {
             //}
         });
     });
+
+    $('#tableMain tbody').on( 'click', 'tr', function () {
+        // console.log(tableMain.row( this ).data().PatientMainDicomTags);
+        var series = tableMain.row( this ).data().Series;
+        var patient = tableMain.row( this ).data().PatientMainDicomTags.PatientID + '.' + tableMain.row( this ).data().PatientMainDicomTags.PatientName;
+        $('#patient').empty();
+        $('#patient').append(patient);
+
+        $.ajax({
+            type: "POST",
+            url: base_url('dicomreader/showSeries'),
+            data: {
+                "series": series.toString()
+                , '_token': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (obj) {
+                $('#bodySeries').empty();
+                for(var i=0;i<obj.data.length;i++){
+                    // console.log(obj.data[i]);
+                    var row = '<tr class="trdetail'+i+'" onclick=gotoViewer("'+obj.data[i].ID+'")>'+
+                    '<td hidden>'+i+'</td>'+
+                    '<td>'+obj.data[i].MainDicomTags.SeriesNumber+'</td>'+
+                    '<td>'+obj.data[i].MainDicomTags.Modality+'</td>'+
+                    '<td>'+obj.data[i].MainDicomTags.StationName+'</td> '+
+                    '<td>'+moment(obj.data[i].MainDicomTags.SeriesDate).format('YYYY-MM-DD')+'</td>'+
+                    '<td>'+obj.data[i].MainDicomTags.SeriesInstanceUID+'</td> '+
+                    '<td>'+obj.data[i].Instances+'</td> '+
+                    '</tr>';
+                    $('#tableSeries').append(row);
+                }
+            },
+            error: function (event, textStatus, errorThrown) {
+                pharseError(event, errorThrown);
+            }
+        });
+    });
 });
+
+function gotoViewer(ID){
+    window.open("http://53.2.0.210:8042/web-viewer/app/viewer.html?series="+ID, "_blank");
+}
 
 function prosesDicom(norm, notrans, namapasien){
     // console.log(namapasien);
