@@ -217,32 +217,77 @@ class DicomtojpgController extends Controller
         ], $this->code);
     }
 
+    public function showSeries(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+            $apiUrl     = 'http://53.2.0.210:8042/series';
+            $username   = 'KSHSEMARANG';
+            $password   = 'Ksh3sm12g';
+            $series     = $array = explode(",", $request->series);
+        
+            $credentials = base64_encode($username . ':' . $password);
+            $data        = [];
+            foreach ($series as $key => $r) {
+                $ch = curl_init($apiUrl.'/'.$r);
+    
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                    'Authorization: Basic ' . $credentials,
+                ));
+
+                $response = curl_exec($ch);
+                $res      = json_decode($response, true);
+
+                array_push($data, $res);
+                curl_close($ch);
+            }
+
+        return DataTables::of($data)
+            ->make(true);
+    }
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
 
-        $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        if ($group->id == 1) {
-            $data =  Prosesdicom::all();
-        }
-        else{
-            $data =  Prosesdicom::where('tgl_masuk', '=', date('Y-m-d'))->get();
-        }
-        return DataTables::of($data)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<a onclick="prosesDicom(\'' . $data->id_pasien . '\', \'' . $data->id_trans . '\', \'' . $data->namapasien . '\');" style="color:purple;font-size:25px;"><center><i class="icofont icofont-autism"></i></center></a>'.
-                // '<a onclick="prosesDicom(\'' . $data->id . '\');" style="color:green;font-size:25px;"><center><i class="icofont icofont-file-image"></i></center></a>'.
-                '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;font-size:25px;"><center><i class="icofont icofont-trash"></i></center></a>'.
-                '</div>' .
-                '</center>';
-                return $btn;
-            })
-            ->rawColumns(['btn'])
+            $apiUrl1 = 'http://53.2.0.210:8042/studies';
+            $username = 'KSHSEMARANG';
+            $password = 'Ksh3sm12g';
+    
+            $credentials = base64_encode($username . ':' . $password);
+    
+            $ch = curl_init($apiUrl1);
+    
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Authorization: Basic ' . $credentials,
+            ));
+    
+            $response = curl_exec($ch);
+            $res = json_decode($response, true);
+
+            curl_close($ch);
+            $study = [];
+            $series = [];
+            foreach ($res as $key => $r) {
+                $ch1= curl_init('http://53.2.0.210:8042/studies/'.$r);
+    
+                curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
+                    'Authorization: Basic ' . $credentials,
+                ));
+
+                $response1 = curl_exec($ch1);
+                $res1 = json_decode($response1, true);
+
+                array_push($study, $res1);
+            }
+
+        return DataTables::of($study)
             ->make(true);
     }
 

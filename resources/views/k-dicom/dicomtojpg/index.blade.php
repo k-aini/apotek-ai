@@ -5,38 +5,63 @@
 @endpush
 
 @section('content')
-
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-body">
+                <h4><center>MODALITY DICOM READER</center></h4>
+                <h5><center>STUDIES</center></h5>
                 <div class="ml-1 mb-4">
-                    <button class="btn btn-pill btn-outline-primary-2x" data-bs-toggle="modal" data-title="Proses Data DICOM" data-post-id="" data-action-url="dicomreader/formProses" data-bs-target="#form-modal">
-                        Ambil Data Billing
-                    </button>
                     <button class="btn btn-pill btn-outline-light txt-dark btn-refresh">Refresh</button>
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th>No Transaksi</th>
                                 <th>No RM</th>
                                 <th>Nama Pasien</th>
-                                <th>Tanggal Masuk</th>
-                                <th style="width: 200px;text-align: center;">Aksi</th>
+                                <th>Tanggal Lahir</th>
+                                <th>Study</th>
+                                <th>Tanggal Study</th>
+                                <th width="10%">Jenis Kelamin</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
-                                <th>No Transaksi</th>
                                 <th>No RM</th>
                                 <th>Nama Pasien</th>
-                                <th>Tanggal Masuk</th>
-                                <th>ID</th>
+                                <th>Tanggal Lahir</th>
+                                <th>Study</th>
+                                <th>Tanggal Study</th>
+                                <th>Jenis Kelamin</th>
                             </tr>
                         </tfoot>
                         <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5><center>SERIES</center></h5>
+                <h6><center><span id="patient"></span></center></h6>
+                <div class="table-responsive">
+                    <table id="tableSeries" class="table">
+                        <thead>
+                            <tr>
+                                <th>No Series</th>
+                                <th width="8%">Modal</th>
+                                <th>Nama Stasiun</th>
+                                <th>Tanggal Series</th>
+                                <th>Series UID</th>
+                                <th>Instances</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodySeries">
                         </tbody>
                     </table>
                 </div>
