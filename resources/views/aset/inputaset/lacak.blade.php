@@ -4,6 +4,7 @@
         <table id="tableLacak" class="display">
             <thead>
                 <tr>
+                    <th>Tgl Mutasi</th>
                     <th>Tgl Terima</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
@@ -18,6 +19,7 @@
             </thead>
             <tfoot>
                 <tr>
+                    <th>Tgl Mutasi</th>
                     <th>Tgl Terima</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
