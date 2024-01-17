@@ -8,6 +8,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
+            {"data": "mbTanggalMutasi"},
             {"data": "brgTanggalTerima"},
             {"data": "lbBrgKode"},
             {"data": "lbBrgNama"},
@@ -26,7 +27,7 @@ $(function () {
             {"data": "nama"},    
         ],
         order: [
-            [1, "desc"],
+            [0, "desc"],
         ],
         ajax: {
             headers: {
