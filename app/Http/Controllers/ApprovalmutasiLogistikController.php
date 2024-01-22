@@ -211,14 +211,15 @@ class ApprovalmutasiLogistikController extends Controller
                                         'qtyKeluar'         => ($getstock->brgStok) - ($getmutasi->qty),
                                         'brgStok'           => ($getstock->brgStok) + ($getmutasi->qty)
                                     ]);
-                                    $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
-                                        'aktif'             => 0,
-                                    ]);
+                                    
                             
                             
                 }           
                     
                 else{
+                    $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
+                        'aktif'             => 0,
+                    ]);
 
                 }
                
