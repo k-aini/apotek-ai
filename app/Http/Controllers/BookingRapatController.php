@@ -869,7 +869,7 @@ class BookingRapatController extends Controller
         }
        
 
-        return DataTables::of($data) 
+        return DataTables::of($data)
 
 
             ->addColumn('status', function ($data) {
