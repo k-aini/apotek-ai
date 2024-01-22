@@ -66,11 +66,12 @@ class LaporanRapatController extends Controller
                   $btn = '<a class="btn btn-sm btn-primary" data-bs-toggle="modal"  data-title="Notulen"  data-post-id="' . $data->id_booking . '" data-action-url="bookingrapat/formHasil" data-bs-target="#form-modal"><i class="icofont icofont-download"></i>Notulen</a>';
                 
 
-                    $btn .= '<a  style="color:white;"' .
-                    ' data-bs-toggle="Absen"' .
-                    ' data-title="Masuk"' .
-                    ' href="' . url("bookingrapat/absensiPdf/" . $data->id_booking) . 
-                    ' data-bs-target="#form-modal" class="btn btn-sm btn-secondary"><i class="icofont icofont-law-document"></i> Absen</a>';
+                  $btn .= '<a style="color:white;"' .
+                  ' data-bs-toggle="Absen"' .
+                  ' data-title="Masuk"' .
+                  ' href="' . url("bookingrapat/absensiPdf/" . $data->id_booking) . '">' .
+                  ' <data-bs-target="#form-modal" class="btn btn-sm btn-secondary"><i class="icofont icofont-law-document"></i> Absen</a>';
+          
                 
 
                 return $btn;
