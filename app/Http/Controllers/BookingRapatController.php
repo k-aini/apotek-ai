@@ -1717,6 +1717,7 @@ class BookingRapatController extends Controller
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('rapat.booking.data_absen_pdf', [
             'data' => $data,
+           
      
         ]));
 
