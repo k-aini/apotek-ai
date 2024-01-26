@@ -11,8 +11,7 @@ use App\Models\Groups;
 use Exception;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\Auth;
-
-use Selective\ImageType\ImageType;
+use Illuminate\Support\Facades\Artisan;
 
 class DicomtojpgController extends Controller
 {
@@ -31,182 +30,112 @@ class DicomtojpgController extends Controller
         return view('k-dicom.dicomtojpg.index', []);
     }
 
-    public function formUpload(Request $request)
+    public function indexviewer($id)
+    {
+        $data = Prosesdicom::where('dicoId', '=', $id)->first();
+        return view('k-dicom.dicomviewer.index', [
+            'data'  => $data
+        ]);
+    }
+
+    public function formImage(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Prosesdicom::where('id', $request->id)->first();
-        $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*()-=_+';
-        $randomString = '';
-        $length = 20;
-        for ($i = 0; $i < $length; $i++) {
-            $randomString .= $characters[rand(0, strlen($characters) - 1)];
-        }
-
-        return view('k-dicom.dicomtojpg.form', [
-            'url' => url('/dicomreader/uploadData'),
-            'rand' => $randomString,
-        ]);
+        return view('k-dicom.dicomtojpg.form', []);
     }
 
-    public function formProses(Request $request)
+    public function saveInstances(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        return view('k-dicom.dicomtojpg.proses', [
-            'url' => url('/dicomreader/prosesData'),
-        ]);
-    }
+        try{
+            $apiUrl      = 'http://53.2.0.210:8042/instances';
+            $username    = 'KSHSEMARANG';
+            $password    = 'Ksh3sm12g';
+            $instances   = $array = explode(",", $request->instances);
+            $credentials = base64_encode($username . ':' . $password);
+            $pecahpasien = explode(".", $request->pasien);
+            $data        = [];
+            $index       = 0;
+            foreach ($instances as $key => $i) {
+                $ch = curl_init($apiUrl.'/'.$i.'/file');
+                $fp = fopen(public_path("storage/DICOM/".date('Y-m-d')."-".$pecahpasien[0]."-".$request->noser."-".$index.".dcm"), 'w');
 
-    public function prosesData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
+                curl_setopt($ch, CURLOPT_FILE, $fp);
+                // curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HEADER, 0);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                    'Authorization: Basic ' . $credentials,
+                ));
+
+                $response = curl_exec($ch);
+                curl_close($ch);
+                fclose($fp);
+
+                DB::beginTransaction();
+                $this->response = prosesDicom::create([
+                    'dicoStuId'                     => $request->idstudi,
+                    'dicoSerId'                     => $request->ID,
+                    'dicoInstId'                    => $i,
+                    'dicoPasId'                     => $pecahpasien[0],
+                    'dicoPasNm'                     => $pecahpasien[1],
+                    'dicoPasTglLahir'               => $request->lahirtgl,
+                    'dicoPasTglStudy'               => $request->studitgl,
+                    'dicoStudyNm'                   => $request->studinm,
+                    'dicoImage'                     => "storage/DICOM/".date('Y-m-d')."-".$pecahpasien[0]."-".$request->noser."-".$index.".dcm",
+                    'dicoSerCount'                  => $request->countser,
+                    'created_by'                    => Auth::user()->username,
+
+                ]);
+
+                $countseries = prosesDicom::where('dicoSerId', '=', $request->ID)->count();
+                if($countseries == $request->countser){
+                    prosesDicom::where('dicoStuId', '=', $request->ID)->update([
+                        'is_complete' => 1,
+                        'updated_by'  => Auth::user()->username,
+                    ]);
+                }
+
+                $dbdicomdata = prosesDicom::where('dicoImage', '=', "storage/DICOM/".date('Y-m-d')."-".$pecahpasien[0]."-".$request->noser."-".$index.".dcm")->first();
+                $dicomFilePath = public_path($dbdicomdata->dicoImage);
+                $outputFolder = public_path("storage/JpegDicom/");
+                $jpegFilePath = $outputFolder . '/' . pathinfo($dicomFilePath, PATHINFO_FILENAME) . '.jpg';
+
+                if (!file_exists($dicomFilePath)) {
+                    throw new \Exception('DICOM file does not exist.');
+                }
+                if (!is_dir($outputFolder)) {
+                    mkdir($outputFolder, 0777, true);
+                }
+                $pythonScript = public_path('apiorthanc.py');
+                $command = "python {$pythonScript} {$dicomFilePath} {$jpegFilePath}";
+
+                $output = shell_exec($command);
+        
+                // Check if the JPEG file has been created
+                if (!file_exists($jpegFilePath)) {
+                    throw new \Exception('JPEG file not created.');
+                }
+
+                prosesDicom::where('dicoId', '=', $dbdicomdata->dicoId)->update([
+                    'dicoJpeg'               => "storage/JpegDicom/".pathinfo($dicomFilePath, PATHINFO_FILENAME) . '.jpg',
+                    'updated_by'             => Auth::user()->username,
+
+                ]);
+
+                $this->message = "Berhasil Mengambil Data";
+                DB::commit();
+                $index++;
             }
-            DB::beginTransaction();
-
-            $this->response = Prosesdicom::create([
-                'id_trans'      => $request->id_trans,
-                'id_pasien'     => $request->id_pasien,
-                'namapasien'    => $request->namapasien,
-                'tgl_masuk'     => $request->tgl_masuk,
-                'created_by'    => Auth::user()->username,
-            ]);
-
-            $this->message = "Data berhasil disimpan";
-            DB::commit();
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
             $this->code = 202;
         }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function uploadData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'id_unit_barang'      => 'required|numeric',
-                'nama_unit_barang'    => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-
-            $this->response = BarangUnit::where('id', '=', $request->id_unit_barang)->update([
-                'nama'    => $request->nama_unit_barang,
-                'user_edit'=>auth::user()->name,
-            ]);
-
-            $this->message = "Data berhasil diupdate";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function prosesDicom(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-
-            // Jalankan skrip Python dengan data yang diterima
-            $output = shell_exec("python ".public_path('apiorthanc.py')." $request->norm $request->notrans $request->namapasien");
-
-            return response()->json(['output' => $output]);
-                    
-            // DB::beginTransaction();
-            // $this->response = Prosesdicom::where('id', '=', $request->id)->update([
-            //     'token'         => $request->random_string,
-            //     'updated_by'    =>auth::user()->username,
-                
-            // ]);
-            // DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function deleteData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|string',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-            $this->response = Prosesdicom::where('id', '=', $request->id)->delete();
-            $this->message = "Data berhasil dihapus";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
 
         return response()->json([
             'metadata' => array(
@@ -222,13 +151,14 @@ class DicomtojpgController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-            $apiUrl     = 'http://53.2.0.210:8042/series';
-            $username   = 'KSHSEMARANG';
-            $password   = 'Ksh3sm12g';
-            $series     = $array = explode(",", $request->series);
-        
+            $apiUrl      = 'http://53.2.0.210:8042/series';
+            $username    = 'KSHSEMARANG';
+            $password    = 'Ksh3sm12g';
+            $series      = $array = explode(",", $request->series);
             $credentials = base64_encode($username . ':' . $password);
             $data        = [];
+            $arrser      = [];
+            $arrpas      = [];
             foreach ($series as $key => $r) {
                 $ch = curl_init($apiUrl.'/'.$r);
     
@@ -240,10 +170,14 @@ class DicomtojpgController extends Controller
                 $response = curl_exec($ch);
                 $res      = json_decode($response, true);
 
-                array_push($data, $res);
+                $getdata = prosesDicom::where('dicoSerId', '=', $r)->first();
+                if(empty($getdata)){
+                    array_push($arrser, $res);                    
+                }
                 curl_close($ch);
             }
-
+        array_push($arrpas, $request->patient);
+        $data = array_merge($arrser, $arrpas);
         return DataTables::of($data)
             ->make(true);
     }
@@ -283,35 +217,46 @@ class DicomtojpgController extends Controller
 
                 $response1 = curl_exec($ch1);
                 $res1 = json_decode($response1, true);
-
-                array_push($study, $res1);
+                $getdata   = prosesDicom::where('dicoStuId', '=', $r)->where('is_complete', 1)->first();
+                if(empty($getdata)){
+                    array_push($study, $res1);                    
+                }
             }
 
         return DataTables::of($study)
             ->make(true);
     }
 
-    public function tableProses(Request $request)
+    public function tableImage(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        if ($group->id == 1) {
-            $data = DB::connection('sqlsrv2')->table('RAD_HASIL')->select('MRHNO_TRANSAKSI', 'MRHKD_PASIEN', 'MRHTGL_MASUK', 'NAMAPASIEN')->join('PASIEN', 'KD_PASIEN', '=', 'MRHKD_PASIEN')->groupBy('MRHNO_TRANSAKSI', 'MRHKD_PASIEN', 'MRHTGL_MASUK', 'NAMAPASIEN')->get();
-        }
-        else{
-            $data = DB::connection('sqlsrv2')->table('RAD_HASIL')->select('MRHNO_TRANSAKSI', 'MRHKD_PASIEN', 'MRHTGL_MASUK', 'NAMAPASIEN')->join('PASIEN', 'KD_PASIEN', '=', 'MRHKD_PASIEN')->groupBy('MRHNO_TRANSAKSI', 'MRHKD_PASIEN', 'MRHTGL_MASUK', 'NAMAPASIEN')->where('MRHTGL_MASUK', '=', date('Y-m-d'))->get();
-        }
+        $data = Prosesdicom::all();
         return DataTables::of($data)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                            '<a onclick="prosesdata(\'' . $data->MRHNO_TRANSAKSI . '\')" class="btn btn-sm btn-info" title="Klik untuk proses data"><center><i class="icofont icofont-verification-check"></i></center></a>';
-                        '</center>';
-                return $btn;
-            })
-            ->rawColumns(['btn'])
-            ->make(true);
+        ->addColumn('btn', function ($data) {
+            $btn = '<center>' .
+            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+            '<a href="' . url('dicomreader/viewer/' . $data->dicoId) . '" target="_blank" style="color:blue;" title="Print QR"><center><i class="icon-printer"></i></center></a>'.
+            '</div>' .
+            '</center>';
+            return $btn;
+        })
+        ->rawColumns(['btn'])
+        ->make(true);
+    }
+
+    private function convertJpeg($dicompath, $jpgpath)
+    {
+        Artisan::call('convert:dicom-to-jpeg', [
+            'input_dicom' => $dicompath,
+            'output_folder' => $jpgpath,
+        ]);
+
+        // Return a response
+        return response()->json([
+            'message' => 'DICOM to JPEG conversion successful!',
+            'output_folder' => $jpgpath,
+        ]);
     }
 }

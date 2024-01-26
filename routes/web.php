@@ -203,6 +203,7 @@ Route::group([
         Route::get('/getGiziMenu', [ReferenceController::class, 'getGiziMenu']);
         Route::get('/getBoga', [ReferenceController::class, 'getBoga']);
         Route::get('/getPegawai', [ReferenceController::class, 'getPegawai']);
+        Route::get('/getDataDicom', [ReferenceController::class, 'getDataDicom']);
     });
 
 
@@ -1048,11 +1049,12 @@ Route::group([
         'prefix' => 'dicomreader',
     ], function () {
         Route::get('/', [DicomtojpgController::class, 'index']);
+        Route::get('/viewer/{id}', [DicomtojpgController::class, 'indexviewer']);
         Route::post('/showSeries', [DicomtojpgController::class, 'showSeries']);
+        Route::post('/saveInstances', [DicomtojpgController::class, 'saveInstances']);
         Route::post('/tableMain', [DicomtojpgController::class, 'tableMain']);
-        Route::post('/tableProses', [DicomtojpgController::class, 'tableProses']);
-        Route::get('/formUpload', [DicomtojpgController::class, 'formUpload']);
-        Route::get('/formProses', [DicomtojpgController::class, 'formProses']);
+        Route::post('/tableImage', [DicomtojpgController::class, 'tableImage']);
+        Route::get('/formImage', [DicomtojpgController::class, 'formImage']);
         Route::middleware('can:Insert')->post('/prosesData', [DicomtojpgController::class, 'prosesData']);
         Route::middleware('can:Update')->post('/uploadData', [DicomtojpgController::class, 'uploadData']);
         Route::middleware('can:Update')->post('/prosesDicom', [DicomtojpgController::class, 'prosesDicom']);
@@ -1061,12 +1063,13 @@ Route::group([
     });
 
      // Route untuk K-Dicom DICOM to JPG
-     Route::group([
-        'prefix' => 'dicomviewer',
-    ], function () {
-        Route::get('/', [DicomViewerController::class, 'index']);
+    //  Route::group([
+    //     'prefix' => 'dicomviewer',
+    // ], function () {
+    //     Route::get('/', [DicomViewerController::class, 'index']);
+    //     Route::get('/getDicomImage', [DicomViewerController::class, 'getDicomImage']);
 
-    });
+    // });
 
     
     Route::group([
