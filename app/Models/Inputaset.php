@@ -29,6 +29,9 @@ class Inputaset extends Model
         'brgValidasi',
         'brgSudahMutasi', 
         'brgKet',
+        'ip',
+        'updateip_by',
+        'updateip_at',
     ];
 
     protected $hidden = [];

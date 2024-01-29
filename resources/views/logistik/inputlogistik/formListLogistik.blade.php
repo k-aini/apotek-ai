@@ -7,6 +7,7 @@
 
                                 <th>Jenis</th>
                                 <th>Kode Barang</th> 
+                                <th>Tgl terima</th>
                                 <th>Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Merk</th>
                                 <th style="width: 100px;text-align: center;">Tipe</th>
@@ -21,6 +22,7 @@
 
                                 <th>Jenis</th>
                                 <th>Kode Barang</th>
+                                <th>Tgl terima</th>
                                 <th>Nama Barang</th>
                                 <th>Merk</th>
                                 <th>Tipe</th>
