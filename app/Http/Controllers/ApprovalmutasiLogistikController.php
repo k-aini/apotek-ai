@@ -173,7 +173,7 @@ class ApprovalmutasiLogistikController extends Controller
             }
             else{
                 $this->response = logistik_keluar::where('id', '=', $request->id)->update([
-                    'status'            => 2,
+                   // 'status'            => 2,
                     'approval'          => 4,
                     'ApprovalKet'       => $request->ApprovalKet,
                     'approval2_at'      => date('Y-m-d'),
@@ -211,15 +211,14 @@ class ApprovalmutasiLogistikController extends Controller
                                         'qtyKeluar'         => ($getstock->brgStok) - ($getmutasi->qty),
                                         'brgStok'           => ($getstock->brgStok) + ($getmutasi->qty)
                                     ]);
-                                    
+                                    $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
+                                        'aktif'             => 0,
+                                    ]);
                             
                             
                 }           
                     
                 else{
-                    $this->response = logistik_rusak::where('brgKode', $getmutasi->brgKode)->update([
-                        'aktif'             => 0,
-                    ]);
 
                 }
                
