@@ -2452,7 +2452,7 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id'            => $value->dicoPasId,
                 'nama'          =>$value->dicoPasNm,
-                'text'          => $value->dicoPasId . ' - ' . $value->dicoPasNm,
+                'text'          => $value->dicoPasId . ' - ' . $value->dicoPasNm. ' - ' . $value->dicoStudyNm,
             );
         }
         return $res_array;

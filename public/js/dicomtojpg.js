@@ -70,6 +70,7 @@ $(function () {
     });
 
     $('#tableMain tbody').on( 'click', 'tr', function () {
+        showLoading();
         // console.log(tableMain.row( this ).data());
         var series = tableMain.row( this ).data().Series;
         var patient = tableMain.row( this ).data().PatientMainDicomTags.PatientID + '.' + tableMain.row( this ).data().PatientMainDicomTags.PatientName;
@@ -90,6 +91,7 @@ $(function () {
                 , '_token' : $('meta[name="csrf-token"]').attr('content')
             },
             success: function (obj) {
+                hideLoading();
                 $('#bodySeries').empty();
                 for(var i=0;i<obj.data.length;i++){
                     // console.log(obj.data[i]);
