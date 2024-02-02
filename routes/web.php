@@ -69,6 +69,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\JadwalrapatController;
 use App\Http\Controllers\DicomtojpgController;
 use App\Http\Controllers\DicomViewerController;
+use App\Http\Controllers\ErmRadiologyController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
@@ -1059,6 +1060,20 @@ Route::group([
         Route::middleware('can:Update')->post('/uploadData', [DicomtojpgController::class, 'uploadData']);
         Route::middleware('can:Update')->post('/prosesDicom', [DicomtojpgController::class, 'prosesDicom']);
         Route::middleware('can:Delete')->post('/deleteData', [DicomtojpgController::class, 'deleteData']);
+
+    });
+
+     // Route untuk K-Dicom ERM 
+     Route::group([
+        'prefix' => 'ermradiology',
+    ], function () {
+        Route::get('/', [ErmRadiologyController::class, 'index']);
+        Route::get('/findPasien', [ErmRadiologyController::class, 'findPasien']);
+        Route::post('/tableFind', [ErmRadiologyController::class, 'tableFind']);
+        Route::middleware('can:Insert')->post('/putIntoIndex', [ErmRadiologyController::class, 'putIntoIndex']);
+        Route::middleware('can:Update')->post('/uploadData', [ErmRadiologyController::class, 'uploadData']);
+        Route::middleware('can:Update')->post('/prosesDicom', [ErmRadiologyController::class, 'prosesDicom']);
+        Route::middleware('can:Delete')->post('/deleteData', [ErmRadiologyController::class, 'deleteData']);
 
     });
 
