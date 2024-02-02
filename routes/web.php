@@ -64,6 +64,10 @@ use App\Http\Controllers\GiziTesterController;
 use App\Http\Controllers\GiziSkalaComstockController;
 
 use App\Http\Controllers\KasbonController;
+use App\Http\Controllers\MasterMaintenaceController;
+use App\Http\Controllers\MaintenaceController;
+use App\Http\Controllers\IpController;
+use App\Http\Controllers\TroubleController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -205,6 +209,8 @@ Route::group([
         Route::get('/getBoga', [ReferenceController::class, 'getBoga']);
         Route::get('/getPegawai', [ReferenceController::class, 'getPegawai']);
         Route::get('/getDataDicom', [ReferenceController::class, 'getDataDicom']);
+        Route::get('/getAsetTrouble', [ReferenceController::class, 'getAsetTrouble']);
+        
     });
 
 
@@ -1204,5 +1210,75 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [KasbonController::class, 'deleteData']);
     });
 
+
+    Route::group([
+        'prefix' => 'master-maintenace',
+    ], function () {
+        Route::get('/', [MasterMaintenaceController::class, 'index']);
+        Route::post('/tableMain', [MasterMaintenaceController::class, 'tableMain']);
+        Route::post('/tableDetail', [MasterMaintenaceController::class, 'tableDetail']);
+        Route::get('/formAdd', [MasterMaintenaceController::class, 'formAdd']);
+        Route::get('/formEdit', [MasterMaintenaceController::class, 'formEdit']);
+        Route::get('/formSubMenu', [MasterMaintenaceController::class, 'formSubMenu']);
+       
+
+        Route::middleware('can:Insert')->post('/insertData', [MasterMaintenaceController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [MasterMaintenaceController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [MasterMaintenaceController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [MasterMaintenaceController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [MasterMaintenaceController::class, 'deleteSubMenu']);
+    });
+
+    
+
+    Route::group([
+        'prefix' => 'ip',
+    ], function () {
+        Route::get('/', [IpController::class, 'index']);
+        Route::post('/tableMain', [IpController::class, 'tableMain']);
+        Route::get('/formAdd', [IpController::class, 'formAdd']);
+        Route::get('/formEdit', [IpController::class, 'formEdit']);
+       
+
+        Route::middleware('can:Insert')->post('/insertData', [IpController::class, 'insertData']);   
+        Route::middleware('can:Update')->post('/updateData', [IpController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [IpController::class, 'deleteData']);
+    });
+
+    Route::group([
+        'prefix' => 'maintenace',
+    ], function () {
+        Route::get('/', [MaintenaceController::class, 'index']);
+        Route::post('/tableMain', [MaintenaceController::class, 'tableMain']);
+        Route::post('/tableDetail', [MaintenaceController::class, 'tableDetail']);
+        Route::get('/formAdd', [MaintenaceController::class, 'formAdd']);
+        Route::get('/formEdit', [MaintenaceController::class, 'formEdit']);
+        Route::get('/formList', [MaintenaceController::class, 'formList']);
+       
+
+        Route::middleware('can:Insert')->post('/insertData', [MaintenaceController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [MaintenaceController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [MaintenaceController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [MaintenaceController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [MaintenaceController::class, 'deleteSubMenu']);
+    });
+
+    Route::group([
+        'prefix' => 'trouble',
+    ], function () {
+        Route::get('/', [TroubleController::class, 'index']);
+        Route::post('/tableMain', [TroubleController::class, 'tableMain']);
+        Route::post('/tableDetail', [TroubleController::class, 'tableDetail']);
+        Route::get('/formAdd', [TroubleController::class, 'formAdd']);
+        Route::get('/formEdit', [TroubleController::class, 'formEdit']);
+        Route::get('/formTrouble', [TroubleController::class, 'formTrouble']);
+       
+
+        Route::middleware('can:Insert')->post('/insertData', [TroubleController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [TroubleController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [TroubleController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [TroubleController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [TroubleController::class, 'deleteSubMenu']);
+    });
 
 });

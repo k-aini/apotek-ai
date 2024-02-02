@@ -24,6 +24,7 @@ class VwInputlogistik extends Model
         'brgSatuan',
         'brgMerk',
         'brgValidasi',
+        'brgTanggalTerima',
         'created_at',
         'created_by',
         'updated_at',
