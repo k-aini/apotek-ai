@@ -8,14 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class ItMaintenaceDetail extends Model
 {
     use HasFactory;
-    protected $table = 'itMaintenaceDetail';
+    protected $table = 'itMaintenanceDetail';
     protected $primaryKey = 'id';
     protected $fillable = [
       'barang_id'
       ,'maintenance_id'
       ,'detail_pengecekan'
+      ,'detail_pengecekan_id'
       ,'created_at'
       ,'created_by'
+      ,'status'
       ,'updated_at'
       ,'updated_by'
     ];

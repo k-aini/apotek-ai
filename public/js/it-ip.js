@@ -19,6 +19,7 @@ $(function () {
         columns: [
             {"data": "lbId"},
             {"data": "lbBrgNama"},
+            {"data": "brgSN"},
             {"data": "lbUnitNama"},
             {"data": "lbRuanganNama"},
             {"data": "ip"},

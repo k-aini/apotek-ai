@@ -1,0 +1,135 @@
+@extends('layouts.main')
+
+@push('style-default')
+<link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
+@endpush
+
+@section('content')
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Informasi</strong>
+                    Jika trouble bukan Perangkat , klik pada tombol trouble lain .
+                </div>
+                <form name="form_permintaan" id="form_permintaan" autocomplete="off" method="POST" action="{{$url}}">
+                    @csrf
+                    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                    <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
+                    <input type="hidden" name="unit" id="unit" value="{{ $unit }}">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Cari Perangkat <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="trouble/formTrouble" data-bs-target="#form-modal">Trouble Lain</button></label>
+                                <select name="aset_id" id="aset_id" class="form-select ">
+                                </select>
+                                <input type="hidden"  class="form-control" name="unit_id" id="unit_id"  />
+                                <input type="hidden"  class="form-control" name="ruangan_id" id="ruangan_id"  />
+                                <input type="hidden"  class="form-control" name="barang_id" id="barang_id"  />
+                                <input type="hidden"  class="form-control" name="barang_nama" id="barang_nama"  />
+                            </div>
+                        </div>
+                       
+                        <div class="col-sm-12"> 
+                            <div class="form-group mb-3">
+                                <label class="form-label">SN</label>
+                                <input type="text"  class="form-control" name="barang_sn" id="barang_sn" required readonly/>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="mb-3">
+                                <label for="image" class="form-label">Gambar Trouble <small>*optional</small></label>
+                                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" onchange="previewImage(this)" required >
+                                @error('image')
+                                <div class="invalid-feedback">
+                                    {{$masage}}
+                                    <div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12">
+                            <img id="image-preview1" src="" alt="Preview Image" style="height: 5cm; width: 5cm; display: none;">
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Ket Trouble</label>
+                                <textarea rows="3" name="ket_trouble" id="ket_trouble" class="form-control "></textarea>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Tindakan</label>
+                                <textarea rows="3" name="tindakan" id="tindakan" class="form-control "></textarea>
+                            </div>
+                        </div>
+                        <div class="col-sm-12"> 
+                            <div class="form-group mb-3">
+                                <label class="form-label">Estimasi Pengerjaan</label>
+                                <input type="text"  class="form-control" name="estimasi" id="estimasi" required />
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group right">
+                        <button type="submit" class="btn btn-primary btn-sm btn-submit-permintaan">
+                            Simpan
+                        </button>
+                        <a href="{{url('trouble')}}" class="btn btn-light btn-sm">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="tableMain" class="display">
+                        <thead>
+                            <tr>
+                                
+                                <th style="width: 90px;">Tanggal</th>
+                                <th style="width: 90px;">No.permintaan</th>
+                                <th style="width: 90px;">PIC</th>
+                                <th>Nama Barang</th>
+                                <th>jumlah</th>
+                                <th>jumlah ACC</th>
+                                <th>Spesifikasi</th>
+                                <th>Status Barang</th>   
+                                <th >Status</th>
+                                <th style="width: 120px;text-align: center;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>No. permintaan</th>
+                                <th>PIC</th>
+                                <th>Nama Barang</th>
+                                <th>jumlah</th>
+                                <th>jumlah ACC</th>
+                                <th>Spesifikasi</th>
+                                <th>Status Barang</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </tfoot>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('script-default')
+<script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{  asset('/js/it-trouble.js') }}"></script> 
+
+@endpush

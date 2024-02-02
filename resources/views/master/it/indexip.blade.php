@@ -20,6 +20,7 @@
                             <tr>
                                 <th>id </th>
                                 <th>Nama </th>
+                                <th>SN </th>
                                 <th>Unit</th>
                                 <th>Ruangan</th>
                                 <th>Ip</th>
@@ -30,6 +31,7 @@
                             <tr>
                                 <th>id </th>
                                 <th>Nama </th>
+                                <th>SN </th>
                                 <th>Unit</th>
                                 <th>Ruangan</th>
                                 <th>ip</th>
