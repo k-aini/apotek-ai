@@ -4,7 +4,7 @@ $(function () {
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
-            "orderable": false,
+            "orderable": true,
             "targets": 1
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
@@ -12,6 +12,7 @@ $(function () {
 
             { "data": "nama" },
             { "data": "brgKode" },
+            { "data": "brgTanggalTerima" },
             { "data": "brgNama" },
             { "data": "brgMerk" },
             { "data": "brgTipe" },
@@ -28,7 +29,7 @@ $(function () {
             { "data": "checkbox" }
         ],
         order: [
-            [0, "asc"],
+            [2, "desc"],
         ],
         ajax: {
             headers: {
