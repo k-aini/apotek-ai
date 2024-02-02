@@ -2310,7 +2310,178 @@ class ReferenceController extends Controller
 
 
     
+    // public function getAsetTrouble(Request $request)
+    // {
 
+    //     $d_arr = [];
+    //     $incomplete_results = false;
+    //     $q = (isset($request->q)) ? $request->q : '';
+    //     $limit =  (isset($request->limit)) ? $request->limit : '5';
+    //     $page = (isset($request->page)) ? $request->page : '1';
+
+    //     $offset = ($page - 1) * $limit;
+
+
+    //     $num_data = DB::table('vwTrackData')
+    //                 ->where(function ($query) {
+    //                     $query->where('lbBrgNama', 'like', '%CPU%')
+    //                         ->orWhere('lbBrgNama', 'like', 'monitor%')
+    //                         ->orWhere('lbBrgNama', 'like', '%printer%')
+    //                         ->orWhere('lbBrgNama', 'like', '%ups%')
+    //                         ->orWhere('lbBrgNama', 'like', '%keyboa%')
+    //                         ->orWhere('lbBrgNama', 'like', '%router%');
+    //                 })
+    //                 ->select('lbId');
+    
+
+
+    //     if (isset($request->id) && $request->id) {
+    //         $num_data->where('lbBrgNama', $request->id);
+    //     } else {
+    //         $num_data->where(function ($query) use ($q) {
+    //             $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+    //                 ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+    //                 ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
+    //                 ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+    //         });
+            
+    //     }
+    //     $total_count = $num_data->count();
+    //     $row_data = DB::table('vwTrackData')->select('*')
+    //                         ->where('lbBrgNama', 'like', '%CPU%')
+    //                         ->orWhere('lbBrgNama', 'like', 'monitor%')
+    //                         ->orWhere('lbBrgNama', 'like', '%printer%')
+    //                         ->orWhere('lbBrgNama', 'like', '%ups%')
+    //                         ->orWhere('lbBrgNama', 'like', '%keyboa%')
+    //                         ->orWhere('lbBrgNama', 'like', '%router%');
+                   
+
+    //     if (isset($request->id) && $request->id) {
+    //         $row_data->where('lbBrgNama', $request->id)
+    //         ->where('lbBrgNama', 'like', '%CPU%')
+    //                         ->orWhere('lbBrgNama', 'like', 'monitor%')
+    //                         ->orWhere('lbBrgNama', 'like', '%printer%')
+    //                         ->orWhere('lbBrgNama', 'like', '%ups%')
+    //                         ->orWhere('lbBrgNama', 'like', '%keyboa%')
+    //                         ->orWhere('lbBrgNama', 'like', '%router%');;
+    //     } else {
+    //         $row_data->where(function ($query) use ($q) {
+    //             $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+    //             ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+    //             ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
+    //             ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+    //         });
+            
+    //     }
+
+    //     $row_data->orderBy('lbBrgNama', 'ASC');
+    //     $row_data->offset($offset)->limit($limit);
+        
+
+    //     $items = $row_data->get();
+    //     if (count($items) > 0) {
+    //         $d_arr = $this->pharsegetAsetTrouble($items);
+    //         $incomplete_results = true;
+    //     }
+    //     $data = array(
+    //         'total_count'           => $total_count,
+    //         'incomplete_results'    => $incomplete_results,
+    //         'results'               => $d_arr,
+    //     );
+
+    //     return json_encode($data);
+    // }
+
+    public function getAsetTrouble(Request $request)
+{
+    $d_arr = [];
+    $incomplete_results = false;
+    $q = $request->input('q', '');
+    $limit = $request->input('limit', 5);
+    $page = $request->input('page', 1);
+
+    $offset = ($page - 1) * $limit;
+
+    $num_data = DB::table('vwTrackData')
+        ->where(function ($query) {
+            $query->where('lbBrgNama', 'like', '%CPU%')
+                ->orWhere('lbBrgNama', 'like', 'monitor%')
+                ->orWhere('lbBrgNama', 'like', '%printer%')
+                ->orWhere('lbBrgNama', 'like', '%ups%')
+                ->orWhere('lbBrgNama', 'like', '%keyboa%')
+                ->orWhere('lbBrgNama', 'like', '%router%');
+        })
+        ->select('lbId');
+
+    if ($request->has('id')) {
+        $num_data->where('lbBrgNama', $request->id);
+    } else {
+        $num_data->where(function ($query) use ($q) {
+            $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+        });
+    }
+
+    $total_count = $num_data->count();
+
+    $row_data = DB::table('vwTrackData')
+        ->where(function ($query) {
+            $query->where('lbBrgNama', 'like', '%CPU%')
+                ->orWhere('lbBrgNama', 'like', 'monitor%')
+                ->orWhere('lbBrgNama', 'like', '%printer%')
+                ->orWhere('lbBrgNama', 'like', '%ups%')
+                ->orWhere('lbBrgNama', 'like', '%keyboa%')
+                ->orWhere('lbBrgNama', 'like', '%router%');
+        });
+
+    if ($request->has('id')) {
+        $row_data->where('lbBrgNama', $request->id);
+    } else {
+        $row_data->where(function ($query) use ($q) {
+            $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+        });
+    }
+
+    $row_data->orderBy('lbBrgNama', 'ASC');
+    $row_data->offset($offset)->limit($limit);
+
+    $items = $row_data->get();
+
+    if ($items->isNotEmpty()) {
+        $d_arr = $this->pharsegetAsetTrouble($items);
+        $incomplete_results = true;
+    }
+
+    $data = [
+        'total_count' => $total_count,
+        'incomplete_results' => $incomplete_results,
+        'results' => $d_arr,
+    ];
+
+    return response()->json($data);
+}
+
+
+    protected function pharsegetAsetTrouble($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->brgId,
+                'nama_barang'   => $value->lbBrgNama,
+                'unit_id'       => $value->lbUnit,
+                'ruangan_id'    => $value->lbRuangan,
+                'barang_sn'     => $value->brgSN,
+                'text'          => $value->lbBrgNama . ' - ' . $value->lbUnitNama.' - ' . $value->lbRuanganNama . ' - ' . $value->brgSN. ' - ' . $value->ip,
+            );
+        }
+        return $res_array;
+    }
     
 
     public function getPegawai(Request $request)
@@ -2375,12 +2546,15 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id'            => $value->id,
-                'nama'          =>$value->nama,
+                'nama'          => $value->nama,
                 'text'          => $value->id . ' - ' . $value->nama,
             );
         }
         return $res_array;
     }
+
+
+    
 
      
 
