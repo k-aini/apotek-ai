@@ -67,6 +67,7 @@ use App\Http\Controllers\KasbonController;
 use App\Http\Controllers\MasterMaintenaceController;
 use App\Http\Controllers\MaintenaceController;
 use App\Http\Controllers\IpController;
+use App\Http\Controllers\TroubleController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -205,6 +206,8 @@ Route::group([
         Route::get('/getGiziMenu', [ReferenceController::class, 'getGiziMenu']);
         Route::get('/getBoga', [ReferenceController::class, 'getBoga']);
         Route::get('/getPegawai', [ReferenceController::class, 'getPegawai']);
+        Route::get('/getAsetTrouble', [ReferenceController::class, 'getAsetTrouble']);
+        
     });
 
 
@@ -1231,6 +1234,24 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [MaintenaceController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [MaintenaceController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [MaintenaceController::class, 'deleteSubMenu']);
+    });
+
+    Route::group([
+        'prefix' => 'trouble',
+    ], function () {
+        Route::get('/', [TroubleController::class, 'index']);
+        Route::post('/tableMain', [TroubleController::class, 'tableMain']);
+        Route::post('/tableDetail', [TroubleController::class, 'tableDetail']);
+        Route::get('/formAdd', [TroubleController::class, 'formAdd']);
+        Route::get('/formEdit', [TroubleController::class, 'formEdit']);
+        Route::get('/formTrouble', [TroubleController::class, 'formTrouble']);
+       
+
+        Route::middleware('can:Insert')->post('/insertData', [TroubleController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [TroubleController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [TroubleController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [TroubleController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [TroubleController::class, 'deleteSubMenu']);
     });
 
 });

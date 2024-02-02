@@ -19,11 +19,39 @@ $(function () {
             "targets": 2
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        // columns: [
+        //     {"data": "id"},
+        //     {"data": "nama"},
+        //     {"data": "btn"}
+        // ],  
         columns: [
             {"data": "id"},
-            {"data": "brgNama"}
-          
-        ],  
+            {"data": "nama",
+             "render": function (data, type, row) {
+                return data;
+             }
+            },
+            {
+                "data": "id",
+                "render": function (data, type, row) {
+                    return `
+                        <div class="btn-group" data-bs-toggle="buttons">
+                            <div class="btn btn-primary">
+                                <div class="radio radio-primary">
+                                    <input id="status_${row.id}_sudah" type="radio" name="status_${row.id}" value="1" checked="">
+                                    <label for="status_${row.id}_sudah">Sudah</label>
+                                </div>
+                                <div class="radio radio-primary">
+                                    <input id="status_${row.id}_belum" type="radio" name="status_${row.id}" value="0" >
+                                    <label for="status_${row.id}_belum">Belum</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }            
+           
+        ],
         order: [
             [0, "asc"],
         ],
@@ -38,7 +66,8 @@ $(function () {
             },
             url: base_url('maintenace/tableDetail'),
             data: function (d) {
-                d.jenis_id = $("#jenis_id").val()
+                d.id = $("#id").val()
+                d.nama = $("#nama").val()
             },
             method: 'POST'
         },
@@ -88,10 +117,9 @@ function submit() {
             if (obj.metadata.code === 200) {
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                 tableDetail.ajax.reload();
-                $("#id").val('');
-                $("#satuan").val('');
-                $("#nama").val('');
-                $("#stat").val('Aktif');
+                tableMain.ajax.reload();
+                $('#form-modal').modal("hide");
+               
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
@@ -103,35 +131,3 @@ function submit() {
     });
 }
 
-function deleteDetail(id) {
-    swal({
-        title: "Konfirmasi Hapus",
-        text: "Data yang dihapus, tidak dapat dikembalikan!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((result) => {
-        if (result) {
-            $.ajax({
-                type: "POST",
-                url: base_url('master-maintenace/deleteSubMenu'),
-                data: {
-                    "id": id
-                    , "stat": "delete"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (obj) {
-                    if (obj.metadata.code === 200) {
-                        tableDetail.ajax.reload();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                    }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
-                }
-            });
-        }
-    });
-}
