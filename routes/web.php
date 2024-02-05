@@ -1246,8 +1246,12 @@ Route::group([
         Route::get('/formEdit', [TroubleController::class, 'formEdit']);
         Route::get('/formTrouble', [TroubleController::class, 'formTrouble']);
        
+        Route::middleware('can:Update')->post('/approvedata', [TroubleController::class, 'approvedata']);
+        Route::middleware('can:Update')->post('/approvedata1', [TroubleController::class, 'approvedata1']);
+        Route::middleware('can:Update')->post('/approvedata2', [TroubleController::class, 'approvedata2']);
 
         Route::middleware('can:Insert')->post('/insertData', [TroubleController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertBaru', [TroubleController::class, 'insertBaru']);
         Route::middleware('can:Insert')->post('/submitSubMenu', [TroubleController::class, 'submitSubMenu']);    
         Route::middleware('can:Update')->post('/updateData', [TroubleController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [TroubleController::class, 'deleteData']);

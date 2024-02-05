@@ -2317,88 +2317,7 @@ class ReferenceController extends Controller
     }
 
 
-    
-    // public function getAsetTrouble(Request $request)
-    // {
-
-    //     $d_arr = [];
-    //     $incomplete_results = false;
-    //     $q = (isset($request->q)) ? $request->q : '';
-    //     $limit =  (isset($request->limit)) ? $request->limit : '5';
-    //     $page = (isset($request->page)) ? $request->page : '1';
-
-    //     $offset = ($page - 1) * $limit;
-
-
-    //     $num_data = DB::table('vwTrackData')
-    //                 ->where(function ($query) {
-    //                     $query->where('lbBrgNama', 'like', '%CPU%')
-    //                         ->orWhere('lbBrgNama', 'like', 'monitor%')
-    //                         ->orWhere('lbBrgNama', 'like', '%printer%')
-    //                         ->orWhere('lbBrgNama', 'like', '%ups%')
-    //                         ->orWhere('lbBrgNama', 'like', '%keyboa%')
-    //                         ->orWhere('lbBrgNama', 'like', '%router%');
-    //                 })
-    //                 ->select('lbId');
-    
-
-
-    //     if (isset($request->id) && $request->id) {
-    //         $num_data->where('lbBrgNama', $request->id);
-    //     } else {
-    //         $num_data->where(function ($query) use ($q) {
-    //             $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
-    //                 ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
-    //                 ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
-    //                 ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
-    //         });
-            
-    //     }
-    //     $total_count = $num_data->count();
-    //     $row_data = DB::table('vwTrackData')->select('*')
-    //                         ->where('lbBrgNama', 'like', '%CPU%')
-    //                         ->orWhere('lbBrgNama', 'like', 'monitor%')
-    //                         ->orWhere('lbBrgNama', 'like', '%printer%')
-    //                         ->orWhere('lbBrgNama', 'like', '%ups%')
-    //                         ->orWhere('lbBrgNama', 'like', '%keyboa%')
-    //                         ->orWhere('lbBrgNama', 'like', '%router%');
-                   
-
-    //     if (isset($request->id) && $request->id) {
-    //         $row_data->where('lbBrgNama', $request->id)
-    //         ->where('lbBrgNama', 'like', '%CPU%')
-    //                         ->orWhere('lbBrgNama', 'like', 'monitor%')
-    //                         ->orWhere('lbBrgNama', 'like', '%printer%')
-    //                         ->orWhere('lbBrgNama', 'like', '%ups%')
-    //                         ->orWhere('lbBrgNama', 'like', '%keyboa%')
-    //                         ->orWhere('lbBrgNama', 'like', '%router%');;
-    //     } else {
-    //         $row_data->where(function ($query) use ($q) {
-    //             $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
-    //             ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
-    //             ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
-    //             ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
-    //         });
-            
-    //     }
-
-    //     $row_data->orderBy('lbBrgNama', 'ASC');
-    //     $row_data->offset($offset)->limit($limit);
-        
-
-    //     $items = $row_data->get();
-    //     if (count($items) > 0) {
-    //         $d_arr = $this->pharsegetAsetTrouble($items);
-    //         $incomplete_results = true;
-    //     }
-    //     $data = array(
-    //         'total_count'           => $total_count,
-    //         'incomplete_results'    => $incomplete_results,
-    //         'results'               => $d_arr,
-    //     );
-
-    //     return json_encode($data);
-    // }
+   
 
     public function getAsetTrouble(Request $request)
 {
@@ -2422,7 +2341,7 @@ class ReferenceController extends Controller
         ->select('lbId');
 
     if ($request->has('id')) {
-        $num_data->where('lbBrgNama', $request->id);
+        $num_data->where('brgId', $request->id);
     } else {
         $num_data->where(function ($query) use ($q) {
             $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
@@ -2445,7 +2364,7 @@ class ReferenceController extends Controller
         });
 
     if ($request->has('id')) {
-        $row_data->where('lbBrgNama', $request->id);
+        $row_data->where('brgId', $request->id);
     } else {
         $row_data->where(function ($query) use ($q) {
             $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
