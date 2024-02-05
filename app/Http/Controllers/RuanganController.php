@@ -33,7 +33,7 @@ class RuanganController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
+        if($user->group_id == 1 ||$user->group_id == 8 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
             $editable = 1;
             $unit     = '';
         }
@@ -55,10 +55,20 @@ class RuanganController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        $user    = Auth::user();
+        if($user->group_id == 1 ||$user->group_id == 8 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
+            $editable = 1;
+            $unit     = '';
+        }
+        else{
+            $editable = 0;
+            $unit     = Auth::user()->unit;
+        }
         $data = Ruangan::where('id', $request->id)->first();
         return view('master.ruangan.form', [
             'url' => url('ruangan/updateData'),
             'editdata' => 1,
+            'editable' => $editable,
             'data' => $data,
         ]);
     }
