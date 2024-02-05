@@ -20,7 +20,7 @@
                 <input type="number"  class="form-control" name="qty" id="qty"  required  />
             </div>
         </div>
-        <div class="col-sm-12">
+        <div class="col-sm-12"> 
             <div class="form-group mb-12">
                 <label class="form-label">Perkiraan harga</label>
                 <input type="number"  class="form-control" name="perkiraan_harga" id="perkiraan_harga" value="0"  required />
