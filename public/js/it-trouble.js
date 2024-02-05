@@ -63,8 +63,8 @@ $(function () {
         
     });
 
-    $(".btn-submit-permintaan").click(function () {
-        submitPermintaan();
+    $(".btn-submit-trouble").click(function () {
+        submitTrouble();
     });
 
 
@@ -72,21 +72,21 @@ $(function () {
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
-            "orderable": false,
+            "orderable": true,
             "targets": 6
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
           
-            {"data": "tgl"},
-            {"data": "permintaan_id"},
-            {"data": "pic"},
-            {"data": "nama"},
-            {"data": "qty"},
-            {"data": "qty_approval"},
-            {"data": "spesifikasi"},
-            {"data": "status_barang"},
-            {"data": "keterangan"},   
+            {"data": "tanggal"},
+            {"data": "id"},
+            {"data": "nama_barang"},
+            {"data": "unit.nama"},
+            {"data": "ket_trouble"},
+            {"data": "tindakan"},
+            {"data": "estimasi"},
+            {"data": "tindakan_by"},
+            {"data": "status"},   
             {"data": "btn"},
         ],
         order: [
@@ -137,13 +137,17 @@ $(function () {
         }, 500);
         var data = tableMain.row($(this).parents('tr')).data();
         //console.log(data);
-        getLogistikformutasi(data.id_masuk);
+        getData(data.barang_id);
        
         $("#id").val(data.id);
-        $("#unit_id").val(data.qty);
-        $("#ruangan_id").val(data.perkiraan_harga);
+        $("#unit_id").val(data.unit_id);
+        $("#ruangan_id").val(data.ruangan_id);
         $("#barang_id").val(data.barang_id);
-        $("#barang_nama").val(data.permintaan_id);
+        $("#barang_nama").val(data.nama_barang);
+        $("#barang_sn").val(data.SN);
+        $("#ket_trouble").val(data.ket_trouble);
+        $("#tindakan").val(data.tindakan);
+        $("#estimasi").val(data.estimasi);
 
     });
 });
@@ -179,10 +183,10 @@ $(function () {
         document.getElementById('hargaSatuan').value = hargaSatuan.toFixed(2); 
     }
 
-    function submitPermintaan() {
-        $("#form_permintaan").ajaxForm({
+    function submitTrouble() {
+        $("#form_trouble").ajaxForm({
             type: "POST",
-            url: $("#form_permintaan").attr('action'),
+            url: $("#form_trouble").attr('action'),
             data: {
                 "request": true
             },
@@ -210,7 +214,7 @@ $(function () {
         });
     }
 
-    function getLogistikformutasi(id) {
+    function getData(id) {
         if (id) {
             var id_masuk = $('#aset_id');
             $.ajax({
@@ -239,8 +243,7 @@ $(function () {
                 });
                 if (data.results.length > 0) {
                     var selectedOption = data.results[0]; 
-                    $('#harga').val(selectedOption.harga); 
-                    $('#brgStok').val(selectedOption.brgStok);
+                    $('#aset_id').val(selectedOption.barang_id); 
                 }
             });
         }
@@ -282,10 +285,13 @@ $(function () {
     }
 
     function resetForm(){
-        $("#nmLogistik").val('');
-        $("#qty").val('');
-        $("#harga").val('');
-        $("#spesifikasi").val('');
+        $("#id").val('');
+        $("#aset_id").val('');
+        $("#image").val('');
+        $("#ket_trouble").val('');
+        $("#tindakan").val('');
+        $("#estimasi").val('');
+        $("#unit_id").val('');
     }
 
     function batalApprove(id) {
@@ -445,12 +451,10 @@ $(function () {
     }
 
     function approvedata(id) {
-        if($('#qty_approval'+id).val() == ''){
-            toastbs('Harap diisi  Qty approval sebelum klik tombol', 'Kesalahan', 'error');
-        }else{
+        
             swal({
                 title: "Konfirmasi Approve",
-                text: "Pastikan Qty sudah diberikan sebelum klik ok!",
+                text: "Mengetahui Kepala IT",
                 icon: "warning",
                 buttons: true,
             }).then((result) => {
@@ -459,8 +463,7 @@ $(function () {
                         type: "POST",
                         url: base_url('trouble/approvedata'),
                         data: {
-                            "id"  : id,
-                            "qty_approval" : $('#qty_approval'+id).val()
+                            "id"  : id
                             , '_token': $('meta[name="csrf-token"]').attr('content')
                         },
                         success: function (obj) {
@@ -484,15 +487,13 @@ $(function () {
                 }
             });
         }
-    }
+    
 
     function approvedata1(id) {
-        if($('#qty_approval'+id).val() == ''){
-            toastbs('Harap diisi Qty approval sebelum klik tombol', 'Kesalahan', 'error');
-        }else{
+       
             swal({
                 title: "Konfirmasi Approve",
-                text: "Pastikan Qty sudah diberikan sebelum klik ok!",
+                text: "Approval admin Unit",
                 icon: "warning",
                 buttons: true,
             }).then((result) => {
@@ -502,8 +503,7 @@ $(function () {
                         url: base_url('trouble/approvedata1'),
                         data: {
                             "id"  : id,
-                            "qty_approval" : $('#qty_approval'+id).val()
-                            , '_token': $('meta[name="csrf-token"]').attr('content')
+                             '_token': $('meta[name="csrf-token"]').attr('content')
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
@@ -526,17 +526,12 @@ $(function () {
                 }
             });
         }
-    }
+    
 
 
-    function approvedata2(id,brgHarga,brgKode,status_barang,id_masuk) {
-        //console.log('Isi dari status_barang:', status_barang);
-        if($('#qty_approval'+id).val() == ''){
-            toastbs('Harap diisi Qty approval sebelum klik tombol', 'Kesalahan', 'error');
-        }else{
-            swal({
+    function approvedata2(id,brgHarga,brgKode,status_barang,id_masuk) { swal({
                 title: "Konfirmasi Approve",
-                text: "Pastikan Qty sudah diberikan sebelum klik ok!",
+                text: "Trouble Selesai",
                 icon: "warning",
                 
                 buttons: true,
@@ -546,12 +541,7 @@ $(function () {
                         type: "POST",
                         url: base_url('trouble/approvedata2'),
                         data: {
-                            "id"  : id,
-                            "brgKode": brgKode,
-                            "brgHarga":brgHarga,
-                            "status_barang":status_barang,
-                            "id_masuk":id_masuk,
-                            "qty_approval" : $('#qty_approval'+id).val()
+                            "id"  : id
                             , '_token': $('meta[name="csrf-token"]').attr('content')
                         },
                         success: function (obj) {
@@ -575,7 +565,7 @@ $(function () {
                 }
             });
         }
-    }
+    
 
 
     function previewImage(input) {
