@@ -13,7 +13,7 @@
                     <strong>Informasi</strong>
                     Jika trouble bukan Perangkat , klik pada tombol trouble lain .
                 </div>
-                <form name="form_permintaan" id="form_permintaan" autocomplete="off" method="POST" action="{{$url}}">
+                <form name="form_trouble" id="form_trouble" autocomplete="off" method="POST" action="{{$url}}">
                     @csrf
                     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
                     <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
@@ -31,16 +31,22 @@
                             </div>
                         </div>
                        
-                        <div class="col-sm-12"> 
+                        <div class="col-sm-6"> 
                             <div class="form-group mb-3">
                                 <label class="form-label">SN</label>
                                 <input type="text"  class="form-control" name="barang_sn" id="barang_sn" required readonly/>
                             </div>
                         </div>
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Tanggal Trouble</label>
+                                <input type="text" class="form-control calendar" name="tgl" id="tgl" value="{{ isset($data['tanggal']) ? $data['tanggal'] : date('d-m-Y') }}" required />    
+                            </div>
+                        </div>
                         <div class="col-sm-12">
                             <div class="mb-3">
                                 <label for="image" class="form-label">Gambar Trouble <small>*optional</small></label>
-                                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" onchange="previewImage(this)" required >
+                                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" onchange="previewImage(this)"  >
                                 @error('image')
                                 <div class="invalid-feedback">
                                     {{$masage}}
@@ -75,7 +81,7 @@
                     </div>
 
                     <div class="form-group right">
-                        <button type="submit" class="btn btn-primary btn-sm btn-submit-permintaan">
+                        <button type="submit" class="btn btn-primary btn-sm btn-submit-trouble">
                             Simpan
                         </button>
                         <a href="{{url('trouble')}}" class="btn btn-light btn-sm">
@@ -93,28 +99,28 @@
                             <tr>
                                 
                                 <th style="width: 90px;">Tanggal</th>
-                                <th style="width: 90px;">No.permintaan</th>
-                                <th style="width: 90px;">PIC</th>
-                                <th>Nama Barang</th>
-                                <th>jumlah</th>
-                                <th>jumlah ACC</th>
-                                <th>Spesifikasi</th>
-                                <th>Status Barang</th>   
-                                <th >Status</th>
+                                <th style="width: 90px;">id</th>
+                                <th style="width: 90px;">Nama Barang</th>
+                                <th>Unit</th>
+                                <th>Trouble</th>
+                                <th>Penyelesaian</th>
+                                <th>Estimasi</th>
+                                <th>PIC</th>
+                                <th>Status</th> 
                                 <th style="width: 120px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
                                 <th>Tanggal</th>
-                                <th>No. permintaan</th>
-                                <th>PIC</th>
+                                <th>id</th>
                                 <th>Nama Barang</th>
-                                <th>jumlah</th>
-                                <th>jumlah ACC</th>
-                                <th>Spesifikasi</th>
-                                <th>Status Barang</th>
-                                <th>Status</th>
+                                <th>Unit</th>
+                                <th>Trouble</th>
+                                <th>Penyelesaian</th>
+                                <th>Estimasi</th>
+                                <th>PIC</th>
+                                <th>Status </th>
                                 <th>Aksi</th>
                             </tr>
                         </tfoot>
