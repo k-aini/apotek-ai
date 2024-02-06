@@ -7,10 +7,6 @@ $(function () {
         tableMain.ajax.reload();
     });
 
-
-    
-
-
 });
 
 
@@ -28,7 +24,7 @@ function submit() {
             if (obj.metadata.code === 200) {
                 tableMain.ajax.reload(); // Refresh tabel setelah berhasil menghapus data
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
-                $('#form-modal').modal("hide");
+                $('#form-modal').modal("close");
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
@@ -38,9 +34,6 @@ function submit() {
         }
     });
 }
-
-
-
 
 
 
@@ -62,37 +55,6 @@ function previewImage(input) {
     }
 }
 
-function deleteDetail(id) {
-    swal({
-        title: "Konfirmasi Hapus",
-        text: "Data yang dihapus, tidak dapat dikembalikan!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((result) => {
-        if (result) {
-            $.ajax({
-                type: "POST",
-                url: base_url('permintaanlogistik/deleteDetail'),
-                data: {
-                    "id": id
-                    , "stat": "delete"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (obj) {
-                    if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                    }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
-                }
-            });
-        }
-    });
-}
+
 
 

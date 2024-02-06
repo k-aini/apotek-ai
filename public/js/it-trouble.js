@@ -86,7 +86,7 @@ $(function () {
             {"data": "tindakan"},
             {"data": "estimasi"},
             {"data": "tindakan_by"},
-            {"data": "status"},   
+            {"data": "keterangan"},   
             {"data": "btn"},
         ],
         order: [
@@ -529,7 +529,7 @@ $(function () {
     
 
 
-    function approvedata2(id,brgHarga,brgKode,status_barang,id_masuk) { swal({
+    function approvedata2(ID) { swal({
                 title: "Konfirmasi Approve",
                 text: "Trouble Selesai",
                 icon: "warning",

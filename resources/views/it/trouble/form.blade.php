@@ -1,10 +1,10 @@
 <form name="form_add" enctype="multipart/form-data" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="text" name="idx" id="idx" />
-    <input type="text" name="unit" id="unit" value="{{ $unitid }}">
-    <input type="text" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
+    <input type="hidden" name="idx" id="idx" />
+    <input type="hidden" name="unit" id="unit" value="{{ $unitid }}">
+    <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
 
-    <input type="text" name="username" id="username" value="{{ $username }}"> 
+    <input type="hidden" name="username" id="username" value="{{ $username }}"> 
     <div class="row">
         <div class="col-sm-6">
             <div class="form-group mb-6">
