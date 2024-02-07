@@ -163,25 +163,7 @@ $(function () {
 
     
 
-    function addharga(val) {
-        var qtyawal = parseFloat(document.getElementById('brgStok').value);
-        var harga = parseFloat(document.getElementById('harga').value);
-        var qty = parseFloat(document.getElementById('jumlah').value);
-
-        if (qty > qtyawal) {
-            alert("Jumlah tidak boleh lebih dari Stok!");
-            document.getElementById('jumlah').value = qtyawal; 
-            qty = qtyawal; 
-        }
-
-
-        var hargaBarang = (harga  * qty);
-        var hargaSatuan = (harga );
-
-
-        document.getElementById('hargaBarang').value = hargaBarang.toFixed(2); 
-        document.getElementById('hargaSatuan').value = hargaSatuan.toFixed(2); 
-    }
+    
 
     function submitTrouble() {
         $("#form_trouble").ajaxForm({
@@ -346,109 +328,6 @@ $(function () {
         });
     }
 
-    function batalApprove1(id) {
-        swal({
-            title: "Konfirmasi",
-            text: "Masukkan alasan pembatalan",
-            icon: "info",
-            content: "input",
-            buttons: true,
-            dangerMode: true,
-        }).then((value) => {
-            if (value == '') {
-                swal({
-                    title: "Kesalahan",
-                    text: "Alasan pembatalan wajib diisi!",
-                    icon: "error",
-                }).then((value) => {
-                    batalApprove()
-                });
-            } else {
-                
-                if(value!==null){
-                    $.ajax({
-                        type: "POST",
-                        url: base_url('trouble/batalApprove1'),
-                        data: {
-                            "id": id
-                            , "alasan_tolak": value
-                            , '_token': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function (obj) {
-                            if (obj.metadata.code === 200) {
-                                tableMain.ajax.reload();
-                                $(".btn-refresh").click();
-                                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                                swal({
-                                    title: "Sukses",
-                                    text: "Permintaan berhasil dibatalkan!",
-                                    icon: "success",
-                                });
-                            } else {
-                                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                            }
-                        },
-                        error: function (event, textStatus, errorThrown) {
-                            pharseError(event, errorThrown);
-                        }
-                    });
-                }
-                
-            }
-        });
-    }
-
-    function batalApprove2(id) {
-        swal({
-            title: "Konfirmasi Kepala",
-            text: "Masukkan alasan pembatalan",
-            icon: "info",
-            content: "input",
-            buttons: true,
-            dangerMode: true,
-        }).then((value) => {
-            if (value == '') {
-                swal({
-                    title: "Kesalahan",
-                    text: "Alasan pembatalan wajib diisi!",
-                    icon: "error",
-                }).then((value) => {
-                    batalApprove2()
-                });
-            } else {
-                
-                if(value!==null){
-                    $.ajax({
-                        type: "POST",
-                        url: base_url('trouble/batalApprove2'),
-                        data: {
-                            "id": id
-                            , "alasan_tolak": value
-                            , '_token': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function (obj) {
-                            if (obj.metadata.code === 200) {
-                                tableMain.ajax.reload();
-                                $(".btn-refresh").click();
-                                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                                swal({
-                                    title: "Sukses",
-                                    text: "Permintaan berhasil dibatalkan!",
-                                    icon: "success",
-                                });
-                            } else {
-                                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                            }
-                        },
-                        error: function (event, textStatus, errorThrown) {
-                            pharseError(event, errorThrown);
-                        }
-                    });
-                }
-                
-            }
-        });
-    }
 
     function approvedata(id) {
         
@@ -529,7 +408,7 @@ $(function () {
     
 
 
-    function approvedata2(ID) { swal({
+    function approvedata2(id) { swal({
                 title: "Konfirmasi Approve",
                 text: "Trouble Selesai",
                 icon: "warning",

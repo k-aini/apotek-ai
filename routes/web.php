@@ -1248,7 +1248,6 @@ Route::group([
        
         Route::middleware('can:Update')->post('/approvedata', [TroubleController::class, 'approvedata']);
         Route::middleware('can:Update')->post('/approvedata2', [TroubleController::class, 'approvedata2']);
-        Route::middleware('can:Update')->post('/batalApprove2', [TroubleController::class, 'batalApprove2']);
         Route::middleware('can:Update')->post('/batalApprove', [TroubleController::class, 'batalApprove']);
 
         Route::middleware('can:Insert')->post('/insertData', [TroubleController::class, 'insertData']);
