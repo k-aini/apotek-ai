@@ -32,6 +32,7 @@ class Inputaset extends Model
         'ip',
         'updateip_by',
         'updateip_at',
+        'maintenance',
     ];
 
     protected $hidden = [];
@@ -55,5 +56,10 @@ class Inputaset extends Model
     {
         return $query->where('brgSN', $SN)
                      ->where('brgNama', $nama);
+    }
+
+    public function lokasi()
+    {
+        return $this->hasOne('App\Models\Listbarangaset', 'lbBrgKode', 'brgKode');
     }
 }
