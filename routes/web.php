@@ -1224,11 +1224,17 @@ Route::group([
         Route::get('/', [MaintenaceController::class, 'index']);
         Route::post('/tableMain', [MaintenaceController::class, 'tableMain']);
         Route::post('/tableDetail', [MaintenaceController::class, 'tableDetail']);
+        Route::post('/tableDetailMaintenanceee', [MaintenaceController::class, 'tableDetailMaintenance']);
+        Route::post('/tableListMaintenance', [MaintenaceController::class, 'tableListMaintenance']);
+        //tabel list sudah maintenace
+        Route::post('/tableList', [MaintenaceController::class, 'tableList']);
         Route::get('/formAdd', [MaintenaceController::class, 'formAdd']);
         Route::get('/formEdit', [MaintenaceController::class, 'formEdit']);
         Route::get('/formList', [MaintenaceController::class, 'formList']);
-       
+        Route::get('/formListMaintenance', [MaintenaceController::class, 'formListMaintenance']);
+        Route::get('/formDetail', [MaintenaceController::class, 'formDetail']);
 
+        Route::middleware('can:Update')->post('/validasiData', [MaintenaceController::class, 'validasiData']);
         Route::middleware('can:Insert')->post('/insertData', [MaintenaceController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/submitSubMenu', [MaintenaceController::class, 'submitSubMenu']);    
         Route::middleware('can:Update')->post('/updateData', [MaintenaceController::class, 'updateData']);  

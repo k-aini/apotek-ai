@@ -17,13 +17,12 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "id"},
-            {"data": "tgl_pengecekan"},
-            {"data": "lbUnitNama"},
-            {"data": "lbRuanganNama"},
+            {"data": "brgId"},
+            {"data": "brgKode"},
             {"data": "brgNama"},
-            {"data": "pengecekan_by"},
-            {"data": "menegtahui"},    
+            {"data": "lokasi.lbUnitNama"},
+            {"data": "lokasi.lbRuanganNama"},
+            {"data": "brgSN"},   
             {"data": "btn"}
         ],
         order: [
