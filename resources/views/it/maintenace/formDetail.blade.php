@@ -56,7 +56,7 @@
 
 
     <div class="table-responsive mt-3">
-        <table id="tableDetail" class="display">
+        <table id="tableDetailMaintenance" class="display">
             <thead>
                 <tr>
                     <th style="width: 90px;text-align: center;">Detail Pengecekan</th>

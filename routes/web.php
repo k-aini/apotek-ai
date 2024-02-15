@@ -29,6 +29,7 @@ use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\RptGiziController;
 use App\Http\Controllers\RptKasbonController;
+use App\Http\Controllers\RptItController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
@@ -1262,6 +1263,16 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [TroubleController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [TroubleController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [TroubleController::class, 'deleteSubMenu']);
+    });
+
+    Route::group([
+        'prefix' => 'RptIT',
+    ], function () {
+        Route::get('/', [RptItController::class, 'index']);
+        Route::get('/previewDataTrouble', [RptItController::class, 'previewDataTrouble']);
+        Route::get('/printDataTrouble', [RptItController::class, 'printDataTrouble']);
+        Route::get('/previewDataMaintenance', [RptItController::class, 'previewDataMaintenance']);
+        Route::get('/printDataMaintenance', [RptItController::class, 'printDataMaintenance']);
     });
 
 });
