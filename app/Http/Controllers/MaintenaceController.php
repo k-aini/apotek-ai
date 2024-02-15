@@ -426,8 +426,8 @@ class MaintenaceController extends Controller
             return redirect('');
         }
         $data = DB::table('itMaintenanceDetail')
-                ->where('maintenance_id',  $request->id)
-                ->get();
+                ->where('maintenance_id',  $request->id);
+               
 
 
 
