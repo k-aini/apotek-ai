@@ -377,7 +377,7 @@ function barTrouble() {
                         curve: 'smooth',
                     },
                     title: {
-                        text: 'Chart Pengeluaran Logistik',
+                        text: 'Chart Trouble IT',
                         align: 'center',
                     }
                 }
