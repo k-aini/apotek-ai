@@ -193,12 +193,12 @@
                 </div>
                 <div class="card-body mb-0">
                     <div class="row">
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             <div id="barTrouble" class="apex-charts"></div>
                         </div>
-                        <div class="col-sm-6">
-                            <!-- <div id="barPengeluaranLogistik" class="apex-charts"></div> -->
-                        </div>
+                        <!-- <div class="col-sm-6">
+                            <div id="barPengeluaranLogistik" class="apex-charts"></div>
+                        </div> -->
                     </div>
               </div>
             </div>
