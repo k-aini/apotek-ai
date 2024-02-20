@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\GiziBahanOut;
 use App\Models\Inputaset;
 use App\Models\Logistik_masuk;
+use App\Models\ItTrouble;
 use Illuminate\Support\Facades\DB;
 use App\Models\Rapat;
 use App\Models\RapatPeserta;
@@ -123,6 +124,30 @@ public function index(){
                 ->whereYear('brgTanggalTerima', $year)
                 ->groupBy([
                     DB::raw("MONTH(brgTanggalTerima)"),
+                ]);
+      
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->bulan,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+        // return response()->json($result); 
+        return  $result;
+    }
+
+    public function barTrouble(Request $request){
+        $year = date("Y");
+        $inv = ItTrouble::select([ 
+                    DB::raw ("MONTH(tanggal)as bulan"),
+                    DB::raw("COUNT(id) AS nilai_perolehan"),
+                    DB::raw("COUNT(id) AS jml_barang"),
+                ])
+                ->whereYear('tanggal', $year)
+                ->groupBy([
+                    DB::raw("MONTH(tanggal)"),
                 ]);
       
         $result = [];
