@@ -602,8 +602,14 @@ class TroubleController extends Controller
         }
         $user    = Auth::user();
         $oneMonthAgo = Carbon::now()->subMonth();
-       
-            $table = ItTrouble::with(['DetailBarang','unit','ruangan']);
+       if ($user->unit==1){
+        $table = ItTrouble::with(['DetailBarang','unit','ruangan']);
+       }
+       else{
+        $table = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                            ->where('unit_id',$user->unit);
+       }
+           
        
         
         return DataTables::of($table)
