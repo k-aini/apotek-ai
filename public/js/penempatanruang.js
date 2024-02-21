@@ -18,7 +18,6 @@ $(function () {
             {"data": "barang.brgMerk"},
             {"data": "barang.brgTipe"},
             {"data": "barang.brgSN"},
-             
             {"data": "lbUnitNama"},
             {"data": "ruangan"},
             {"data": "status"},

@@ -151,6 +151,7 @@ Route::group([
        //Route::post('/barPengeluaranLogistik', [HomeController::class, 'barPengeluaranLogistik']);
        
        Route::get('/barTrouble', [HomeController::class, 'barTrouble']);
+       Route::get('/barTroubleBulanan', [HomeController::class, 'barTroubleBulanan']);
       
     });
 
