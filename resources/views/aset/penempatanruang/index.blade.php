@@ -39,6 +39,8 @@
                                 <th>Tipe</th>
                                 <th>SN</th>
                                 <th>Unit</th>
+                                <th>Ruangan</th>
+                                <th>Status</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
