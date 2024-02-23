@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Carbon\Carbon;
 use App\Models\RptGizi;
 use App\Models\GiziBahanInput;
 use App\Models\GiziBahanOut;
@@ -350,13 +350,17 @@ class RptGiziController extends Controller
 
 
     private function getDataComstock($request){
-        
+        $tgl_selesai = dateconvert($request->tgl_selesai);
+            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
+
+            $tgl_mulai = dateconvert($request->tgl_mulai);
+            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
         
         if ($request->waktu_makan==4){
-
+            
         
         $gizi = GiziComstock::select('*' )
-            ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."'")
+            ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". $tgl_selesai ."'")
             ->orderBy('comstock_at', 'asc')
             ->get(); 
             
