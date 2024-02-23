@@ -4,7 +4,7 @@
   
     <input type="hidden" name="id" id="id" value="{{ $id}}">
     <input type="hidden" name="nama" id="nama" value="{{ $nama}}">
-    <input type="hidden" name="barang_id" id="barang_id" value="{{ $data->brgId}}">
+    <input type="hidden" name="barang_id" id="barang_id" value="{{ $data->brgId}}"> 
     <div class="row">
         <div class="col-sm-6">
             <div class="form-group mb-3">

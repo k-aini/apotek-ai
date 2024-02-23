@@ -2,7 +2,7 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="">
     @csrf
   
-    <input type="text" name="id" id="id" value="{{ $id}}">
+    <input type="hidden" name="id" id="id" value="{{ $id}}">
     <input type="hidden" name="nama" id="nama" value="{{ $nama}}">
     <input type="hidden" name="barang_id" id="barang_id" value="{{ $data->brgId}}">
     <div class="row">
@@ -53,26 +53,34 @@
         
     </div>
     
+    
 
-
-    <div class="table-responsive mt-3">
-        <table id="tableDetailMaintenance" class="display">
-            <thead>
-                <tr>
-                    <th style="width: 90px;text-align: center;">Detail Pengecekan</th>
-                    <th style="text-align: center;">status</th>
-                </tr>
-            </thead> 
-            <tfoot>
-                <tr>
-                    <th>Detail Pengecekan</th>
-                    <th>status</th>
-                </tr>
-            </tfoot>
-            <tbody>
-            </tbody>
-        </table>
-    </div>
+    <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
+    <tr  bgcolor='#808080'>
+        <td style="width: 40px;">No.</td>
+        <td style="width: 150px;">Detail Pengecekan</td>
+        <td style="width: 100px;">status</td>  
+    </tr>
+    @php
+        $no = 1;
+    @endphp
+    @if(count($data2) > 0)
+    @foreach($data2 as $key => $val)
+    <tr>
+        <td style="text-align: center;">{{$no}}</td>
+        <td style="text-align: center;">{{ $val->detail_pengecekan }}</td>
+        <td style="text-align: center;">{{$val->status == 1 ? 'Sudah' : 'Belum'}}</td>   
+    </tr>
+    @php
+        $no++;
+    @endphp
+    @endforeach
+    @else
+    <tr>
+        <td style="text-align: center;" colspan="7">Tidak Ada Data</td>    
+    </tr>
+    @endif
+</table>
 
 </form>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\CustomClass\CodeGenerator;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -96,11 +97,15 @@ class MaintenaceController extends Controller
         }
         $data = DB::table('vwmaintenance')
                 ->where('id', $request->id)->first();
+        $data2 = DB::table('itMaintenanceDetail')
+                ->where('maintenance_id',  $request->id)
+                ->get();
         return view('it.maintenace.formDetail', [
-            'url' => url('/maintenace/insertData'),
-            'data' => $data,
+            'url'   => url('/maintenace/insertData'),
+            'data'  => $data,
             'id'    =>$data->id,
             'nama'  =>$data->brgNama,
+            'data2' => $data2,
            
         ]);
     }
@@ -298,14 +303,7 @@ class MaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         } 
-        // $data = Inputaset::with(['lokasi'])
-        //         ->where('brgSudahMutasi',0)
-        //         ->where('brgNama', 'like', '%CPU%')
-        //         ->orWhere('brgNama', 'like', 'monitor%')
-        //         ->orWhere('brgNama', 'like', '%ups%')
-        //         ->orWhere('brgNama', 'like', '%keybo%')
-        //         ->orWhere('brgNama', 'like', '%printer%')
-        //         ->get();
+     
         $data = Inputaset::with(['lokasi'])
                 ->where('brgSudahMutasi', 1)
                 ->where('maintenance ', 0)
@@ -395,27 +393,19 @@ class MaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        $nama = Str::substr($request->nama, 0, 5);
         $table = DB::table('itJenisBersih')
                 ->join('itCekPerangkat', 'itCekPerangkat.jenis_id', '=', 'itJenisBersih.id')
-                ->where(DB::raw("SUBSTRING(itJenisBersih.nama, 1, 3)"), 'like', $request->nama.'%')
+                ->where(DB::raw("SUBSTRING(itJenisBersih.nama, 1, 50)"), 'like', $nama.'%')
                 ->get();
 
-
-      
-     
+                // $nama = Str::substr($request->nama, 0, 5);
+                // $table = DB::table('itJenisBersih')
+                //         ->join('itCekPerangkat', 'itCekPerangkat.jenis_id', '=', 'itJenisBersih.id')
+                //         ->where("itJenisBersih.nama",  "LIKE", "%.$nama.%")
+                //         ->get();
         return DataTables::of($table)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
             
-            ->rawColumns(['btn'])
             ->make(true);
 
     }
@@ -426,24 +416,9 @@ class MaintenaceController extends Controller
             return redirect('');
         }
         $data = DB::table('itMaintenanceDetail')
-                ->where('maintenance_id',  $request->id);
-               
-
-
-
-
-        return DataTables::of($data)
-        ->addColumn('ket', function ($data) {
-            if($data->status==1){
-                $ket = 'OK';
-            }
-            else {
-                $ket = 'Belum';
-            }
-            return $ket;
-        })
-        ->rawColumns(['ket'])
-        ->make(true);
+                ->where('maintenance_id',  $request->id)
+                ->get();
+                return $data;
     }
 
 }
