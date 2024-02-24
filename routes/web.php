@@ -208,7 +208,11 @@ Route::group([
         Route::get('/getGiziMenu', [ReferenceController::class, 'getGiziMenu']);
         Route::get('/getBoga', [ReferenceController::class, 'getBoga']);
         Route::get('/getPegawai', [ReferenceController::class, 'getPegawai']);
-        Route::get('/getDataDicom', [ReferenceController::class, 'getDataDicom']);
+        Route::get('/getDataPermintaan', [ReferenceController::class, 'getDataPermintaan']);
+        Route::get('/getDetailProduk', [ReferenceController::class, 'getDetailProduk']);
+        Route::get('/getDataStudy', [ReferenceController::class, 'getDataStudy']);
+        Route::get('/getDataSeries', [ReferenceController::class, 'getDataSeries']);
+        Route::get('/getPermintaanERM', [ReferenceController::class, 'getPermintaanERM']);
         Route::get('/getAsetTrouble', [ReferenceController::class, 'getAsetTrouble']);
         
     });
@@ -611,10 +615,12 @@ Route::group([
         Route::post('/tableValidasi', [InputasetController::class, 'tableValidasi']);
         Route::post('/tableDetail', [InputasetController::class, 'tableDetail']);
         Route::post('/tableLacak', [InputasetController::class, 'tableLacak']);
+        Route::post('/tableNotMutasi', [InputasetController::class, 'tableNotMutasi']);
         Route::get('/formAdd', [InputasetController::class, 'formAdd']);
         Route::get('/formEdit', [InputasetController::class, 'formEdit']);
         Route::get('/formValidasi', [InputasetController::class, 'formValidasi']);
         Route::get('/formLacak', [InputasetController::class, 'formLacak']);
+        Route::get('/formNotMutasi', [InputasetController::class, 'formNotMutasi']);
         Route::post('/validasiData', [InputasetController::class, 'validasiData']);
         Route::middleware('can:Insert')->post('/insertData', [InputasetController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [InputasetController::class, 'updateData']);
@@ -1075,11 +1081,16 @@ Route::group([
     ], function () {
         Route::get('/', [ErmRadiologyController::class, 'index']);
         Route::get('/findPasien', [ErmRadiologyController::class, 'findPasien']);
+        Route::get('/listPasien', [ErmRadiologyController::class, 'listPasien']);
+        Route::get('/doneERM', [ErmRadiologyController::class, 'doneERM']);
+        Route::get('/getFile', [ErmRadiologyController::class, 'getFile']);
+        Route::get('/printData', [ErmRadiologyController::class, 'printData']);
         Route::post('/tableFind', [ErmRadiologyController::class, 'tableFind']);
+        Route::post('/tableListPasien', [ErmRadiologyController::class, 'tableListPasien']);
+        Route::post('/tableDoneERM', [ErmRadiologyController::class, 'tableDoneERM']);
         Route::middleware('can:Insert')->post('/putIntoIndex', [ErmRadiologyController::class, 'putIntoIndex']);
-        Route::middleware('can:Update')->post('/uploadData', [ErmRadiologyController::class, 'uploadData']);
-        Route::middleware('can:Update')->post('/prosesDicom', [ErmRadiologyController::class, 'prosesDicom']);
-        Route::middleware('can:Delete')->post('/deleteData', [ErmRadiologyController::class, 'deleteData']);
+        Route::middleware('can:Insert')->post('/insertData', [ErmRadiologyController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/saveDoneERM', [ErmRadiologyController::class, 'saveDoneERM']);
 
     });
 
