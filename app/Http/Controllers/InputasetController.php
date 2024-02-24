@@ -96,6 +96,14 @@ class InputAsetController extends Controller
         ]);
     }
 
+    public function formNotMutasi(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('aset.inputaset.notmutasi', []);
+    }
+
     public function insertData(Request $request)
     {
         try {
@@ -470,6 +478,16 @@ class InputAsetController extends Controller
             return redirect('');
         }
         $data = Rptlistbarang::all();
+        return DataTables::of($data)
+            ->make(true);
+    }
+
+    public function tableNotMutasi(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Inputaset::where('brgSudahMutasi', '=', 0)->with(['jenis', 'unit', 'supplier']);
         return DataTables::of($data)
             ->make(true);
     }
