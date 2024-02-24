@@ -17,6 +17,7 @@ use App\Models\Registrasi;
 use App\Models\Tindakan;
 use App\Models\Groups;
 use App\Models\Inputaset;
+use App\Models\Prosesdicom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -2520,11 +2521,76 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    public function getDataDicom(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
 
-    
+        $offset = ($page - 1) * $limit;
+
+
+        // $num_data = DB::table('dicomImage')->select(['dicoId'])->groupBy('dicoPasId');
+
+
+        // if (isset($request->dicoId) && $request->dicoId) {
+        //     $num_data->where('dicoPasId', $request->dicoId);
+        // } else {
+        //     $num_data->where(function ($query) use ($q) {
+        //         $query->whereRaw("lower(dicoPasNm) like '%" . strtolower($q) . "%'")
+        //             ->orWhereRaw("lower(dicoPasId) like '%" . strtolower($q) . "%'");
+        //     });
+            
+        // }
+        // $total_count = $num_data->count();
+        $row_data = DB::table('dicomImage')->select('dicoPasId', 'dicoPasNm')->groupBy('dicoPasId', 'dicoPasNm');
+                   
+
+        if (isset($request->dicoId) && $request->dicoId) {
+            $row_data->where('dicoPasId', $request->dicoId);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(dicoPasNm) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(dicoPasId) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+
+        $row_data->orderBy('dicoPasId', 'DESC');
+        $row_data->offset($offset)->limit($limit);
+        
+        $total_count = $row_data->count();
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGetDataDicom($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetDataDicom($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->dicoPasId,
+                'nama'          =>$value->dicoPasNm,
+                'text'          => $value->dicoPasId . ' - ' . $value->dicoPasNm. ' - ' . $value->dicoStudyNm,
+            );
+        }
+        return $res_array;
+    }
 
      
-
+    
 }
 
 

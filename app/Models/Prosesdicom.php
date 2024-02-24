@@ -9,17 +9,22 @@ use Illuminate\Database\Eloquent\Model;
 class Prosesdicom extends Model
 {
     use HasFactory;
-    protected $table = 'PROSESDICOM';
-    protected $primaryKey = 'id';
+    protected $table = 'dicomImage';
+    protected $primaryKey = 'dicoId';
     protected $fillable = [
-        'id_trans',
-        'id_pasien',
-        'namapasien',
-        'tgl_masuk',
-        'filedicom',
-        'filejpeg',
-        'token',
-
+        'dicoStuId',
+        'dicoInstId',
+        'dicoSerId',
+        'dicoPasId',
+        'dicoPasNm',
+        'dicoPasTglLahir',
+        'dicoPasTglStudy',
+        'dicoStudyNm',
+        'dicoJpeg',
+        'dicoImage',
+        'dicoSerCount',
+        'is_complete',
+        
         'created_at',
         'created_by',
         'updated_at',
