@@ -82,7 +82,7 @@ public function index(){
     }
 
     
-}
+} 
 
 
 
@@ -188,6 +188,40 @@ public function index(){
         // return response()->json($result); 
         return $result;
     }
+    
+    public function getTableBarTrouble(Request $request){
+        $selectedMonth = $request->selectedMonth;
+        $selectedYear = date('Y'); 
+        $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
+            ->whereYear('tanggal', $selectedYear) // Misalnya, untuk tahun 2024
+            ->whereMonth('tanggal', date_parse($selectedMonth)['month']) // Misalnya, untuk bulan Februari (2)
+            ->get();
+        return response()->json($data);
+    }
+    // Controller
+    public function pieTroubleUnit(Request $request){
+        $year = date("Y");
+        $Bln=date("m");
+        $inv = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                ->select([ 
+            'unit_id',
+            DB::raw("COUNT(id) AS nilai_perolehan"),
+        ])
+        ->whereYear('tanggal', $year)
+        ->whereMonth('tanggal', $Bln) 
+        ->groupBy('unit_id'); 
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->unit->nama,
+                'nilai'     => (float) $val->nilai_perolehan,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+
     
     
 

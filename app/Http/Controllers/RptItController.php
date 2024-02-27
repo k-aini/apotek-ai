@@ -3,11 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ItTrouble;
-use App\Models\GiziBahanInput;
-use App\Models\GiziBahanOut;
-use App\Models\GiziBahanRetur;
-use App\Models\GiziComstock;
-use App\Models\GiziBahanMusnah;
+use App\Models\ItMaintenace;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -30,8 +26,8 @@ class RptItController extends Controller
     }
 
 
-    public function comstock(){
-        return view('laporan.it.comstock', [
+    public function maintenance(){
+        return view('laporan.it.maintenance', [ 
             
         ]);
     }
@@ -58,70 +54,22 @@ class RptItController extends Controller
             'status'        => $jenisText,
         ]);
     }
-    public function previewDataInOut(Request $request){
-        $data = $this->getDataInOut($request);
-        $statusText = '';
-        $mutasi='';
-            if ($request->status == 1) {
-                $statusText = 'Pembelian';
-                $mutasi     =1;
-            } else if ($request->status == 2) {
-                $statusText = 'Pengeluaran';
-                $mutasi     =0;
-            } else if ($request->status == 3) {
-                $statusText = 'Bahan Retur';
-                $mutasi     =0;
-            } else {
-                $statusText = 'Bahan Pemusnahan';
-                $mutasi     =0;
-            }
-
-            
-        $jenis='';
-        if ($request->jenis == 2) {
-            $jenis = 'Basah';
-        } else if ($request->jenis == 3) { 
-            $jenis = 'Kering';
-        }
-        else{
-            $jenis = 'Basah-Kering';
-        }
+    public function previewDataMaintenance(Request $request){
+        $data = $this->getDataMaintenance($request);
 
 
-        return view('laporan.it.pdf-inout', [
+
+        return view('laporan.it.pdf-maintenance', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
-            'status'        => $statusText,
-            'jenis'         =>$jenis,
-            'mutasi'        => $mutasi,
         ]);
     }
 
-    public function previewDataComstock(Request $request){
-        $data = $this->getDataComstock($request);
-       
-
-            
-        $waktu_makan='';
-        if ($request->waktu_makan == 4) {
-            $waktu_makan = 'Pagi-Siang-malam';
-        }
-        else{
-            $waktu_makan = $request->waktu_makan;
-        }
-
-
-        return view('laporan.it.pdf-comstock', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-            'waktu_makan'   =>$waktu_makan,
-        ]);
-    }
+   
   
 
-    public function printData(Request $request){
+    public function printDataTrouble(Request $request){
         $data = $this->getData($request);
         if (!$data) {
             return redirect('');
@@ -153,7 +101,46 @@ class RptItController extends Controller
         $paper_type = 'Legal'; 
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->WriteHTML(view('laporan.rptgizi.pdf', [
+        $mpdf->WriteHTML(view('laporan.it.pdf-trouble', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
+    public function printDataMaintenance(Request $request){
+        $data = $this->getDataMaintenance($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.it.pdf-maintenance', [
             'data' => $data,
         ]));
 
@@ -162,217 +149,76 @@ class RptItController extends Controller
 
 
     private function getData($request){
-        $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
-            ->whereRaw(" tanggal BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
-            ->get();
+        if($request->jenis=='ALL'){
+            if($request->unit == ''){
+                $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->get();
+            }
+            else{
+                $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->where('unit_id', '=', $request->unit)
+                ->get();
+            }
+           
+        }
+        else{
+            if($request->unit == ''){
+                $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama_barang', 'like', '%' . trim($request->jenis) . '%')
+                ->get();
+            }
+            else {
+                $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama_barang', 'like', '%' . trim($request->jenis) . '%')
+                ->where('unit_id', '=', $request->unit) 
+                ->get();
+            }
+           
+        }
+        
+        return $data;
+    }
+    
+    private function getDataMaintenance($request){
+        if($request->jenis=='ALL'){
+            if($request->unit == ''){
+                $data = ItMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->get();
+            }
+            else{
+                $data = ItMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->where('unit_id', '=', $request->unit)
+                ->get();
+            }
+    
+        }
+        else{
+            if($request->unit == ''){
+                $data = ItMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama', 'like', '%' . trim($request->jenis) . '%')
+                ->get();
+            }
+            else {
+                $data = ItMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama', 'like', '%' . trim($request->jenis) . '%')
+                ->where('unit_id', '=', $request->unit) 
+                ->get();
+            }
+           
+        }
+        
         return $data;
     }
 
-    public function printDataInOut(Request $request){
-        $data = $this->getDataInOut($request);
-        if (!$data) {
-            return redirect('');
-        }
-        $title = 'Invoice';
-        $mpdf = new Mpdf([
-            'tempDir' =>  storage_path('framework'),
-            'default_font' => 'Arial',
-        ]);
 
-        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-        $mpdf->setTitle($title);
-        $mpdf->SetHTMLHeader($header);
-
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
-
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
-
-        $margin_left = 5;
-        $margin_right = 5;
-        $margin_top = 25;
-        $margin_bottom = 5;
-        $paper_type = 'Legal';
-
-        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $statusText = '';
-        if ($request->status == 1) {
-            $statusText = 'Pembelian';
-            $mutasi     =1;
-        } else if ($request->status == 2) {
-            $statusText = 'Pengeluaran';
-            $mutasi     =0;
-        } else if ($request->status == 3) {
-            $statusText = 'Bahan Retur';
-            $mutasi     =0;
-        } else {
-            $statusText = 'Bahan Pemusnahan';
-            $mutasi     =0;
-        }
-
-
-            if ($request->jenis == 2) {
-                $jenis = 'Basah';
-            } else if ($request->jenis == 3) {
-                $jenis = 'Kering';
-            }
-            else{
-                $jenis = 'Basah-Kering';
-            }
-        $mpdf->WriteHTML(view('laporan.it.pdf-inout', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-            'status'        => $statusText,
-            'jenis'         =>$jenis,
-            'mutasi'        =>$mutasi,
-
-        ]));
-
-        $mpdf->Output();
-    }
-
-    public function printDataComstock(Request $request){
-        $data = $this->getDataComstock($request);
-        if (!$data) {
-            return redirect('');
-        }
-        $title = 'Invoice';
-        $mpdf = new Mpdf([
-            'tempDir' =>  storage_path('framework'),
-            'default_font' => 'Arial',
-        ]);
-
-        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-        $mpdf->setTitle($title);
-        $mpdf->SetHTMLHeader($header);
-
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
-
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
-
-        $margin_left = 5;
-        $margin_right = 5;
-        $margin_top = 25;
-        $margin_bottom = 5;
-        $paper_type = 'Legal';
-
-        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-     
-        $waktu_makan='';
-        if ($request->waktu_makan == 4) {
-            $waktu_makan = 'Pagi-Siang-malam';
-        }
-        else{
-            $waktu_makan = $request->waktu_makan;
-        }
-        $mpdf->WriteHTML(view('laporan.it.pdf-comstock', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-            'waktu_makan'         =>$waktu_makan,
-        ]));
-
-        $mpdf->Output();
-    }
-
-
-    private function getDataInOut($request){
-        if ($request->jenis == 2) {
-            $jenis = '2,4,5';
-        } else if($request->jenis == 3) {
-            $jenis = '3';
-        }
-        else{
-            $jenis = '2,3,4,5';
-        }
-        
-        if ($request->status==1){
-
-        
-        $gizi = GiziBahanInput::select('*', 'tgl_beli as tanggal')
-            ->whereRaw(" tgl_beli BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
-            ->with('jenis','supplier')
-            ->orderBy('tanggal', 'asc')
-            ->get(); 
-            
-        }
-        else if ($request->status==2)
-        {
-            $gizi = GiziBahanOut::select('*', 'tgl_keluar as tanggal')
-            ->whereRaw(" tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
-            ->orderBy('tanggal', 'asc')
-            ->get();
-        }
-        else if ($request->status==3)
-        {
-            $gizi = GiziBahanRetur::select('*' ,'tgl_retur as tanggal')
-            ->whereRaw(" tgl_retur BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
-            ->orderBy('tanggal', 'asc')
-            ->get();
-        }
-        else{           
-             $gizi = GiziBahanMusnah::select('*', 'tgl_musnah as tanggal')
-            ->whereRaw(" tgl_musnah BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
-            ->orderBy('tanggal', 'asc')
-            ->get();
-        }
-       
-
-        return $gizi;
-    }
-
-
-    private function getDataComstock($request){
-        
-        
-        if ($request->waktu_makan==4){
-
-        
-        $gizi = GiziComstock::select('*' )
-            ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."'")
-            ->orderBy('comstock_at', 'asc')
-            ->get(); 
-            
-        }
-        
-        else{           
-            if($request->waktu_makan==1){
-                $waktu='Pagi';
-            }
-            else if($request->waktu_makan==2){
-                $waktu='Siang';
-            }
-            else{
-                $waktu='Malam';
-            }
-             $gizi = GiziComstock::select('*')
-            ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."'")
-            ->whereRaw("waktu_makan = '$waktu'") 
-            ->orderBy('comstock_at', 'asc')
-            ->get();
-        }
-       
-
-        return $gizi;
-    }
 
     
 
