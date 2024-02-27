@@ -36,8 +36,8 @@ class ItMaintenace extends Model
         return $this->hasOne('App\Models\ItMaintenaceDetail', 'id', 'maintenance_id');
     }
     
-    // public function kategori()
-    // {
-    //     return $this->hasOne('App\Models\BarangKategori', 'id', 'barang_kategori_id');
-    // }
+    public function unit()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+    }
 }

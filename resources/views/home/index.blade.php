@@ -35,13 +35,29 @@
                     <div class="row">
                         <div class="col-sm-6">
                             <div id="barTrouble" class="apex-charts"></div>
+                            <table id="tabel-barTrouble" class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Nama Barang</th>
+                                        <th scope="col">Unit</th>
+                                        <th scope="col">Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+
                         </div>
                         <div class="col-sm-6">
                             <div id="barTroubleBulanan" class="apex-charts"></div>
                         </div>
+                        <div class="col-sm-6">
+                            <canvas id="pieChart" width="400" height="400"></canvas>
+                        </div>
                     </div>
               </div>
             </div>
+            
 
             <div class="card">
                 <div class="card-header">
@@ -56,13 +72,14 @@
                             <div id="barPengeluaranLogistik" class="apex-charts"></div>
                         </div>
                     </div>
-              </div>
+                </div>  
             </div>
         </div>
         <!-- end container-fluid -->
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.28.3/dist/apexcharts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 
 <script src="{{  asset('/js/coba.js?v=') . rand(1,9) }}"></script>

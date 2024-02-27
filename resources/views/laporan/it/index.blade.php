@@ -28,12 +28,11 @@
                         
                     
                             <div class="col-sm-12">                        
-                                <div class="form-group">                           
+                                <div class="form-group">                            
                                     <label>Unit</label>
                                     <div class="input-group mb-3">
                                     
                                         <select name="unit" id="unit" class="form-select " ></select> 
-                                        
                                         
                                     </div>
                                 </div>
@@ -47,7 +46,8 @@
                                             <option value="MONITOR">MONITOR</option>
                                             <option value="KEYBOARD">KEYBOARD</option>
                                             <option value="UPS">UPS</option>
-                                            <option value="ROUTER">ROUTER</option>                                       
+                                            <option value="ROUTER">ROUTER</option>  
+                                            <option value="INTERNET">INTERNET</option>                                     
                                         </select>
                                     </div>
                                 </div>
@@ -66,7 +66,6 @@
                             <div class="input-group mb-6">
                                 <button type="button" class="btn btn-light btn-preview-trouble">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print-trouble">Cetak</button>
-                                <button type="submit" class="btn btn-info btn-print-trouble">Excel</button>
                             </div>
                         </div>
                     </div>
