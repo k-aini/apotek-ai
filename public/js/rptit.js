@@ -1,6 +1,7 @@
 $(function () {
     $(".btn-refresh").click(function () {  
         previewDataMaintenance();
+        previewDataTrouble();
     });
     $(".btn-preview-maintenance").click(function () {
         previewDataMaintenance();
@@ -23,7 +24,14 @@ $(function () {
     $('#tgl_selesai').on("selectDate", function (e) {
         // $(".btn-preview").click();
     });
-   
+    $('.btn-maintenance').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+    $('.btn-trouble').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
 
     
     
@@ -81,7 +89,7 @@ $(function () {
 //     });
 // }
 
-function previewDataTrouble(){
+function previewDataTrouble(){ 
     var tgl_mulai   = $('#tgl_mulai').val();
     var tgl_selesai = $('#tgl_selesai').val();
     var jenis       =$('#jenis').val();
@@ -89,6 +97,30 @@ function previewDataTrouble(){
     $.ajax({
         type: "GET",
         url: base_url('RptIT/previewDataTrouble'), 
+        data: {
+            "tgl_mulai"     : tgl_mulai
+            , "tgl_selesai" : tgl_selesai
+            ,"jenis"        : jenis
+            , "unit"        : unit    
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataMaintenance(){ 
+    var tgl_mulai   = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    var jenis       =$('#jenis').val();
+    var unit        = $('#unit').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('RptIT/previewDataMaintenance'), 
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai

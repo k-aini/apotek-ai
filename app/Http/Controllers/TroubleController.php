@@ -568,8 +568,8 @@ class TroubleController extends Controller
             $this->response = ItTrouble::where('id', $request->id)
                 ->update([
                     'approval'                  => 4,
-                    'approval_by'           => Auth::user()->name,
-                    'approval_at'           => date('Y-m-d H:i:s'),
+                    'approval_by'               => Auth::user()->name,
+                    'approval_at'               => date('Y-m-d H:i:s'),
                     'updated_by'                => Auth::user()->name,
                 ]);
             $this->message = "Data berhasil disimpan";
