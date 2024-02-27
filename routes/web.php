@@ -154,6 +154,8 @@ Route::group([
        
        Route::get('/barTrouble', [HomeController::class, 'barTrouble']);
        Route::get('/barTroubleBulanan', [HomeController::class, 'barTroubleBulanan']);
+       Route::get('/getTableBarTrouble', [HomeController::class, 'getTableBarTrouble']);
+       Route::get('/pieTroubleUnit', [HomeController::class, 'pieTroubleUnit']);
       
     });
 
@@ -1310,6 +1312,7 @@ Route::group([
         'prefix' => 'RptIT',
     ], function () {
         Route::get('/', [RptItController::class, 'index']);
+        Route::get('/maintenance', [RptItController::class, 'maintenance']);
         Route::get('/previewDataTrouble', [RptItController::class, 'previewDataTrouble']);
         Route::get('/printDataTrouble', [RptItController::class, 'printDataTrouble']);
         Route::get('/previewDataMaintenance', [RptItController::class, 'previewDataMaintenance']);

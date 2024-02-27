@@ -312,6 +312,7 @@ class MaintenaceController extends Controller
                         ->orWhere('brgNama', 'like', 'monitor%')
                         ->orWhere('brgNama', 'like', '%ups%')
                         ->orWhere('brgNama', 'like', '%keybo%')
+                        ->orWhere('brgNama', 'like', '%ROUTER%')
                         ->orWhere('brgNama', 'like', '%printer%');
                 })
                 ->get();

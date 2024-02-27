@@ -16,7 +16,7 @@
     @php
         
     @endphp
-    @foreach($data as $val)
+    @foreach($data as $val) 
     <tr>
                     <td style="text-align: center;">{{ isset($val->tanggal) ? datetime_short_id($val->tanggal) : '' }}</td>
                     <td style="text-align: center;">{{$val->nama_barang}}</td>
@@ -24,7 +24,22 @@
                     <td style="text-align: center;">{{ isset($val->unit->nama) ? $val->unit->nama : '' }}</td>
                     <td style="text-align: center;">{{ isset($val->ket_trouble) ? $val->ket_trouble : '' }}</td>
                     <td style="text-align: center;">{{ isset($val->tindakan) ? $val->tindakan : '' }}</td>
-                    <td style="text-align: center;">{{ isset($val->approval) ? $val->approval : '' }}</td>
+                    
+                    <td style="text-align: center;">
+                        @if ($val->approval == 0)
+                            Pengajuan ke IT
+                        @elseif ($val->approval == 1)
+                            APP Unit -> K IT
+                        @elseif ($val->approval == 2)
+                            Diterima IT
+                        @elseif ($val->approval == 3)
+                            Tolak IT
+                        @elseif ($val->approval == 4)
+                            Selesai
+                        @else
+                            Status tidak valid
+                        @endif
+                    </td>
             
     </tr>
     @php
