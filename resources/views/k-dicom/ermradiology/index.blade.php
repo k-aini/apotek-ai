@@ -81,6 +81,7 @@
                         <div class="col-sm-3">
                             <div class="form-group mb-3">
                                 <label class="form-label">Nomor Transaksi</label>
+                                <input type="hidden" name="mhrnomer" id="mhrnomer">
                                 <input type="text" name="notrans" id="notrans" class="form-control" readonly>
                             </div>
                         </div>
@@ -125,7 +126,7 @@
                         <div class="col-sm-4">
                             <div class="form-group mb-3">
                                 <label class="form-label">Nomor Transaksi Billing</label> 
-                                <input type="hidden" name="mhrnomer" id="mhrnomer">
+                                <input type="hidden" name="orderbill" id="orderbill">
                                 <input type="hidden" name="notransbilling" id="notransbilling">
                                 <input type="hidden" name="kdunit" id="kdunit">
                                 <select name="nomorpermintaan" id="nomorpermintaan" class="form-select "></select>
