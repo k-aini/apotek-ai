@@ -98,6 +98,10 @@ Route::get('/', function () {
     return redirect('home');
 });
 
+Route::get('refresh', function (Request $request) {
+    return response()->json(['message' => 'Halaman diperbarui.', 'status' => 200]);
+})->name('refresh');
+
 // Route::middleware(['auth:sanctum', 'verified'])->get('/dashboard', function () {
 //     return view('dashboard');
 // })->name('dashboard');

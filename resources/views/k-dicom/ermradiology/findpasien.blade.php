@@ -2,9 +2,9 @@
     @csrf
     <div class="row">
         <div class="col-2">
-            <select class="form-control" name="allpasien" id="allpasien" onchange="refresh()">
-                <option value="1">Per Tanggal</option>
-                <option value="2">Semua Pasien</option>
+            <select class="form-control" name="pilpasien" id="pilpasien" onchange="refresh()">
+                <option value="TGL">Per Tanggal</option>
+                <option value="ALL">Semua Pasien</option>
             </select>
         </div>
         <div class="col-2">
@@ -17,22 +17,20 @@
             <thead>
                 <tr>
                     <th>No Transaksi</th>
-                    <th>Tanggal Lahir</th>
-                    <th>Tanggal Periksa</th>
+                    <th>Kode Asal</th>
+                    <th>Tanggal Permintaan</th>
                     <th>Nama Pasien</th>
-                    <th>Alamat</th>
-                    <th>Produk</th>
+                    <th>Status</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
             <tfoot>
                 <tr>
                     <th>No Transaksi</th>
-                    <th>Tanggal Lahir</th>
-                    <th>Tanggal Periksa</th>
+                    <th>Kode Asal</th>
+                    <th>Tanggal Permintaan</th>
                     <th>Nama Pasien</th>
-                    <th>Alamat</th>
-                    <th>Produk</th>
+                    <th>Status</th>
                     <th>ID</th>
                 </tr>
             </tfoot>

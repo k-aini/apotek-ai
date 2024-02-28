@@ -66,14 +66,52 @@
         $(".date-time").html(tanggal);
     }, 1000);
 
+    const idleTime = 5 * 60 * 1000; // 5 menit
+    let timer;
+
+    function resetTimer() {
+        clearTimeout(timer);
+        timer = setTimeout(refreshPage, idleTime);
+    }
+
+    function refreshPage() {
+        $.ajax({
+            url: base_url('refresh'),
+            method: 'GET',
+            success: function(response) {
+                if(response.status == 200){
+                    swal({
+                    icon: "info",
+                    title: "Demi Keamanan Data",
+                    text: "Sistem akan reload otomatis!",
+                }).then(function() {
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 100); // Menunggu 100 milidetik (opsional)
+                });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error(error);
+            }
+        });
+    }
+
     $(document).ready(function() {
-        $(document).inactivityTimeout({
-            inactivityWait: (60 * 60) * 12, // Dalam detik
-            dialogWait: 120, // Dalam detik
-            logoutUrl: base_url('access/logout'),
-            dialogMessage: 'Untuk alasan keamanan, Aplikasi akan otomatis di tutup pada %s detik.' +
-                '&nbsp;&nbsp;<a href="#" style="color: #FFF;"><strong>Klik di sini untuk melanjutkan</strong></a>',
-        })
-    })
+        $(this).mousemove(resetTimer);
+        $(this).keypress(resetTimer);
+        resetTimer();
+    });
+
+    // $(document).ready(function() {
+    //     $(document).inactivityTimeout({
+    //         inactivityWait: (60 * 60) * 12, // Dalam detik
+    //         dialogWait: 120, // Dalam detik
+    //         // logoutUrl: base_url('access/logout'),
+    //         logoutUrl: base_url('logout'),
+    //         dialogMessage: 'Untuk alasan keamanan, Aplikasi akan otomatis di tutup pada %s detik.' +
+    //             '&nbsp;&nbsp;<a href="#" style="color: #FFF;"><strong>Klik di sini untuk melanjutkan</strong></a>',
+    //     })
+    // })
 </script>
 @stack('script-default')
