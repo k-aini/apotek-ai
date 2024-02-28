@@ -235,7 +235,7 @@ class ErmRadiologyController extends Controller
 
                 RAD_HASIL::create([
                     'MRHNO_TRANSAKSI'       => $request->input('notransbilling'),
-                    'MRHNOMER'              => $request->input('mhrnomer'),
+                    'MRHNOMER'              => $request->input('orderbill'),
                     'MRHKD_PASIEN'          => $request->input('norm'),
                     'MRHKD_UNIT'            => $request->input('kdunit'),
                     'MRHTGL_MASUK'          => $request->input('tglmasuk'),
@@ -244,7 +244,7 @@ class ErmRadiologyController extends Controller
                     'MRHKLINIS'             => '',
                 ]);
 
-                RE_ERM_REQ_LABRAD_DETAIL::whereRaw("TRANS = '".$request->input('notrans')."' AND ORDER_ID = '".$request->input('nomerurutdet')."' AND REQ_LABRAD_ID = '".$request->input('mhrnomer')."' ' AND KODE_PRODUK = '".$request->input('detailproduk')."'")->update([
+                RE_ERM_REQ_LABRAD_DETAIL::whereRaw("TRANS = '".$request->input('notrans')."' AND ORDER_ID = '".$request->input('nomerurutdet')."' AND REQ_LABRAD_ID = '".$request->input('mhrnomer')."'")->update([
                     'STATUS'       => 3,
                     'PROCESS_BY'   => Auth::user()->username,
                     'PROCESS_ON'   => now(),
@@ -292,7 +292,7 @@ class ErmRadiologyController extends Controller
                             'CREATED'               => now(),
                             'UPDATED'               => NULL,
                             'UPDATED_BY'            => NULL,
-                            'MRHNO'                 => $request->input('mhrnomer'),
+                            'MRHNO'                 => $request->input('orderbill'),
                         ]);
                     }
                     $i++;
