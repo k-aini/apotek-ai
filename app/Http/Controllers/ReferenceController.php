@@ -1607,7 +1607,8 @@ class ReferenceController extends Controller
                 $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(lbBrgKode) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -1626,7 +1627,8 @@ class ReferenceController extends Controller
                 $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(lbBrgKode) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -2560,8 +2562,9 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
-    public function getDataDicom(Request $request)
+    public function getPermintaanERM(Request $request)
     {
+
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
@@ -2571,33 +2574,210 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        // $num_data = DB::table('dicomImage')->select(['dicoId'])->groupBy('dicoPasId');
+        $num_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD')
+        ->leftjoin('simksh3_prod.dbo.ERM_RADIOLOGY', 'RE_ERM_REQ_LABRAD.TRANS', '=', 'simksh3_prod.dbo.ERM_RADIOLOGY.idPerm')
+        ->select('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->where('RE_ERM_REQ_LABRAD.IS_LABORAT', '=', 0);
+        // ->whereIn('RE_ERM_REQ_LABRAD.STATUS', ['1']);
 
-
-        // if (isset($request->dicoId) && $request->dicoId) {
-        //     $num_data->where('dicoPasId', $request->dicoId);
-        // } else {
-        //     $num_data->where(function ($query) use ($q) {
-        //         $query->whereRaw("lower(dicoPasNm) like '%" . strtolower($q) . "%'")
-        //             ->orWhereRaw("lower(dicoPasId) like '%" . strtolower($q) . "%'");
-        //     });
+        $num_data->where(function ($query) use ($q) {
+            $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(PASIEN) like '%" . strtolower($q) . "%'");
+        });
             
-        // }
-        // $total_count = $num_data->count();
-        $row_data = DB::table('dicomImage')->select('dicoPasId', 'dicoPasNm')->groupBy('dicoPasId', 'dicoPasNm');
+        $total_count = $num_data->count();
+
+        $row_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD')
+        ->leftjoin('simksh3_prod.dbo.ERM_RADIOLOGY', 'RE_ERM_REQ_LABRAD.TRANS', '=', 'simksh3_prod.dbo.ERM_RADIOLOGY.idPerm')
+        ->select('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->where('RE_ERM_REQ_LABRAD.IS_LABORAT', '=', 0);
+        // ->whereIn('RE_ERM_REQ_LABRAD.STATUS', ['1']);
+                   
+        $row_data->where(function ($query) use ($q) {
+            $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(PASIEN) like '%" . strtolower($q) . "%'");
+        });
+
+        $row_data->orderBy('ORDER_LABRAD_ID', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+        
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGetPermintaanERM($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetPermintaanERM($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->ORDER_LABRAD_ID,
+                'nama'          => $value->TRANS,
+                'nobilling'     => $value->idBilling,
+                'namapas'       => $value->PASIEN,
+                'normpas'       => $value->KD_PASIEN,
+                'tglperm'       => date('Y-m-d', strtotime($value->TANGGAL_PERMINTAAN)),
+                'text'          => 'Nomor : '.$value->TRANS . ', Pasien : ' . $value->PASIEN. ', Tanggal Permintaan : ' .date('d-m-Y', strtotime($value->TANGGAL_PERMINTAAN)),
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDetailProduk(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $ID = (isset($request->ID)) ? $request->ID : '';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD_DETAIL')
+        ->select('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK',
+        )
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.TRANS', '=', $ID)
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT', '=', 0);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('KODE_PRODUK', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(PRODUK) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD_DETAIL')
+        ->select('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK','RE_ERM_REQ_LABRAD_DETAIL.STATUS',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK','RE_ERM_REQ_LABRAD_DETAIL.STATUS',
+        )
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.TRANS', '=', $ID)
+        // ->where('RE_ERM_REQ_LABRAD_DETAIL.STATUS', '=', 1)
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT', '=', 0);
                    
 
-        if (isset($request->dicoId) && $request->dicoId) {
-            $row_data->where('dicoPasId', $request->dicoId);
+        if (isset($request->id) && $request->id) {
+            $row_data->where('KODE_PRODUK', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(dicoPasNm) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(dicoPasId) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(PRODUK) like '%" . strtolower($q) . "%'");
             });
             
         }
 
-        $row_data->orderBy('dicoPasId', 'DESC');
+        $row_data->orderBy('ORDER_ID', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+        
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGetDetailProduk($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetDetailProduk($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->KODE_PRODUK,
+                'nomerurut'     => $value->ORDER_ID,
+                'nama'          => $value->PRODUK,
+                'text'          => $value->TRANS . ' - ' . $value->PRODUK,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDataPermintaan(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $where = (isset($request->ID)) ? $request->ID : '';
+
+        $offset = ($page - 1) * $limit;
+        $row_data = DB::connection('sqlsrv_bill')
+            ->table('TRANSAKSIPASIEND')
+            ->join('TRANSAKSIPASIEN', 'TRANSAKSIPASIEN.FTNO_TRANSAKSI', '=', 'TRANSAKSIPASIEND.FDTNO_TRANSAKSI')
+            ->join('PASIEN', 'PASIEN.KD_PASIEN', '=', 'TRANSAKSIPASIEN.FTKD_PASIEN')
+            ->select('FDTNO_TRANSAKSI', 'FDTNOMER',
+                    'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI', 
+                    'FDTKD_UNIT', 'FDTTGL_BERLAKU', 'FTNO_TRANSAKSI',
+                    'FTKD_PASIEN', 'FKUNCI', 'KD_PASIEN',
+                    'NAMAPASIEN', 'TGL_LAHIR', 'ALAMAT'
+                    )
+            ->groupBy(
+                'FDTNO_TRANSAKSI', 'FDTNOMER',
+                'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI', 
+                'FDTKD_UNIT', 'FDTTGL_BERLAKU', 'FTNO_TRANSAKSI',
+                'FTKD_PASIEN', 'FKUNCI', 'KD_PASIEN',
+                'NAMAPASIEN', 'TGL_LAHIR', 'ALAMAT'
+            )
+            ->where('FDTKD_UNIT', '=', 'PK019')
+            ->where('FTKD_PASIEN','=', $where)
+            ->where('FDTJENISTRANSAKSI', '=', 'DB');
+                   
+
+        if (isset($request->FDTNO_TRANSAKSI) && $request->FDTNO_TRANSAKSI) {
+            $row_data->where('FDTNO_TRANSAKSI', $request->FDTNO_TRANSAKSI);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(NAMAPASIEN) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(KD_PASIEN) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+
+        $row_data->orderBy('FDTNO_TRANSAKSI', 'DESC');
         $row_data->offset($offset)->limit($limit);
         
         $total_count = $row_data->count();
@@ -2620,15 +2800,206 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id'            => $value->dicoPasId,
-                'nama'          =>$value->dicoPasNm,
-                'text'          => $value->dicoPasId . ' - ' . $value->dicoPasNm. ' - ' . $value->dicoStudyNm,
+                'id'            => $value->FDTNOMER,
+                'nama'          =>$value->NAMAPASIEN,
+                'notrans'       =>$value->FDTNO_TRANSAKSI,
+                'tglmasuk'      =>$value->FDTTGL_TRANSAKSI,
+                'kdbilling'     =>$value->FDTKD_PRODUK,
+                'unit'          =>$value->FDTKD_UNIT,
+                'text'          => $value->FDTNO_TRANSAKSI . ' - ' . $value->KD_PASIEN. ' - ' . $value->NAMAPASIEN. ' - ' . $value->FDTKDPRODUKN,
             );
         }
         return $res_array;
     }
 
-     
+    public function getDataStudy(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $where = (isset($request->where)) ? $request->where : '';
+
+        $offset = ($page - 1) * $limit;
+
+            $apiUrl1 = 'http://53.2.0.210:8042/studies';
+            $username = 'KSHSEMARANG';
+            $password = 'Ksh3sm12g';
+    
+            $credentials = base64_encode($username . ':' . $password);
+    
+            $ch = curl_init($apiUrl1);
+    
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Authorization: Basic ' . $credentials,
+            ));
+    
+            $response = curl_exec($ch);
+            $res = json_decode($response, true);
+
+            curl_close($ch);
+            $study = [];
+            foreach ($res as $key => $r) {
+                $ch1= curl_init('http://53.2.0.210:8042/studies/'.$r);
+    
+                curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
+                    'Authorization: Basic ' . $credentials,
+                ));
+
+                $response1 = curl_exec($ch1);
+                $res1 = json_decode($response1, true);
+                array_push($study, $res1);    
+            }
+
+        $row_data = collect($study);
+
+        if($where != ''){
+            if (isset($request->ID) && $request->ID) {
+                $row_data = $row_data->where('ID', $request->ID);
+            } else {
+                // $row_data = $row_data->filter(function ($item) use ($q) {
+                    $row_data = $row_data->filter(function ($item) use ($where, $q) {
+                    return (stripos($item['PatientMainDicomTags']['PatientName'], $where) !== false) && (stripos($item['MainDicomTags']['StudyDescription'], $q) !== false);
+                });
+            }
+            
+            $row_data = $row_data->sortByDesc(function ($item) {
+                return $item['MainDicomTags']['StudyDate'];
+            })->splice($offset, $limit);
+            
+            $total_count = $row_data->count();
+            $items = $row_data->values()->all();
+            if (count($items) > 0) {
+                $d_arr = $this->pharseGetDataStudy($items);
+                $incomplete_results = true;
+            }
+            $data = array(
+                'total_count'           => $total_count,
+                'incomplete_results'    => $incomplete_results,
+                'results'               => $d_arr,
+            );
+        }
+        else{
+            $data = array(
+                'total_count'           => 0,
+                'incomplete_results'    => false,
+                'results'               => [],
+            );
+        }
+        
+        
+        return json_encode($data);
+    }
+
+    protected function pharseGetDataStudy($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'   => $value['ID'],
+                'nama' => $value['PatientMainDicomTags']['PatientName'],
+                'text' => $value['PatientMainDicomTags']['PatientID'] . ' - ' . $value['PatientMainDicomTags']['PatientName'] . ' - ' . $value['MainDicomTags']['StudyDescription'],
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDataSeries(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $where = (isset($request->where)) ? $request->where : '';
+
+        $offset = ($page - 1) * $limit;
+
+        $apiUrl1 = 'http://53.2.0.210:8042/series';
+            $username = 'KSHSEMARANG';
+            $password = 'Ksh3sm12g';
+    
+            $credentials = base64_encode($username . ':' . $password);
+    
+            $ch = curl_init($apiUrl1);
+    
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Authorization: Basic ' . $credentials,
+            ));
+    
+            $response = curl_exec($ch);
+            $res = json_decode($response, true);
+
+            curl_close($ch);
+            $series = [];
+            foreach ($res as $key => $r) {
+                $ch1= curl_init('http://53.2.0.210:8042/series/'.$r);
+    
+                curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
+                    'Authorization: Basic ' . $credentials,
+                ));
+
+                $response1 = curl_exec($ch1);
+                $res1 = json_decode($response1, true);
+                array_push($series, $res1);    
+            }
+
+        $row_data = collect($series);
+
+        if ($where != '') {
+            if (isset($request->ID) && $request->ID) {
+                $row_data = $row_data->where('ID', $request->ID);
+            } else {
+                $row_data = $row_data->filter(function ($item) use ($q, $where) {
+                    return ((stripos($item['MainDicomTags']['SeriesDescription'], $q) !== false || stripos($item['MainDicomTags']['StationName'], $q) !== false)) && $item['ParentStudy'] == $where;
+                });
+            }
+            
+            $row_data = $row_data->sortByDesc(function ($item) {
+                return $item['MainDicomTags']['SeriesDate'];
+            })->splice($offset, $limit);
+            
+            $total_count = $row_data->count();
+            $items = $row_data->values()->all();
+            if (count($items) > 0) {
+                $d_arr = $this->pharseGetDataSeries($items);
+                $incomplete_results = true;
+            }
+            $data = array(
+                'total_count'           => $total_count,
+                'incomplete_results'    => $incomplete_results,
+                'results'               => $d_arr,
+            );
+        }
+        else{
+            $data = array(
+                'total_count'           => 0,
+                'incomplete_results'    => false,
+                'results'               => [],
+            );
+        }   
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetDataSeries($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'        => $value['ID'],
+                'nama'      => $value['MainDicomTags']['SeriesDescription'],
+                'instances' => $value['Instances'],
+                'text'      => $value['MainDicomTags']['SeriesNumber'] . ' - ' . $value['MainDicomTags']['SeriesDescription'] . ' - ' . $value['MainDicomTags']['StationName'],
+            );
+        }
+        return $res_array;
+    }
     
 }
 
