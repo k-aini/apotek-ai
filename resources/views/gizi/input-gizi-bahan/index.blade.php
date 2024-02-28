@@ -74,6 +74,8 @@
                             <div class="form-group mb-3">
                                 <label class="form-label">Harga</label><small>*satuan</small>
                                 <input type="text" class="form-control money" name="harga" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required />
+                                <label class="form-label">Total Harga</label>
+                                <input type="text" class="form-control money" name="total_harga" id="total_harga" value="" required />
                             </div>
                          </div>
 
@@ -86,7 +88,7 @@
                         <div class="col-sm-3">
                              <div class="form-group mb-3">
                                 <label class="form-label">Tanggal terima</label>
-                                <input type="text" class="form-control calendar" name="tgl_beli" id="tgl_beli" value="{{ isset($data['tgl_beli']) ? $data['tgl_beli'] : '' }}" required />
+                                <input type="text" class="form-control calendar" name="tgl_beli" id="tgl_beli" value="{{ isset($data['tgl_beli']) ? $data['tgl_beli'] : date('d-m-Y') }}" required />
                              </div>
                         </div>          
                         <div class="col-sm-12">
@@ -149,6 +151,16 @@
 @endsection
 
 @push('script-default')
+<script>
+    $(document).ready(function() {
+        $('#qty, #harga').on('input', function() {
+            var qty = $('#qty').val();
+            var harga = $('#harga').val();
+            var total_harga = qty * harga;
+            $('#total_harga').val(total_harga);
+        });
+    });
+</script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{  asset('/js/gizi-input.js?v='.rand(1,9)) }}"></script>
 @endpush

@@ -5,6 +5,7 @@
         <td style="width: 40px;">No.</td>
         <td style="width: 150px;">Tanggal</td>
         <td style="width: 200px;">Kode Pasien</td>
+        <td style="width: 200px;">Nama Pasien</td>
         <td  style="width: 50px;">Waktu Makan</td>
         <td  style="width: 50px;">Bentuk Diet</td>
         <td style="width: 80px;">Makanan Pokok</td>
@@ -36,6 +37,7 @@
                     <td style="text-align: center;">{{$no}}</td>
                     <td style="text-align: center;">{{ isset($val->comstock_at) ? datetime_short_id($val->comstock_at) : '' }}</td>
                     <td style="text-align: center;">{{$val->kd_pasien}}</td>
+                    <td style="text-align: center;">{{$val->pasien}}</td>
                     <td style="text-align: center;">{{ optional($val)->waktu_makan }}</td>
                     <td style="text-align: center;">{{ optional($val)->bentuk_diet }}</td>
                     <td style="text-align: center;">{{ isset($val->sisa_pokok) ? $val->sisa_pokok : '' }}</td>

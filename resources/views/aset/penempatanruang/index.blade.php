@@ -24,6 +24,7 @@
                                 <th>Nama Barang</th>
                                 <th style="width: 100px;text-align: center;">Merk</th>
                                 <th style="width: 100px;text-align: center;">Tipe</th>
+                                <th style="width: 100px;text-align: center;">SN</th>
                                 <th style="width: 50px;text-align: center;">Unit</th>
                                 <th style="width: 100px;text-align: center;">Ruangan</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
@@ -36,7 +37,10 @@
                                 <th>Nama Barang</th>
                                 <th>Merk</th>
                                 <th>Tipe</th>
+                                <th>SN</th>
                                 <th>Unit</th>
+                                <th>Ruangan</th>
+                                <th>Status</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>

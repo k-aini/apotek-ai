@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\CustomClass\CodeGenerator;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\CekPerangkat;
 use App\Models\JenisCek;
 use App\Models\ItMaintenace;
+use App\Models\Inputaset;
 use App\Models\ItMaintenaceDetail;
 use Exception;
 use Yajra\DataTables\DataTables;
@@ -63,16 +65,48 @@ class MaintenaceController extends Controller
         ]);
     }
 
-    public function formSubMenu(Request $request)
+    public function formList(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
 
-        return view('it.maintenace.formSubMenu', [
-            'url'       => url('/maintenace/submitSubMenu'),
-            'jenis_id'  => $request->id,
-            'stat' => $this->stat,
+        return view('it.maintenace.formList', [
+            'url' => url('/maintenace/validasiData'),
+
+        ]);
+    }
+
+    public function formListMaintenance(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        return view('it.maintenace.formListMaintenance', [
+            'url' => url('/maintenace/detailMaintenance'),
+            
+
+        ]);
+    }
+
+    public function formDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = DB::table('vwmaintenance')
+                ->where('id', $request->id)->first();
+        $data2 = DB::table('itMaintenanceDetail')
+                ->where('maintenance_id',  $request->id)
+                ->get();
+        return view('it.maintenace.formDetail', [
+            'url'   => url('/maintenace/insertData'),
+            'data'  => $data,
+            'id'    =>$data->id,
+            'nama'  =>$data->brgNama,
+            'data2' => $data2,
+           
         ]);
     }
 
@@ -117,6 +151,12 @@ class MaintenaceController extends Controller
                 'status'           => 1,
                 'created_by'       => Auth::user()->name,
             ]);
+
+            Inputaset::where('brgId', '=', $request->barang_id)->update([
+                'maintenance'                      => 1
+               
+            ]);
+
     
             // Assuming $data is supposed to be an array or collection
            
@@ -205,57 +245,46 @@ class MaintenaceController extends Controller
         ], $this->code);
     }
 
-    public function submitSubMenu(Request $request)
+    public function validasiData(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama'      => 'required|string|unique:itCekPerangkat',
-                'stat'    => 'required',
+                'id' => 'required',
+
             ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
-                $this->code = 201;
+                $this->code = 202;
                 return response()->json([
                     'metadata' => array(
                         'message' => errorValidasi($validator->errors()),
                         'code' => $this->code,
                     ),
                     'response' => $errors,
-                ], 200);
+                ], $this->code);
             }
-            
             DB::beginTransaction();
-            $exist = CekPerangkat::where('id', $request->id)->first();
-            if($exist){
-                $this->response = CekPerangkat::where('id', $request->id)
-                ->update([
-                    'jenis_id'          => $request->jenis_id,
-                    'nama'              => $request->nama,
-                    'status'            => $request->stat,
-                    'user_input'        => Auth::user()->name,
-                ]);
-                $this->message = "Data berhasil diupdate";
-            }else{
-                 //dd($request->satuan);
-                $this->response = CekPerangkat::create([
-                    'jenis_id'          => $request->jenis_id,
-                    'nama'              => $request->nama,
-                    'status'            => $request->stat,
-                    'user_input'        => Auth::user()->name,
-                ]);
-                $this->message = "Data berhasil disimpan";
-            }
 
+
+            //update validasi Gizi bahan masuk
+            $this->response = ItMaintenace::where('id', '=', $request->id)->update([
+                'status' => 2,
+                'aproval_at'=>date('Y-m-d'),
+                'updated_by'  => Auth::user()->username,
+                'aproval_by' => Auth::user()->username,
+            ]);
+   
+                
+            $this->message = "Data berhasil divalidasi";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
-            $this->code = 201;
-            
+            $this->code = 202;
         }
 
 
@@ -265,19 +294,30 @@ class MaintenaceController extends Controller
                 'code' => $this->code,
             ),
             'response' => $this->response,
-        ], 200);
-    }
+        ], $this->code);
+    } 
 
 
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
-        }
-        $data = DB::table('vwmaintenance')
-                   
-                    ->get();
-        return DataTables::of($data)
+        } 
+     
+        $data = Inputaset::with(['lokasi'])
+                ->where('brgSudahMutasi', 1)
+                ->where('maintenance ', 0)
+                ->where(function ($query) {
+                    $query->where('brgNama', 'like', 'CPU%')
+                        ->orWhere('brgNama', 'like', 'monitor%')
+                        ->orWhere('brgNama', 'like', '%ups%')
+                        ->orWhere('brgNama', 'like', '%keybo%')
+                        ->orWhere('brgNama', 'like', '%ROUTER%')
+                        ->orWhere('brgNama', 'like', '%printer%');
+                })
+                ->get();
+        
+                return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 
                 $btn = '<center>' .
@@ -290,16 +330,63 @@ class MaintenaceController extends Controller
                     ' data-bs-target="#form-modal">' .
                     'Maintenance' .
                     '</button>' .
-                    '<button class="btn btn-success btn-sm"' .
-                    ' onclick="approvalData(\'' . $data->id . '\');">' .
-                    'Approval' .
-                    '</button>' .
                     '</div>' .
                     '</center>';
                 return $btn;
             })
             ->rawColumns(['btn'])
             ->make(true);
+    }
+
+    public function tableListMaintenance(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = DB::table('vwmaintenance')
+                ->where('status',  1)
+                ->get();
+
+
+
+
+        return DataTables::of($data)
+        ->addColumn('checkbox', function ($data) {
+            $checkbox = '<center>' .
+                            '<a onclick="validasiData(\'' . $data->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
+                        '</center>';
+            return $checkbox;
+        })
+        ->rawColumns(['checkbox'])
+        ->make(true);
+    }
+
+    public function tableList(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = DB::table('vwmaintenance')
+                ->where('status',  2)
+                ->get();
+
+
+
+
+        return DataTables::of($data)
+        ->addColumn('checkbox', function ($data) {
+            $checkbox = '<center>' .
+                                '<a  style="color:green;margin-right: 10px;"'.
+                                ' data-bs-toggle="modal"' .
+                                ' data-title="Detail Mantenance"' .
+                                ' data-post-id="' . $data->id. '"' .    
+                                ' data-action-url="maintenace/formDetail"' .
+                                ' data-bs-target="#form-modal2"><center><i class="icofont icofont-paper"> Detail</i>'.
+                                '</center>';
+            return $checkbox;
+        })
+        ->rawColumns(['checkbox'])
+        ->make(true);
     }
 
     public function tableDetail(Request $request)
@@ -307,35 +394,37 @@ class MaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        // $table = DB::table('itJenisBersih')
-        //         ->where('nama', $request->nama)       
-        //         ->get();
+        $nama = Str::substr($request->nama, 0, 5);
         $table = DB::table('itJenisBersih')
                 ->join('itCekPerangkat', 'itCekPerangkat.jenis_id', '=', 'itJenisBersih.id')
-                ->where(DB::raw("SUBSTRING(itJenisBersih.nama, 1, 3)"), 'like', $request->nama.'%')
+                ->where(DB::raw("SUBSTRING(itJenisBersih.nama, 1, 50)"), 'like', $nama.'%')
                 ->get();
 
-
-        // $table = DB::table('vwmaintenance')
-        //         ->where('brgId', $request->id)
-        //         ->get();
-      
-     
+                // $nama = Str::substr($request->nama, 0, 5);
+                // $table = DB::table('itJenisBersih')
+                //         ->join('itCekPerangkat', 'itCekPerangkat.jenis_id', '=', 'itJenisBersih.id')
+                //         ->where("itJenisBersih.nama",  "LIKE", "%.$nama.%")
+                //         ->get();
         return DataTables::of($table)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
             
-            ->rawColumns(['btn'])
             ->make(true);
 
     }
 
+    public function tableDetailMaintenance(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = DB::table('itMaintenanceDetail')
+                ->where('maintenance_id',  $request->id)
+                ->get();
+                return $data;
+    }
+
 }
+
+
+    
+
+
