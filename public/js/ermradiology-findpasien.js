@@ -9,20 +9,15 @@ $(function () {
       }],
       lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
       columns: [
-          {"data": "FTNO_TRANSAKSI"},
-          {"data": "TGL_LAHIR",
-            render: function (data, type, row) {
-              return moment(data).format('YYYY-MM-DD');
-            }
-          },
-          {"data": "FDTTGL_TRANSAKSI",
+          {"data": "TRANS"},
+          {"data": "KODE_ASAL"},
+          {"data": "TANGGAL_PERMINTAAN",
               render: function (data, type, row) {
                 return moment(data).format('YYYY-MM-DD');
             }
           },
-          {"data": "NAMAPASIEN"},
-          {"data": "ALAMAT"},
-          {"data": "FDTKDPRODUKN"},
+          {"data": "PASIEN"},
+          {"data": "status"},
           {"data": "btn"},    
       ],
       order: [
@@ -40,7 +35,7 @@ $(function () {
           url: base_url('ermradiology/tableFind'),
           data: function (d) {
             d.tgl_transaksi =  $('#tgl_transaksi').val()
-            d.allpass       =  $('#allpasien').val()
+            d.pilpasien       =  $('#pilpasien').val()
           },
           method: 'POST'
       },
@@ -89,22 +84,26 @@ function refresh(){
   tableFind.ajax.reload();
 }
 
-function sendToIndex(id){
+function sendToIndex(id, nomer, tgl){
     $.ajax({
       type: "POST",
       url: base_url('ermradiology/putIntoIndex'),
       data: {
           "ID"        : id
+          ,"nomer"        : nomer
+          ,"tglpermintaan"        : tgl
           , '_token'  : $('meta[name="csrf-token"]').attr('content')
       },
       success: function (obj) {
-          console.log(obj);
-          $('#notrans').val(obj.response[0].FDTNO_TRANSAKSI);
+          // console.log(obj);
+          $('#notrans').val(obj.response[0].TRANS);
           $('#norm').val(obj.response[0].KD_PASIEN);
-          $('#namapasien').val(obj.response[0].NAMAPASIEN);
-          $('#tgllahir').val(moment(obj.response[0].TGL_LAHIR).format('YYYY-MM-DD'));
-          $('#alamat').val(obj.response[0].ALAMAT);
-          $('#produk').val(obj.response[0].FDTKDPRODUKN);
+          $('#namapasien').val(obj.response[0].PASIEN);
+          $('#tglpermintaan').val(moment(obj.response[0].TANGGAL_PERMINTAAN).format('YYYY-MM-DD'));
+          $('#kodeasal').val(obj.response[0].KODE_ASAL);
+          $('#produk').val(obj.response[0].PRODUK);
+          $('#mhrnomer').val(obj.response[0].ORDER_LABRAD_ID);
+          $('#kdproduk').val(obj.response[0].KODE_PRODUK);
           $('#form-modal').modal('hide');
       },
       error: function (event, textStatus, errorThrown) {
