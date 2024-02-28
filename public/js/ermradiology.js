@@ -262,6 +262,7 @@ CKEDITOR.replace( 'hasil', {
         $('#tglmasuk').val(moment(e.params.data.tglmasuk).format('YYYY-MM-DD'));
         $('#kdprodukbilling').val(e.params.data.kdbilling);
         $('#kdunit').val(e.params.data.unit);
+        $('#orderbill').val(e.params.data.id);
         $('#notransbilling').val(e.params.data.notrans);
     });
 
