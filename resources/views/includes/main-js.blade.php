@@ -66,7 +66,7 @@
         $(".date-time").html(tanggal);
     }, 1000);
 
-    const idleTime = 5 * 60 * 1000; // 5 menit
+    const idleTime = 60 * 60 * 1000; // 5 menit
     let timer;
 
     function resetTimer() {
