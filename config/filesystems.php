@@ -53,6 +53,28 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ],
 
+        'ftp' => [
+            'driver'   => 'ftp',
+            'host'     => env('FTP_HOST'),
+            'username' => env('FTP_USERNAME'),
+            'password' => env('FTP_PASSWORD'),
+            'root'     => env('FTP_ROOT'),
+            'port'     => env('FTP_PORT'),
+            'ssl'      => env('FTP_SSL', false),
+            'timeout'  => env('FTP_TIMEOUT', 30)
+        ],
+
+        'ftp_d' => [
+            'driver'   => 'ftp',
+            'host'     => env('FTP_HOST_ERM'),
+            'username' => env('FTP_USERNAME_ERM'),
+            'password' => env('FTP_PASSWORD_ERM'),
+            'root'     => env('FTP_ROOT_ERM'),
+            'port'     => env('FTP_PORT_ERM'),
+            'ssl'      => env('FTP_SSL_ERM', false),
+            'timeout'  => env('FTP_TIMEOUT_ERM', 30)
+        ],
+
     ],
 
     /*
