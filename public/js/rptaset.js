@@ -54,7 +54,7 @@ $(function () {
     });
 
     $("#unit").select2({
-        placeholder: 'Pilih Unit',
+        placeholder: 'Semua Unit',
         allowClear: true,
         width: '100%',
         ajax: {

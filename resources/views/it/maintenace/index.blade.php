@@ -11,11 +11,14 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="kasbon/formAdd" data-bs-target="#form-modal">
-                        Tambah
+                    <button class="btn btn-success" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="maintenace/formList" data-bs-target="#form-modal">
+                        Approval Maintenance
                     </button>
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="kasbon/formList" data-bs-target="#form-modal">
-                        list Maintenance
+                    <button class="btn btn-danger" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="maintenace/formListMaintenance" data-bs-target="#form-modal">
+                        List Sudah Maintenance
+                    </button>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="maintenace/formList" data-bs-target="#form-modal">
+                        Clear Maintenance
                     </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
@@ -24,24 +27,22 @@
                         <thead>
                             <tr>
                                 <th>kode</th>
-                                <th>Tanggal</th>
+                                <th>kode barang</th>
+                                <th>Nama</th>
                                 <th>Unit</th>
                                 <th>Ruangan</th>
-                                <th>Barang</th>
-                                <th>Maintenace by</th>
-                                <th>Mengetahui </th>
+                                <th>SN</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
                                 <th>kode</th>
-                                <th>Tanggal</th>
+                                <th>kode barang</th>
+                                <th>Nama</th>
                                 <th>Unit</th>
                                 <th>Ruangan</th>
-                                <th>Barang</th>
-                                <th>Maintenace by</th>
-                                <th>Mengetahui </th>
+                                <th>SN</th>
                                 <th>ID</th>
                                 
                             </tr>

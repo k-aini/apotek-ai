@@ -29,6 +29,7 @@ use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\RptGiziController;
 use App\Http\Controllers\RptKasbonController;
+use App\Http\Controllers\RptItController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
@@ -153,7 +154,12 @@ Route::group([
        Route::get('/barPengeluaran', [HomeController::class, 'barPengeluaran']);
       // Route::post('/barPengeluaran', [HomeController::class, 'barPengeluaranPost']); 
        Route::get('/barPengeluaranLogistik', [HomeController::class, 'barPengeluaranLogistik']);
-       //Route::post('/barPengeluaranLogistik', [HomeController::class, 'barPengeluaranLogistik']); 
+       //Route::post('/barPengeluaranLogistik', [HomeController::class, 'barPengeluaranLogistik']);
+       
+       Route::get('/barTrouble', [HomeController::class, 'barTrouble']);
+       Route::get('/barTroubleBulanan', [HomeController::class, 'barTroubleBulanan']);
+       Route::get('/getTableBarTrouble', [HomeController::class, 'getTableBarTrouble']);
+       Route::get('/pieTroubleUnit', [HomeController::class, 'pieTroubleUnit']);
       
     });
 
@@ -1266,11 +1272,17 @@ Route::group([
         Route::get('/', [MaintenaceController::class, 'index']);
         Route::post('/tableMain', [MaintenaceController::class, 'tableMain']);
         Route::post('/tableDetail', [MaintenaceController::class, 'tableDetail']);
+        Route::post('/tableDetailMaintenanceee', [MaintenaceController::class, 'tableDetailMaintenance']);
+        Route::post('/tableListMaintenance', [MaintenaceController::class, 'tableListMaintenance']);
+        //tabel list sudah maintenace
+        Route::post('/tableList', [MaintenaceController::class, 'tableList']);
         Route::get('/formAdd', [MaintenaceController::class, 'formAdd']);
         Route::get('/formEdit', [MaintenaceController::class, 'formEdit']);
         Route::get('/formList', [MaintenaceController::class, 'formList']);
-       
+        Route::get('/formListMaintenance', [MaintenaceController::class, 'formListMaintenance']);
+        Route::get('/formDetail', [MaintenaceController::class, 'formDetail']);
 
+        Route::middleware('can:Update')->post('/validasiData', [MaintenaceController::class, 'validasiData']);
         Route::middleware('can:Insert')->post('/insertData', [MaintenaceController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/submitSubMenu', [MaintenaceController::class, 'submitSubMenu']);    
         Route::middleware('can:Update')->post('/updateData', [MaintenaceController::class, 'updateData']);  
@@ -1288,12 +1300,27 @@ Route::group([
         Route::get('/formEdit', [TroubleController::class, 'formEdit']);
         Route::get('/formTrouble', [TroubleController::class, 'formTrouble']);
        
+        Route::middleware('can:Update')->post('/approvedata', [TroubleController::class, 'approvedata']);
+        Route::middleware('can:Update')->post('/approvedata2', [TroubleController::class, 'approvedata2']);
+        Route::middleware('can:Update')->post('/batalApprove', [TroubleController::class, 'batalApprove']);
 
         Route::middleware('can:Insert')->post('/insertData', [TroubleController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertBaru', [TroubleController::class, 'insertBaru']);
         Route::middleware('can:Insert')->post('/submitSubMenu', [TroubleController::class, 'submitSubMenu']);    
         Route::middleware('can:Update')->post('/updateData', [TroubleController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [TroubleController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [TroubleController::class, 'deleteSubMenu']);
+    });
+
+    Route::group([
+        'prefix' => 'RptIT',
+    ], function () {
+        Route::get('/', [RptItController::class, 'index']);
+        Route::get('/maintenance', [RptItController::class, 'maintenance']);
+        Route::get('/previewDataTrouble', [RptItController::class, 'previewDataTrouble']);
+        Route::get('/printDataTrouble', [RptItController::class, 'printDataTrouble']);
+        Route::get('/previewDataMaintenance', [RptItController::class, 'previewDataMaintenance']);
+        Route::get('/printDataMaintenance', [RptItController::class, 'printDataMaintenance']);
     });
 
 });

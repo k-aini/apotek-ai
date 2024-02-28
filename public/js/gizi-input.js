@@ -124,6 +124,7 @@ $(function () {
         getSupplier(data.supplier_id);
         $("#tgl_beli").val(data.tgl_beli);
         $("#pembayaran").val(data.pembayaran);
+        $("#total_harga").val(data.total_harga);
         //$("#satuan").val(data.satuan);
         getSatuan(data.satuan_id);
         $("#harga").val(data.harga);
@@ -352,6 +353,8 @@ function resetForm(){
     $("#satuan").val(null).trigger('change');
     $("#pembayaran").val(null).trigger('change');
 }
+
+
 
     
 

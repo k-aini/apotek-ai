@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\GiziBahanOut;
 use App\Models\Inputaset;
 use App\Models\Logistik_masuk;
+use App\Models\ItTrouble;
 use Illuminate\Support\Facades\DB;
 use App\Models\Rapat;
 use App\Models\RapatPeserta;
@@ -81,7 +82,7 @@ public function index(){
     }
 
     
-}
+} 
 
 
 
@@ -136,5 +137,202 @@ public function index(){
         // return response()->json($result); 
         return  $result;
     }
+
+    public function barTrouble(Request $request){
+        $year = date("Y");
+        $inv = ItTrouble::select([ 
+                    DB::raw ("MONTH(tanggal)as bulan"),
+                    DB::raw("COUNT(id) AS nilai_perolehan"),
+                    DB::raw("COUNT(id) AS jml_barang"),
+                ])
+                ->whereYear('tanggal', $year)
+                ->groupBy([
+                    DB::raw("MONTH(tanggal)"),
+                ]);
+      
+        $result = [];
+        foreach($inv->get() as $val){
+            $monthNumber = (int)$val->bulan;
+            $monthName = date('M', mktime(0, 0, 0, $monthNumber, 1)); // Convert numeric month to 3-letter abbreviation
+            
+            $result[] = [
+                'label'     => $monthName,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+        // return response()->json($result); 
+        return  $result;
+    }
+
+    public function barTroubleBulanan(Request $request){
+        $year = date("Y");
+        $Bln=date("m");
+        $inv = ItTrouble::select([ 
+            'nama_barang',
+            DB::raw("COUNT(id) AS nilai_perolehan"),
+            DB::raw("COUNT(id) AS jml_barang"),
+        ])
+        ->whereYear('tanggal', $year)
+        ->whereMonth('tanggal', $Bln) // Change whereMoth to whereMonth
+        ->groupBy('nama_barang'); // Group by nama_barang instead of by month
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->nama_barang,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+    
+    public function getTableBarTrouble(Request $request){
+        $selectedMonth = $request->selectedMonth;
+        $selectedYear = date('Y'); 
+        $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
+            ->whereYear('tanggal', $selectedYear) // Misalnya, untuk tahun 2024
+            ->whereMonth('tanggal', date_parse($selectedMonth)['month']) // Misalnya, untuk bulan Februari (2)
+            ->get();
+        return response()->json($data);
+    }
+    // Controller
+    public function pieTroubleUnit(Request $request){
+        $year = date("Y");
+        $Bln=date("m");
+        $inv = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                ->select([ 
+            'unit_id',
+            DB::raw("COUNT(id) AS nilai_perolehan"),
+        ])
+        ->whereYear('tanggal', $year)
+        ->whereMonth('tanggal', $Bln) 
+        ->groupBy('unit_id'); 
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->unit->nama,
+                'nilai'     => (float) $val->nilai_perolehan,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+
+    
+    
+
+    
+    
+
+    // public function barTrouble(Request $request)
+    // {
+    //     $year = date("Y");
+    //     $inv = ItTrouble::select([ 
+    //                 DB::raw ("MONTH(tanggal)as bulan"),
+    //                 DB::raw("COUNT(id) AS jumlah_trouble"),
+    //                 DB::raw("COUNT(id) AS jml_barang"),
+    //             ])
+    //             ->whereYear('tanggal', $year)
+    //             ->groupBy([
+    //                 DB::raw("MONTH(tanggal)"),
+    //             ]);
+    //     $bln = array();
+    //     while ($row2 = odbc_fetch_array($inv)){ 
+    //         $bln[$row2['TK']] = $row2['TK'];
+    //         $datajual[] = array(
+    //             'jumlah_trouble' =>  $row2['jumlah_trouble'],
+    //             'tk' =>  $row2['TK'],
+    //             'bln' =>  $row2['BlnDo'],
+    //         );
+    //     }
+    //     $chart3 = array();
+    //     $x = 0;
+    //     foreach ($bln as $value) {
+    //         $chart3[] = array(
+    //             'name' => $value,
+    //             'type' => "column",
+    //         );
+    //         foreach ($datajual as $v_dt) {
+    //             if($v_dt['tk'] == $value){
+    //                 if(!isset($chart3[$x]['data'])){
+    //                     $chart3[$x]['data'] = array(
+    //                         (int) $v_dt['jumlah_trouble'],
+    //                     );
+    //                 }else{
+    //                     array_push($chart3[$x]['data'], (int) $v_dt['jumlah_trouble']);
+    //                 }
+    //             }
+    //         }
+    //         $x++;
+    //     }
+        
+    //     $line = array(
+    //         'name' => "Total Jual Tunai dan Kredit",
+    //         'type' => "spline",
+    //     );
+    
+    //     for ($i = 1; $i <= 12; $i++) {
+    //         $jml = 0;
+    //         foreach ($datajual as $v_dt) {
+    //             if((int) $v_dt['bln']===$i){
+    //                 $jml = $jml + (int) $v_dt['jumlah_trouble'];
+    //             }
+    //         }
+    //         if(!isset($ar_jml['data'])){
+    //             $ar_jml['data'] = array(
+    //                 (int) $jml,
+    //             );
+    //         }else{
+    //             array_push($ar_jml['data'], (int) $jml);
+    //         }        
+    //     }
+    //     $res_line = $line + $ar_jml;
+    //     array_push($chart3, $res_line);
+        
+        
+    //     $pie = array(
+    //         'name' => "Total Jual Tunai dan Kredit Semua Bulan",
+    //         'type' => "pie",
+    //         'center' => array(
+    //                         25,
+    //                         25
+    //                     ),
+    //         'size' => 80,
+    //     );
+        
+    //     $no = 0;
+    //     foreach ($bln as $value){
+    //         $jml_pie = 0;
+    //         foreach ($datajual as $v_dt) {
+    //             if($v_dt['tk'] == $value){
+    //                 $jml_pie = $jml_pie + (int) $v_dt['jumlah_trouble'];
+    //             }
+    //         }
+    //         if(!isset($ar_jml_pie['data'])){
+    //             $ar_jml_pie['data'][] = array(
+    //                 'name' => ucfirst($value),
+    //                 'y' => (int) $jml_pie,
+    //                 'color' => '#4572a7',
+    //             );
+    //         }else{
+    //             $arr = array(
+    //                 'name' => ucfirst($value),
+    //                 'y' => (int) $jml_pie,
+    //                 'color' => '#aa4643'
+    //             );
+    //             array_push($ar_jml_pie['data'], $arr);
+    //         }     
+    //         $no++;
+    //     }
+    //     $res_pie = $pie + $ar_jml_pie;
+    //     array_push($chart3, $res_pie);
+        
+    //     $dtchart3 =  json_encode($chart3);
+    //     return $dtchart3;
+    // }
 
 }
