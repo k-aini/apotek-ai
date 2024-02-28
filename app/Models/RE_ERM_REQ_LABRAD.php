@@ -41,7 +41,7 @@ class RE_ERM_REQ_LABRAD extends Model
         'USER_BATAL',
         'TEXT_BATAL',
     ];
-    protected $connection = 'sqlsrv';
+    protected $connection = 'sqlsrv_ri';
     protected $hidden = [];
 
     
