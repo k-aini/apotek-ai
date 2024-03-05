@@ -2519,6 +2519,68 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
+    public function getTroubleFaktor(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('itTrouble_faktor')->select(['nama'])
+                                                ->where('aktif',1);
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('nama', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")->where('aktif',1);
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('itTrouble_faktor')->select('*')->where('aktif',1);
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('nama', $request->id)->where('aktif',1);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetTroubleFaktor($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetTroubleFaktor($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'                => $value->id,
+                'nama'              => $value->nama,
+                'text'              => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+    
 
 
     

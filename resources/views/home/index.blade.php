@@ -41,6 +41,7 @@
                                         <th scope="col">Nama Barang</th>
                                         <th scope="col">Unit</th>
                                         <th scope="col">Tindakan</th>
+                                        <th scope="col">Penyebab</th>
                                     </tr>
                                 </thead>
                                 <tbody>

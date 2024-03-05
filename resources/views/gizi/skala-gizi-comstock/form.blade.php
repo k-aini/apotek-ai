@@ -56,7 +56,7 @@
 
         <br/>
         
-        @if(isset($data['bentuk_diet']) && $data['bentuk_diet'] == 'Cair Susu')
+        @if(isset($data['bentuk_diet']) && $data['bentuk_diet'] == 'Cair Susu'||  $data['bentuk_diet'] == 'MP-ASI')
             <table width="100%" border="1" id="table2">
                 <tbody>
                     <tr>

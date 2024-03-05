@@ -150,6 +150,49 @@ $(function () {
         $("#estimasi").val(data.estimasi);
 
     });
+    
+    $("#faktor_id").select2({
+        placeholder: 'Masukkan Kode faktor_id',
+        allowClear: true,
+        width: 'resolve',
+        ajax: {
+            url: base_url('reference/getTroubleFaktor'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) { 
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        },
+    });
+
+    $('#faktor_id').on('select2:select', function (e) {
+        $('#faktor_nama').val(e.params.data.nama);
+    
+        
+    });
+    if(faktor_id){
+        getTroubleFaktor(faktor_id); 
+    }
+    
 });
 
     function clickedit(event){
@@ -463,4 +506,45 @@ $(function () {
             preview.src = '';
             preview.style.display = 'none';
         }
+    }
+
+
+    function getTroubleFaktor(id){
+        if (id) {
+            var faktor_id = $('#faktor_id');
+            $.ajax({
+                url: base_url('reference/getTroubleFaktor'),
+                type: 'GET',
+                dataType: 'json',
+                delay: 250,
+                data: {
+                    id: id
+                },
+                beforeSend: function () {
+    
+                },
+            }).then(function (data) {
+    
+                // create the option and append to Select2
+                $.each(data.results, function (i, val) {
+                    var option = new Option(val.text, val.id, true, true);
+                    faktor_id.append(option).trigger('change');
+                });
+    
+                // manually trigger the `select2:select` event
+                faktor_id.trigger({
+                    type: 'change.select2',
+                    params: {
+                        data: data
+                    }
+                });
+            });
+        }
+    }
+
+    function updateFaktorNama() {
+        var selectedOption = document.getElementById("faktor_id").value;
+        var faktorNamaInput = document.getElementById("faktor_nama");
+        var selectedOptionText = document.getElementById("option-" + selectedOption).innerText;
+        faktorNamaInput.value = selectedOptionText;
     }
