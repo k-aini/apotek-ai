@@ -612,7 +612,7 @@ class GiziSkalaComstockController extends Controller
             DB::beginTransaction();
 
 //dd($request->bentuk_diet);
-           if($request->bentuk_diet=='Cair Susu'){
+           if($request->bentuk_diet=='Cair Susu'||$request->bentuk_diet=='MP-ASI'){
                 $this->response = GiziComstock::where('kd_asal', '=', $request->id_asal)->update([
                     'sisa_susu'             => $request->susu,
                     'sisa_pokok'            => 0,

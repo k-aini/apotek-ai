@@ -57,6 +57,7 @@ use App\Http\Controllers\LaporanRapatController;
 
 use App\Http\Controllers\GiziBahanController;
 use App\Http\Controllers\GiziMenuController;
+use App\Http\Controllers\GiziMartController;
 use App\Http\Controllers\GiziInputBahanController;
 use App\Http\Controllers\GiziOutBahanController;
 use App\Http\Controllers\GiziMusnahBahanController;
@@ -224,6 +225,7 @@ Route::group([
         Route::get('/getDataSeries', [ReferenceController::class, 'getDataSeries']);
         Route::get('/getPermintaanERM', [ReferenceController::class, 'getPermintaanERM']);
         Route::get('/getAsetTrouble', [ReferenceController::class, 'getAsetTrouble']);
+        Route::get('/getTroubleFaktor', [ReferenceController::class, 'getTroubleFaktor']);
         
     });
 
@@ -1321,6 +1323,24 @@ Route::group([
         Route::get('/printDataTrouble', [RptItController::class, 'printDataTrouble']);
         Route::get('/previewDataMaintenance', [RptItController::class, 'previewDataMaintenance']);
         Route::get('/printDataMaintenance', [RptItController::class, 'printDataMaintenance']);
+    });
+
+    Route::group([
+        'prefix' => 'gizimart',
+    ], function () {
+
+        Route::get('/', [GiziMartController::class, 'index']);
+        Route::post('/tableMain', [GiziMartController::class, 'tableMain']);
+        Route::get('/formAdd', [GiziMartController::class, 'formAdd']);
+        Route::get('/formEdit', [GiziMartController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [GiziMartController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [GiziMartController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziMartController::class, 'deleteData']);
+
+        Route::get('/formSubMenu', [GiziMartController::class, 'formSubMenu']);
+        Route::post('/tableDetail', [GiziMartController::class, 'tableDetail']); 
+        Route::middleware('can:Insert')->post('/submitSubMenu', [GiziMartController::class, 'submitSubMenu']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [GiziMartController::class, 'deleteSubMenu']);
     });
 
 });

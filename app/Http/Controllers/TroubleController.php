@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\ItTrouble;
+use App\Models\ItTroubleFaktor;
 
 use Exception;
 use Session;
@@ -30,6 +31,7 @@ class TroubleController extends Controller
         $user = Auth::user();         
         return view('it.trouble.index', [
             'url'           => url('/trouble/insertData'),
+            'ItTroubleFaktor'      => ItTroubleFaktor::all(),
             'unitname'      => Auth::user()->unit_name,
             'unit'          => Auth::user()->unit,
         ]);
@@ -43,6 +45,7 @@ class TroubleController extends Controller
 
         return view('it.trouble.form', [
             'url' => url('/trouble/insertBaru'),
+            'ItTroubleFaktor'      => ItTroubleFaktor::all(),
             'username'   => Auth::user()->username,
             'unitid'     => Auth::user()->unit,
             'unitname'   => Auth::user()->unit_name,
@@ -120,6 +123,7 @@ class TroubleController extends Controller
                     'tindakan'                  => $request->tindakan,
                     'estimasi'                  => $request->estimasi,
                     'tanggal'                   => $tglTrouble,
+                    'faktor_id'                 => $request->faktor_id,
                     // 'jenis_trouble'             => $request->jenis_trouble,
                     'image'                     => $request->gambar,
                     'created_by'                => Auth::user()->name,
@@ -139,6 +143,8 @@ class TroubleController extends Controller
                     'tindakan'                  => $request->tindakan,
                     'estimasi'                  => $request->estimasi,
                     'tanggal'                   => $tglTrouble,
+                    'faktor_id'                 => $request->faktor_id,
+                    'faktor_nama'               => $request->faktor_nama,
                     'jenis_trouble'             => 'BARANG',
                     'image'                     => $request->gambar,
                     'created_by'                => Auth::user()->name,
@@ -202,7 +208,7 @@ class TroubleController extends Controller
             $parts = explode('-', $tglTrouble1);
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tglTrouble = date_create_from_format('Y-m-d', $formattedTgl);
-            
+            $faktor_nama=ItTroubleFaktor::where('id', $request->faktor_id)->first();
 
             $this->response = ItTrouble::create([
                 'nama_barang'               => $request->jenis_trouble,
@@ -213,6 +219,8 @@ class TroubleController extends Controller
                 'estimasi'                  => $request->estimasi,
                 'tanggal'                   => $tglTrouble,
                 'jenis_trouble'             => $request->jenis_trouble,
+                'faktor_id'                 => $request->faktor_id,
+                'faktor_nama'               => $faktor_nama->nama,
                 'image'                     => $request->gambar,
                 'created_by'                => Auth::user()->name,
                 'tindakan_by'               => Auth::user()->name,
@@ -664,7 +672,7 @@ class TroubleController extends Controller
                                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                                 '<button class="btn btn-danger btn-sm"' .
                                                 ' onclick="deleteData(\'' . $data->id . '\');">' .
-                                                'Batal' .
+                                                'Hapus' .
                                                 '</button>' .
                                                 '</div></center> <br/>' .
                                                 '<center>' .
@@ -682,7 +690,7 @@ class TroubleController extends Controller
                                             '</button>' .
                                             '<button class="btn btn-danger btn-sm"' .
                                             ' onclick="deleteData(\'' . $data->id . '\');">' .
-                                            'Batal' .
+                                            'Hapus' .
                                             '</button>' .
                                             '</div>' .
                                             '</center>'.
