@@ -7,6 +7,8 @@ $(function () {
         tableMain.ajax.reload();
     });
 
+   
+  
 });
 
 
@@ -17,7 +19,7 @@ function submit() {
         data: {
             "request": true
         },
-        beforeSend: function (result) {
+        beforeSend: function (result) { 
             disabled();
         },
         success: function (obj) {
@@ -54,6 +56,15 @@ function previewImage(input) {
         preview.style.display = 'none';
     }
 }
+
+function updateFaktorNama() {
+    var selectedOption = document.getElementById("faktor_id").value;
+    var faktorNamaInput = document.getElementById("faktor_nama");
+    var selectedOptionText = document.getElementById("option-" + selectedOption).innerText;
+    faktorNamaInput.value = selectedOptionText;
+}
+
+
 
 
 

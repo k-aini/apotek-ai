@@ -23,7 +23,7 @@ class MaintenaceController extends Controller
     protected $response = array();
     protected $stat;
 
-    public function __construct()
+    public function __construct() 
     {
         $this->middleware('auth');
         $this->stat = [
@@ -34,7 +34,8 @@ class MaintenaceController extends Controller
 
     public function index()
     {
-        return view('it.maintenace.index', []);
+        return view('it.maintenace.index', [
+        ]);
     }
 
     public function formAdd(Request $request)
@@ -70,10 +71,16 @@ class MaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-
+        $user = Auth::user();
+        if ($user->group_id == 8) {
+            $aksi=0;
+        }
+        else{
+            $aksi=1;
+        }
         return view('it.maintenace.formList', [
             'url' => url('/maintenace/validasiData'),
-
+            'aksi'=>$aksi,
         ]);
     }
 
@@ -303,24 +310,42 @@ class MaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         } 
-     
-        $data = Inputaset::with(['lokasi'])
-                ->where('brgSudahMutasi', 1)
-                ->where('maintenance ', 0)
-                ->where(function ($query) {
-                    $query->where('brgNama', 'like', 'CPU%')
-                        ->orWhere('brgNama', 'like', 'monitor%')
-                        ->orWhere('brgNama', 'like', '%ups%')
-                        ->orWhere('brgNama', 'like', '%keybo%')
-                        ->orWhere('brgNama', 'like', '%ROUTER%')
-                        ->orWhere('brgNama', 'like', '%printer%');
-                })
-                ->get();
+        if (Auth::user()->unit == 1){
+            $data = Inputaset::with(['lokasi'])
+            ->where('brgSudahMutasi', 1)
+            ->where('maintenance ', 0)
+            ->where(function ($query) {
+                $query->where('brgNama', 'like', 'CPU%')
+                    ->orWhere('brgNama', 'like', 'monitor%')
+                    ->orWhere('brgNama', 'like', '%ups%')
+                    ->orWhere('brgNama', 'like', '%keybo%')
+                    ->orWhere('brgNama', 'like', '%ROUTER%')
+                    ->orWhere('brgNama', 'like', '%printer%');
+            })
+            ->get();
+        }
+        else{
+            $data = Inputaset::with(['lokasi'])
+            ->where('brgSudahMutasi', 1)
+            ->where('maintenance ', 0)
+            ->where('brgUnit',Auth::user()->unit)
+            ->where(function ($query) {
+                $query->where('brgNama', 'like', 'CPU%')
+                    ->orWhere('brgNama', 'like', 'monitor%')
+                    ->orWhere('brgNama', 'like', '%ups%')
+                    ->orWhere('brgNama', 'like', '%keybo%')
+                    ->orWhere('brgNama', 'like', '%ROUTER%')
+                    ->orWhere('brgNama', 'like', '%printer%');
+            })
+            ->get();
+        }
+        
+                
         
                 return DataTables::of($data)
             ->addColumn('btn', function ($data) {
-                
-                $btn = '<center>' .
+                if (Auth::user()->unit == 1) {
+                    $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
@@ -332,6 +357,11 @@ class MaintenaceController extends Controller
                     '</button>' .
                     '</div>' .
                     '</center>';
+                } else {
+                    return ''; 
+                }
+                
+                
                 return $btn;
             })
             ->rawColumns(['btn'])
@@ -343,22 +373,31 @@ class MaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('vwmaintenance')
+        if(Auth::user()->unit==1){
+            $data = DB::table('vwmaintenance')
                 ->where('status',  1)
                 ->get();
-
-
-
-
+        }
+        else{
+            $data = DB::table('vwmaintenance')
+            ->where('status',  1)
+            ->where('unit_id',Auth::user()->unit)
+            ->get();
+        }
+       
         return DataTables::of($data)
         ->addColumn('checkbox', function ($data) {
-            $checkbox = '<center>' .
-                            '<a onclick="validasiData(\'' . $data->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
-                        '</center>';
-            return $checkbox;
+            if (Auth::user()->group_id == 8) {
+                return ''; 
+            } else {
+                return '<center>' .
+                    '<a onclick="validasiData(\'' . $data->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
+                    '</center>';
+            }
         })
         ->rawColumns(['checkbox'])
         ->make(true);
+    
     }
 
     public function tableList(Request $request)

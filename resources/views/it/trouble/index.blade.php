@@ -27,7 +27,7 @@
                                 <input type="hidden"  class="form-control" name="unit_id" id="unit_id"  />
                                 <input type="hidden"  class="form-control" name="ruangan_id" id="ruangan_id"  />
                                 <input type="hidden"  class="form-control" name="barang_id" id="barang_id"  />
-                                <input type="hidden"  class="form-control" name="barang_nama" id="barang_nama"  />
+                                <input type="hidden"  class="form-control" name="barang_nama" id="barang_nama"  /> 
                             </div>
                         </div>
                        
@@ -38,12 +38,12 @@
                             </div>
                         </div>
                         <div class="col-sm-6">
-                            <div class="form-group mb-3">
+                            <div class="form-group mb-3"> 
                                 <label class="form-label">Tanggal Trouble</label>
                                 <input type="text" class="form-control calendar" name="tgl" id="tgl" value="{{ isset($data['tanggal']) ? $data['tanggal'] : date('d-m-Y') }}" required />    
                             </div>
                         </div>
-                        <div class="col-sm-12">
+                        <div class="col-sm-6">
                             <div class="mb-3">
                                 <label for="image" class="form-label">Gambar Trouble <small>*optional</small></label>
                                 <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" onchange="previewImage(this)"  >
@@ -52,6 +52,18 @@
                                     {{$masage}}
                                     <div>
                                 @enderror
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="mb-3">
+                                <label class="form-label">Faktor <small>(wajib)</small></label>
+                                <select class="form-control" name="faktor_id" id="faktor_id" onchange="updateFaktorNama()">
+                                    <option value="">-- Pilih Jenis Faktor --</option>
+                                    @foreach($ItTroubleFaktor as $val)
+                                        <option id="option-{{$val->id}}" value="{{$val->id}}" {{ isset($data['faktor_id']) && $data['faktor_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                                    @endforeach
+                                </select> 
+                                <input type="hidden"  class="form-control" name="faktor_nama" id="faktor_nama" required />
                             </div>
                         </div>
 

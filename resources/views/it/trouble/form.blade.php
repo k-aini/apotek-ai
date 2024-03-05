@@ -26,9 +26,23 @@
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Trouble</label>
-                <input type="text"  class="form-control" name="ket_trouble" id="ket_trouble"  required  />
+                <input type="text"  class="form-control" name="ket_trouble" id="ket_trouble"  required  /> 
+            </div> 
+        </div>
+        <div class="col-sm-12">
+            <div class="mb-3">
+                <label class="form-label">Faktor <small>(wajib)</small></label>
+                <select class="form-control" name="faktor_id" id="faktor_id" >
+                    <option value="">-- Pilih Jenis Faktor --</option>
+                    @foreach($ItTroubleFaktor as $val)
+                    <option value="{{$val->id}}" {{ isset($data['faktor_id']) && $data['faktor_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                 
+                    @endforeach
+               
+                </select>      
             </div>
         </div>
+        
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Penyelesaian</label>
