@@ -529,7 +529,7 @@ function barTrouble() {
                                     url: base_url('home/getTableBarTrouble'),
                                     data: {
                                         '_token': $('meta[name="csrf-token"]').attr('content'),
-                                        'selectedMonth': selectedMonthName
+                                        'selectedMonth': selectedMonthName 
                                     },
                                     beforeSend: function(){
                                         // Tampilkan loading spinner atau indikator lainnya
@@ -541,6 +541,7 @@ function barTrouble() {
                                             tableData += '<td>' + value.nama_barang + '</td>';
                                             tableData += '<td>' + value.unit.nama + '</td>';
                                             tableData += '<td>' + value.tindakan + '</td>';
+                                            tableData += '<td>' + value.ket_trouble + '</td>';
                                             tableData += '</tr>';
                                         });
                                         $("#tabel-barTrouble tbody").html(tableData);

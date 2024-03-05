@@ -1,5 +1,5 @@
 $(function () {
-    $(".btn-submit").click(function () {
+    $(".btn-submit").click(function () { 
         submit();
     });
 
@@ -42,38 +42,38 @@ $(function () {
     }
 });
 
-function getKategori(id){
-    if (id) {
-        var kategori = $('#kategori');
-        $.ajax({
-            url: base_url('reference/getKategori'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 250,
-            data: {
-                id: id
-            },
-            beforeSend: function () {
- 
-            },
-        }).then(function (data) {
- 
-            // create the option and append to Select2
-            $.each(data.results, function (i, val) {
-                var option = new Option(val.text, val.id, true, true);
-                kategori.append(option).trigger('change');
+    function getKategori(id){
+        if (id) {
+            var kategori = $('#kategori');
+            $.ajax({
+                url: base_url('reference/getKategori'),
+                type: 'GET',
+                dataType: 'json',
+                delay: 250,
+                data: {
+                    id: id
+                },
+                beforeSend: function () {
+    
+                },
+            }).then(function (data) {
+    
+                // create the option and append to Select2
+                $.each(data.results, function (i, val) {
+                    var option = new Option(val.text, val.id, true, true);
+                    kategori.append(option).trigger('change');
+                });
+    
+                // manually trigger the `select2:select` event
+                kategori.trigger({
+                    type: 'change.select2',
+                    params: {
+                        data: data
+                    }
+                });
             });
- 
-            // manually trigger the `select2:select` event
-            kategori.trigger({
-                type: 'change.select2',
-                params: {
-                    data: data
-                }
-            });
-        });
+        }
     }
-}
 
 
 $(function () {
