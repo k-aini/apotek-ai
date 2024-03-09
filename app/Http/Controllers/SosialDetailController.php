@@ -217,6 +217,7 @@ class SosialDetailController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        $user    = Auth::user();
         if ($user->unit==1){
         $table = SosialDetail::with(['unit']);
         }
