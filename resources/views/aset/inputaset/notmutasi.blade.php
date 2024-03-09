@@ -1,28 +1,29 @@
-<form name="form_validasi" id="form_validasi" autocomplete="off" method="POST" action="{{$url}}">
+<form name="form_notmutasi" id="form_notmutasi" autocomplete="off" method="POST" action="#">
     @csrf
     <div class="table-responsive">
-        <table id="tableValidasi" class="display">
+        <table id="tableNotMutasi" class="display">
             <thead>
                 <tr>
+                    <th>Tgl Terima</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
                     <th style="width: 100px;text-align: center;">Merk</th>
                     <th style="width: 100px;text-align: center;">Tipe</th>
                     <th style="width: 100px;text-align: center;">SN</th>
                     <th style="width: 100px;text-align: center;">Harga</th>
-                    <th style="width: 100px;text-align: center;">Garansi (Tahun)</th>
-                    <th style="width: 150px;text-align: center;">Aksi</th>
+                    <th style="width: 100px;text-align: center;">Supplier</th>
                 </tr>
             </thead>
             <tfoot>
                 <tr>
+                    <th>Tgl Terima</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
                     <th>Merk</th>
                     <th>Tipe</th>
                     <th>SN</th>
-                    <th>Harga</th>
-                    <th>ID</th>
+                    <th></th>
+                    <th>Supplier</th>
                 </tr>
             </tfoot>
             <tbody>
@@ -35,4 +36,4 @@
     // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
     // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
 </script>
-<script src="{{ asset('/js/inputaset-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ asset('/js/inputaset-formnotmutasi.js?v=') . rand(1,9) }}"></script>
