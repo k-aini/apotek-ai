@@ -217,8 +217,13 @@ class SosialDetailController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        if ($user->unit==1){
         $table = SosialDetail::with(['unit']);
-                
+        }
+        else{
+            $table = SosialDetail::with(['unit'])
+                                ->where('unit_id',$user->unit);
+           }        
         return DataTables::of($table)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
