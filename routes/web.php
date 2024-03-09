@@ -57,19 +57,24 @@ use App\Http\Controllers\LaporanRapatController;
 
 use App\Http\Controllers\GiziBahanController;
 use App\Http\Controllers\GiziMenuController;
-use App\Http\Controllers\GiziMartController;
+use App\Http\Controllers\GiziMenuKsController;
 use App\Http\Controllers\GiziInputBahanController;
 use App\Http\Controllers\GiziOutBahanController;
 use App\Http\Controllers\GiziMusnahBahanController;
 use App\Http\Controllers\GiziPenerimaanController;
 use App\Http\Controllers\GiziTesterController;
 use App\Http\Controllers\GiziSkalaComstockController;
+use App\Http\Controllers\GiziPermintaanKsController;
 
 use App\Http\Controllers\KasbonController;
 use App\Http\Controllers\MasterMaintenaceController;
 use App\Http\Controllers\MaintenaceController;
 use App\Http\Controllers\IpController;
 use App\Http\Controllers\TroubleController;
+
+
+use App\Http\Controllers\SosialDetailController;
+
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -215,6 +220,7 @@ Route::group([
         Route::get('/getPegawai', [ReferenceController::class, 'getPegawai']);
         Route::get('/getAsetTrouble', [ReferenceController::class, 'getAsetTrouble']);
         Route::get('/getTroubleFaktor', [ReferenceController::class, 'getTroubleFaktor']);
+        Route::get('/getGiziPermintaan', [ReferenceController::class, 'getGiziPermintaan']);
         
     });
 
@@ -1284,21 +1290,48 @@ Route::group([
     });
 
     Route::group([
-        'prefix' => 'gizimart',
+        'prefix' => 'giziMenuKs',
     ], function () {
 
-        Route::get('/', [GiziMartController::class, 'index']);
-        Route::post('/tableMain', [GiziMartController::class, 'tableMain']);
-        Route::get('/formAdd', [GiziMartController::class, 'formAdd']);
-        Route::get('/formEdit', [GiziMartController::class, 'formEdit']);
-        Route::middleware('can:Insert')->post('/insertData', [GiziMartController::class, 'insertData']);
-        Route::middleware('can:Update')->post('/updateData', [GiziMartController::class, 'updateData']);
-        Route::middleware('can:Delete')->post('/deleteData', [GiziMartController::class, 'deleteData']);
+        Route::get('/', [GiziMenuKsController::class, 'index']);
+        Route::post('/tableMain', [GiziMenuKsController::class, 'tableMain']);
+        Route::get('/formAdd', [GiziMenuKsController::class, 'formAdd']);
+        Route::get('/formEdit', [GiziMenuKsController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [GiziMenuKsController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [GiziMenuKsController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziMenuKsController::class, 'deleteData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [GiziMenuKsController::class, 'submitSubMenu']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [GiziMenuKsController::class, 'deleteSubMenu']);
+    });
+    
 
-        Route::get('/formSubMenu', [GiziMartController::class, 'formSubMenu']);
-        Route::post('/tableDetail', [GiziMartController::class, 'tableDetail']); 
-        Route::middleware('can:Insert')->post('/submitSubMenu', [GiziMartController::class, 'submitSubMenu']);
-        Route::middleware('can:Delete')->post('/deleteSubMenu', [GiziMartController::class, 'deleteSubMenu']);
+    Route::group([
+        'prefix' => 'giziPermintaanKs',
+    ], function () {
+
+        Route::get('/', [GiziPermintaanKsController::class, 'index']);
+        Route::post('/tableMain', [GiziPermintaanKsController::class, 'tableMain']);
+        Route::get('/formAdd', [GiziPermintaanKsController::class, 'formAdd']);
+        Route::get('/formEdit', [GiziPermintaanKsController::class, 'formEdit']);
+        Route::post('/approveData', [GiziPermintaanKsController::class, 'approveData']);
+        Route::middleware('can:Insert')->post('/insertData', [GiziPermintaanKsController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [GiziPermintaanKsController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/batalApprove', [GiziPermintaanKsController::class, 'batalApprove']);
+        Route::middleware('can:Delete')->post('/deleteData', [GiziPermintaanKsController::class, 'deleteData']);
     });
 
+    Route::group([
+        'prefix' => 'sosialDetail',
+    ], function () {
+
+        Route::get('/', [SosialDetailController::class, 'index']);
+        Route::post('/tableMain', [SosialDetailController::class, 'tableMain']);
+        Route::get('/formAdd', [SosialDetailController::class, 'formAdd']);
+        Route::get('/formEdit', [SosialDetailController::class, 'formEdit']);
+        Route::post('/approveData', [SosialDetailController::class, 'approveData']);
+        Route::middleware('can:Insert')->post('/insertData', [SosialDetailController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [SosialDetailController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/batalApprove', [SosialDetailController::class, 'batalApprove']);
+        Route::middleware('can:Delete')->post('/deleteData', [SosialDetailController::class, 'deleteData']);
+    });
 });

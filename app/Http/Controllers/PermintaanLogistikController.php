@@ -163,62 +163,7 @@ class PermintaanLogistikController extends Controller
         ], 200);
     }
 
-    // public function insertBaru(Request $request)
-    // {
-    //     try {
-    //         if (!$request->ajax()) {
-    //             return redirect('');
-    //         }
-
-    //         $validator = Validator::make($request->all(), [
-    //             'jumlah'     => 'required',
-    //             'kodeBarang'       => 'required',
-    //             'hargaBarang'    => 'required',
-    //             'NoPermintaan'       => 'required',
-               
-    //         ]);
-
-    //         $requestData = json_decode($request->input('data'), true);
-
-    //         DB::beginTransaction();
-    //         foreach ($requestData['detail'] as $detailData) { 
-    //             $this->response = LogistikPermintaan::create([
-
-    //                 'permintaan_id'         => $detailData['noPermintaan'],
-    //                 'pic'                   => Auth::user()->unit_name,
-    //                 'qty'                   => $detailData['qty'],  
-    //                 'spesifikasi'           => $detailData['spes'],
-    //                 'tgl'                   => date('Y-m-d'),
-    //                 'kUnit'                 => 'K '.Auth::user()->unit_name,    
-    //                 'nama'                  => $detailData['nmLogistik'],
-    //                 'barang_id'             => 0,
-    //                 'perkiraan_harga'       => $detailData['perkiraan_harga'],
-    //                 'approval'              => 0,
-    //                 'status_barang'         =>'BARU',
-    //                 'created_by'            => Auth::user()->unit_name,
-    //                 'unit'                  => Auth::user()->unit,
-                   
-    //             ]);
-
-    //         }
-            
-    //         $this->message = "Data berhasil disimpan";
-    //         DB::commit();
-    //     } catch (Exception $e) {
-    //         DB::rollBack();
-    //         $this->message = errorMessage($e->getMessage());
-    //         $this->code = 202;
-    //     }
-
-
-    //     return response()->json([
-    //         'metadata' => array(
-    //             'message' => $this->message,
-    //             'code' => $this->code,
-    //         ),
-    //         'response' => $this->response,
-    //     ], $this->code);
-    // }
+   
 
     public function insertBaru(Request $request)
     {

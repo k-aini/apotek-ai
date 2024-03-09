@@ -11,8 +11,14 @@
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Jumlah</label>
-                <input type="number" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required />
+                <label class="form-label">HPP</label>
+                <input type="text" class="form-control money" name="hpp" id="hpp" value="{{ isset($data['hpp']) ? $data['hpp'] : '' }}" required />
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">Harga Jual</label>
+                    <input type="text" class="form-control money" name="harga_jual" id="harga_jual" value="{{ isset($data['harga_jual']) ? $data['harga_jual'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-12">
@@ -20,14 +26,14 @@
                 <label class="form-label">Satuan</label>
                 <select class="form-control" name="satuan" id="satuan">
                     @foreach($satuan as $val)
-                    <option value="{{$val->id}}" {{ isset($data['satuan']) && $data['satuan']==$val->id ? 'selected' : '' }}>{{$val->satuan}}</option>
+                    <option value="{{$val->satuan}}" {{ isset($data['satuan']) && $data['satuan']==$val->id ? 'selected' : '' }}>{{$val->satuan}}</option>
                     @endforeach
                 </select>
             </div>
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Status</label>
+                <label class="form-label"></label>
                 <select class="form-control" name="stat" id="stat">
                     @foreach($stat as $val)
                     <option value="{{$val}}" {{ isset($data['stat']) && $data['stat']==$val ? 'selected' : '' }}>{{$val}}</option>
@@ -46,4 +52,4 @@
         </button>
     </div>
 </form>
-<script src="{{  asset('/js/gizi-menu-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/gizi-menu-ks.js?v=') . rand(1,9) }}"></script>
