@@ -1,6 +1,6 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="text" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <div class="row">
         <div class="col-sm-12">
             <div class="form-group mb-3">
