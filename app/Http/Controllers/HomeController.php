@@ -222,6 +222,30 @@ public function index(){
         return $result;
     }
 
+    public function barSosial(Request $request){
+        $year = date("Y");
+        $Bln=date("m");
+        $inv = ItTrouble::select([ 
+            'nama_barang',
+            DB::raw("COUNT(id) AS nilai_perolehan"),
+            DB::raw("COUNT(id) AS jml_barang"),
+        ])
+        ->whereYear('tanggal', $year)
+        ->whereMonth('tanggal', $Bln) // Change whereMoth to whereMonth
+        ->groupBy('nama_barang'); // Group by nama_barang instead of by month
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->nama_barang,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+
     
     
 
