@@ -58,11 +58,24 @@
                     </div>
               </div>
             </div>
-            
 
             <div class="card">
                 <div class="card-header">
-                    <h4 class="mb-0">Chart  Pengeluaran</h4>
+                    <h4 class="mb-0">Chart  Sosial</h4>
+                </div>
+                <div class="card-body mb-0">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div id="barSosial" class="apex-charts"></div>
+                        </div>
+                        
+                    </div>
+                </div>  
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Chart  Aset Logistik</h4>
                 </div>
                 <div class="card-body mb-0">
                     <div class="row">
@@ -71,6 +84,22 @@
                         </div>
                         <div class="col-sm-6">
                             <div id="barPengeluaranLogistik" class="apex-charts"></div>
+                        </div>
+                    </div>
+                </div>  
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Chart  Gizi</h4>
+                </div>
+                <div class="card-body mb-0">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div id="barGiziPembelian" class="apex-charts"></div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div id="barGiziKs" class="apex-charts"></div>
                         </div>
                     </div>
                 </div>  

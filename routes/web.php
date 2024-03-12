@@ -166,6 +166,9 @@ Route::group([
        Route::get('/barTroubleBulanan', [HomeController::class, 'barTroubleBulanan']);
        Route::get('/getTableBarTrouble', [HomeController::class, 'getTableBarTrouble']);
        Route::get('/pieTroubleUnit', [HomeController::class, 'pieTroubleUnit']);
+       Route::get('/barSosial', [HomeController::class, 'barSosial']);
+       Route::get('/barGiziPembelian', [HomeController::class, 'barGiziPembelian']);
+       Route::get('/barGiziKs', [HomeController::class, 'barGiziKs']);
       
     });
 
@@ -1151,10 +1154,14 @@ Route::group([
     ], function () {
         Route::get('/', [RptGiziController::class, 'index']);
         Route::get('/comstock', [RptGiziController::class, 'comstock']);
+        Route::get('/ksmart', [RptGiziController::class, 'ksmart']);
+
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
         Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
         Route::get('/previewDataComstock', [RptGiziController::class, 'previewDataComstock']);
         Route::get('/printDataComstock', [RptGiziController::class, 'printDataComstock']);
+        Route::get('/previewDataKsmart', [RptGiziController::class, 'previewDataKsmart']);
+        Route::get('/printDataKsmart', [RptGiziController::class, 'printDataKsmart']);
     });
 
     Route::group([

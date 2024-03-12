@@ -12,7 +12,7 @@
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     <button class="btn btn-primary btn-comstock" data-title="Laporan Comstock"  data-action-url="{{ url('RptGizi/comstock') }}" > Laporan Comstock </button>
-                  
+                    <button class="btn btn-secondary btn-ksmart" data-title="Laporan Ks-Mart"  data-action-url="{{ url('RptGizi/ksmart') }}" > Laporan Ks-Mart </button>
             </div>
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataInOut')}}">
