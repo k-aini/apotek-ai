@@ -1,6 +1,8 @@
 $(function () {
     $(".btn-refresh").click(function () {  
         previewDataInOut();
+        previewDataComstock();
+        previewDataKsmart();
     });
     $(".btn-preview").click(function () {
         previewData();
@@ -12,6 +14,9 @@ $(function () {
     $(".btn-preview-comstock").click(function () {
         previewDataComstock();
     });
+    $(".btn-preview-ksmart").click(function () {
+        previewDataKsmart();
+    });
    
 
     $(".btn-print").click(function () {
@@ -22,6 +27,9 @@ $(function () {
     });
 
     $(".btn-print-comstock").click(function () {
+        
+    });
+    $(".btn-print-ksmart").click(function () {
         
     });
 
@@ -47,6 +55,11 @@ $(function () {
       });
 
     $('.btn-comstock').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+
+    $('.btn-ksmart').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
@@ -142,6 +155,27 @@ function previewDataComstock(){
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
             , "waktu_makan" : waktu_makan
+               
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataKsmart(){
+    var tgl_mulai   = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('RptGizi/previewDataKsmart'),  
+        data: {
+            "tgl_mulai"     : tgl_mulai
+            , "tgl_selesai" : tgl_selesai
                
         },
         success: function (obj) {

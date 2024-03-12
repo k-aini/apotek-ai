@@ -56,7 +56,7 @@
 
         <br/>
         
-        @if(isset($data['bentuk_diet']) && $data['bentuk_diet'] == 'Cair Susu'||  $data['bentuk_diet'] == 'MP-ASI')
+        @if(isset($data['bentuk_diet']) && $data['bentuk_diet'] == 'Cair Susu')
             <table width="100%" border="1" id="table2">
                 <tbody>
                     <tr>
@@ -89,6 +89,43 @@
                         <td style="text-align: center"><input class="form-check-input" id="susu_75" type="radio" name="susu" value="75" required>75%</td>
                         <td style="text-align: center"><input class="form-check-input" id="susu_95" type="radio" name="susu" value="95" required>95%</td>
                         <td style="text-align: center"><input class="form-check-input" id="susu_100" type="radio" name="susu" value="100" required>100%</td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+            @elseif(isset($data['bentuk_diet']) && $data['bentuk_diet'] == 'MP-ASI')
+            <table width="100%" border="1" id="table3">
+                <tbody>
+                    <tr>
+                    <td rowspan="2" style="text-align: center">Waktu Makan</td>
+                    <td rowspan="2" style="text-align: center">Jenis Makanan</td>
+                    <td colspan="6" style="text-align: center"><strong>Sisa Makan</strong></td>
+                    </tr>
+                    
+                    <tr>
+                    <td style="text-align: center"><img src="{{ asset('storage/gizi/0.jpg') }}" 
+                        border="0" class="img-rounded" style="width: 40%;" alt="Image" /></td>
+
+                    <td style="text-align: center"><img src="{{ asset('storage/gizi/25.jpg') }}" 
+                        border="0" class="img-rounded" style="width: 40%;" alt="Image" /></td>
+                    <td style="text-align: center"><img src="{{ asset('storage/gizi/50.jpg') }}" 
+                        border="0" class="img-rounded" style="width: 40%;" alt="Image" /></td>
+                    <td style="text-align: center"><img src="{{ asset('storage/gizi/75.jpg') }}" 
+                        border="0" class="img-rounded" style="width: 40%;" alt="Image" /></td>
+                    <td style="text-align: center"><img src="{{ asset('storage/gizi/95.jpg') }}" 
+                        border="0" class="img-rounded" style="width: 40%;" alt="Image" /></td>
+                    <td style="text-align: center"><img src="{{ asset('storage/gizi/100.jpg') }}" 
+                        border="0" class="img-rounded" style="width: 40%;" alt="Image" /></td>
+                    </tr>
+                    <tr>
+                        <td rowspan="1" style="text-align: center">{{$data->waktu_makan}}</td>
+                        <td>MP-ASI</td>
+                        <td style="text-align: center"><input class="form-check-input" id="mpasi_0" type="radio" name="mpasi" value="0" checked  required>0%</td>
+                        <td style="text-align: center"><input class="form-check-input" id="mpasi_25" type="radio" name="mpasi" value="25" required>25%</td>
+                        <td style="text-align: center"><input class="form-check-input" id="mpasi_50" type="radio" name="mpasi" value="50" required>50%</td>
+                        <td style="text-align: center"><input class="form-check-input" id="mpasi_75" type="radio" name="mpasi" value="75" required>75%</td>
+                        <td style="text-align: center"><input class="form-check-input" id="mpasi_95" type="radio" name="mpasi" value="95" required>95%</td>
+                        <td style="text-align: center"><input class="form-check-input" id="mpasi_100" type="radio" name="mpasi" value="100" required>100%</td>
                     </tr>
                     
                 </tbody>
