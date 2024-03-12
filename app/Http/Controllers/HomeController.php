@@ -7,6 +7,9 @@ use App\Models\GiziBahanOut;
 use App\Models\Inputaset;
 use App\Models\Logistik_masuk;
 use App\Models\ItTrouble;
+use App\Models\SosialDetail;
+use App\Models\GiziBahanInput;
+use App\Models\GiziPermintaanKs;
 use Illuminate\Support\Facades\DB;
 use App\Models\Rapat;
 use App\Models\RapatPeserta;
@@ -76,6 +79,9 @@ public function index(){
     }
     else if (Auth::user()->unit==5||Auth::user()->unit==6){
         return view('home.asetlogistik', $data);
+    }
+    else if (Auth::user()->unit==17){
+        return view('home.gizi', $data);
     }
     else{
         return view('home.unit', $data);
@@ -224,26 +230,78 @@ public function index(){
 
     public function barSosial(Request $request){
         $year = date("Y");
-        $Bln=date("m");
-        $inv = ItTrouble::select([ 
-            'nama_barang',
+        $inv = SosialDetail::select([ 
+            'sosial_nama',
             DB::raw("COUNT(id) AS nilai_perolehan"),
-            DB::raw("COUNT(id) AS jml_barang"),
+            DB::raw("sum (jumlah) AS jml_sosial"),
         ])
-        ->whereYear('tanggal', $year)
-        ->whereMonth('tanggal', $Bln) // Change whereMoth to whereMonth
-        ->groupBy('nama_barang'); // Group by nama_barang instead of by month
+        ->whereYear('created_at', $year)// Change whereMoth to whereMonth
+        ->groupBy('sosial_nama'); // Group by nama_barang instead of by month
         
         $result = [];
         foreach($inv->get() as $val){
             $result[] = [
-                'label'     => $val->nama_barang,
+                'label'     => $val->sosial_nama,
+                'nilai'     => (float) $val->jml_sosial,
+                'jumlah'    => (float) $val->jml_sosial,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+
+    public function barGiziPembelian(Request $request){
+        $year = date("Y");
+        $inv = GiziBahanInput::select([ 
+                    DB::raw ("MONTH(tgl_beli)as bulan"),
+                    DB::raw("SUM(total_harga) AS nilai_perolehan"),
+                    DB::raw("COUNT(id) AS jml_barang"),
+                ])
+                ->whereYear('tgl_beli', $year)
+                ->groupBy([
+                    DB::raw("MONTH(tgl_beli)"),
+                ]);
+      
+        $result = [];
+        foreach($inv->get() as $val){
+            $monthNumber = (int)$val->bulan;
+            $monthName = date('M', mktime(0, 0, 0, $monthNumber, 1)); // Convert numeric month to 3-letter abbreviation
+            
+            $result[] = [
+                'label'     => $monthName,
                 'nilai'     => (float) $val->nilai_perolehan,
                 'jumlah'    => (float) $val->jml_barang,
             ];
         }
         // return response()->json($result); 
-        return $result;
+        return  $result;
+    }
+
+    public function barGiziKs(Request $request){
+        $year = date("Y");
+        $inv = GiziPermintaanKs::select([ 
+                    DB::raw ("MONTH(tanggal)as bulan"),
+                    DB::raw("SUM(total_harga) AS nilai_perolehan"),
+                    DB::raw("COUNT(id) AS jml_barang"),
+                ])
+                ->whereYear('tanggal', $year)
+                ->groupBy([
+                    DB::raw("MONTH(tanggal)"),
+                ]);
+      
+        $result = [];
+        foreach($inv->get() as $val){
+            $monthNumber = (int)$val->bulan;
+            $monthName = date('M', mktime(0, 0, 0, $monthNumber, 1)); // Convert numeric month to 3-letter abbreviation
+            
+            $result[] = [
+                'label'     => $monthName,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+        // return response()->json($result); 
+        return  $result;
     }
 
     

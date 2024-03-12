@@ -587,6 +587,13 @@ class GiziSkalaComstockController extends Controller
 
                     ]);
                 }
+                else if($request->bentuk_diet=='MP-ASI'){
+                    $validator = Validator::make($request->all(), [
+                        'mpasi'     => 'required',
+                        'id_asal'   => 'required',
+
+                    ]);
+                }
                 else{
                     $validator = Validator::make($request->all(), [
                         'pokok'     => 'required',
@@ -612,9 +619,10 @@ class GiziSkalaComstockController extends Controller
             DB::beginTransaction();
 
 //dd($request->bentuk_diet);
-           if($request->bentuk_diet=='Cair Susu'||$request->bentuk_diet=='MP-ASI'){
+           if($request->bentuk_diet=='Cair Susu'){
                 $this->response = GiziComstock::where('kd_asal', '=', $request->id_asal)->update([
                     'sisa_susu'             => $request->susu,
+                    'sisa_mpasi'            => 0,
                     'sisa_pokok'            => 0,
                     'sisa_hewani'           => 0,
                     'sisa_nabati'           => 0,
@@ -626,8 +634,24 @@ class GiziSkalaComstockController extends Controller
                     'updated_by'            => Auth::user()->username,
                 ]);
            }
+           else if($request->bentuk_diet=='MP-ASI'){
+            $this->response = GiziComstock::where('kd_asal', '=', $request->id_asal)->update([
+                'sisa_mpasi'             => $request->mpasi,
+                'sisa_susu'             => 0,
+                'sisa_pokok'            => 0,
+                'sisa_hewani'           => 0,
+                'sisa_nabati'           => 0,
+                'sisa_sayur'            => 0,
+                'status'                => 1 ,
+                'rata_rata'             => $request->mpasi,
+                'comstock_by'           => Auth::user()->name ,
+                'comstock_at'           => now(),
+                'updated_by'            => Auth::user()->username,
+            ]);
+         }
            else{
                 $this->response = GiziComstock::where('kd_asal', '=', $request->id_asal)->update([
+                    'sisa_mpasi'            => 0,
                     'sisa_pokok'            => $request->pokok,
                     'sisa_hewani'           => $request->hewani ,
                     'sisa_nabati'           => $request->nabati ,
