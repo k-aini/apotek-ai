@@ -218,7 +218,8 @@ class SosialDetailController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        if ($user->unit==1){
+        $cek=SosialDetail::with(['unit']);
+        if ($user->unit==1||$cek->created_by==$user->name){
         $table = SosialDetail::with(['unit']);
         }
         else{
@@ -226,7 +227,11 @@ class SosialDetailController extends Controller
                                 ->where('unit_id',$user->unit);
            }        
         return DataTables::of($table)
-            ->addColumn('btn', function ($data) {
+        ->addColumn('btn', function ($data) 
+        {
+            $cek=SosialDetail::with(['unit']);
+            if (Auth::user()->unit==1||$cek->created_by==Auth::user()->name){
+            
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<button class="btn btn-info btn-sm"' .
@@ -244,176 +249,15 @@ class SosialDetailController extends Controller
                     '</button>' .
                     '</div>' .
                     '</center>';
+            }
+            else{
+                $btn='';
+            }
                 return $btn;
-            })
+        })
             ->rawColumns(['btn'])
             ->make(true);
     }
 
-    // Sub Spesialis
-    public function formSubMenu(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
 
-        return view('sosial.sosial-detail.formSubMenu', [
-            'url' => url('/sosialDetail/submitSubMenu'),
-            'stat' => $this->stat,
-            'gizimenu_id' => $request->id,
-            'satuan' => BarangSatuan::all(),
-        ]);
-    }
-
-    public function tableDetail(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        
-        $table = GiziMenuSub::where('gizimenu_id', $request->gizimenu_id)
-        ->join('barang_satuan', 'gizimenu_sub.satuan_id', '=', 'barang_satuan.id')
-        ->select([
-            'gizimenu_sub.gizimenu_id',
-            'gizimenu_sub.gizibahansub_id',
-            'gizimenu_sub.nama',
-            'gizimenu_sub.qty',
-            'gizimenu_sub.stat',
-            'gizimenu_sub.id', 
-            'barang_satuan.satuan',      
-        ]);
-     
-
-
-        return DataTables::of($table)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    // '<button class="btn btn-info btn-sm btn-edit-detail">' .
-                    // 'Edit' .
-                    // '</button>' .
-
-                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
-            ->rawColumns(['btn'])
-            ->make(true);
-    }
-
-    public function submitSubMenu(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'nama' => 'required|string|unique:gizimenu',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->res_code = 201;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->res_code,
-                    ),
-                    'response' => $errors,
-                ], 200);
-            }
-            
-            DB::beginTransaction();
-            $exist = GiziMenuSub::where('id', $request->id)->first();
-            if($exist){
-                $this->response = GiziMenuSub::where('id', $request->id)
-                ->update([
-                    'gizimenu_id'       => $request->gizimenu_id,
-                    'gizibahan_id'      => $request->gizibahan_id,
-                    'gizibahansub_id'   => $request->gizimenu_id,
-                    'nama'              => $request->nama,
-                    'qty'               => $request->qty,
-                    'satuan_id'         => $request->satuan,
-                    'stat'              => $request->stat,
-                    'created_by'        => Auth::user()->name,
-                ]);
-                $this->message = "Data berhasil diupdate";
-            }else{
-                 //dd($request->satuan);
-                $this->response = GiziMenuSub::create([
-                    'gizimenu_id'       => $request->gizimenu_id,
-                    'gizibahan_id'      => $request->gizibahan_id,
-                    'gizibahansub_id'   => $request->bahan_id,
-                    'nama'              => $request->nama,
-                    'qty'               => $request->qty,
-                    'satuan_id'         => $request->satuan,
-                    'stat'              => $request->stat,
-                    'created_by'        => Auth::user()->name,
-                ]);
-                $this->message = "Data berhasil disimpan";
-            }
-
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->res_code = 201;
-            
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->res_code,
-            ),
-            'response' => $this->response,
-        ], 200);
-    }
-
-    public function deleteSubMenu(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|string',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->res_code = 201;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->res_code,
-                    ),
-                    'response' => $errors,
-                ], 200);
-            }
-            DB::beginTransaction();
-            $this->response = GiziMenuSub::where('id', '=', $request->id)->delete();
-            $this->message = "Data berhasil dihapus";
-            
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->res_code = 201;
-            
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->res_code,
-            ),
-            'response' => $this->response,
-        ], 200);
-    }
 }

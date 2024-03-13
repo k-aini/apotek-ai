@@ -709,15 +709,10 @@ class TroubleController extends Controller
                                 else
                                 {
 
-                                    $btn =  '<center>' .
-                                        'SIM-RS' .
-                                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K IT"><center><i class="icofont icofont-verification-check"></i></center></a>' .
-                                        '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak K IT"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
-                                        '</div>' .
-                                        '</center>' .
+                                    $btn =  
                                         '<center>' .
                                         'Selesai' .
+                                        '<br/>'.
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                         '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                         '</center>';
@@ -727,6 +722,7 @@ class TroubleController extends Controller
                             {
                                 $btn =  '<center>' .
                                         'SIM-RS' .
+                                        '<br/>'.
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                         '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K IT"><center><i class="icofont icofont-verification-check"></i></center></a>' .
                                         '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak K IT"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
@@ -734,6 +730,7 @@ class TroubleController extends Controller
                                         '</center>' .
                                         '<center>' .
                                         'Selesai' .
+                                        '<br/>'.
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                         '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                         '</center>';
