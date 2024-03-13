@@ -2620,7 +2620,7 @@ class ReferenceController extends Controller
 
     $items = $row_data->get();
     if (count($items) > 0) {
-        $d_arr = $this->pharsegetTroubleFaktor($items);
+        $d_arr = $this->pharsegetGiziPermintaan($items);
         $incomplete_results = true;
     }
     $data = array(
@@ -2642,8 +2642,8 @@ class ReferenceController extends Controller
                 'id'            => $value->id,
                 'nama'          =>$value->nama,
                 'hpp'           =>$value->hpp,
-                'harga_jual'    =>$value->harga_jual,
-                'text'          => $value->id . ' - ' . $value->nama,
+                'harga'         =>$value->harga_jual,
+                'text'          => $value->id . ' - ' . $value->nama.'-'.$value->harga_jual,
             );
         }
         return $res_array;

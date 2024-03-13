@@ -107,7 +107,7 @@ class GiziPermintaanKsController extends Controller
                 'gizimenu_id'          => 'required',
                 'tanggal'              => 'required',
                 'qty'                  => 'required',
-                'harga'                => 'required',
+                'harga_jual'                => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -146,9 +146,9 @@ class GiziPermintaanKsController extends Controller
                         'qty'                       => $request->qty,
                         'keterangan'                => $request->keterangan,
                         'aktif'                     => 1,
-                        'harga'                     => $request->harga,
+                        'harga'                     => $request->harga_jual,
                         'status'                    => 0,
-                        'total_harga'               => $request->harga*$request->qty,
+                        'total_harga'               => $request->harga_jual*$request->qty,
                         'tanggal'                   => $tgl,
                         'updated_by'            => Auth::user()->username,
                     ]);
