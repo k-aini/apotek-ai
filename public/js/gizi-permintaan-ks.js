@@ -36,9 +36,9 @@ $(function () {
         templateSelection: formatSelection
     });
     $('#gizimenu_ks').on('select2:select', function (e) {
-        $('#harga').val(e.params.data.harga_jual);
+        $('#harga_jual').val(e.params.data.harga);
         $('#nama').val(e.params.data.nama);
-        $('#gizimenu_id').val(e.params.data.id);
+        $('#gizimenu_id').val(e.params.data.id); 
     });
 
     $(".btn-refresh").click(function () {

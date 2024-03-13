@@ -80,7 +80,7 @@ public function index(){
     else if (Auth::user()->unit==5||Auth::user()->unit==6){
         return view('home.asetlogistik', $data);
     }
-    else if (Auth::user()->unit==17){
+    else if (Auth::user()->unit==7){
         return view('home.gizi', $data);
     }
     else{
