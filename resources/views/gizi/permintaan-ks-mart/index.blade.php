@@ -39,8 +39,8 @@
                                 <label class="form-label">Cari Bahan</label>
                                 <select name="gizimenu_ks" id="gizimenu_ks" class="form-select ">
                                 </select>
-                                <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                                <input type="hidden" name="gizimenu_id" id="gizimenu_id" value="{{ isset($data['gizimenu_id']) ? $data['gizimenu_id'] : '' }}">
+                                <input type="text" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
+                                <input type="text" name="gizimenu_id" id="gizimenu_id" value="{{ isset($data['gizimenu_id']) ? $data['gizimenu_id'] : '' }}">
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -53,7 +53,7 @@
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Harga</label><small>*satuan</small>
-                                <input type="text" class="form-control money" name="harga" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required readonly />
+                                <input type="text" class="form-control" name="harga_jual" id="harga_jual" value="{{ isset($data['harga_jual']) ? $data['harga_jual'] : '' }}" required readonly />
                             </div>
                          </div>
 
