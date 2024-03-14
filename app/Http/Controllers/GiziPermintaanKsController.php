@@ -123,20 +123,11 @@ class GiziPermintaanKsController extends Controller
             }
 
             DB::beginTransaction();
-           
-            $tgl1 = $request->tanggal;
-                    $parts = explode('-', $tgl1);
-                    if (count($parts) === 3) {
-                        $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                        $tgl = date_create_from_format('Y-d-m', $formattedTgl); // Corrected format here
-                        if ($tgl !== false) {
-                            $tgl = $tgl->format('Y-m-d');
-                        } else {
-                            $tgl = $request->tgl1;
-                        }
-                    } else {
-                        $tgl = $request->tgl1;
-                    }
+            $tanggalInput = $request->tanggal;
+                if (preg_match('/^\d{1,2}-\d{1,2}-\d{4}$/', $tanggalInput)) {
+                   
+                    $tanggalInput = Carbon::createFromFormat('d-m-Y', $tanggalInput)->format('Y-m-d');
+                }
             if ($request->id) 
             {
                     $this->response = GiziPermintaanKs::where('id', '=', $request->id)->update([
@@ -149,7 +140,7 @@ class GiziPermintaanKsController extends Controller
                         'harga'                     => $request->harga_jual,
                         'status'                    => 0,
                         'total_harga'               => $request->harga_jual*$request->qty,
-                        'tanggal'                   => $tgl,
+                        'tanggal'                   => $tanggalInput,
                         'updated_by'            => Auth::user()->username,
                     ]);
 
@@ -167,7 +158,7 @@ class GiziPermintaanKsController extends Controller
                     'harga'                     => $request->harga,
                     'status'                    => 0,
                     'total_harga'               => $request->harga*$request->qty,
-                    'tanggal'                   => $tgl,
+                    'tanggal'                   => $tanggalInput,
                     'created_by'                => Auth::user()->username,
                 ]);   
                    
@@ -450,13 +441,7 @@ class GiziPermintaanKsController extends Controller
                         '</button>' .
                         '<a onclick="deleteData(\'' . $data->id . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
                         '</div>'.
-                        '<center>' .
-                                        'Gizi Admin' .
-                                        '<br/> <div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<a onclick="approveData(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
-                                        '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
-                                        '</div>' .
-                            '</center>';
+                        '<center>' ;
                     }
                     else if($data->status == 1 ){
                         $btn='';

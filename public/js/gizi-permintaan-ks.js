@@ -121,7 +121,7 @@ $(function () {
         $("#gizimenu_id").val(data.menu_id);
         getGizimenu_ks(data.menu_id);
         $("#tanggal").val(data.tanggal);
-        $("#harga").val(data.harga);
+        $("#harga_jual").val(data.harga);
         $("#keterangan").val(data.keterangan);
     });
 
@@ -136,9 +136,7 @@ $('#gizimenu_ks').on('select2:select', function (e) {
     $('#nama').val(e.params.data.nama );
     $('#gizibahan_id').val(e.params.data.id);
 });
-if(gizimenu_ks){
-    getGizimenu_ks(gizimenu_ks);
-}
+
 
 
 
@@ -197,6 +195,11 @@ function submit() {
             if (obj.metadata.code === 200) {
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                 tableMain.ajax.reload();
+                $("#gizimenu_ks").val(null).trigger('change');
+                $("#gizimenu_id").val('');
+                $("#harga_jual").val('');
+                $("#id").val('');
+                $("#qty").val('');
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
@@ -246,13 +249,9 @@ function deleteData(id) {
 
 function resetForm(){
     $("#id").val('');
-    $("#nama").val('');
     $("#qty").val('');
     $("#harga").val('');
     $("#gizimenu_ks").val(null).trigger('change');
-    $("#supplier_id").val(null).trigger('change');
-    $("#satuan").val(null).trigger('change');
-    $("#pembayaran").val(null).trigger('change');
 }
 
 function approveData(id) {

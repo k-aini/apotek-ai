@@ -8,7 +8,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body"> 
-            <h4>Laporan Gizi Masuk Dan Keluar</h4>
+            <h4>Laporan Comstock</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     <button class="btn btn-primary btn-mutasi-inout" data-title="Laporan Gizi"  data-action-url="{{ url('RptGizi') }}" > Laporan Gizi Masuk Dan Keluar </button>
