@@ -101,8 +101,6 @@
             @endif
         </td>
 
-            <!-- <td style="text-align: center;">{{ number_format($totalSisaSusu / $countCairSusu , 2) . '%' }}</td>
-            <td style="text-align: center;">{{ number_format($totalSisaMpasi / $countMpasi , 2) . '%' }}</td> -->
             <td colspan="2"></td>
         </tr>
     @else
