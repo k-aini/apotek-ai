@@ -86,8 +86,23 @@
             <td style="text-align: center;">{{ number_format($totalSisaHewani / $bagi, 2) . '%' }}</td>
             <td style="text-align: center;">{{ number_format($totalSisaNabati / $bagi, 2) . '%' }}</td>
             <td style="text-align: center;">{{ number_format($totalSisaSayur / $bagi, 2) . '%' }}</td>
-            <td style="text-align: center;">{{ number_format($totalSisaSusu / $countCairSusu , 2) . '%' }}</td>
-            <td style="text-align: center;">{{ number_format($totalSisaMpasi / $countMpasi , 2) . '%' }}</td>
+            <td style="text-align: center;">
+            @if ($countCairSusu > 0)
+                {{ number_format($totalSisaSusu / $countCairSusu , 2) . '%' }}
+            @else
+                0%
+            @endif
+        </td>
+        <td style="text-align: center;">
+            @if ($countMpasi > 0)
+                {{ number_format($totalSisaMpasi / $countMpasi , 2) . '%' }}
+            @else
+                0%
+            @endif
+        </td>
+
+            <!-- <td style="text-align: center;">{{ number_format($totalSisaSusu / $countCairSusu , 2) . '%' }}</td>
+            <td style="text-align: center;">{{ number_format($totalSisaMpasi / $countMpasi , 2) . '%' }}</td> -->
             <td colspan="2"></td>
         </tr>
     @else
