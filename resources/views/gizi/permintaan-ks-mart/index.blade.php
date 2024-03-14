@@ -33,14 +33,15 @@
                 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
                     @csrf
                     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                    
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Cari Bahan</label>
                                 <select name="gizimenu_ks" id="gizimenu_ks" class="form-select ">
                                 </select>
-                                <input type="text" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                                <input type="text" name="gizimenu_id" id="gizimenu_id" value="{{ isset($data['gizimenu_id']) ? $data['gizimenu_id'] : '' }}">
+                                <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
+                                <input type="hidden" name="gizimenu_id" id="gizimenu_id" value="{{ isset($data['gizimenu_id']) ? $data['gizimenu_id'] : '' }}">
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -53,14 +54,14 @@
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Harga</label><small>*satuan</small>
-                                <input type="text" class="form-control" name="harga_jual" id="harga_jual" value="{{ isset($data['harga_jual']) ? $data['harga_jual'] : '' }}" required readonly />
+                                <input type="text" class="form-control" name="harga_jual" id="harga_jual" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required readonly />
                             </div>
                          </div>
 
                         
                         <div class="col-sm-6">
                              <div class="form-group mb-3">
-                                <label class="form-label">Tanggal terima</label>
+                                <label class="form-label">Tanggal</label>
                                 <input type="text" class="form-control calendar" name="tanggal" id="tanggal" value="{{ isset($data['tanggal']) ? $data['tanggal'] : date('d-m-Y') }}" required />
                              </div>
                         </div>          
