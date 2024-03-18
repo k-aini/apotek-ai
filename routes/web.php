@@ -168,6 +168,12 @@ Route::group([
        Route::get('/barTroubleBulanan', [HomeController::class, 'barTroubleBulanan']);
        Route::get('/getTableBarTrouble', [HomeController::class, 'getTableBarTrouble']);
        Route::get('/pieTroubleUnit', [HomeController::class, 'pieTroubleUnit']);
+
+       Route::get('/barTroubleData', [HomeController::class, 'barTroubleData']);
+       Route::get('/barTroubleBulananData', [HomeController::class, 'barTroubleBulananData']);
+       Route::get('/getTableBarTroubleData', [HomeController::class, 'getTableBarTroubleData']);
+       Route::get('/pieTroubleUnitData', [HomeController::class, 'pieTroubleUnitData']);
+
        Route::get('/barSosial', [HomeController::class, 'barSosial']);
        Route::get('/barGiziPembelian', [HomeController::class, 'barGiziPembelian']);
        Route::get('/barGiziKs', [HomeController::class, 'barGiziKs']);
@@ -1348,8 +1354,11 @@ Route::group([
     ], function () {
         Route::get('/', [RptItController::class, 'index']);
         Route::get('/maintenance', [RptItController::class, 'maintenance']);
+        Route::get('/troubleData', [RptItController::class, 'troubleData']);
         Route::get('/previewDataTrouble', [RptItController::class, 'previewDataTrouble']);
         Route::get('/printDataTrouble', [RptItController::class, 'printDataTrouble']);
+        Route::get('/previewDataTroubleData', [RptItController::class, 'previewDataTroubleData']);
+        Route::get('/printDataTroubleData', [RptItController::class, 'printDataTroubleData']);
         Route::get('/previewDataMaintenance', [RptItController::class, 'previewDataMaintenance']);
         Route::get('/printDataMaintenance', [RptItController::class, 'printDataMaintenance']);
     });

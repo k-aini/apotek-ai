@@ -7,6 +7,7 @@ use App\Models\GiziBahanOut;
 use App\Models\Inputaset;
 use App\Models\Logistik_masuk;
 use App\Models\ItTrouble;
+use App\Models\ItTroubleData;
 use App\Models\SosialDetail;
 use App\Models\GiziBahanInput;
 use App\Models\GiziPermintaanKs;
@@ -204,11 +205,102 @@ public function index(){
             ->get();
         return response()->json($data);
     }
-    // Controller
     public function pieTroubleUnit(Request $request){
         $year = date("Y");
         $Bln=date("m");
         $inv = ItTrouble::with(['DetailBarang','unit','ruangan'])
+                ->select([ 
+            'unit_id',
+            DB::raw("COUNT(id) AS nilai_perolehan"),
+        ])
+        ->whereYear('tanggal', $year)
+        ->whereMonth('tanggal', $Bln) 
+        ->groupBy('unit_id'); 
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->unit->nama,
+                'nilai'     => (float) $val->nilai_perolehan,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+
+    public function barTroubleData(Request $request){
+        $year = date("Y");
+        $inv = ItTroubleData::select([ 
+                    DB::raw ("MONTH(tanggal)as bulan"),
+                    DB::raw("COUNT(id) AS nilai_perolehan"),
+                    DB::raw("COUNT(id) AS jml_barang"),
+                ])
+                ->whereYear('tanggal', $year)
+                ->groupBy([
+                    DB::raw("MONTH(tanggal)"),
+                ]);
+      
+        $result = [];
+        foreach($inv->get() as $val){
+            $monthNumber = (int)$val->bulan;
+            $monthName = date('M', mktime(0, 0, 0, $monthNumber, 1)); // Convert numeric month to 3-letter abbreviation
+            
+            $result[] = [
+                'label'     => $monthName,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+        // return response()->json($result); 
+        return  $result;
+    }
+// Aplikasi
+    public function barTroubleBulananData(Request $request) {
+        // Ekstrak tahun dan bulan dari permintaan jika diperlukan
+        $tahun = date("Y");
+        $bulan = date("m");
+        
+        // Mengambil data dari database
+        $inv = ItTroubleData::join('itTroubleJenisAplikasi', 'itTroubleData.aplikasi_id', '=', 'itTroubleJenisAplikasi.id')
+                    ->select([ 
+                        'itTroubleJenisAplikasi.nama as nama',
+                        DB::raw("COUNT(itTroubleData.id) AS nilai_perolehan"),
+                        DB::raw("COUNT(itTroubleData.id) AS jml_barang"),
+                    ])
+                    ->whereYear('itTroubleData.tanggal', $tahun)
+                    ->whereMonth('itTroubleData.tanggal', $bulan)
+                    ->groupBy('itTroubleJenisAplikasi.nama');
+
+
+        
+        // Memproses data yang telah diambil
+        $result = $inv->get()->map(function ($val) {
+            return [
+                'label'  => $val->nama,
+                'nilai'  => (float) $val->nilai_perolehan,
+                'jumlah' => (float) $val->jml_barang,
+            ];
+        })->toArray();
+        
+        // Mengembalikan hasil data yang telah diproses
+        return $result;
+    }
+
+
+    
+    public function getTableBarTroubleData(Request $request){
+        $selectedMonth = $request->selectedMonth;
+        $selectedYear = date('Y'); 
+        $data = ItTroubleData::with(['aplikasi','unit','faktor'])
+            ->whereYear('tanggal', $selectedYear) 
+            ->whereMonth('tanggal', date_parse($selectedMonth)['month']) 
+            ->get();
+        return response()->json($data);
+    }
+    public function pieTroubleUnitData(Request $request){
+        $year = date("Y");
+        $Bln=date("m");
+        $inv = ItTroubleData::with(['aplikasi','unit','faktor'])
                 ->select([ 
             'unit_id',
             DB::raw("COUNT(id) AS nilai_perolehan"),

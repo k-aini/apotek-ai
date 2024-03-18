@@ -1680,7 +1680,7 @@ class ReferenceController extends Controller
                     ->first();       
             $num_data = DB::table('vwBaranglogistik')
                         ->select(['brgId'])
-                        ->where('brgStok', '>', 0)
+                        ->where('qty_sisa', '>', 0)
                         ->where('brgvalidasi','=',1 );       
 
         if (isset($request->id) && $request->id) {
@@ -1694,7 +1694,7 @@ class ReferenceController extends Controller
 
        
         $row_data = DB::table('vwBaranglogistik')->select('*')
-                    ->where('brgStok', '>', 0)
+                    ->where('qty_sisa', '>', 0)
                     ->where('brgvalidasi','=',1 );
 
         if (isset($request->id) && $request->id) {

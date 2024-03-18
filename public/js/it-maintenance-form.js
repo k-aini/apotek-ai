@@ -18,7 +18,7 @@ $(function () {
             "orderable": false, 
             "targets": 2
         }],
-        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        lengthMenu: [[50], [50]],
         // columns: [
         //     {"data": "id"},
         //     {"data": "nama"},
