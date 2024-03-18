@@ -8,35 +8,53 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-body">
-                <div class="alert alert-info">
-                    <strong>Informasi</strong>
-                    Jika trouble bukan Perangkat , klik pada tombol trouble lain .
-                </div>
+            <div class="card-body"> 
+                
                 <form name="form_trouble" id="form_trouble" autocomplete="off" method="POST" action="{{$url}}">
                     @csrf
-                    <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                    <input type="hidden" name="id" id="id" value="{{ isset($data['kd_trans']) ? $data['kd_trans'] : '' }}">
                     <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
                     <input type="hidden" name="unit" id="unit" value="{{ $unit }}">
                     <div class="row">
-                        <div class="col-sm-12">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Cari Perangkat <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="trouble/formTrouble" data-bs-target="#form-modal">Trouble Lain</button></label>
-                                <select name="aset_id" id="aset_id" class="form-select ">
-                                </select>
-                                <input type="hidden"  class="form-control" name="unit_id" id="unit_id"  />
-                                <input type="hidden"  class="form-control" name="ruangan_id" id="ruangan_id"  />
-                                <input type="hidden"  class="form-control" name="barang_id" id="barang_id"  />
-                                <input type="hidden"  class="form-control" name="barang_nama" id="barang_nama"  /> 
+                        <div class="col-sm-4">
+                            <div class="mb-3">
+                                <label class="form-label">Aplikasi<small>(wajib)</small></label>
+                                <select class="form-control" name="aplikasi_id" id="aplikasi_id" onchange="updateAplikasi()" >
+                                    <option value="">-- Pilih Jenis Aplikasi --</option>
+                                    @foreach($ItTroubleJenisAplikasi as $val)
+                                        <option id="option-{{$val->id}}" value="{{$val->id}}" {{ isset($data['aplikasi_id']) && $data['aplikasi_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                                    @endforeach
+                                </select> 
+                                <input type="hidden"  class="form-control" name="aplikasi_nama" id="aplikasi_nama" required />
                             </div>
                         </div>
                        
-                        <div class="col-sm-6"> 
-                            <div class="form-group mb-3">
-                                <label class="form-label">SN</label>
-                                <input type="text"  class="form-control" name="barang_sn" id="barang_sn" required readonly/>
+                        <div class="col-sm-4">
+                            <div class="mb-3">
+                                <label class="form-label">Unit<small>(wajib)</small></label>
+                                <select class="form-control" name="unit_id" id="unit_id">
+                                    <option value="">-- Pilih Unit --</option>
+                                    @foreach($unit as $val)
+                                        <option id="option-{{$val->id}}" value="{{$val->id}}" {{ isset($data['unit_id']) && $data['unit_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                                    @endforeach
+                                </select> 
+                               
                             </div>
                         </div>
+
+                        <div class="col-sm-4">
+                            <div class="mb-3">
+                                <label class="form-label">Faktor <small>(wajib)</small></label>
+                                <select class="form-control" name="faktor_id" id="faktor_id" >
+                                    <option value="">-- Pilih Jenis Faktor --</option>
+                                    @foreach($ItTroubleFaktor as $val)
+                                        <option id="option-{{$val->id}}" value="{{$val->id}}" {{ isset($data['faktor_id']) && $data['faktor_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
+                                    @endforeach
+                                </select> 
+                                
+                            </div>
+                        </div>
+
                         <div class="col-sm-6">
                             <div class="form-group mb-3"> 
                                 <label class="form-label">Tanggal Trouble</label>
@@ -45,25 +63,13 @@
                         </div>
                         <div class="col-sm-6">
                             <div class="mb-3">
-                                <label for="image" class="form-label">Gambar Trouble <small>*optional</small></label>
+                                <label for="image" class="form-label">Gambar Permintaan <small>*optional</small></label>
                                 <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" onchange="previewImage(this)"  >
                                 @error('image')
                                 <div class="invalid-feedback">
                                     {{$masage}}
                                     <div>
                                 @enderror
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <label class="form-label">Faktor <small>(wajib)</small></label>
-                                <select class="form-control" name="faktor_id" id="faktor_id" onchange="updateFaktorNama()">
-                                    <option value="">-- Pilih Jenis Faktor --</option>
-                                    @foreach($ItTroubleFaktor as $val)
-                                        <option id="option-{{$val->id}}" value="{{$val->id}}" {{ isset($data['faktor_id']) && $data['faktor_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
-                                    @endforeach
-                                </select> 
-                                <input type="hidden"  class="form-control" name="faktor_nama" id="faktor_nama" required />
                             </div>
                         </div>
 
@@ -96,7 +102,7 @@
                         <button type="submit" class="btn btn-primary btn-sm btn-submit-trouble">
                             Simpan
                         </button>
-                        <a href="{{url('trouble')}}" class="btn btn-light btn-sm">
+                        <a href="{{url('troubleData')}}" class="btn btn-light btn-sm">
                             Reset
                         </a>
                     </div>
@@ -111,12 +117,13 @@
                             <tr>
                                 
                                 <th style="width: 90px;">Tanggal</th>
-                                <th style="width: 90px;">id</th>
-                                <th style="width: 90px;">Nama Barang</th>
-                                <th>Unit</th>
+                                <th>Aplikasi</th>
+                                <th style="width: 90px;">Unit</th>
+                                <th style="width: 90px;">Faktor</th>
                                 <th>Trouble</th>
                                 <th>Penyelesaian</th>
                                 <th>Estimasi</th>
+                                <th>Gambar</th>
                                 <th>PIC</th>
                                 <th>Status</th> 
                                 <th style="width: 120px;text-align: center;">Aksi</th>
@@ -131,6 +138,7 @@
                                 <th>Trouble</th>
                                 <th>Penyelesaian</th>
                                 <th>Estimasi</th>
+                                <th>Gambar</th>
                                 <th>PIC</th>
                                 <th>Status </th>
                                 <th>Aksi</th>
@@ -148,6 +156,6 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/it-trouble.js') }}"></script> 
+<script src="{{  asset('/js/it-trouble-data.js') }}"></script> 
 
 @endpush
