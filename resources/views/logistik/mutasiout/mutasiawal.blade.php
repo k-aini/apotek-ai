@@ -1,6 +1,6 @@
 <form name="form_mutasiawal" id="form_mutasiawal" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="hidden" name="mbId" id="mbId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
+    <input type="text" name="mbId" id="mbId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
     <input type="hidden" name="username" id="username" value="{{ $username }}">
     <div class="row">
         <div class="col-sm-4">

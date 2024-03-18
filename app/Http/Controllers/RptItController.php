@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\ItTrouble;
 use App\Models\ItMaintenace;
+use App\Models\ItTroubleJenisAplikasi;
+use App\Models\ItTroubleData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -31,6 +33,12 @@ class RptItController extends Controller
             
         ]);
     }
+
+    public function troubleData(){
+        return view('laporan.it.trouble-data', [  
+            'ItTroubleJenisAplikasi'    => ItTroubleJenisAplikasi::all(),          
+        ]);
+    }
    
 
     public function previewDataTrouble(Request $request){
@@ -54,6 +62,19 @@ class RptItController extends Controller
             'status'        => $jenisText,
         ]);
     }
+
+    public function previewDataTroubleData(Request $request){
+        $data = $this->getDataAplikasi($request);
+       
+
+        
+        return view('laporan.it.pdf-trouble-data', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+
     public function previewDataMaintenance(Request $request){
         $data = $this->getDataMaintenance($request);
 
@@ -174,6 +195,41 @@ class RptItController extends Controller
                 $data = ItTrouble::with(['DetailBarang','unit','ruangan'])
                 ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
                 ->where('nama_barang', 'like', '%' . trim($request->jenis) . '%')
+                ->where('unit_id', '=', $request->unit) 
+                ->get();
+            }
+           
+        }
+        
+        return $data;
+    }
+
+    private function getDataAplikasi($request){
+        if($request->jenis=='ALL'){
+            if($request->unit == ''){
+                $data = ItTroubleData::with(['aplikasi','unit','faktor'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->get();
+            }
+            else{
+                $data = ItTroubleData::with(['aplikasi','unit','faktor'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->where('unit_id', '=', $request->unit)
+                ->get();
+            }
+           
+        }
+        else{
+            if($request->unit == ''){
+                $data = ItTroubleData::with(['aplikasi','unit','faktor'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('aplikasi_id', 'like', '%' . trim($request->jenis) . '%')
+                ->get();
+            }
+            else {
+                $data = ItTroubleData::with(['aplikasi','unit','faktor'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('aplikasi_id', 'like', '%' . trim($request->jenis) . '%')
                 ->where('unit_id', '=', $request->unit) 
                 ->get();
             }

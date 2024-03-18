@@ -11,8 +11,8 @@
             <h4>Laporan Maintenance</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
-                    <button class="btn btn-primary btn-trouble" data-title="Laporan Trouble"  data-action-url="{{ url('RptIT') }}" > Laporan Trouble </button>
-                  
+                    <button class="btn btn-primary btn-trouble" data-title="Laporan Trouble"  data-action-url="{{ url('RptIT') }}" > Laporan Trouble Hardware</button>
+                    <button class="btn btn-secondary btn-trouble-data" data-title="Laporan Trouble Data"  data-action-url="{{ url('RptIT/troubleData') }}" > Laporan Trouble Aplikasi </button>
             </div>
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptIT/printDataMaintenance')}}">
