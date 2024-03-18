@@ -72,6 +72,7 @@ use App\Http\Controllers\MaintenaceController;
 use App\Http\Controllers\IpController;
 use App\Http\Controllers\TroubleController;
 use App\Http\Controllers\TroubleDataController;
+use App\Http\Controllers\JenisAplikasiController;
 
 
 use App\Http\Controllers\SosialDetailController;
@@ -1333,21 +1334,13 @@ Route::group([
     ], function () {
         Route::get('/', [TroubleDataController::class, 'index']);
         Route::post('/tableMain', [TroubleDataController::class, 'tableMain']);
-        Route::post('/tableDetail', [TroubleDataController::class, 'tableDetail']);
-        Route::get('/formAdd', [TroubleDataController::class, 'formAdd']);
-        Route::get('/formEdit', [TroubleDataController::class, 'formEdit']);
         Route::get('/formTrouble', [TroubleDataController::class, 'formTrouble']);
+        Route::get('/formGambar', [TroubleDataController::class, 'formGambar']);
        
         Route::middleware('can:Update')->post('/approvedata', [TroubleDataController::class, 'approvedata']);
-        Route::middleware('can:Update')->post('/approvedata2', [TroubleDataController::class, 'approvedata2']);
-        Route::middleware('can:Update')->post('/batalApprove', [TroubleDataController::class, 'batalApprove']);
-
-        Route::middleware('can:Insert')->post('/insertData', [TroubleDataController::class, 'insertData']);
-        Route::middleware('can:Insert')->post('/insertBaru', [TroubleDataController::class, 'insertBaru']);
-        Route::middleware('can:Insert')->post('/submitSubMenu', [TroubleDataController::class, 'submitSubMenu']);    
+        Route::middleware('can:Insert')->post('/insertData', [TroubleDataController::class, 'insertData']);   
         Route::middleware('can:Update')->post('/updateData', [TroubleDataController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [TroubleDataController::class, 'deleteData']);
-        Route::middleware('can:Delete')->post('/deleteSubMenu', [TroubleDataController::class, 'deleteSubMenu']);
     });
 
     Route::group([
@@ -1359,6 +1352,20 @@ Route::group([
         Route::get('/printDataTrouble', [RptItController::class, 'printDataTrouble']);
         Route::get('/previewDataMaintenance', [RptItController::class, 'previewDataMaintenance']);
         Route::get('/printDataMaintenance', [RptItController::class, 'printDataMaintenance']);
+    });
+
+    Route::group([
+        'prefix' => 'jenis-aplikasi',
+    ], function () {
+        Route::get('/', [JenisAplikasiController::class, 'index']);
+        Route::post('/tableMain', [JenisAplikasiController::class, 'tableMain']);
+        Route::get('/formAdd', [JenisAplikasiController::class, 'formAdd']);
+        Route::get('/formEdit', [JenisAplikasiController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [JenisAplikasiController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [JenisAplikasiController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/aktifData', [JenisAplikasiController::class, 'aktifData']);
+        Route::middleware('can:Update')->post('/nonaktifData', [JenisAplikasiController::class, 'nonaktifData']);
+        Route::middleware('can:Delete')->post('/deleteData', [JenisAplikasiController::class, 'deleteData']);
     });
 
     Route::group([
@@ -1391,6 +1398,8 @@ Route::group([
         Route::middleware('can:Update')->post('/batalApprove', [GiziPermintaanKsController::class, 'batalApprove']);
         Route::middleware('can:Delete')->post('/deleteData', [GiziPermintaanKsController::class, 'deleteData']);
     });
+
+    
 
     Route::group([
         'prefix' => 'sosialDetail',
