@@ -709,13 +709,7 @@ class TroubleController extends Controller
                                 else
                                 {
 
-                                    $btn =  
-                                        '<center>' .
-                                        'Selesai' .
-                                        '<br/>'.
-                                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
-                                        '</center>';
+                                    $btn = 'Menunggu aproval unit';
                                 }
                             }
                             else if($data->approval==1)
@@ -729,7 +723,6 @@ class TroubleController extends Controller
                                         '</div>' .
                                         '</center>' .
                                         '<center>' .
-                                        'Selesai' .
                                         '<br/>'.
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                         '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
@@ -738,7 +731,6 @@ class TroubleController extends Controller
                             else if($data->approval== 2 ) 
                             {
                                 $btn = '<center>' .
-                                    'Selesai' .
                                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                     '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                     '</center>';
