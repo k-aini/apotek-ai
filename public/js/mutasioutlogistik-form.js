@@ -576,12 +576,12 @@ function validasiData(id) {
 
 function addharga(val){ 
     var harga     = document.getElementById('harga').value;
-    //var qty     = document.getElementById('qty').value;
-
-   
-  
-
-    //console.log(tgltest);
+    var stokAwal = parseInt(document.getElementById('brgqtyawal').value);
+    var qty = parseInt(val);
+    if (qty > stokAwal) {
+        alert('Jumlah yang dimasukkan melebihi stok barang yang tersedia.');
+        document.getElementById('qty').value = stokAwal; 
+    }
     document.getElementById('hargaBarang').value = harga;
 }
 
