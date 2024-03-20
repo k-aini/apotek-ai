@@ -14,6 +14,9 @@
                     <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="sosialDetail/formAdd" data-bs-target="#form-modal">
                         Tambah
                     </button>
+                    <button class="btn btn-secondary" data-bs-toggle="modal" data-title="Konfirm Penyerahan" data-post-id="" data-action-url="sosialDetail/formApp" data-bs-target="#form-modal">
+                        Konfirm Penyerahan Dana
+                    </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
                 <div class="table-responsive">

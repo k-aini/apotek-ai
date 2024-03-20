@@ -62,7 +62,7 @@ class MutasioutLogistikController extends Controller
 
     public function formListBarang(Request $request)
     {
-        if (!$request->ajax()) {
+        if (!$request->ajax()) { 
             return redirect('');
         }
 
