@@ -15,8 +15,10 @@ class SosialDetail extends Model
       ,'sosial_nama'
       ,'unit_id'
       ,'jumlah'
-      ,'approve_by'
-      ,'approve_at'
+      ,'diserahkan_by'
+      ,'diserahkan_at'
+      ,'diserahkan_by'
+      ,'diserahkan_at'
       ,'created_at'
       ,'updated_at'
       ,'created_by'
@@ -28,5 +30,10 @@ class SosialDetail extends Model
     public function unit()
     {
         return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+    }
+
+    public function sosial()
+    {
+        return $this->hasOne('App\Models\Sosial', 'id', 'sosial_id');
     }
 }

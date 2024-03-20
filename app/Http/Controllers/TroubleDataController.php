@@ -110,7 +110,7 @@ class TroubleDataController extends Controller
                     'tindakan_by'               => Auth::user()->name,
                     
                 ]);
-                $this->uploadImage($exist->id, $request);
+                $this->uploadImage($exist->kd_trans, $request);
                 $this->message = "Data berhasil diubah";
             } else {
                 
