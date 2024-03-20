@@ -76,6 +76,7 @@ use App\Http\Controllers\JenisAplikasiController;
 
 
 use App\Http\Controllers\SosialDetailController;
+use App\Http\Controllers\SosialSerahController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -1416,12 +1417,31 @@ Route::group([
 
         Route::get('/', [SosialDetailController::class, 'index']);
         Route::post('/tableMain', [SosialDetailController::class, 'tableMain']);
+        Route::post('/tableApp', [SosialDetailController::class, 'tableApp']);
         Route::get('/formAdd', [SosialDetailController::class, 'formAdd']);
         Route::get('/formEdit', [SosialDetailController::class, 'formEdit']);
-        Route::post('/approveData', [SosialDetailController::class, 'approveData']);
+        Route::get('/formApp', [SosialDetailController::class, 'formApp']);
+
+        Route::middleware('can:Update')->post('/validasiPenerimaan', [SosialDetailController::class, 'validasiPenerimaan']);
+        Route::middleware('can:Update')->post('/validasiPenyerahan', [SosialDetailController::class, 'validasiPenyerahan']);
         Route::middleware('can:Insert')->post('/insertData', [SosialDetailController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [SosialDetailController::class, 'updateData']);
         Route::middleware('can:Update')->post('/batalApprove', [SosialDetailController::class, 'batalApprove']);
         Route::middleware('can:Delete')->post('/deleteData', [SosialDetailController::class, 'deleteData']);
+    });
+
+    Route::group([
+        'prefix' => 'sosial-serah',
+    ], function () {
+
+        Route::get('/', [SosialSerahController::class, 'index']);
+        Route::post('/tableMain', [SosialSerahController::class, 'tableMain']);
+        Route::get('/formAdd', [SosialSerahController::class, 'formAdd']);
+        Route::get('/formEdit', [SosialSerahController::class, 'formEdit']);
+        Route::post('/approveData', [SosialSerahController::class, 'approveData']);
+        Route::middleware('can:Insert')->post('/insertData', [SosialSerahController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [SosialSerahController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/batalApprove', [SosialSerahController::class, 'batalApprove']);
+        Route::middleware('can:Delete')->post('/deleteData', [SosialSerahController::class, 'deleteData']);
     });
 });
