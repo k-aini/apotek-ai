@@ -9,9 +9,11 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="alert alert-info">
+                <div class="alert alert-info"> 
+                @if($validasi == 1)
                     <strong>Informasi</strong>
                     Jika trouble bukan Perangkat , klik pada tombol trouble lain .
+                    @endif
                 </div>
                 <form name="form_trouble" id="form_trouble" autocomplete="off" method="POST" action="{{$url}}">
                     @csrf
@@ -21,7 +23,11 @@
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                <label class="form-label">Cari Perangkat <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="trouble/formTrouble" data-bs-target="#form-modal">Trouble Lain</button></label>
+                                <label class="form-label">Cari Perangkat 
+                                    @if($validasi == 1)    
+                                        <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="trouble/formTrouble" data-bs-target="#form-modal">Trouble Lain</button>
+                                    @endif
+                                </label>
                                 <select name="aset_id" id="aset_id" class="form-select ">
                                 </select>
                                 <input type="hidden"  class="form-control" name="unit_id" id="unit_id"  />

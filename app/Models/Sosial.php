@@ -14,6 +14,7 @@ class Sosial extends Model
         'nama'
       ,'aktif'
       ,'pic'
+      ,'image'
       ,'created_at'
       ,'updated_at'
       ,'created_by'
