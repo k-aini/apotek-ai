@@ -27,7 +27,6 @@
                                 <th>PIC</th>
                                 <th>Diterima</th>
                                 <th>Gambar</th>
-                                <th style="width: 200px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
@@ -39,7 +38,6 @@
                                 <th>PIC</th>
                                 <th>Diterima</th>
                                 <th>Gambar</th>
-                                <th>ID</th>
                             </tr>
                         </tfoot>
                         <tbody>

@@ -11,6 +11,7 @@ use App\Models\ItTroubleData;
 use App\Models\SosialDetail;
 use App\Models\GiziBahanInput;
 use App\Models\GiziPermintaanKs;
+use App\Models\SosialSaldo;
 use Illuminate\Support\Facades\DB;
 use App\Models\Rapat;
 use App\Models\RapatPeserta;
@@ -334,6 +335,24 @@ public function index(){
         foreach($inv->get() as $val){
             $result[] = [
                 'label'     => $val->sosial_nama,
+                'nilai'     => (float) $val->jml_sosial,
+                'jumlah'    => (float) $val->jml_sosial,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+    public function barSaldoSosial(Request $request){
+        $year = date("Y");
+        $inv = SosialSaldo::select([ 
+            'saldo',
+            DB::raw("saldo AS jml_sosial"),
+        ]);
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => 'Jumlah Saldo',
                 'nilai'     => (float) $val->jml_sosial,
                 'jumlah'    => (float) $val->jml_sosial,
             ];

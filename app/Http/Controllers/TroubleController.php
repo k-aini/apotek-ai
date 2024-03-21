@@ -28,12 +28,21 @@ class TroubleController extends Controller
 
     public function index()
     {
+        $user = Auth::user();
+        if($user->unit == 1){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
+
         $user = Auth::user();         
         return view('it.trouble.index', [
             'url'           => url('/trouble/insertData'),
             'ItTroubleFaktor'      => ItTroubleFaktor::all(),
             'unitname'      => Auth::user()->unit_name,
             'unit'          => Auth::user()->unit,
+            'validasi'      =>$validasi
         ]);
     }
 
