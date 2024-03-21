@@ -26,7 +26,6 @@ $(function () {
             {"data": "pic"},
             {"data": "penerima"},
             {"data": "image"},
-            {"data": "btn"}
         ],
         order: [
             [0, "asc"],

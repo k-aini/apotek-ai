@@ -308,7 +308,7 @@ class SosialDetailController extends Controller
             $cek = SosialSaldo::first();
                 if (!$cek) {
                     $this->response = SosialSaldo::create([
-                        'saldo' => $request->jumlah,
+                        'saldo' => 0,
                         'created_by' => Auth::user()->name,
                     ]);
                 } else {

@@ -299,7 +299,7 @@ class TroubleDataController extends Controller
         return DataTables::of($table)
         ->addColumn('image', function ($data) {
             $url = !empty($data->image) ? asset("storage/itTroubleData/$data->image") : asset("storage/image/image-14.png");
-            $image = '<a href="#" data-bs-toggle="modal" data-title="view Nota" data-post-id="' . $data->kd_trans . '" data-action-url="troubleData/formGambar" data-bs-target="#form-modal">';
+            $image = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' . $data->kd_trans . '" data-action-url="troubleData/formGambar" data-bs-target="#form-modal">';
             $image .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" />';
             $image .= '</a>';
             return $image;
