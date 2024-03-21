@@ -75,6 +75,20 @@ class SosialSerahController extends Controller
         ]);
     }
 
+    public function formGambar(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = SosialSerah::where('kd_trans', $request->id)->first();
+        
+    
+        return view('sosial.sosial-detail.formGambar', [
+            
+            'data' => $data,
+        ]);
+    }
+
     public function insertData(Request $request)
 {
     try {
@@ -275,7 +289,7 @@ class SosialSerahController extends Controller
 
         ->addColumn('image', function ($data) {
             $url = !empty($data->image) ? asset("storage/sosial/$data->image") : asset("storage/image/image-14.png");
-            $image = '<a href="#" data-bs-toggle="modal" data-title="view Nota" data-post-id="' . $data->kd_trans . '" data-action-url="troubleData/formGambar" data-bs-target="#form-modal">';
+            $image = '<a href="#" data-bs-toggle="modal" data-title="view Nota" data-post-id="' . $data->kd_trans . '" data-action-url="sosial-serah/formGambar" data-bs-target="#form-modal">';
             $image .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" />';
             $image .= '</a>';
             return $image;

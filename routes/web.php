@@ -74,7 +74,7 @@ use App\Http\Controllers\TroubleController;
 use App\Http\Controllers\TroubleDataController;
 use App\Http\Controllers\JenisAplikasiController;
 
-
+use App\Http\Controllers\SosialMasterController;
 use App\Http\Controllers\SosialDetailController;
 use App\Http\Controllers\SosialSerahController;
 
@@ -176,6 +176,7 @@ Route::group([
        Route::get('/pieTroubleUnitData', [HomeController::class, 'pieTroubleUnitData']);
 
        Route::get('/barSosial', [HomeController::class, 'barSosial']);
+       Route::get('/barSaldoSosial', [HomeController::class, 'barSaldoSosial']);
        Route::get('/barGiziPembelian', [HomeController::class, 'barGiziPembelian']);
        Route::get('/barGiziKs', [HomeController::class, 'barGiziKs']);
       
@@ -1438,10 +1439,28 @@ Route::group([
         Route::post('/tableMain', [SosialSerahController::class, 'tableMain']);
         Route::get('/formAdd', [SosialSerahController::class, 'formAdd']);
         Route::get('/formEdit', [SosialSerahController::class, 'formEdit']);
+        Route::get('/formGambar', [SosialSerahController::class, 'formGambar']);
+
         Route::post('/approveData', [SosialSerahController::class, 'approveData']);
         Route::middleware('can:Insert')->post('/insertData', [SosialSerahController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [SosialSerahController::class, 'updateData']);
         Route::middleware('can:Update')->post('/batalApprove', [SosialSerahController::class, 'batalApprove']);
         Route::middleware('can:Delete')->post('/deleteData', [SosialSerahController::class, 'deleteData']);
+    });
+
+    Route::group([
+        'prefix' => 'masterSosial',
+    ], function () {
+
+        Route::get('/', [SosialMasterController::class, 'index']);
+        Route::post('/tableMain', [SosialMasterController::class, 'tableMain']);
+        Route::get('/formAdd', [SosialMasterController::class, 'formAdd']);
+        Route::get('/formEdit', [SosialMasterController::class, 'formEdit']);
+        Route::get('/formGambar', [SosialMasterController::class, 'formGambar']);
+
+        Route::middleware('can:Insert')->post('/insertData', [SosialMasterController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [SosialMasterController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/nonaktifData', [SosialMasterController::class, 'nonaktifData']);
+        Route::middleware('can:Update')->post('/aktifkanData', [SosialMasterController::class, 'aktifkanData']);
     });
 });
