@@ -78,6 +78,8 @@ use App\Http\Controllers\SosialMasterController;
 use App\Http\Controllers\SosialDetailController;
 use App\Http\Controllers\SosialSerahController;
 
+use App\Http\Controllers\LinenJenisController;
+
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -1462,5 +1464,23 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [SosialMasterController::class, 'updateData']);
         Route::middleware('can:Update')->post('/nonaktifData', [SosialMasterController::class, 'nonaktifData']);
         Route::middleware('can:Update')->post('/aktifkanData', [SosialMasterController::class, 'aktifkanData']);
+    });
+
+// Master linen
+    Route::group([
+        'prefix' => 'linenJenis',
+    ], function () {
+
+        Route::get('/', [LinenJenisController::class, 'index']);
+        Route::post('/tableMain', [LinenJenisController::class, 'tableMain']);
+        Route::get('/formAdd', [LinenJenisController::class, 'formAdd']);
+        Route::get('/formEdit', [LinenJenisController::class, 'formEdit']);
+        Route::get('/formSubMenu', [LinenJenisController::class, 'formSubMenu']);
+        Route::post('/tableDetail', [LinenJenisController::class, 'tableDetail']);
+
+        Route::middleware('can:Insert')->post('/insertData', [LinenJenisController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [LinenJenisController::class, 'updateData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [LinenJenisController::class, 'submitSubMenu']); 
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [LinenJenisController::class, 'deleteSubMenu']);
     });
 });
