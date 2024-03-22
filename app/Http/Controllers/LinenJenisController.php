@@ -52,10 +52,9 @@ class LinenJenisController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = LinenJenis::where('id', $request->id)->first();
+        $data = LinenJenis::where('kode', $request->id)->first();
         return view('master.linen-jenis.form', [
             'url' => url('/linenJenis/updateData'),
-            'satuan'                => BarangSatuan::all(),
             'stat' => $this->stat,
             'data' => $data,
         ]);
@@ -68,7 +67,7 @@ class LinenJenisController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama' => 'required|string|unique:linenJenis',
+                'jenis_nama' => 'required|string|unique:linenJenis',
             ]);
 
             if ($validator->fails()) {
@@ -91,7 +90,8 @@ class LinenJenisController extends Controller
                     $status=0;
                 }
             $this->response = LinenJenis::create([
-                'jenis_nama'      => $request->nama,
+                'jenis_nama'      => $request->jenis_nama,
+                'kode'            => now()->format('Ymd-His'),
                 'aktif'           => $status,
                 'created_by'      => Auth::user()->name,
             ]);
@@ -123,7 +123,7 @@ class LinenJenisController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 // 'kode' => ['required', 'string', 'max:10', Rule::unique('gizimenu')->ignore($request->id)],
-                'nama' => ['required', 'string', 'max:255', Rule::unique('gizimenu')->ignore($request->id)],
+                'jenis_nama' => ['required', 'string', 'max:255', Rule::unique('linenJenis')->ignore($request->id)],
             ]);
 
             if ($validator->fails()) {
@@ -138,12 +138,17 @@ class LinenJenisController extends Controller
                 ], 200);
             }
             DB::beginTransaction();
+            if($request->stat=='Aktif'){
+                $status=1;
+            }
+            else{
+                $status=0;
+            }
 
             $this->response = LinenJenis::where('id', '=', $request->id)->update([
-                'nama'          => $request->nama,
-                'stat'          => $request->stat,
-                'qty'            => $request->qty,
-                'satuan_id'         => $request->satuan,
+                'jenis_nama'          => $request->jenis_nama,
+                'aktif'                => $status,
+                'updated_by'            =>Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil diupdate";
