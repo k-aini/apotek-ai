@@ -6,7 +6,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Jenis Linen </label>
-                <input type="text" class="form-control" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
+                <input type="text" class="form-control" name="jenis_nama" id="jenis_nama" value="{{ isset($data['jenis_nama']) ? $data['jenis_nama'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-12">
