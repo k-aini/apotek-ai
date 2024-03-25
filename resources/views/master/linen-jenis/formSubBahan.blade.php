@@ -23,7 +23,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Keterangan</label>
-                <textarea rows="3" name="keterangan" id="keterangan" class="form-control " required></textarea>
+                <textarea rows="3" name="keterangan" id="keterangan" class="form-control " ></textarea>
             </div>
             </div>
         </div>
@@ -70,4 +70,4 @@
 </div>
 
 
-<script src="{{  asset('/js/linen-jenis-submenu.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/linen-bahan-submenu.js?v=') . rand(1,9) }}"></script>
