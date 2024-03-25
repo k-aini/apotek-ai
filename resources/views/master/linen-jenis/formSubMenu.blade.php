@@ -1,32 +1,19 @@
 <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
-    <input type="hidden" name="gizimenu_id" id="gizimenu_id" value="{{ isset($gizimenu_id) ? $gizimenu_id : '' }}">
+    <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($jenis_id) ? $jenis_id : '' }}">
     <input type="hidden" name="id" id="id" value="">
     <div class="row">
+        
         <div class="col-sm-12">
-            <div class="form-group mb-3"> 
-                <label class="form-label">Nama Bahan</label> 
-                <select name="gizibahan" id="gizibahan" class="form-select " required>
-                <input type="hidden" id="nama" name="nama" >
-                <input type="hidden" id="gizibahan_id" name="gizibahan_id" >
-                <input type="hidden" id="bahan_id" name="bahan_id" >
-                </select>
+            <div class="form-group mb-3">
+                <label class="form-label">Nama</label>
+                <input type="text" class="form-control" name="jenis_nama_sub" id="jenis_nama_sub" value="{{ isset($data['jenis_nama_sub']) ? $data['jenis_nama_sub'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label">Jumlah</label>
-                <input type="number" class="form-control" name="qty" id="qty" value="{{ isset($data['qty']) ? $data['qty'] : '' }}" required />
-            </div>
-        </div>
-        <div class="col-sm-12">
-            <div class="form-group mb-3">
-                <label class="form-label">Satuan</label>
-                <select class="form-control" name="satuan" id="satuan">
-                    @foreach($satuan as $val)
-                    <option value="{{$val->id}}" {{ isset($data['satuan']) && $data['satuan']==$val->id ? 'selected' : '' }}>{{$val->satuan}}</option>
-                    @endforeach
-                </select>
+                <label class="form-label">Ukuran</label>
+                <input type="text" class="form-control" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-12"> 
@@ -37,6 +24,13 @@
                     <option value="{{$val}}" {{ isset($data['stat']) && $data['stat']==$val ? 'selected' : '' }}>{{$val}}</option>
                     @endforeach
                 </select>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-12">
+                <label class="form-label">Keterangan</label>
+                <textarea rows="3" name="keterangan" id="keterangan" class="form-control " required></textarea>
+            </div>
             </div>
         </div>
     </div>
@@ -57,21 +51,23 @@
         <thead>
             <tr>
                 <th style="width: 90px;text-align: center;">Kode</th>
-                <th style="text-align: center;">Nama Bahan</th>
-                <th style="text-align: center;">Kode Bahan</th>
-                <th style="text-align: center;">Jumlah</th>
-                <th style="text-align: center;">Satuan</th>
+                <th>Kode Jenis</th>
+                <th>Nama Jenis</th>
+                <th style="text-align: center;">Nama</th>
+                <th style="text-align: center;">ukuran</th>
+                <th>Keretangan</th>
                 <th style="width: 90px;text-align: center;">Status</th>
                 <th style="width: 200px;text-align: center;">Aksi</th>
             </tr>
         </thead> 
         <tfoot>
             <tr>
-                <th>Kode Bahan</th>
-                <th>Nama Bahan</th>
-                <th>Kode Bahan</th>
-                <th>Jumlah</th>
-                <th>Satuan</th>
+                <th>Kode</th>
+                <th>Kode Jenis</th>
+                <th>Nama Jenis</th>
+                <th>Nama</th>
+                <th>Ukuran</th>
+                <th>Keretangan</th>
                 <th>Status</th>
                 <th>ID</th>
             </tr>
@@ -81,7 +77,5 @@
     </table>
 </div>
 
-<script>
-    var gizibahan = "{{ isset($data['gizibahan']) ? $data['gizibahan'] : '' }}";
-</script>
-<script src="{{  asset('/js/gizi-form-submenu.js?v=') . rand(1,9) }}"></script>
+
+<script src="{{  asset('/js/linen-jenis-submenu.js?v=') . rand(1,9) }}"></script>
