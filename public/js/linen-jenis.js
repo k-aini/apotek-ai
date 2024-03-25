@@ -369,11 +369,3 @@ function aktifkanDataFormula(id) {
         }
     });
 }
-
-$(document).ready(function() {
-    // Inisialisasi tooltip
-    $('[data-toggle="tooltip"]').tooltip();
-    
-    // Logika atau kode lainnya di sini...
-});
-
