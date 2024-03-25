@@ -939,16 +939,27 @@ class LinenJenisController extends Controller
                     return $data->aktif == 1 ? 'Aktif' : 'Non Aktif';
                 })
            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-info btn-sm btn-edit-detail" >' .
-                    'Edit' .
-                    '</button>' .
-                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
+               
+                    if(Auth::user()->unit==1){
+                        $btn='<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        'Edit' .
+                        '</button>'.
+                        '<button class="btn btn-danger btn-sm btn-delete-detail">' .
+                        'Hapus' .
+                        '</button>' .
+                        '</div>' .
+                        '</center>';
+                    }
+                    else{
+                        $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        'Edit' .
+                        '</button>' ;
+                    }
+                    
                 return $btn;
             })
             ->rawColumns(['btn','status'])
@@ -975,16 +986,27 @@ class LinenJenisController extends Controller
                     return $data->aktif == 1 ? 'Aktif' : 'Non Aktif';
                 })
            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-info btn-sm btn-edit-detail" >' .
-                    'Edit' .
-                    '</button>' .
-                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
+                
+                    if(Auth::user()->unit==1){
+                        $btn=
+                        '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        'Edit' .
+                        '</button>'.
+                        '<button class="btn btn-danger btn-sm btn-delete-detail-bahan">' .
+                        'Hapus' .
+                        '</button>' .
+                        '</div>' .
+                        '</center>';
+                    }
+                    else{
+                        $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        'Edit' .
+                        '</button>' ;
+                    }
                 return $btn;
             })
             ->rawColumns(['btn','status'])
@@ -1011,16 +1033,28 @@ class LinenJenisController extends Controller
                     return $data->aktif == 1 ? 'Aktif' : 'Non Aktif';
                 })
            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-info btn-sm btn-edit-detail" >' .
-                    'Edit' .
-                    '</button>' .
-                    '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
+                
+                    if(Auth::user()->unit==1){
+                        $btn=
+                        '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        'Edit' .
+                        '</button>'.
+                        '<button class="btn btn-danger btn-sm btn-delete-detail-formula">' .
+                        'Hapus' .
+                        '</button>' .
+                        '</div>' .
+                        '</center>';
+                    }
+                    else{
+                        $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        'Edit' .
+                        '</button>' ;
+                    }
+                    
                 return $btn;
             })
             ->rawColumns(['btn','status'])
@@ -1182,14 +1216,17 @@ class LinenJenisController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'formula_nama_sub'  => 'required|string',
+                'bahan_id'          => 'required',
+                'bahan_nama'         => 'required',
+                'satuan'            => 'required',
+                'takaran'           => 'required'
             ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 $this->res_code = 201;
                 return response()->json([
-                    'metadata' => array(
+                    'metadata' => array( 
                         'message' => errorValidasi($validator->errors()),
                         'code' => $this->res_code,
                     ),
@@ -1208,9 +1245,11 @@ class LinenJenisController extends Controller
             if($exist){
                 $this->response = LinenFormulaSub::where('id', $request->id)
                 ->update([
-                    'linenFormula_kode'     =>$request->formula_id
-                    ,'formula_nama_sub'     =>$request->formula_nama_sub
+                    'linenFormula_kode'     =>$request->bahan_id
+                    ,'bahan_nama'           =>$request->bahan_nama
                     ,'keterangan'           =>$request->keterangan
+                    ,'takaran'              =>$request->takaran
+                    ,'satuan'               =>$request->satuan
                     ,'aktif'                =>$status
                     ,'updated_by'           => Auth::user()->name,
                 ]);
@@ -1218,11 +1257,13 @@ class LinenJenisController extends Controller
             }else{
                  //dd($request->satuan);
                 $this->response = LinenFormulaSub::create([
-                    'kode_sub'          => now()->format('Ymd-His')
-                    ,'linenFormula_kode'  =>$request->formula_id
-                    ,'formula_nama_sub'   =>$request->formula_nama_sub
-                    ,'keterangan'       =>$request->keterangan
-                    ,'aktif'            =>$status
+                    'kode_sub'              => now()->format('Ymd-His')
+                    ,'linenFormula_kode'    =>$request->formula_id
+                    ,'bahan_nama'           =>$request->bahan_nama
+                    ,'takaran'              =>$request->takaran
+                    ,'satuan'               =>$request->satuan
+                    ,'keterangan'           =>$request->keterangan
+                    ,'aktif'                =>$status
                     ,'created_by'        => Auth::user()->name,
                 ]);
                 $this->message = "Data berhasil disimpan";

@@ -12,7 +12,9 @@
 <script src="{{  asset('/theme/cuba/assets/js/config.js') }}"></script>
 <!-- Plugins JS start-->
 <script src="{{  asset('/theme/cuba/assets/js/sidebar-menu.js') }}"></script>
-<script src="{{  asset('/theme/cuba/assets/js/tooltip-init.js') }}"></script>
+
+<!-- <script src="{{  asset('/theme/cuba/assets/js/tooltip-init.js') }}"></script> -->
+
 <!-- Plugins JS Ends-->
 <!-- Theme js-->
 <script src="{{  asset('/theme/cuba/assets/js/script.js') }}"></script>

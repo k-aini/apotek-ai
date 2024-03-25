@@ -13,7 +13,9 @@ class LinenFormulaSub extends Model
     protected $fillable = [
         'kode_sub'
       ,'linenFormula_kode'
-      ,'formula_nama_sub'
+      ,'bahan_nama'
+      ,'takaran'
+      ,'satuan'
       ,'keterangan'
       ,'aktif'
       ,'created_at'

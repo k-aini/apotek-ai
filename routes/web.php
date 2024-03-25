@@ -1033,6 +1033,7 @@ Route::group([
         Route::post('/tableDetail', [GiziBahanController::class, 'tableDetail']); 
         Route::middleware('can:Insert')->post('/submitSubBahan', [GiziBahanController::class, 'submitSubBahan']);
         Route::middleware('can:Delete')->post('/deleteSubBahan', [GiziBahanController::class, 'deleteSubBahan']);
+        
     });
 
      // Route untuk modul Master Menu per porsi
@@ -1508,6 +1509,8 @@ Route::group([
         Route::middleware('can:Update')->post('/aktifkanDataFormula', [LinenJenisController::class, 'aktifkanDataFormula']);
         Route::middleware('can:Update')->post('/nonaktifDataFormula', [LinenJenisController::class, 'nonaktifDataFormula']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [LinenJenisController::class, 'deleteSubMenu']);
+        Route::middleware('can:Delete')->post('/deleteSubBahan', [LinenJenisController::class, 'deleteSubBahan']);
+        Route::middleware('can:Delete')->post('/deleteSubFormula', [LinenJenisController::class, 'deleteSubFormula']);
     });
 
 
