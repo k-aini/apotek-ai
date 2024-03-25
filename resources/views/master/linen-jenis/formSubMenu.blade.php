@@ -29,7 +29,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Keterangan</label>
-                <textarea rows="3" name="keterangan" id="keterangan" class="form-control " required></textarea>
+                <textarea rows="3" name="keterangan" id="keterangan" class="form-control " ></textarea>
             </div>
             </div>
         </div>
