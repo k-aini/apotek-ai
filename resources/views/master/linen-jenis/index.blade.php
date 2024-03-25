@@ -124,7 +124,6 @@
 @endsection
 
 @push('script-default')
-<script src="{{ asset('/theme/cuba/assets/js/tooltip-init.js') }}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{  asset('/js/linen-jenis.js') }}"></script>
 @endpush

@@ -181,9 +181,9 @@ $(function () {
             });
 
 
-            $('#tableDetailBahan tbody').on('click', 'button.btn-delete-detail', function () {
+            $('#tableDetailBahan tbody').on('click', 'button.btn-delete-detail-bahan', function () {
                 var data = tableDetailBahan.row($(this).parents('tr')).data();
-                deleteDetail(data.id);
+                deleteDetailBahan(data.id);
             });
 
     tableDetailFormula = $('#tableDetailFormula').DataTable({
@@ -198,7 +198,7 @@ $(function () {
             {"data": "kode_sub"},
             {"data": "linenFormula_kode"},
             {"data": "jenis.formula_nama"},
-            {"data": "formula_nama_sub"},
+            {"data": "bahan_nama"},
             {"data": "keterangan"},
             {"data": "status"},
             {"data": "btn"}
@@ -248,7 +248,6 @@ $(function () {
     $('#tableDetailFormula tbody').on('click', 'button.btn-edit-detail', function () {
         var data = tableDetailFormula.row($(this).parents('tr')).data();
         $("#id").val(data.id);
-        $("#formula_nama_sub").val(data.formula_nama_sub);
         $("#takaran").val(data.takaran);
         $("#keterangan").val(data.keterangan);
         getLinenBahan(data.bahan_id);
@@ -261,19 +260,16 @@ $(function () {
     });
 
 
-    $('#tableDetailFormula tbody').on('click', 'button.btn-delete-detail', function () {
+    $('#tableDetailFormula tbody').on('click', 'button.btn-delete-detail-formula', function () {
         var data = tableDetailFormula.row($(this).parents('tr')).data();
-        deleteDetail(data.id);
+        deleteDetailFormula(data.id);
     });
 
    
 
 });
 
-$('#gizibahan_sub_id').on('select2:select', function (e) {
-    $('#bahan_nama').val(e.params.data.bahan_nama );
-    $('#bahan_id').val(e.params.data.bahan_id);
-});
+
 
 function submit() {
     $("#form_add").ajaxForm({
@@ -335,7 +331,7 @@ function submitBahan() {
 }
 
 function submitFormula() {
-    $("#form_add").ajaxForm({
+    $("#form_formula").ajaxForm({
         type: "POST",
         url: $("#form_formula").attr('action'),
         data: {
@@ -351,6 +347,8 @@ function submitFormula() {
                 tableDetailFormula.ajax.reload();
                 $("#id").val('');
                 $("#keterangan").val('');
+                $("#satuan").val('');
+                $("#takaran").val('');
                 $("#stat").val('Aktif');
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -476,6 +474,7 @@ $("#bahan_id").select2({
     placeholder: 'Masukkan Nomor/Nama Barang',
     allowClear: true,
     width: 'resolve',
+    dropdownParent: $('#form-modal'),
     ajax: {
         url: base_url('reference/getLinenBahan'),
         type: 'GET',
@@ -503,13 +502,19 @@ $("#bahan_id").select2({
     escapeMarkup: function (markup) {
         return markup;
     },
-    //templateResult: formatResultGiziBahan, 
     templateSelection: formatSelection
+}).on('select2:select', function (e) {
+    var selectedData = e.params.data;
+    $("#bahan_nama").val(selectedData.nama);
+    $("#bahan_id1").val(selectedData.id);
+    $("#bahan_id").val(selectedData.id);
 });
+
 
 function getLinenBahan(id) {
     if (id) {
         var bahan_id = $('#bahan_id');
+        // bahan_id.empty();
         $.ajax({
             url: base_url('reference/getLinenBahan'),
             type: 'GET',
