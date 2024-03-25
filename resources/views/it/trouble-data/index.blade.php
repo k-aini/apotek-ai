@@ -32,13 +32,16 @@
                         <div class="col-sm-4">
                             <div class="mb-3">
                                 <label class="form-label">Unit<small>(wajib)</small></label>
+                                @if($unit != 1)
+                                    <input type="text"  class="form-control" name="unit_id" id="unit_id" value="{{$unitname}}" readonly required />
+                                @else
                                 <select class="form-control" name="unit_id" id="unit_id">
                                     <option value="">-- Pilih Unit --</option>
                                     @foreach($unit as $val)
                                         <option id="option-{{$val->id}}" value="{{$val->id}}" {{ isset($data['unit_id']) && $data['unit_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
                                     @endforeach
-                                </select> 
-                               
+                                </select>
+                                @endif
                             </div>
                         </div>
 
