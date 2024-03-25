@@ -9,8 +9,8 @@
                 <label>Nama</label>
                 <div class="form-line">
                     <select class="form-control" name="bahan_id" id="bahan_id">
-                    <input type="text" name="bahan_nama" id="bahan_nama" value="{{ isset($data['bahan_nama']) ? $data['bahan_nama'] : '' }}">
-                    <input type="text" name="bahan_id" id="bahan_id" value="{{ isset($data['bahan_id']) ? $data['bahan_id'] : '' }}">
+                    <input type="hidden" name="bahan_nama" id="bahan_nama" value="{{ isset($data['bahan_nama']) ? $data['bahan_nama'] : '' }}">
+                    <input type="hidden" name="bahan_id1" id="bahan_id1" value="{{ isset($data['bahan_id']) ? $data['bahan_id'] : '' }}">
                     </select>
                 </div>
             </div>
@@ -91,6 +91,6 @@
 </div>
 
 <script>
-    var bahan_id = "{{(isset($data['bahan_id'])) ? $data['bahan_id'] : ''}}";
+    var bahan_id = "{{ isset($data['bahan_id']) ? $data['bahan_id'] : '' }}";
 </script>
 <script src="{{  asset('/js/linen-jenis-submenu.js?v=') . rand(1,9) }}"></script>
