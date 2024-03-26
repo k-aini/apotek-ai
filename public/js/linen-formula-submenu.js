@@ -26,6 +26,8 @@ $(function () {
             {"data": "linenFormula_kode"},
             {"data": "jenis.formula_nama"},
             {"data": "bahan_nama"},
+            {"data": "takaran"},
+            {"data": "satuan"},
             {"data": "keterangan"},
             {"data": "status"},
             {"data": "btn"}
@@ -72,7 +74,7 @@ $(function () {
         });
     });
 
-    $('#tableDetailFormula tbody').on('click', 'button.btn-edit-detail', function () {
+    $('#tableDetailFormula tbody').on('click', 'button.btn-edit-detail-formula', function () {
         var data = tableDetailFormula.row($(this).parents('tr')).data();
         $("#id").val(data.id);
         $("#takaran").val(data.takaran);
