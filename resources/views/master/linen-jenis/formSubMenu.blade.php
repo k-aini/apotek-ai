@@ -13,7 +13,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Ukuran</label>
-                <input type="text" class="form-control" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}" required />
+                <input type="text" class="form-control" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}" />
             </div>
         </div>
         <div class="col-sm-12"> 

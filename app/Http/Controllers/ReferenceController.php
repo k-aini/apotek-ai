@@ -3238,6 +3238,7 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id'            => $value->id,
                 'jenis_id'      =>$value->linenJenis_kode,
+                'ukuran'        =>$value->ukuran,
                 'nama'          =>$value->jenis_nama_sub,
                 'text'          => $value->id . ' - ' . $value->jenis_nama_sub. ' - ' . $value->ukuran,
             );

@@ -15,6 +15,7 @@ class LinenPembelian extends Model
       ,'jenis_sub_id'
       ,'jenis_id'
       ,'nama'
+      ,'ukuran'
       ,'qty'
       ,'satuan'
       ,'harga'
