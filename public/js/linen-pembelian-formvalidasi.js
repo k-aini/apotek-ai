@@ -73,7 +73,7 @@ $(function () {
 });
 
 
-function validasiData(id, id2) {
+function validasiData(id, id2,jenis_id,ukuran,qty) {
 
     swal({
         title: "Konfirmasi Validasi",
@@ -88,8 +88,11 @@ function validasiData(id, id2) {
                 url: base_url('linen-pembelian/validasiData'),
                 data: {
 
-                    "id": id,
-                    "id2": id2
+                    "id"        : id,
+                    "id2"       : id2,
+                    "jenis_id"  :jenis_id,
+                    "ukuran"    :ukuran,
+                    "qty"       :qty
 
                     , "stat": "validate"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
