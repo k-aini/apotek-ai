@@ -1067,11 +1067,13 @@ class LinenJenisController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
+            
             $validator = Validator::make($request->all(), [
                 'jenis_nama_sub' => 'required|string',
-                'ukuran' => 'required|string',
+                
                 'jenis_nama_sub' => Rule::unique('linenJenisSub')->where(function ($query) use ($request) {
-                    return $query->where('ukuran', $request->ukuran);
+                    $ukuran = $request->filled('ukuran') ? $request->ukuran : 'one size';
+                    return $query->where('ukuran', $ukuran);
                 }),
             ]);
 
@@ -1094,12 +1096,20 @@ class LinenJenisController extends Controller
             else{
                 $status=0;
             }
+
+            if($request->ukuran==''){
+                $ukuran='one size';
+            }
+            else{
+                $ukuran=$request->ukuran;
+            }
             $exist = LinenJenisSub::where('id', $request->id)->first();
+            
             if($exist){
                 $this->response = LinenJenisSub::where('id', $request->id)
                 ->update([
                     'linenJenis_kode'  =>$request->jenis_id
-                    ,'ukuran'           =>$request->ukuran
+                    ,'ukuran'           =>$ukuran
                     ,'jenis_nama_sub'   =>$request->jenis_nama_sub
                     ,'keterangan'       =>$request->keterangan
                     ,'aktif'            =>$status
@@ -1111,7 +1121,7 @@ class LinenJenisController extends Controller
                 $this->response = LinenJenisSub::create([
                     'kode_sub'          => now()->format('Ymd-His')
                     ,'linenJenis_kode'  =>$request->jenis_id
-                    ,'ukuran'           =>$request->ukuran
+                    ,'ukuran'           =>$ukuran
                     ,'jenis_nama_sub'   =>$request->jenis_nama_sub
                     ,'keterangan'       =>$request->keterangan
                     ,'aktif'            =>$status
