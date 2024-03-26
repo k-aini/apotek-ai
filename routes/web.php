@@ -79,7 +79,7 @@ use App\Http\Controllers\SosialDetailController;
 use App\Http\Controllers\SosialSerahController;
 
 use App\Http\Controllers\LinenJenisController;
-use App\Http\Controllers\LinenBhpController;
+use App\Http\Controllers\LinenBeliController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -249,6 +249,7 @@ Route::group([
         Route::get('/getTroubleFaktor', [ReferenceController::class, 'getTroubleFaktor']);
         Route::get('/getGiziPermintaan', [ReferenceController::class, 'getGiziPermintaan']);
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
+        Route::get('/getLinenJenis', [ReferenceController::class, 'getLinenJenis']);
 
     });
 
@@ -1511,6 +1512,24 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteSubMenu', [LinenJenisController::class, 'deleteSubMenu']);
         Route::middleware('can:Delete')->post('/deleteSubBahan', [LinenJenisController::class, 'deleteSubBahan']);
         Route::middleware('can:Delete')->post('/deleteSubFormula', [LinenJenisController::class, 'deleteSubFormula']);
+    });
+
+    // Route untuk modul input pembelian linen
+    Route::group([
+        'prefix' => 'linen-pembelian',
+    ], function () {
+        Route::get('/', [LinenBeliController::class, 'index']);
+        Route::post('/tableMain', [LinenBeliController::class, 'tableMain']);
+        Route::post('/tableValidasi', [LinenBeliController::class, 'tableValidasi']);
+        Route::post('/tableListLinen', [LinenBeliController::class, 'tableListLinen']);
+        Route::get('/formEdit', [LinenBeliController::class, 'formEdit']);
+        Route::get('/formValidasi', [LinenBeliController::class, 'formValidasi']);
+        Route::get('/listLinenStok', [LinenBeliController::class, 'listLinenStok']); 
+        Route::post('/validasiData', [LinenBeliController::class, 'validasiData']);
+
+        Route::middleware('can:Insert')->post('/insertData', [LinenBeliController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [LinenBeliController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [LinenBeliController::class, 'deleteData']);
     });
 
 

@@ -991,7 +991,7 @@ class LinenJenisController extends Controller
                         $btn=
                         '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail-bahan" >' .
                         'Edit' .
                         '</button>'.
                         '<button class="btn btn-danger btn-sm btn-delete-detail-bahan">' .
@@ -1038,7 +1038,7 @@ class LinenJenisController extends Controller
                         $btn=
                         '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
+                        '<button class="btn btn-info btn-sm btn-edit-detail-formula" >' .
                         'Edit' .
                         '</button>'.
                         '<button class="btn btn-danger btn-sm btn-delete-detail-formula">' .

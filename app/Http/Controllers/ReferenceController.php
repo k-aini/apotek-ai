@@ -3178,6 +3178,73 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+
+    public function getLinenJenis(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('linenJenisSub')->select(['jenis_nama_sub']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('linenJenisSub')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('jenis_nama_sub', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLinenJenis($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLinenJenis($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'jenis_id'      =>$value->linenJenis_kode,
+                'nama'          =>$value->jenis_nama_sub,
+                'text'          => $value->id . ' - ' . $value->jenis_nama_sub. ' - ' . $value->ukuran,
+            );
+        }
+        return $res_array;
+    }
+
 }
 
 
