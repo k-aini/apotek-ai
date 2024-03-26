@@ -9,7 +9,7 @@
                                 <th>Kode Barang</th>
                                 <th>Jenis</th>
                                 <th>Nama Barang</th>
-                                <th>Satuan</th>
+                                <th>Ukuran</th>
                                 <th>Satuan</th>
                                 <th style="width: 100px;text-align: center;">stok barang</th> 
                                 <th style="width: 100px;text-align: center;">Stok rusak</th>                                
