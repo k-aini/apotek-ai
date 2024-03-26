@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\LinenStock;
-use App\Models\LinenStockView;
+use App\Models\linenStockUnit;
 use App\Models\LinenPembelian;
 use App\Models\BarangSatuan;
 
@@ -346,6 +346,30 @@ class LinenBeliController extends Controller
                 'updated_by'    => Auth::user()->username,
             ]);
 
+            $cekstockunit  =linenStockUnit::where('unit_id', '=', 36)->first();
+                    if(!$cekstockunit){
+                        $this->response = linenStockUnit::create([
+                            'no_trans'                  =>  now()->format('Ymd-His'),
+                            'jenis_sub_id'              =>  $request->id2,
+                            'jenis_id'                  =>  $request->jenis_id,
+                            'ukuran'                    =>  $request->ukuran,
+                            'qty'                       =>  $request->qty,
+                            'unit_id'                   => 36,
+                            'created_by'                =>  Auth::user()->username,
+                        ]);
+                    }
+                    else
+                    {  
+                            $stock = ($cekstockunit->qty + $request->qty);
+                        
+                        $this->response = linenStockUnit::where('unit_id', '=', 36)->update([
+                            'qty'                       => $stock,
+                            'updated_by'                => Auth::user()->username,
+                        ]);
+                    }
+
+
+
 
             $this->message = "Data berhasil divalidasi";
             DB::commit();
@@ -431,7 +455,7 @@ class LinenBeliController extends Controller
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->jenis_sub_id.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
+                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->jenis_sub_id.'\',\''.$data->jenis_id.'\',\''.$data->ukuran.'\',\''.$data->qty.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
 
                             '</center>';
                 return $checkbox;
