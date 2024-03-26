@@ -53,12 +53,11 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [  
-            {"data": "jenis.jenis_nama"},
-            {"data": "jenis_sub_id"},
-            {"data": "nama"},
-            {"data": "id"},  
-            {"data": "stok.stock"},
-            {"data": "stok.stock_blmValidasi"},       
+            {"data": "jenis.jenis_nama"},   
+            {"data": "nama"}, 
+            {"data": "ukuran"},     
+            {"data": "stock.stock"},
+            {"data": "stock.stock_blmValidasi"},       
             {"data": "satuan"},                    
             {"data": "status"},
             {"data": "btn"}
@@ -111,17 +110,16 @@ $(function () {
 
         var data = tableMain.row($(this).parents('tr')).data();
         console.log(data);
-        $("#id").val(data.idb);
+        $("#id").val(data.id);
         $("#qty").val(data.qty);
         $("#qtylama").val(data.qty);
         $("#nama").val(data.nama);
         $("#jenis_id").val(data.jenis_id);
+        $("#jenis_sub_id1").val(data.jenis_sub_id);
         getLinenJenis(data.jenis_sub_id);
         getSupplier(data.supplier_id);
         $("#tgl_beli").val(data.tgl_beli);
-        $("#pembayaran").val(data.pembayaran);
         $("#total_harga").val(data.total_harga);
-        getSatuan(data.satuan_id);
         $("#harga").val(data.harga);
         $("#keterangan").val(data.keterangan);
     });
@@ -136,6 +134,8 @@ $(function () {
 $('#jenis_sub_id').on('select2:select', function (e) {
     $('#nama').val(e.params.data.nama );
     $('#jenis_id').val(e.params.data.jenis_id);
+    $('#jenis_sub_id1').val(e.params.data.id);
+    $('#ukuran').val(e.params.data.ukuran);
 });
 
 $("#supplier_id").select2({
@@ -289,6 +289,13 @@ function submit() {
             if (obj.metadata.code === 200) {
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                 tableMain.ajax.reload();
+                $("#id").val('');
+                $("#keterangan").val('');
+                $("#satuan").val('');
+                $("#qty").val('');
+                $("#qtylama").val('');
+                $("#total_harga").val('');
+                $("#harga").val('');
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }

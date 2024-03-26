@@ -34,4 +34,4 @@
     </div>
 </form>
 
-<script src="{{  asset('/js/gizi-input-formvalidasi.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/linen-pembelian-formvalidasi.js?v=') . rand(1,9) }}"></script>
