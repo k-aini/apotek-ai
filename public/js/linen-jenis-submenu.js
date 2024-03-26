@@ -39,8 +39,8 @@ $(function () {
             {"data": "kode_sub"},
             {"data": "linenJenis_kode"},
             {"data": "jenis.jenis_nama"},
-            {"data": "ukuran"},
             {"data": "jenis_nama_sub"},
+            {"data": "ukuran"},    
             {"data": "keterangan"},
             {"data": "status"},
             {"data": "btn"}
