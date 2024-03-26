@@ -41,36 +41,28 @@
                                 </select>
                                 <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
                                 <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
+                                <input type="hidden" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                                <input type="hidden" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
                             </div>
                         </div>
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Pembayaran</label>
-                                <select class="form-control" name="pembayaran" id="pembayaran">
+                        <div class="col-sm-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Satuan</label>
+                                <select class="form-control" name="satuan" id="satuan">
                                     @foreach($pembayaran as $val)
-                                    <option value="{{$val}}" {{ isset($data['pembayaran']) && $data['pembayaran']==$val ? 'selected' : '' }}>{{$val}}</option>
+                                    <option value="{{$val}}" {{ isset($data['satuan']) && $data['satuan']==$val ? 'selected' : '' }}>{{$val}}</option>
                                     @endforeach
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                             <div class="form-group mb-3">
                                 <label class="form-label">Qty</label> 
                                 <input type="text" class="form-control" name="qty" id="qty" value="0" required />
                                 <input type="hidden" class="form-control" name="qtylama" id="qtylama" value="0" />
                             </div>
                         </div>
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Satuan</label>
-                                <select class="form-control" name="satuan_id" id="satuan_id">
-                                    @foreach($satuan as $val)
-                                    <option value="{{$val->satuan}}" {{ isset($data['satuan']) && $data['satuan']==$val->satuan ? 'selected' : '' }} >{{$val->satuan}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                             <div class="form-group mb-3">
                                 <label class="form-label">Harga</label><small>*satuan</small>
                                 <input type="text" class="form-control money" name="harga" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required />
@@ -79,13 +71,13 @@
                             </div>
                          </div>
 
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                             <div class="form-group mb-3">
                                 <label class="form-label">Supplier</label>
                                 <select name="supplier_id" id="supplier_id" class="form-select "></select>
                             </div>
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                              <div class="form-group mb-3">
                                 <label class="form-label">Tanggal terima</label>
                                 <input type="text" class="form-control calendar" name="tgl_beli" id="tgl_beli" value="{{ isset($data['tgl_beli']) ? $data['tgl_beli'] : date('d-m-Y') }}" required />
@@ -117,9 +109,8 @@
                         <thead>
                             <tr>
                                 <th>Jenis Barang</th>
-                                <th>Jenis</th>
                                 <th>Nama Barang</th>
-                                <th>Kode Barang</th>
+                                <th>Ukuran</th>
                                 <th style="width: 100px;text-align: center;">stock</th>
                                 <th style="width: 100px;text-align: center;">stock blm validasi</th>
                                 <th style="width: 100px;text-align: center;">satuan</th>
@@ -129,10 +120,9 @@
                         </thead>
                         <tfoot>
                             <tr>
+                            <th>Jenis Barang</th>
                                 <th>Nama Barang</th>
-                                <th>Jenis</th>
-                                <th>Nama Barang</th>
-                                <th>Kode Barang</th>
+                                <th>Ukuran</th>
                                 <th>stock</th>
                                 <th>stock blm validasi</th>
                                 <th>satuan</th>

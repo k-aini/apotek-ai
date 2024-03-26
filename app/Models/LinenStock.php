@@ -15,6 +15,7 @@ class LinenStock extends Model
       ,'jenis_id'
       ,'nama'
       ,'stock'
+      ,'ukuran'
       ,'stock_masuk'
       ,'stock_rusak'
       ,'stock_blmValidasi'

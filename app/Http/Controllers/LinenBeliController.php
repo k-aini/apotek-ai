@@ -39,7 +39,7 @@ class LinenBeliController extends Controller
     {
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 13 || $group->id == 1 ||$group->id == 8){ 
+        if($group->id == 20 || $group->id == 1 ||$group->id == 8){ 
             $validasi = 1;
         }
         else{
@@ -84,15 +84,13 @@ class LinenBeliController extends Controller
         ]);
     }
 
-    public function listGiziStok(Request $request)
+    public function listLinenStok(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
         return view('linen.pembelian-linen.formListLinenStok', [
-            'url' => url('/linen-pembelian/validasiData'),
         ]);
-        // return view('linen.pembelian-linen.formListGiziStok');
     }
 
 
@@ -103,13 +101,13 @@ class LinenBeliController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'gizibahan_sub_id'          => 'required',
-                'pembayaran'                => 'required',
+                'jenis_sub_id'              => 'required',
                 'qty'                       => 'required',
-                'satuan_id'                 => 'required',
+                'satuan'                 => 'required',
                 'harga'                     => 'required',
                 'supplier_id'               => 'required',
                 'tgl_beli'                  => 'required',
+                'ukuran'                    => 'required'
             ]);
 
             if ($validator->fails()) {
@@ -129,35 +127,31 @@ class LinenBeliController extends Controller
             //dd($request->tgl_beli);
             if ($request->id) 
             {
-               // dd($request->tgl_beli);
+                //dd($request->tgl_beli);
                 $tgl_beli1 = $request->tgl_beli;
                     $parts = explode('-', $tgl_beli1);
                     if (count($parts) === 3) {
                         $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                        $tgl = date_create_from_format('Y-d-m', $formattedTgl); // Corrected format here
+                        $tgl = date_create_from_format('Y-d-m', $formattedTgl); 
                         if ($tgl !== false) {
                             $formattedTglForDatabase = $tgl->format('Y-m-d');
-                            // Your code when the date is successfully created
+                            
                         } else {
-                            // Handle the case when the date creation fails
-                            $tgl = $request->tgl_beli; // or provide a default value
+                            
+                            $tgl = $request->tgl_beli; 
                         }
                     } else {
                         $tgl = $request->tgl_beli;
                     }
-                
-                // Now $tgl should be in the format 'Y-m-d' and can be used in your database queries.
-                
-                $total=($request->harga)*($request->qty);
                     $this->response = LinenPembelian::where('id', '=', $request->id)->update([
+                        'no_trans'              =>now()->format('Ymd-His'),
                         'qty'                   => $request->qty,
-                        'qty_sisa'              => $request->qty,
-                        'nama'                  => $request->nama,               
-                        'gizibahan_id'          => $request->gizibahan_id,
-                        'gizibahan_sub_id'      => $request->gizibahan_sub_id,
+                        'nama'                  => $request->nama,
+                        'ukuran'                =>$request->ukuran,               
+                        'jenis_id'              => $request->jenis_id,
+                        'jenis_sub_id'          => $request->jenis_sub_id,
                         'supplier_id'           => $request->supplier_id,
-                        'pembayaran'            => $request->pembayaran,
-                        'satuan'                => $request->satuan_id,
+                        'satuan'                => $request->satuan,
                         'harga'                 => $request->harga,
                         'total_harga'           => $request->total_harga,
                         'keterangan'            => $request->keterangan,
@@ -165,9 +159,9 @@ class LinenBeliController extends Controller
                         'updated_by'            => Auth::user()->username,
                     ]);
 
-                $cek  =LinenStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
+                $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
                     $stockBlm = (($cek->stock_blmValidasi + $request->qty)-$request->qtylama);
-                    $this->response = LinenStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
+                    $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
                         'stock_blmValidasi'        => $stockBlm,
                         'updated_by'               => Auth::user()->username, 
                     ]);
@@ -182,39 +176,38 @@ class LinenBeliController extends Controller
 
 
                 $this->response = LinenPembelian::create([
-                    'no_trans'                  => CodeGenerator::generateKodeBahanGizi(),
-                    'gizibahan_sub_id'          => $request->gizibahan_sub_id,               
-                    'gizibahan_id'              => $request->gizibahan_id,
+                    'no_trans'                  => now()->format('Ymd-His'),
+                    'jenis_sub_id'              => $request->jenis_sub_id,               
+                    'jenis_id'                  => $request->jenis_id,
                     'nama'                      => $request->nama,
+                    'ukuran'                    =>$request->ukuran,
                     'qty'                       => $request->qty,
-                    'qty_sisa'                  => $request->qty,
-                    'satuan'                    => $request->satuan_id,
+                    'satuan'                    => $request->satuan,
                     'harga'                     => $request->harga,
                     'total_harga'               => $request->total_harga,
                     'tgl_beli'                  => $tgl,
-                    'pembayaran'                => $request->pembayaran,
                     'keterangan'                => $request->keterangan,
                     'validasi'                  => 0,
                     'supplier_id'               =>$request->supplier_id,
                     'created_by'                => Auth::user()->username,
                 ]);   
-                    $cek  =LinenStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
+                    $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
                     if(!$cek){
                         $this->response = LinenStock::create([
-                            'gizibahan_sub_id'          => $request->gizibahan_sub_id,
-                            'gizibahan_id'              => $request->gizibahan_id,
+                            'jenis_sub_id'              => $request->jenis_sub_id,
+                            'jenis_id'                  => $request->jenis_id,
                             'nama'                      => $request->nama,
-                            //'stock_masuk'               => $request->qty,
+                            'ukuran'                    =>$request->ukuran,
                             'stock_blmValidasi'         => $request->qty,
                             'created_by'                => Auth::user()->username,
-                            'satuan_id'                 => $request->satuan_id,
+                            'satuan'                    => $request->satuan,
                         ]);
                     }
                     else
                     {  
                             $stockBlm = ($cek->stock_blmValidasi + $request->qty);
                         
-                        $this->response = LinenStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
+                        $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
                             'stock_blmValidasi'       => $stockBlm,
                             'updated_by'               => Auth::user()->username,
                         ]);
@@ -238,10 +231,6 @@ class LinenBeliController extends Controller
             'response' => $this->response,
         ], 200);
     }
-
-    
-
-
 
     public function deleteData(Request $request)
     {
@@ -268,19 +257,18 @@ class LinenBeliController extends Controller
            
        
 
-            $cek = LinenStock::where('gizibahan_sub_id', '=', $request->id2)
+            $cek = LinenStock::where('jenis_sub_id', '=', $request->id2)
                             ->first();
-                            //dd($request->qty);
 
            if($cek->stock_masuk=0){
             $this->response = LinenPembelian::where('id', '=', $request->id)->delete();
-            $this->response = LinenStock::where('gizibahan_sub_id', '=', $request->id2)->delete();
+            $this->response = LinenStock::where('jenis_sub_id', '=', $request->id2)->delete();
            }
            else{
            
             $stockBlm = ($cek->stock_blmValidasi - $request->qty);
-           // dd($stockBlm);
-                    $this->response = LinenStock::where('gizibahan_sub_id', '=', $request->id2)->update([
+           
+                    $this->response = LinenStock::where('jenis_sub_id', '=', $request->id2)->update([
                         'stock_blmValidasi'        => $stockBlm,
                         'updated_by'               => Auth::user()->username,
                     ]);
@@ -332,7 +320,7 @@ class LinenBeliController extends Controller
             DB::beginTransaction();
 
 
-            //update validasi Gizi bahan masuk
+            //update validasi Linen  masuk
             $this->response = LinenPembelian::where('id', '=', $request->id)->update([
                 'validasi' => 1,
                 'updated_by'  => Auth::user()->username,
@@ -340,7 +328,7 @@ class LinenBeliController extends Controller
    
                  //cek stock di tabel stock bahan
                     $datastockBlm = LinenStock::select('stock_masuk','stock_blmValidasi','stock')
-                    ->whereRaw(" gizibahan_sub_id  ='".$request->id2."'")
+                    ->whereRaw(" jenis_sub_id  ='".$request->id2."'")
                     ->first();
                 //cek stock di bahan masuk
                     $datastockmasuk = LinenPembelian::select('qty')
@@ -351,7 +339,7 @@ class LinenBeliController extends Controller
                     $stockmasuk  = $datastockBlm->stock_masuk+$datastockmasuk->qty;
                     $stockbahan  = $datastockBlm->stock+$datastockmasuk->qty;
         //dd($stockBlmVal,$stockmasuk);
-            $this->response = LinenStock::where('gizibahan_sub_id', '=', $request->id2)->update([
+            $this->response = LinenStock::where('jenis_sub_id', '=', $request->id2)->update([
                 'stock_masuk'               => $stockmasuk,
                 'stock'                     => $stockbahan,
                 'stock_blmValidasi'         => $stockBlmVal ,
@@ -384,7 +372,7 @@ class LinenBeliController extends Controller
         }
 
         $data = LinenPembelian::selectRaw('*') 
-                        ->with(['stok','jenis'])
+                        ->with(['stock','jenis'])
                         ->where ('validasi',0)
                         ;
               
@@ -413,7 +401,7 @@ class LinenBeliController extends Controller
                 '<button class="btn btn-info btn-sm btn-edit">' .
                 '<i class="icofont icofont-ui-edit"></i>Edit' .
                 '</button>' .
-                '<a onclick="deleteData(\'' . $data->idb . '\', \'' . $data->gizibahan_sub_id . '\', \'' . $data->qty . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
+                '<a onclick="deleteData(\'' .$data->id. '\', \'' . $data->jenis_sub_id. '\', \'' .$data->qty. '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
                 '</div>';
                     '</center>';
 
@@ -437,13 +425,13 @@ class LinenBeliController extends Controller
 
        
         $data = LinenPembelian::where('validasi', '=', 0)
-                ->with(['jenis', 'stok', 'satuan'])
+                ->with(['jenis', 'stock'])
                 ->get();
 
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->gizibahan_sub_id.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
+                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->jenis_sub_id.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
 
                             '</center>';
                 return $checkbox;
@@ -452,19 +440,20 @@ class LinenBeliController extends Controller
             ->make(true);
     }
 
-    // public function tableListBahanGizi(Request $request)
-    // {
-    //     if (!$request->ajax()) {
-    //         return redirect('');
-    //     }
+    public function tableListLinen(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
 
-    //     $data = LinenStockView::select('*');
+        $data = LinenStock::select('*')
+                ->with(['jenisSub','jenis']);
 
 
 
-    //     return DataTables::of($data)
-    //         ->make(true);
-    // }
+        return DataTables::of($data)
+            ->make(true);
+    }
 
 
 }
