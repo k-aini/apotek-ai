@@ -69,6 +69,8 @@
                 <th>Kode Formula</th>
                 <th>Nama Formula</th>
                 <th style="text-align: center;">Nama</th>
+                <th>Takaran</th>
+                <th>Satuan</th>
                 <th>Keretangan</th>
                 <th style="width: 90px;text-align: center;">Status</th>
                 <th style="width: 200px;text-align: center;">Aksi</th>
@@ -80,6 +82,8 @@
                 <th>Kode Formula</th>
                 <th>Nama Formula</th>
                 <th>Nama</th>
+                <th>Takaran</th>
+                <th>Satuan</th>
                 <th>Keretangan</th>
                 <th>Status</th>
                 <th>ID</th>
@@ -93,4 +97,4 @@
 <script>
     var bahan_id = "{{ isset($data['bahan_id']) ? $data['bahan_id'] : '' }}";
 </script>
-<script src="{{  asset('/js/linen-bahan-submenu.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/linen-formula-submenu.js?v=') . rand(1,9) }}"></script>

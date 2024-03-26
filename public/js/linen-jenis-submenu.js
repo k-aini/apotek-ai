@@ -166,7 +166,7 @@ $(function () {
 //                 });
 //             });
 
-//             $('#tableDetailBahan tbody').on('click', 'button.btn-edit-detail', function () {
+//             $('#tableDetailBahan tbody').on('click', 'button.btn-edit-detail-bahan', function () {
 //                 var data = tableDetailBahan.row($(this).parents('tr')).data();
 //                 $("#id").val(data.id);
 //                 $("#bahan_nama_sub").val(data.bahan_nama_sub);
@@ -246,7 +246,7 @@ $(function () {
 //         });
 //     });
 
-//     $('#tableDetailFormula tbody').on('click', 'button.btn-edit-detail', function () {
+//     $('#tableDetailFormula tbody').on('click', 'button.btn-edit-detail-formula', function () {
 //         var data = tableDetailFormula.row($(this).parents('tr')).data();
 //         $("#id").val(data.id);
 //         $("#takaran").val(data.takaran);
