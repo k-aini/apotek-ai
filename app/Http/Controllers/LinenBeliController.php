@@ -346,7 +346,8 @@ class LinenBeliController extends Controller
                 'updated_by'    => Auth::user()->username,
             ]);
 
-            $cekstockunit  =linenStockUnit::where('unit_id', '=', 36)->first();
+            $cekstockunit  =linenStockUnit::where('jenis_sub_id', '=', $request->id2)
+                                            ->where('unit_id', '=', 36)->first();
                     if(!$cekstockunit){
                         $this->response = linenStockUnit::create([
                             'no_trans'                  =>  now()->format('Ymd-His'),
@@ -362,7 +363,8 @@ class LinenBeliController extends Controller
                     {  
                             $stock = ($cekstockunit->qty + $request->qty);
                         
-                        $this->response = linenStockUnit::where('unit_id', '=', 36)->update([
+                        $this->response = linenStockUnit::where('jenis_sub_id', '=', $request->id2)
+                                                        ->where('unit_id', '=', 36)->update([
                             'qty'                       => $stock,
                             'updated_by'                => Auth::user()->username,
                         ]);
