@@ -36,7 +36,7 @@
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
-                                <label class="form-label">Cari Bahan</label>
+                                <label class="form-label">Cari Linen</label>
                                 <select name="jenis_sub_id" id="jenis_sub_id" class="form-select ">
                                 </select>
                                 <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">

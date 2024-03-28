@@ -80,6 +80,7 @@ use App\Http\Controllers\SosialSerahController;
 
 use App\Http\Controllers\LinenJenisController;
 use App\Http\Controllers\LinenBeliController;
+use App\Http\Controllers\LinenMutasiController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -250,7 +251,7 @@ Route::group([
         Route::get('/getGiziPermintaan', [ReferenceController::class, 'getGiziPermintaan']);
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
         Route::get('/getLinenJenis', [ReferenceController::class, 'getLinenJenis']);
-
+        Route::get('/getLinenJenisStock', [ReferenceController::class, 'getLinenJenisStock']);    
     });
 
 
@@ -1530,6 +1531,24 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [LinenBeliController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [LinenBeliController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [LinenBeliController::class, 'deleteData']);
+    });
+
+
+    Route::group([
+        'prefix' => 'linen-mutasi',
+    ], function () {
+        Route::get('/', [LinenMutasiController::class, 'index']);
+        Route::post('/tableMain', [LinenMutasiController::class, 'tableMain']);
+        Route::post('/tableStock', [LinenMutasiController::class, 'tableStock']);
+        Route::post('/tableStockLinen', [LinenMutasiController::class, 'tableStockLinen']);
+        Route::get('/formListBarang', [LinenMutasiController::class, 'formListBarang']);
+        Route::get('/formbarangLinen', [LinenMutasiController::class, 'formbarangLinen']);
+        Route::get('/formMutasi', [LinenMutasiController::class, 'formMutasi']);
+        Route::post('/validasiData', [LinenMutasiController::class, 'validasiData']);
+
+        Route::middleware('can:Insert')->post('/insertMutasi', [LinenMutasiController::class, 'insertMutasi']);
+        Route::middleware('can:Update')->post('/updateData', [LinenMutasiController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [LinenMutasiController::class, 'deleteData']);
     });
 
 
