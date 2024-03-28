@@ -99,7 +99,7 @@ class LinenJenisController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = LinenJenis::where('kode', $request->id)->first();
+        $data = LinenBahan::where('kode', $request->id)->first();
         return view('master.linen-jenis.formBahan', [
             'url' => url('/linenJenis/updateDataBahan'),
             'stat' => $this->stat,
@@ -112,7 +112,7 @@ class LinenJenisController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = LinenJenis::where('kode', $request->id)->first();
+        $data = LinenFormula::where('kode', $request->id)->first();
         return view('master.linen-jenis.formFormula', [
             'url' => url('/linenJenis/updateDataFormula'),
             'stat' => $this->stat,
@@ -799,7 +799,7 @@ class LinenJenisController extends Controller
 
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->jenis_nama . '"' .
+                    ' data-title="Edit Data : ' . $data->bahan_nama . '"' .
                     ' data-post-id="' . $data->kode . '"' .
                     ' data-action-url="linenJenis/formEditBahan"' .
                     ' data-bs-target="#form-modal">' .
@@ -852,7 +852,7 @@ class LinenJenisController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data : ' . $data->formula_nama . '"' .
                     ' data-post-id="' . $data->kode . '"' .
-                    ' data-action-url="linenJenis/formEdit"' .
+                    ' data-action-url="linenJenis/formEditFormula"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>';
@@ -987,7 +987,7 @@ class LinenJenisController extends Controller
                 })
            ->addColumn('btn', function ($data) {
                 
-                    if(Auth::user()->unit==1){
+                    if(Auth::user()->unit==1){ 
                         $btn=
                         '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
