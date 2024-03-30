@@ -50,7 +50,23 @@ class LinenMutasiController extends Controller
         ]);
     }
 
-   
+    public function formEdit(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = LinenHistory::where('id', $request->id)->first();
+        $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
+        return view('linen.mutasi.mutasi', [
+            'url' => url('/linenJenis/updateData'),
+            'data' => $data,
+            'username'          => Auth::user()->username,
+            'unitId'            => Auth::user()->unit,
+            'idLinen'           => $aset->id, 
+            'nmLinen'           => $aset->nama,
+            'jenis'             => $this->jenis,
+        ]);
+    }
 
     public function formListBarang(Request $request)
     {
@@ -230,7 +246,15 @@ class LinenMutasiController extends Controller
                 '<button class="btn btn-success btn-sm"' .
                 ' onclick="validasiData(\'' . $data->id . '\');">' .
                 'Approval' .
-                '</button>';
+                '</button>.
+                <button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Edit Data : ' . $data->jenisSub->jenis_nama_sub . '"' .
+                    ' data-post-id="' . $data->id . '"' .
+                    ' data-action-url="linen-mutasi/formEdit"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Edit' .
+                    '</button>';
             }
             else {
                 if($data->unit_tujuan_id==Auth::user()->unit)
