@@ -7,8 +7,8 @@
         <div class="col-sm-6">
             <div class="form-group mb-4">
                 <label class="form-label">Tujuan Unit</label>
-                <input type="text" id="unit_nama" value="{{ isset($data['unit_nama']) ? $data['unit_nama'] : $nmLinen }}">
-                <input type="text" name="unit_tujuan_id1" id="unit_tujuan_id1" value="{{ isset($data['unit_tujuan_id']) ? $data['unit_tujuan_id'] : $idLinen }}">
+                <input type="hidden" id="unit_nama" value="{{ isset($data['unit_nama']) ? $data['unit_nama'] : $nmLinen }}">
+                <input type="hidden" name="unit_tujuan_id1" id="unit_tujuan_id1" value="{{ isset($data['unit_tujuan_id']) ? $data['unit_tujuan_id'] : $idLinen }}">
                 <select name="unit_tujuan_id" id="unit_tujuan_id" class="form-select "></select>
             </div>
         </div>
@@ -71,7 +71,7 @@
         if (qty > stock) {
             qtyWarning.style.display = 'inline'; 
         } else {
-            qtyWarning.style.display = 'none'; 
+            qtyWarning.style.display = 'none';  
         }
     });
 </script>
