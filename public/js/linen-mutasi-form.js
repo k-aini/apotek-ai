@@ -44,6 +44,7 @@ $(function () {
         $('#jenis_sub_id1').val(e.params.data.jenis_sub_id);
         $('#ukuran').val(e.params.data.ukuran);
         $('#stock').val(e.params.data.qty);
+        
     });
 
     $("#unit_tujuan_id").select2({
@@ -83,6 +84,7 @@ $(function () {
     $('#unit_tujuan_id').on('select2:select', function (e) {
         $('#unit_tujuan_id1').val(e.params.data.id);
         $('#unit_nama').val(e.params.data.name);
+        getJeniSubId(data.jenis_sub_id);
         
         //$('#mbUnit').prop('disabled', true);
     });
@@ -151,6 +153,37 @@ $(function () {
         
 
 });
+
+function getJeniSubId(id) {
+    if (id) {
+        var jenis_sub_id = $('#jenis_sub_id');
+        $.ajax({
+            url: base_url('reference/getLinenJenisStock'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+
+            },
+        }).then(function (data) {
+
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                jenis_sub_id.append(option).trigger('change');
+            });
+
+            jenis_sub_id.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
 
 function submit() {
     getMoney();

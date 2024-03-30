@@ -30,6 +30,7 @@ use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\RptGiziController;
 use App\Http\Controllers\RptKasbonController;
 use App\Http\Controllers\RptItController;
+use App\Http\Controllers\RptLinenController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
@@ -1538,6 +1539,7 @@ Route::group([
         'prefix' => 'linen-mutasi',
     ], function () {
         Route::get('/', [LinenMutasiController::class, 'index']);
+        Route::get('/formEdit', [LinenMutasiController::class, 'formEdit']);
         Route::post('/tableMain', [LinenMutasiController::class, 'tableMain']);
         Route::post('/tableStock', [LinenMutasiController::class, 'tableStock']);
         Route::post('/tableStockLinen', [LinenMutasiController::class, 'tableStockLinen']);
@@ -1549,6 +1551,20 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertMutasi', [LinenMutasiController::class, 'insertMutasi']);
         Route::middleware('can:Update')->post('/updateData', [LinenMutasiController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [LinenMutasiController::class, 'deleteData']);
+    }); 
+
+    Route::group([
+        'prefix' => 'RptLinen',
+    ], function () {
+        Route::get('/', [RptLinenController::class, 'index']);
+        Route::get('/mutasi', [RptLinenController::class, 'mutasi']);
+        Route::get('/linenStock', [RptLinenController::class, 'linenStock']);
+        Route::get('/previewDataLinen', [RptLinenController::class, 'previewDataLinen']);
+        Route::get('/printDataTrouble', [RptLinenController::class, 'printDataTrouble']);
+        Route::get('/previewLinenStock', [RptLinenController::class, 'previewLinenStock']);
+        Route::get('/printLinenStock', [RptLinenController::class, 'printLinenStock']);
+        Route::get('/previewDataMutasi', [RptLinenController::class, 'previewDataMutasi']);
+        Route::get('/printDataMutasi', [RptLinenController::class, 'printDataMutasi']);
     });
 
 
