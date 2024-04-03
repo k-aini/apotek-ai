@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\LinenJenis;
 use App\Models\LinenBahan;
 use App\Models\LinenFormula;
+use App\Models\LinenMesin;
 use App\Models\LinenJenisSub;
 use App\Models\LinenBahanSub;
 use App\Models\LinenFormulaSub;
@@ -81,6 +82,17 @@ class LinenJenisController extends Controller
         ]);
     }
 
+    public function formAddMesin(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('master.linen-jenis.formMesin', [
+            'url' => url('/linenJenis/insertDataMesin'),
+            'stat' => $this->stat,
+        ]);
+    }
+
     public function formEdit(Request $request)
     {
         if (!$request->ajax()) {
@@ -115,6 +127,19 @@ class LinenJenisController extends Controller
         $data = LinenFormula::where('kode', $request->id)->first();
         return view('master.linen-jenis.formFormula', [
             'url' => url('/linenJenis/updateDataFormula'),
+            'stat' => $this->stat,
+            'data' => $data,
+        ]);
+    }
+
+    public function formEditMesin(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = LinenMesin::where('mesin_kode', $request->id)->first();
+        return view('master.linen-jenis.formMesin', [
+            'url' => url('/linenJenis/updateDataMesin'),
             'stat' => $this->stat,
             'data' => $data,
         ]);
@@ -264,6 +289,61 @@ class LinenJenisController extends Controller
                 'kode'            => now()->format('Ymd-His'),
                 'aktif'           => $status,
                 'created_by'      => Auth::user()->name,
+            ]);
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function insertDataMesin(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'mesin_nama' => 'required|string|unique:linenMesin',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            
+            DB::beginTransaction();
+                if($request->stat=='Aktif'){
+                    $status=1;
+                }
+                else{
+                    $status=0;
+                }
+            $this->response = LinenMesin::create([
+                'mesin_nama'            => $request->mesin_nama,
+                'mesin_kode'            => now()->format('Ymd-His'),
+                'aktif'                 => $status,
+                'created_by'            => Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -448,6 +528,61 @@ class LinenJenisController extends Controller
         ], 200);
     }
 
+    public function updateDataMesin(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                // 'kode' => ['required', 'string', 'max:10', Rule::unique('gizimenu')->ignore($request->id)],
+                'mesin_nama' => ['required', 'string', 'max:255', Rule::unique('linenMesin')->ignore($request->id)],
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            DB::beginTransaction();
+            if($request->stat=='Aktif'){
+                $status=1;
+            }
+            else{
+                $status=0;
+            }
+
+            $this->response = LinenMesin::where('id', '=', $request->id)->update([
+                'mesin_nama'          => $request->mesin_nama,
+                'aktif'                => $status,
+                'updated_by'            =>Auth::user()->name,
+            ]);
+
+            $this->message = "Data berhasil diupdate";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
     public function nonaktifData(Request $request)
     {
         try {
@@ -586,6 +721,52 @@ class LinenJenisController extends Controller
         ], $this->res_code);
     }
 
+    public function nonaktifDataMesin(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], $this->res_code);
+            }
+            
+            DB::beginTransaction();
+            $this->response = LinenMesin::where('mesin_kode', '=', $request->id)->update([
+                 'aktif'        =>0
+                ,'updated_by'   =>auth::user()->name
+            ]);
+
+            $this->message = "Data berhasil dinonaktifkan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], $this->res_code);
+    }
+
     public function aktifkanData(Request $request)
     {
         try {
@@ -702,6 +883,52 @@ class LinenJenisController extends Controller
             
             DB::beginTransaction();
             $this->response = LinenFormula::where('kode', '=', $request->id)->update([
+                 'aktif'        =>1
+                ,'updated_by'   =>auth::user()->name
+            ]);
+
+            $this->message = "Data berhasil Diaktifkan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], $this->res_code);
+    }
+
+    public function aktifkanDataMesin(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], $this->res_code);
+            }
+            
+            DB::beginTransaction();
+            $this->response = LinenMesin::where('mesin_kode', '=', $request->id)->update([
                  'aktif'        =>1
                 ,'updated_by'   =>auth::user()->name
             ]);
@@ -865,6 +1092,48 @@ class LinenJenisController extends Controller
                 } else {
                     $btn .= '<button class="btn btn-success btn-sm"' .
                         ' onclick="aktifkanDataFormula(\'' . $data->kode . '\');">' .
+                        'Aktifkan' .
+                        '</button>';
+                }
+
+                $btn .= '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn','status'])
+            ->make(true);
+    }
+
+    public function tableMainMesin(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $table = LinenMesin::all();
+        return DataTables::of($table)
+            ->addColumn('status', function($data) {
+                return $data->aktif == 1 ? 'Aktif' : 'Non Aktif';
+            })
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Edit Data : ' . $data->mesin_nama . '"' .
+                    ' data-post-id="' . $data->mesin_kode . '"' .
+                    ' data-action-url="linenJenis/formEditMesin"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Edit' .
+                    '</button>';
+
+                if($data->aktif==1){
+                    $btn .= '<button class="btn btn-danger btn-sm"' .
+                        ' onclick="nonaktifDataMesin(\'' . $data->mesin_kode . '\');">' .
+                        'Non Aktifkan' .
+                        '</button>';
+                } else {
+                    $btn .= '<button class="btn btn-success btn-sm"' .
+                        ' onclick="aktifkanDataMesin(\'' . $data->mesin_kode . '\');">' .
                         'Aktifkan' .
                         '</button>';
                 }
@@ -1245,7 +1514,7 @@ class LinenJenisController extends Controller
             }
             
             DB::beginTransaction();
-            if($request->stat=='Aktif'){
+            if($request->stat=='Aktif'){ 
                 $status=1;
             }
             else{
@@ -1255,7 +1524,8 @@ class LinenJenisController extends Controller
             if($exist){
                 $this->response = LinenFormulaSub::where('id', $request->id)
                 ->update([
-                    'linenFormula_kode'     =>$request->bahan_id
+                    'linenFormula_kode'     =>$request->formula_id
+                    ,'bahan_id'             =>$request->bahan_id
                     ,'bahan_nama'           =>$request->bahan_nama
                     ,'keterangan'           =>$request->keterangan
                     ,'takaran'              =>$request->takaran
@@ -1269,6 +1539,7 @@ class LinenJenisController extends Controller
                 $this->response = LinenFormulaSub::create([
                     'kode_sub'              => now()->format('Ymd-His')
                     ,'linenFormula_kode'    =>$request->formula_id
+                    ,'bahan_id'             =>$request->bahan_id
                     ,'bahan_nama'           =>$request->bahan_nama
                     ,'takaran'              =>$request->takaran
                     ,'satuan'               =>$request->satuan
