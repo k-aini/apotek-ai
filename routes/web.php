@@ -82,6 +82,7 @@ use App\Http\Controllers\SosialSerahController;
 use App\Http\Controllers\LinenJenisController;
 use App\Http\Controllers\LinenBeliController;
 use App\Http\Controllers\LinenMutasiController;
+use App\Http\Controllers\LinenCuciController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -252,7 +253,10 @@ Route::group([
         Route::get('/getGiziPermintaan', [ReferenceController::class, 'getGiziPermintaan']);
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
         Route::get('/getLinenJenis', [ReferenceController::class, 'getLinenJenis']);
-        Route::get('/getLinenJenisStock', [ReferenceController::class, 'getLinenJenisStock']);    
+        Route::get('/getLinenJenisStock', [ReferenceController::class, 'getLinenJenisStock']);   
+        Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
+        Route::get('/getLinenFormula', [ReferenceController::class, 'getLinenFormula']); 
+        Route::get('/getLinenMesin', [ReferenceController::class, 'getLinenMesin']);
     });
 
 
@@ -1482,12 +1486,15 @@ Route::group([
         Route::post('/tableMain', [LinenJenisController::class, 'tableMain']);
         Route::post('/tableMainBahan', [LinenJenisController::class, 'tableMainBahan']);
         Route::post('/tableMainFormula', [LinenJenisController::class, 'tableMainFormula']);
+        Route::post('/tableMainMesin', [LinenJenisController::class, 'tableMainMesin']);
         Route::get('/formAdd', [LinenJenisController::class, 'formAdd']);
         Route::get('/formAddBahan', [LinenJenisController::class, 'formAddBahan']);
         Route::get('/formAddFormula', [LinenJenisController::class, 'formAddFormula']);
+        Route::get('/formAddMesin', [LinenJenisController::class, 'formAddMesin']);
         Route::get('/formEdit', [LinenJenisController::class, 'formEdit']);
         Route::get('/formEditBahan', [LinenJenisController::class, 'formEditBahan']);
         Route::get('/formEditFormula', [LinenJenisController::class, 'formEditFormula']);
+        Route::get('/formEditMesin', [LinenJenisController::class, 'formEditMesin']);
         Route::get('/formSubMenu', [LinenJenisController::class, 'formSubMenu']);
         Route::get('/formSubBahan', [LinenJenisController::class, 'formSubBahan']);
         Route::get('/formSubFormula', [LinenJenisController::class, 'formSubFormula']);
@@ -1499,9 +1506,11 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [LinenJenisController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertDataBahan', [LinenJenisController::class, 'insertDataBahan']);
         Route::middleware('can:Insert')->post('/insertDataFormula', [LinenJenisController::class, 'insertDataFormula']);
+        Route::middleware('can:Insert')->post('/insertDataMesin', [LinenJenisController::class, 'insertDataMesin']);
         Route::middleware('can:Update')->post('/updateData', [LinenJenisController::class, 'updateData']);
         Route::middleware('can:Update')->post('/updateDataBahan', [LinenJenisController::class, 'updateDataBahan']);
         Route::middleware('can:Update')->post('/updateDataFormula', [LinenJenisController::class, 'updateDataFormula']);
+        Route::middleware('can:Update')->post('/updateDataMesin', [LinenJenisController::class, 'updateDataMesin']);
         Route::middleware('can:Insert')->post('/submitSubMenu', [LinenJenisController::class, 'submitSubMenu']);
         Route::middleware('can:Insert')->post('/submitSubBahan', [LinenJenisController::class, 'submitSubBahan']); 
         Route::middleware('can:Insert')->post('/submitSubFormula', [LinenJenisController::class, 'submitSubFormula']);
@@ -1511,6 +1520,8 @@ Route::group([
         Route::middleware('can:Update')->post('/nonaktifDataBahan', [LinenJenisController::class, 'nonaktifDataBahan']);
         Route::middleware('can:Update')->post('/aktifkanDataFormula', [LinenJenisController::class, 'aktifkanDataFormula']);
         Route::middleware('can:Update')->post('/nonaktifDataFormula', [LinenJenisController::class, 'nonaktifDataFormula']);
+        Route::middleware('can:Update')->post('/aktifkanDataMesin', [LinenJenisController::class, 'aktifkanDataMesin']);
+        Route::middleware('can:Update')->post('/nonaktifDataMesin', [LinenJenisController::class, 'nonaktifDataMesin']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [LinenJenisController::class, 'deleteSubMenu']);
         Route::middleware('can:Delete')->post('/deleteSubBahan', [LinenJenisController::class, 'deleteSubBahan']);
         Route::middleware('can:Delete')->post('/deleteSubFormula', [LinenJenisController::class, 'deleteSubFormula']);
@@ -1522,16 +1533,23 @@ Route::group([
     ], function () {
         Route::get('/', [LinenBeliController::class, 'index']);
         Route::post('/tableMain', [LinenBeliController::class, 'tableMain']);
+        Route::post('/tableMain_bahan', [LinenBeliController::class, 'tableMain_bahan']);
         Route::post('/tableValidasi', [LinenBeliController::class, 'tableValidasi']);
+        Route::post('/tableValidasiBahan', [LinenBeliController::class, 'tableValidasiBahan']);
         Route::post('/tableListLinen', [LinenBeliController::class, 'tableListLinen']);
+        Route::post('/tableListLinenBahan', [LinenBeliController::class, 'tableListLinenBahan']);
         Route::get('/formEdit', [LinenBeliController::class, 'formEdit']);
         Route::get('/formValidasi', [LinenBeliController::class, 'formValidasi']);
+        Route::get('/formValidasiBahan', [LinenBeliController::class, 'formValidasiBahan']);
         Route::get('/listLinenStok', [LinenBeliController::class, 'listLinenStok']); 
+        Route::get('/listLinenStokBahan', [LinenBeliController::class, 'listLinenStokBahan']);
         Route::post('/validasiData', [LinenBeliController::class, 'validasiData']);
+        Route::post('/validasiDataBahan', [LinenBeliController::class, 'validasiDataBahan']);
 
         Route::middleware('can:Insert')->post('/insertData', [LinenBeliController::class, 'insertData']);
-        Route::middleware('can:Update')->post('/updateData', [LinenBeliController::class, 'updateData']);
+        Route::middleware('can:Insert')->post('/insertDataBahan', [LinenBeliController::class, 'insertDataBahan']);
         Route::middleware('can:Delete')->post('/deleteData', [LinenBeliController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteDataBahan', [LinenBeliController::class, 'deleteDataBahan']);
     });
 
 
@@ -1552,6 +1570,24 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [LinenMutasiController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [LinenMutasiController::class, 'deleteData']);
     }); 
+
+    Route::group([
+        'prefix' => 'linen-cuci',
+    ], function () {
+        Route::get('/', [LinenCuciController::class, 'index']);
+        Route::get('/formEdit', [LinenCuciController::class, 'formEdit']);
+        Route::post('/tableMain', [LinenCuciController::class, 'tableMain']);
+        Route::post('/tableMainKering', [LinenCuciController::class, 'tableMainKering']);
+        Route::get('/formCuci', [LinenCuciController::class, 'formCuci']);
+        Route::get('/formKering', [LinenCuciController::class, 'formKering']);
+        Route::post('/validasiData', [LinenCuciController::class, 'validasiData']);
+
+        Route::middleware('can:Insert')->post('/insertCuci', [LinenCuciController::class, 'insertCuci']);
+        Route::middleware('can:Insert')->post('/insertKering', [LinenCuciController::class, 'insertKering']);
+        Route::middleware('can:Update')->post('/updateData', [LinenCuciController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [LinenCuciController::class, 'deleteData']);
+    }); 
+
 
     Route::group([
         'prefix' => 'RptLinen',

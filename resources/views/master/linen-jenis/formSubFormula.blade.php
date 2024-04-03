@@ -1,7 +1,7 @@
 <form name="form_formula" id="form_formula" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
     <input type="hidden" name="formula_id" id="formula_id" value="{{ isset($formula_id) ? $formula_id : '' }}">
-    <input type="hidden" name="id" id="id" value="">
+    <input type="hidden" name="id" id="id" value=""> 
     <div class="row">
         
         <div class="col-sm-12">

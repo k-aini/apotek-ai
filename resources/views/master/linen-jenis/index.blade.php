@@ -16,6 +16,7 @@
                 <li class="nav-item"><a class="nav-link active" id="pills-iconhome-tab" data-bs-toggle="pill" href="#pills-iconhome" role="tab" aria-controls="pills-iconhome" aria-selected="true"><i class="icofont icofont-baby-cloth"></i>Master Jenis</a></li>
                 <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-bucket2"></i>Master bahan Cuci</a></li>
                 <li class="nav-item"><a class="nav-link" id="pills-iconcontact-tab" data-bs-toggle="pill" href="#pills-iconcontact" role="tab" aria-controls="pills-iconcontact" aria-selected="false"><i class="icofont icofont-laboratory"></i>Formula</a></li>
+                <li class="nav-item"><a class="nav-link" id="pills-iconmesin-tab" data-bs-toggle="pill" href="#pills-iconmesin" role="tab" aria-controls="pills-iconcontact" aria-selected="false"><i class="icofont icofont-washing-machine"></i>Mesin</a></li>
             </ul>
             <div class="tab-content" id="pills-icontabContent">
                 <div class="tab-pane fade show active" id="pills-iconhome" role="tabpanel" aria-labelledby="pills-iconhome-tab">
@@ -95,6 +96,39 @@
 
                     <div class="table-responsive">
                         <table id="tableMainFormula" class="display">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center;">Kode</th>
+                                    <th style="text-align: center;">Nama</th>
+                                    <th style="text-align: center;">Status</th>
+                                    <th style="width: 200px;text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th style="text-align: center;">Kode</th>
+                                    <th style="text-align: center;">Nama</th>
+                                    <th style="text-align: center;">Status</th>
+                                    <th>ID</th>
+                                </tr>
+                            </tfoot>
+                            <tbody>
+                            </tbody> 
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-iconmesin" role="tabpanel" aria-labelledby="pills-iconmesin-tab">
+                    <div class="ml-1 mb-4">
+                    <h4>Master Mesin</h4>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="linenJenis/formAddMesin" data-bs-target="#form-modal">
+                            Tambah
+                        </button>
+                        <button class="btn btn-light btn-refresh-mesin">Refresh</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="tableMainMesin" class="display">
                             <thead>
                                 <tr>
                                     <th style="text-align: center;">Kode</th>
