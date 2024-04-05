@@ -55,14 +55,18 @@ class LinenCuciController extends Controller
         ]);
     }
 
+
     public function formDetail(Request $request)
+
     {
         if (!$request->ajax()) {
             return redirect('');
         }
         $data = LinenCuci::where('id', $request->id)->first();
+
         return view('linen.cuci.formDetail', [
             'data'          => $data, 
+
         ]);
     }
 
@@ -173,7 +177,7 @@ class LinenCuciController extends Controller
                                     // Lakukan perhitungan harga berdasarkan takaran yang digunakan
                                     $jumlah_pemakaian = min($sisa_takaran, $pembelian->qty_sisa);
                                     $harga_total = $jumlah_pemakaian * $pembelian->harga;
-                                     
+
                                     $this->response = LinenCuciDetail::create([
                                         'kode_detail'     => now()->format('Ymd-His'),
                                         'kode_cuci'       => $this->response->id,
@@ -287,6 +291,7 @@ class LinenCuciController extends Controller
         ], $this->code);
     }
 
+
     public function insertKering(Request $request) 
     {
         try {
@@ -345,6 +350,7 @@ class LinenCuciController extends Controller
         ], $this->code);
     }
 
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) { 
@@ -354,6 +360,7 @@ class LinenCuciController extends Controller
                 ->whereYear('tgl_cuci', Carbon::now()->year)
                 ->whereMonth('tgl_cuci', Carbon::now()->month)
                 ->get();
+
        
         return DataTables::of($data)
         ->addColumn('btn', function ($data) {
@@ -390,6 +397,7 @@ class LinenCuciController extends Controller
         if (!$request->ajax()) { 
             return redirect('');
         }
+
           
             $data = LinenKering::with(['mesin'])
                     ->whereYear('tgl_kering', Carbon::now()->year)
@@ -397,20 +405,25 @@ class LinenCuciController extends Controller
                     ->get();
        
         return DataTables::of($data)
+
             ->make(true);
         
     }
 
+
     public function tableDetail(Request $request) 
+
     {
         if (!$request->ajax()) {
             return redirect('');
         }
+
         $data = LinenCuciDetail::where('kode_cuci', $request->id)
                 ->with(['cuci','formula','formulaSub','beli'])
                 ->select([
             '*',      
         ]);
+
 
        
         return DataTables::of($data)
@@ -418,8 +431,6 @@ class LinenCuciController extends Controller
         ->make(true);
     }
 
-
-    
-
+ 
   
 }

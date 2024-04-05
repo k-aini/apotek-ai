@@ -1583,6 +1583,7 @@ Route::group([
         Route::get('/formDetail', [LinenCuciController::class, 'formDetail']);
         Route::post('/tableDetail', [LinenCuciController::class, 'tableDetail']);
 
+
         Route::middleware('can:Insert')->post('/insertCuci', [LinenCuciController::class, 'insertCuci']);
         Route::middleware('can:Insert')->post('/insertKering', [LinenCuciController::class, 'insertKering']);
         Route::middleware('can:Update')->post('/updateData', [LinenCuciController::class, 'updateData']);

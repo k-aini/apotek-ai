@@ -78,7 +78,9 @@ $(function () {
                 }],
                 lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
                 columns: [
+
                     {"data": "kode_kering"},
+
                     {"data": "tgl_kering"}, 
                     {"data": "jumlah"},
                     {"data": "satuan"}, 
