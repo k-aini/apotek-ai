@@ -10,7 +10,7 @@
         </div>
         <div class="col-sm-6">
             <div class="form-group mb-2">
-                <label class="form-label">Tanggal Cuci</label>
+                <label class="form-label">Tanggal Pengeringan</label>
                 <input type="text" class="form-control calendar" name="tgl_cuci" id="tgl_cuci" value="{{ isset($data['tgl_cuci']) ? $data['tgl_cuci'] : date('d-m-Y') }}" required />
             </div>
         </div>

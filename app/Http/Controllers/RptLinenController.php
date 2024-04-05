@@ -1,10 +1,14 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Carbon\Carbon;
 use App\Models\LinenPembelian;
 use App\Models\LinenHistory;
 use App\Models\LinenStockUnit;
+use App\Models\LinenPembelianBahan;
+use App\Models\LinenCuci;
+use App\models\LinenCuciDetail;
+use App\Models\LinenKering;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -35,6 +39,22 @@ class RptLinenController extends Controller
 
     public function linenStock(){
         return view('laporan.linen.stock', [           
+        ]);
+    }
+    public function linenBeliBahan(){
+        return view('laporan.linen.beli-bhp', [           
+        ]);
+    }
+    public function linenCuci(){
+        return view('laporan.linen.cuci', [           
+        ]);
+    }
+    public function linenKering(){
+        return view('laporan.linen.kering', [           
+        ]);
+    }
+    public function linenHabisBahan(){
+        return view('laporan.linen.bhp', [           
         ]);
     }
    
@@ -69,6 +89,54 @@ class RptLinenController extends Controller
 
 
         return view('laporan.linen.pdf-mutasi', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+
+    public function previewBeliBahan(Request $request){
+        $data = $this->getDataBeliBahan($request);
+
+
+
+        return view('laporan.linen.pdf-beli-bhp', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+
+    public function previewCuci(Request $request){
+        $data = $this->getDataCuci($request);
+
+
+
+        return view('laporan.linen.pdf-cuci', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+
+    public function previewKering(Request $request){
+        $data = $this->getDataKering($request);
+
+
+
+        return view('laporan.linen.pdf-kering', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+
+    public function previewHabisBahan(Request $request){
+        $data = $this->getDataHabisBahan($request);
+
+
+
+        return view('laporan.linen.pdf-bhp', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -194,6 +262,158 @@ class RptLinenController extends Controller
 
         $mpdf->Output();
     }
+    public function printBeliBahan(Request $request){
+        $data = $this->getDataBeliBahan($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.linen.pdf-beli-bhp', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+    public function printCuci(Request $request){
+        $data = $this->getDataCuci($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.linen.pdf-cuci', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+    public function printKering(Request $request){
+        $data = $this->getDataKering($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.linen.pdf-kering', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+    public function printHabisBahan(Request $request){
+        $data = $this->getDataHabisBahan($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.linen.pdf-bhp', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
 
 
     private function getData($request){
@@ -263,6 +483,101 @@ class RptLinenController extends Controller
         }
         
         return $data;
+    }
+
+    private function getDataBeliBahan($request){
+
+        $tgl_selesai = dateconvert($request->tgl_selesai);
+            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
+
+            $tgl_mulai = dateconvert($request->tgl_mulai);
+            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
+        if($request->Jenis_bhp==''){
+                $data = LinenPembelianBahan::with(['bahanSub','bahan','stock'])
+                ->whereRaw(" tgl_beli BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")     
+                ->get();
+            
+            }
+            else {
+                $data = LinenPembelianBahan::with(['bahanSub','bahan','stock'])
+                ->whereRaw(" tgl_beli BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")
+                ->where('bahan_sub_id', '=', $request->Jenis_bhp) 
+                ->get();
+            }
+        
+        
+        
+        return $data;
+    }
+
+    private function getDataCuci($request){
+            $tgl_selesai = dateconvert($request->tgl_selesai);
+            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
+
+            $tgl_mulai = dateconvert($request->tgl_mulai);
+            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
+
+        if($request->jenis_mesin_cuci==''){
+                $data = LinenCuci::with(['mesin','formula'])
+                ->whereRaw(" tgl_cuci BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
+                ->get();
+        }
+        else{
+                $data = LinenCuci::with(['mesin','formula'])
+                ->whereRaw(" tgl_cuci BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
+                ->where('mesin_id', '=', $request->jenis_mesin_cuci)
+                ->get();
+           
+        }
+        
+        return $data;
+    }
+
+    private function getDataKering($request){
+        $tgl_selesai = dateconvert($request->tgl_selesai);
+            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
+
+            $tgl_mulai = dateconvert($request->tgl_mulai);
+            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
+
+        if($request->jenis_mesin_kering==''){
+                $data = LinenKering::with(['mesin'])
+                ->whereRaw(" tgl_kering BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
+                ->get();
+        }
+        else{
+                $data = LinenKering::with(['mesin'])
+                ->whereRaw(" tgl_kering BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
+                ->where('mesin_id', '=', $request->jenis_mesin_kering)
+                ->get();
+           
+        }
+        
+        return $data;
+    }
+
+    private function getDataHabisBahan($request){
+            $tgl_selesai = dateconvert($request->tgl_selesai);
+            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
+
+            $tgl_mulai = dateconvert($request->tgl_mulai);
+            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
+
+        if($request->Jenis_bhp==''){
+                $data = LinenCuciDetail::with(['cuci','formula','formulaSub','beli'])
+                ->whereRaw(" created_at BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
+                ->get();
+        }
+        else{
+                $data = LinenCuciDetail::with(['cuci','formula','formulaSub','beli'])
+                ->whereRaw(" created_at BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
+                ->where('kode_sub', '=', $request->Jenis_bhp)
+                ->get();
+           
+        }
+        
+        return $data;
+        
     }
 
 

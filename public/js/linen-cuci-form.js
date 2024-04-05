@@ -44,6 +44,7 @@ $(function () {
     $('#formula_id').on('select2:select', function (e) {
         $('#formula_nama').val(e.params.data.nama );
         $('#formula_id1').val(e.params.data.id);
+        getFormula(data.id);
         
     });
 
@@ -84,21 +85,32 @@ $(function () {
     $('#mesin_id').on('select2:select', function (e) {
         $('#mesin_id1').val(e.params.data.id);
         $('#nama').val(e.params.data.nama);
-        getJeniSubId(data.jenis_sub_id);
+        getMesin(data.id);
     });
 
-   
+    
+    $('#jumlah').on('input', function(){
+            // Allow only numbers and dot
+    $(this).val($(this).val().replace(/[^0-9.]/g, ''));
+    });
+
+    if (mesin_id) {
+        getMesin(mesin_id);
+    }
+    if (formula_id) {
+        getFormula(formula_id);
+    }
 
 
         
 
 });
 
-function getJeniSubId(id) {
+function getFormula(id) {
     if (id) {
-        var jenis_sub_id = $('#jenis_sub_id');
+        var formula_id = $('#formula_id');
         $.ajax({
-            url: base_url('reference/getLinenJenisStock'),
+            url: base_url('reference/getLinenFormula'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -112,10 +124,41 @@ function getJeniSubId(id) {
 
             $.each(data.results, function (i, val) {
                 var option = new Option(val.text, val.id, true, true);
-                jenis_sub_id.append(option).trigger('change');
+                formula_id.append(option).trigger('change');
             });
 
-            jenis_sub_id.trigger({
+            formula_id.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
+
+function getMesin(id) {
+    if (id) {
+        var mesin_id = $('#mesin_id');
+        $.ajax({
+            url: base_url('reference/getLinenMesin'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+
+            },
+        }).then(function (data) {
+
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                mesin_id.append(option).trigger('change');
+            });
+
+            mesin_id.trigger({
                 type: 'change.select2',
                 params: {
                     data: data
@@ -183,43 +226,7 @@ function submitKering() {
     });
 }
 
-function validasiData(id) {
-    swal({
-        title: "Konfirmasi Validasi",
-        // text: "Data yang dihapus, tidak dapat dikembalikan!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((result) => {
-        if (result) {
-            $.ajax({
-                type: "POST",
-                url: base_url('mutasiout/validasiData'),
-                data: {
-                    "id": id
-                    , "stat": "validate"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
-                },
-                beforeSend: function (result) {
-                    disabled();
-                },
-                success: function (obj) {
-                    enabled();
-                    if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                        tableValidasi.ajax.reload();
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                    }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
-                }
-            });
-        }
-    });
-}
+
 
 
 

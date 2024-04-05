@@ -55,21 +55,14 @@ class LinenCuciController extends Controller
         ]);
     }
 
-    public function formEdit(Request $request)
+    public function formDetail(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
         $data = LinenCuci::where('id', $request->id)->first();
-        $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
-        return view('linen.cuci.mutasi', [
-            'url' => url('/linenJenis/updateData'),
-            'data' => $data,
-            'username'          => Auth::user()->username,
-            'unitId'            => Auth::user()->unit,
-            'idLinen'           => $aset->id, 
-            'nmLinen'           => $aset->nama,
-            'jenis'             => $this->jenis,
+        return view('linen.cuci.formDetail', [
+            'data'          => $data, 
         ]);
     }
 
@@ -180,7 +173,7 @@ class LinenCuciController extends Controller
                                     // Lakukan perhitungan harga berdasarkan takaran yang digunakan
                                     $jumlah_pemakaian = min($sisa_takaran, $pembelian->qty_sisa);
                                     $harga_total = $jumlah_pemakaian * $pembelian->harga;
-                                    // Buat LinenCuciDetail
+                                     
                                     $this->response = LinenCuciDetail::create([
                                         'kode_detail'     => now()->format('Ymd-His'),
                                         'kode_cuci'       => $this->response->id,
@@ -190,6 +183,7 @@ class LinenCuciController extends Controller
                                         'jumlah'          => $jumlah_pemakaian,
                                         'satuan'          => $item->satuan,
                                         'harga'           => $pembelian->harga,
+                                        'harga_total'     => $harga_total,
                                         'kode_sub_beli'   => $pembelian->id,
                                         'created_by'      => Auth::user()->name
                                     ]);
@@ -293,143 +287,47 @@ class LinenCuciController extends Controller
         ], $this->code);
     }
 
-    public function tableMain(Request $request)
-    {
-        if (!$request->ajax()) { 
-            return redirect('');
-        }
-            $data    = LinenCuci::with(['mesin','formula'])
-                                    ->get();
-       
-        return DataTables::of($data)
-        ->addColumn('btn', function ($data) {
-            
-                $btn = '<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-success btn-sm"' .
-                ' onclick="validasiData(\'' . $data->id . '\');">' .
-                'Approval' .
-                '</button>.
-                <button class="btn btn-info btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->kode_cuci . '"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="linen-cuci/formEdit"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Edit' .
-                    '</button>'.
-                    '</div>' .
-                    '</center>';
-            return $btn;
-        })
-        ->rawColumns(['btn'])
-            ->make(true);
-        
-    }
-
-    public function tableMainKering(Request $request)
-    {
-        if (!$request->ajax()) { 
-            return redirect('');
-        }
-            $data    = LinenKering::with(['mesin'])
-                                    ->get();
-       
-        return DataTables::of($data)
-        ->addColumn('btn', function ($data) {
-            
-                $btn = '<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-success btn-sm"' .
-                ' onclick="validasiDataKering(\'' . $data->id . '\');">' .
-                'Approval' .
-                '</button>.
-                <button class="btn btn-info btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->kode_kering . '"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="linen-cuci/formEditKering"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Edit' .
-                    '</button>'.
-                    '</div>' .
-                    '</center>';
-            return $btn;
-        })
-        ->rawColumns(['btn'])
-            ->make(true);
-        
-    }
-
-    public function tableStock(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $user = Auth::user();
-        if ($user->unit == 1 || $user->unit == 36) {
-            $data = LinenStockUnit::with(['jenisSub', 'jenis', 'unit'])->get();
-        } else {
-            $data = LinenStockUnit::where('unit_id', $user->unit)
-                                ->with(['jenisSub', 'jenis', 'unit'])
-                                ->get();
-        }
-
-       
-        return DataTables::of($data)
-
-        ->make(true);
-    }
-
-
-    public function tableStockLinen(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $user = Auth::user();
-      
-            $data = LinenStock::with(['jenisSub', 'jenis'])->get();
-        
-
-       
-        return DataTables::of($data)
-
-        ->make(true);
-    }
-
-    public function validasiData(Request $request)
+    public function insertKering(Request $request) 
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id' => 'required|string',
+                'mesin_id1'        => 'required',
+                'tgl_cuci'         => 'required',
+                'jumlah'           => 'required',
             ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
+                $this->code = 201;
                 return response()->json([
                     'metadata' => array(
                         'message' => errorValidasi($validator->errors()),
                         'code' => $this->code,
                     ),
                     'response' => $errors,
-                ], $this->code);
+                ], 200);
             }
-            
-            DB::beginTransaction();
-            
-            $this->response = LinenCuci::where('id', '=', $request->id)->update([
-                 'approval'         =>  1
-                ,'approval_by'      => auth::user()->name
-                ,'aproval_at'       =>  date('Y-m-d')
-                ,'updated_by'       =>auth::user()->name
-            ]);
 
-            $this->message = "Data berhasil Diaktifkan";
+            DB::beginTransaction();
+            $tgl_beli1 = $request->tgl_cuci;
+            $parts = explode('-', $tgl_beli1);
+            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+                $this->response = LinenKering::create([
+                        'kode_kering'       => now()->format('Ymd-His')
+                        ,'jumlah'           => $request->jumlah
+                        ,'satuan'           =>'Kg'
+                        ,'mesin_id'         => $request->mesin_id1
+                        ,'tgl_kering'       =>  $tgl
+                        ,'pic'              =>  Auth::user()->name
+                        ,'created_by'       =>  Auth::user()->name
+                        ,'updated_by'       => Auth::user()->name
+                        
+                    ]);        
+            $this->message = "Data berhasil disimpan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
@@ -446,6 +344,81 @@ class LinenCuciController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+
+    public function tableMain(Request $request)
+    {
+        if (!$request->ajax()) { 
+            return redirect('');
+        }
+        $data = LinenCuci::with(['mesin', 'formula'])
+                ->whereYear('tgl_cuci', Carbon::now()->year)
+                ->whereMonth('tgl_cuci', Carbon::now()->month)
+                ->get();
+       
+        return DataTables::of($data)
+        ->addColumn('btn', function ($data) {
+            
+                $btn = '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Detail : ' . $data->kode_cuci . '"' .
+                    ' data-post-id="' . $data->id . '"' .
+                    ' data-action-url="linen-cuci/formDetail"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Detail Bahan' .
+                    '</button>'.
+                // '<button class="btn btn-info btn-sm"' .
+                //     ' data-bs-toggle="modal"' .
+                //     ' data-title="Edit Data : ' . $data->kode_cuci . '"' .
+                //     ' data-post-id="' . $data->id . '"' .
+                //     ' data-action-url="linen-cuci/formEdit"' .
+                //     ' data-bs-target="#form-modal">' .
+                //     'Edit' .
+                //     '</button>'.
+                    '</div>' .
+                    '</center>';
+            return $btn;
+        })
+        ->rawColumns(['btn'])
+            ->make(true);
+        
+    }
+
+    public function tableMainKering(Request $request)
+    {
+        if (!$request->ajax()) { 
+            return redirect('');
+        }
+          
+            $data = LinenKering::with(['mesin'])
+                    ->whereYear('tgl_kering', Carbon::now()->year)
+                    ->whereMonth('tgl_kering', Carbon::now()->month)
+                    ->get();
+       
+        return DataTables::of($data)
+            ->make(true);
+        
+    }
+
+    public function tableDetail(Request $request) 
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = LinenCuciDetail::where('kode_cuci', $request->id)
+                ->with(['cuci','formula','formulaSub','beli'])
+                ->select([
+            '*',      
+        ]);
+
+       
+        return DataTables::of($data)
+
+        ->make(true);
+    }
+
+
     
 
   
