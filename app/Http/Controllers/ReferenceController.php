@@ -3405,6 +3405,9 @@ class ReferenceController extends Controller
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
+
+        $jenis_mesin = $request->input('jenis', ''); 
+
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
@@ -3419,12 +3422,20 @@ class ReferenceController extends Controller
         } else {
             $num_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(mesin_nama) like '%" . strtolower($q) . "%'")
-                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
         $row_data = DB::table('linenMesin')->select('*');
+
+        if (!empty($jenis_mesin)) {
+            if ($jenis_mesin == 'cuci') {
+                $row_data->where('mesin_nama', 'like', '%cuci%');
+            } elseif ($jenis_mesin == 'kering') {
+                $row_data->where('mesin_nama', 'like', '%pengering%');
+            }
+        }
+
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);

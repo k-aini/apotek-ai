@@ -19,6 +19,8 @@ class LinenCuciDetail extends Model
       ,'jumlah'
       ,'satuan'
       ,'harga'
+      ,'harga_total'
+
       ,'kode_sub_beli'
       ,'created_at'
       ,'updated_at'
@@ -26,7 +28,9 @@ class LinenCuciDetail extends Model
       ,'updated_by'
     ];
 
-    protected $hidden = [];
+
+    protected $hidden = []; 
+
 
     public function cuci()
     {

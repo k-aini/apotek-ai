@@ -13,7 +13,11 @@
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     <button class="btn btn-primary btn-linen" data-title="Laporan Manitenance"  data-action-url="{{ url('RptLinen/') }}" > Laporan Pembelian Linen </button>
                     <button class="btn btn-secondary btn-mutasi" data-title="Laporan Mutasi"  data-action-url="{{ url('RptLinen/mutasi') }}" > Laporan Mutasi </button>
-            </div>
+                    <button class="btn btn-success btn-beli-bhp" data-title="Laporan Pembelian BHP"  data-action-url="{{ url('RptLinen/linenBeliBahan') }}" > Pembelian BHP </button>
+                    <button class="btn btn-warning btn-cuci" data-title="Laporan Cuci Linen"  data-action-url="{{ url('RptLinen/linenCuci') }}" > Pencucian </button>
+                    <button class="btn btn-info btn-kering" data-title="Laporan Pengeringan"  data-action-url="{{ url('RptLinen/linenKering') }}" > Pengeringan </button>
+                    <button class="btn btn-danger btn-bhp" data-title="Laporan BHP Terpakai"  data-action-url="{{ url('RptLinen/linenHabisBahan') }}" > BHP Keluar </button>
+                </div>
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptLinen/printLinenStock')}}">
                 <div class="row">

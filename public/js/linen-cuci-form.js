@@ -44,6 +44,9 @@ $(function () {
     $('#formula_id').on('select2:select', function (e) {
         $('#formula_nama').val(e.params.data.nama );
         $('#formula_id1').val(e.params.data.id);
+
+        getFormula(data.id);
+
         
     });
 
@@ -84,6 +87,34 @@ $(function () {
     $('#mesin_id').on('select2:select', function (e) {
         $('#mesin_id1').val(e.params.data.id);
         $('#nama').val(e.params.data.nama);
+
+        getMesin(data.id);
+    });
+
+    
+    $('#jumlah').on('input', function(){
+            // Allow only numbers and dot
+    $(this).val($(this).val().replace(/[^0-9.]/g, ''));
+    });
+
+    if (mesin_id) {
+        getMesin(mesin_id);
+    }
+    if (formula_id) {
+        getFormula(formula_id);
+    }
+
+
+        
+
+});
+
+function getFormula(id) {
+    if (id) {
+        var formula_id = $('#formula_id');
+        $.ajax({
+            url: base_url('reference/getLinenFormula'),
+
         getJeniSubId(data.jenis_sub_id);
     });
 
@@ -99,6 +130,7 @@ function getJeniSubId(id) {
         var jenis_sub_id = $('#jenis_sub_id');
         $.ajax({
             url: base_url('reference/getLinenJenisStock'),
+
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -112,10 +144,10 @@ function getJeniSubId(id) {
 
             $.each(data.results, function (i, val) {
                 var option = new Option(val.text, val.id, true, true);
-                jenis_sub_id.append(option).trigger('change');
+                formula_id.append(option).trigger('change');
             });
 
-            jenis_sub_id.trigger({
+            formula_id.trigger({
                 type: 'change.select2',
                 params: {
                     data: data
@@ -125,6 +157,43 @@ function getJeniSubId(id) {
     }
 }
 
+function getMesin(id) {
+    if (id) {
+        var mesin_id = $('#mesin_id');
+        $.ajax({
+            url: base_url('reference/getLinenMesin'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+
+            },
+        }).then(function (data) {
+
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                mesin_id.append(option).trigger('change');
+            });
+
+            mesin_id.trigger({
+
+                jenis_sub_id.append(option).trigger('change');
+            });
+
+            jenis_sub_id.trigger({
+
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
+ 
 function submit() {
     getMoney();
     $("#form_cuci").ajaxForm({
@@ -183,6 +252,7 @@ function submitKering() {
     });
 }
 
+
 function validasiData(id) {
     swal({
         title: "Konfirmasi Validasi",
@@ -220,6 +290,7 @@ function validasiData(id) {
         }
     });
 }
+
 
 
 

@@ -38,7 +38,8 @@
                                 <tfoot>
                                     <tr>
                                         <th>Nomor Cuci</th>
-                                        <th>Jenis Cucian</th>
+                                        <th>Jenis Cucian</th> 
+
                                         <th>Tgl Cuci</th>
                                         <th>Jumlah</th>
                                         <th>Satuan</th> 
@@ -67,7 +68,7 @@
                                         <th style="text-align: center;">Jumlah</th>
                                         <th style="text-align: center;">Satuan</th> 
                                         <th style="text-align: center;">Mesin</th>
-                                        <th style="text-align: center;">Status</th>
+
                                     </tr>
                                 </thead>
                                 <tfoot>
@@ -77,7 +78,7 @@
                                         <th>Jumlah</th>
                                         <th>Satuan</th> 
                                         <th>Mesin</th>
-                                        <th>Status</th>
+
                                     </tr>
                                 </tfoot>
                                 <tbody>
