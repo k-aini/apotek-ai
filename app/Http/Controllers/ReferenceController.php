@@ -3405,7 +3405,9 @@ class ReferenceController extends Controller
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
+
         $jenis_mesin = $request->input('jenis', ''); 
+
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
@@ -3425,6 +3427,7 @@ class ReferenceController extends Controller
         }
         $total_count = $num_data->count();
         $row_data = DB::table('linenMesin')->select('*');
+
         if (!empty($jenis_mesin)) {
             if ($jenis_mesin == 'cuci') {
                 $row_data->where('mesin_nama', 'like', '%cuci%');
@@ -3432,6 +3435,7 @@ class ReferenceController extends Controller
                 $row_data->where('mesin_nama', 'like', '%pengering%');
             }
         }
+
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);
