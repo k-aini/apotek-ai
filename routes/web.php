@@ -1580,7 +1580,8 @@ Route::group([
         Route::post('/tableMainKering', [LinenCuciController::class, 'tableMainKering']);
         Route::get('/formCuci', [LinenCuciController::class, 'formCuci']);
         Route::get('/formKering', [LinenCuciController::class, 'formKering']);
-        Route::post('/validasiData', [LinenCuciController::class, 'validasiData']);
+        Route::get('/formDetail', [LinenCuciController::class, 'formDetail']);
+        Route::post('/tableDetail', [LinenCuciController::class, 'tableDetail']);
 
         Route::middleware('can:Insert')->post('/insertCuci', [LinenCuciController::class, 'insertCuci']);
         Route::middleware('can:Insert')->post('/insertKering', [LinenCuciController::class, 'insertKering']);
@@ -1595,12 +1596,25 @@ Route::group([
         Route::get('/', [RptLinenController::class, 'index']);
         Route::get('/mutasi', [RptLinenController::class, 'mutasi']);
         Route::get('/linenStock', [RptLinenController::class, 'linenStock']);
+        Route::get('/linenBeliBahan', [RptLinenController::class, 'linenBeliBahan']);
+        Route::get('/linenCuci', [RptLinenController::class, 'linenCuci']);
+        Route::get('/linenKering', [RptLinenController::class, 'linenKering']);
+        Route::get('/linenHabisBahan', [RptLinenController::class, 'linenHabisBahan']);
+
         Route::get('/previewDataLinen', [RptLinenController::class, 'previewDataLinen']);
         Route::get('/printDataTrouble', [RptLinenController::class, 'printDataTrouble']);
         Route::get('/previewLinenStock', [RptLinenController::class, 'previewLinenStock']);
         Route::get('/printLinenStock', [RptLinenController::class, 'printLinenStock']);
         Route::get('/previewDataMutasi', [RptLinenController::class, 'previewDataMutasi']);
         Route::get('/printDataMutasi', [RptLinenController::class, 'printDataMutasi']);
+        Route::get('/previewBeliBahan', [RptLinenController::class, 'previewBeliBahan']);
+        Route::get('/printBeliBahan', [RptLinenController::class, 'printBeliBahan']);
+        Route::get('/previewCuci', [RptLinenController::class, 'previewCuci']);
+        Route::get('/printCuci', [RptLinenController::class, 'printCuci']);
+        Route::get('/previewKering', [RptLinenController::class, 'previewKering']);
+        Route::get('/printKering', [RptLinenController::class, 'printKering']);
+        Route::get('/previewHabisBahan', [RptLinenController::class, 'previewHabisBahan']);
+        Route::get('/printHabisBahan', [RptLinenController::class, 'printHabisBahan']);
     });
 
 
