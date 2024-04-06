@@ -159,7 +159,8 @@ class LinenBeliController extends Controller
                     } else {
                         $tgl = $request->tgl_beli;
                     }
-                    $this->response = LinenPembelian::where('id', '=', $request->id)->update([
+                    //dd($request->id);
+                    $this->response = LinenPembelian::where('no_trans', '=', $request->id)->update([
                         'no_trans'              =>now()->format('Ymd-His'),
                         'qty'                   => $request->qty,
                         'nama'                  => $request->nama,
