@@ -233,8 +233,8 @@ class LinenMutasiController extends Controller
         else{
             $data = LinenHistory::where('approval', 0)
                                 ->where(function ($query) {
-                                    $query->where('unit_tujuan_id', Auth::user()->unit_id)
-                                        ->orWhere('unit_asal_id', Auth::user()->unit_id);
+                                    $query->where('unit_tujuan_id', Auth::user()->unit)
+                                        ->orWhere('unit_asal_id', Auth::user()->unit);
                                 })
                                 ->with(['jenisSub', 'jenis', 'unitTujuan', 'unitAsal']);
         }

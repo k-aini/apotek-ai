@@ -151,9 +151,10 @@ $(function () {
 
         var data = tableMain.row($(this).parents('tr')).data();
         console.log(data);
-        $("#id").val(data.id);
+        $("#id").val(data.no_trans);
         $("#qty").val(data.qty);
         $("#qtylama").val(data.qty);
+        $("#ukuran").val(data.ukuran);
         $("#nama").val(data.nama);
         $("#jenis_id").val(data.jenis_id);
         $("#jenis_sub_id1").val(data.jenis_sub_id);
