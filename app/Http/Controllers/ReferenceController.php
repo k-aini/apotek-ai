@@ -1,0 +1,3485 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Barang;
+use App\Models\BarangJenis;
+use App\Models\BarangKategori;
+use App\Models\BarangSatuan;
+use App\Models\Supplier;
+use App\Models\RapatJenis;
+use App\Models\Pasien;
+use App\Models\Inputlogistik;
+use App\Models\Pegawai;
+use App\Models\Poli;
+use App\Models\PoliSub;
+use App\Models\Registrasi;
+use App\Models\Tindakan;
+use App\Models\Groups;
+use App\Models\Inputaset;
+use App\Models\Prosesdicom;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Facades\DataTables;
+
+use function PHPUnit\Framework\returnSelf;
+
+class ReferenceController extends Controller
+{
+    //
+    public function getLogistik(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('baranglogistik')->select(['brgId']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('brgId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(brgid) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(brgkode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("brgnama like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('baranglogistik')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('brgId', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(brgid) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(brgKode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("brgnama like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('brgId', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLogistik($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ); 
+        return json_encode($data);
+    }
+
+    protected function pharseLogistik($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->brgKode,
+                'text' => $value->brgId . ' - ' . $value->brgKode.'-'.$value->brgNama.'-'.$value->brgTipe,
+            );
+        }
+        return $res_array;
+    }
+
+
+    public function getIcd9(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('icd9')->select(['code']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('code', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(code) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(short_description) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(description) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('icd9')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('code', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(code) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(short_description) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(description) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('code', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseIcd9($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseIcd9($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->code,
+                'text' => $value->code . ' - ' . $value->short_description,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getIcd10(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('icd10')->select(['code_icd']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('code_icd', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(code_icd) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(title_icd) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(title_id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('icd10')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('code_icd', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(code_icd) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(title_icd) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(title_id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('code_icd', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseIcd10($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseIcd10($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->code_icd,
+                'text' => $value->code_icd . ' - ' . $value->title_icd,
+                'title_id' => $value->title_id,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getPasien(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = Pasien::select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(no_rm) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama_pasien) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = Pasien::select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(no_rm) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama_pasien) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('no_rm', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsePasien($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsePasien($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->no_rm . ' - ' . $value->nama_pasien,
+                'alamat' => $value->alamat,
+                'tgl_lahir' => $value->tgl_lahir,
+                'usia' => hitung_umur($value->tgl_lahir),
+            );
+        }
+        return $res_array;
+    }
+
+    public function getPoli(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = Poli::select(['id']);
+        $num_data->where('stat', 'Aktif');
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = Poli::select('*');
+        $row_data->where('stat', 'Aktif');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('kode', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsePoli($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsePoli($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->nama,
+                'kode' => $value->kode,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getPoliSub(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = PoliSub::select(['id']);
+        $num_data->where('stat', 'Aktif');
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+            $num_data->where('poli_id', $request->poli_id);
+        }
+        $total_count = $num_data->count();
+        $row_data = PoliSub::select('*');
+        $row_data->where('stat', 'Aktif');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+            $row_data->where('poli_id', $request->poli_id);
+        }
+
+        $row_data->orderBy('kode', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsePoliSub($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsePoliSub($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->nama,
+                'kode' => $value->kode,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDokter(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        $num_data = Pegawai::join('jenis_pegawai', 'jenis_pegawai.id', '=', 'pegawai.jenis_pegawai_id')
+            ->select(['pegawai.id'])
+            ->whereRaw("lower(jenis_pegawai.nama) = 'dokter'");
+
+        if ($request->poli_id) {
+            $num_data->where('pegawai.poli_id', $request->poli_id);
+        }
+        if (isset($request->id) && $request->id) {
+            $num_data->where('pegawai.id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(pegawai.kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(pegawai.nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = Pegawai::join('jenis_pegawai', 'jenis_pegawai.id', '=', 'pegawai.jenis_pegawai_id')
+            ->select([
+                'pegawai.*',
+                DB::raw('jenis_pegawai.nama AS jenis_pegawai')
+            ])
+            ->whereRaw("lower(jenis_pegawai.nama) = 'dokter'");
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('pegawai.id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(pegawai.kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(pegawai.nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        if ($request->poli_id) {
+            $row_data->where('pegawai.poli_id', $request->poli_id);
+        }
+
+        $row_data->orderBy('pegawai.kode', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseDokter($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseDokter($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getPoliRegistrasi(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $table = Registrasi::with(['pasien', 'pegawai', 'poli'])->select([
+            'registrasi.*',
+        ]);
+        $table->whereRaw("( CONVERT(NVARCHAR, tgl_daftar, 112) BETWEEN '" . str_replace('-','',dateconvert($request->tgl_mulai)). "' AND '" . str_replace('-','',dateconvert($request->tgl_selesai)) . "' )");
+       // $table->whereRaw("( date_format(registrasi.tgl_daftar, '%Y-%m-%d') BETWEEN '" . dateconvert($request->tgl_mulai) . "' AND '" . dateconvert($request->tgl_selesai) . "' )");
+        $table->where("registrasi.poli_id", $request->poli_id);
+        $table->where("registrasi.stat_kunjungan", 'Konfirmasi');
+        $table->where("registrasi.pegawai_id", Auth::user()->pegawai_id);
+        return DataTables::of($table)
+            ->addColumn('btn', function ($data) {
+                if (!$data->tgl_batal) {
+                    $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<a href="' . url('/assesment/poli-' . strtolower($data->poli->kode) . '?id=' . $data->id . '&booking=' . $data->kode_booking) . '" class="btn btn-primary btn-sm">' .
+                        'Pilih' .
+                        '</a>' .
+                        '</div>' .
+                        '</center>';
+                    return $btn;
+                } else {
+                    return 'Dibatalkan' .
+                        '<br><small>' . $data->keterangan_batal . '</small>';
+                }
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function getKasir(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $table = Registrasi::with(['pasien', 'pegawai', 'poli'])->select([
+            'registrasi.*',
+        ]);
+        $table->whereRaw("( CONVERT(NVARCHAR, tgl_daftar, 112) BETWEEN '" . str_replace('-','',dateconvert($request->tgl_mulai)). "' AND '" . str_replace('-','',dateconvert($request->tgl_selesai)) . "' )");
+        //$table->whereRaw("( date_format(registrasi.tgl_daftar, '%Y-%m-%d') BETWEEN '" . dateconvert($request->tgl_mulai) . "' AND '" . dateconvert($request->tgl_selesai) . "' )");
+        $table->whereIn("registrasi.stat_kunjungan", ['Pemeriksaan', 'Selesai']);
+        return DataTables::of($table)
+            ->addColumn('btn', function ($data) {
+                if (!$data->tgl_batal) {
+                    if ($data->stat_kunjungan =='Pemeriksaan') {
+                        $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                            '<a href="' . url('/kasir/bayar?id=' . $data->id . '&booking=' . $data->kode_booking) . '" class="btn btn-info btn-sm">' .
+                            'Bayar' .
+                            '</a>' .
+                            '</div>' .
+                            '</center>';
+                    } else {
+                        $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                            '<a href="' . url('/kasir/bayar?id=' . $data->id . '&booking=' . $data->kode_booking) . '" class="btn btn-primary btn-sm">' .
+                            'Edit' .
+                            '</a>' .
+                            '<a target="_blank" href="' . url('/kasir/print?id=' . $data->id . '&booking=' . $data->kode_booking) . '" class="btn btn-success btn-sm">' .
+                            'Cetak' .
+                            '</a>' .
+                            '</div>' .
+                            '</center>';
+                    }
+                    return $btn;
+                } else {
+                    return 'Dibatalkan' .
+                        '<br><small>' . $data->keterangan_batal . '</small>';
+                }
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function getTindakan(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = Tindakan::select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = Tindakan::select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseTindakan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseTindakan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBarangJenis(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = BarangJenis::select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = BarangJenis::select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarangJenis($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarangJenis($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+
+    public function getBarangKategori(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = BarangKategori::select(['id']); 
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = BarangKategori::select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarangKategori($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarangKategori($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBarangSatuan(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = BarangSatuan::select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('satuan', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(satuan) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = BarangSatuan::select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('satuan', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(satuan) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('satuan', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarangSatuan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarangSatuan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->satuan,
+                'text' => $value->satuan,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBarang(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        $num_data = Barang::join('barang_kategori', 'barang_kategori.id', '=', 'barang.barang_kategori_id')
+            ->select(['barang.id']);
+
+        if ($request->kategori) {
+            $num_data->where('barang_kategori.nama', $request->kategori);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('barang.id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(barang.nama) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("lower(barang.kode) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("lower(barang.id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = Barang::join('barang_kategori', 'barang_kategori.id', '=', 'barang.barang_kategori_id')
+            ->select(['barang.*']);
+
+        if ($request->kategori) {
+            $row_data->where('barang_kategori.nama', $request->kategori);
+        }
+        if (isset($request->id) && $request->id) {
+            $row_data->where('barang.id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(barang.nama) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("lower(barang.kode) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("lower(barang.id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('barang.nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarang($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarang($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->nama,
+                'satuan' => $value->satuan,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getKategoriaset(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_kategori')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_kategori')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseKategoriaset($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseKategoriaset($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getGolonganaset(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $r = (isset($request->r)) ? $request->r : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_golongan')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q, $r) {
+                $query->where('kat_id', '=', $r)
+                      ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_golongan')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q, $r) {
+                $query->where('kat_id', '=', $r)
+                      ->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGolonganaset($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGolonganaset($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getJenisaset(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_jenis')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_jenis')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseJenisaset($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseJenisaset($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+                'kat' =>  $value->kat_id,
+                'gol' =>  $value->gol_id,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getUnit(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_unit')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_unit')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseUnit($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseUnit($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+                'name' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getRuangan(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $r = (isset($request->r)) ? $request->r : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit; 
+
+        if($r == ''){
+            $num_data = DB::table('ruangan')->select(['id']);
+        }
+        else{
+            $num_data = DB::table('ruangan')->select(['id'])->where('unit_id', '=', $r);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q, $r) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        if($r == ''){
+            $row_data = DB::table('ruangan')->select('*');
+        }
+        else{
+            $row_data = DB::table('ruangan')->select('*')->where('unit_id', '=', $r);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q, $r) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseRuangan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseRuangan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'     => $value->id,
+                'text'   => $value->id . ' - ' . $value->nama,
+                'idunit' => $value->unit_id,
+                'nmunit' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getSupplier(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_supplier')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_supplier')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseSupplier($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseSupplier($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getKategori(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_kategori')->select(['nama']);
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('nama', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_kategori')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('nama', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseKategori($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseKategori($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+    
+
+    public function getGolongan(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        
+        $unituser = Auth::user()->unit;
+        if($unituser!= 5 || $unituser!= 6){
+            $num_data = DB::table('barang_golongan')->select(['nama']);
+        }
+        else{
+            $num_data = DB::table('barang_golongan')->select(['nama', 'created_unit'])->where('created_unit', '=', $unituser);
+        }
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('nama', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $unituser = Auth::user()->unit;
+        if($unituser!= 5 || $unituser!= 6){
+            $row_data = DB::table('barang_golongan')->select('*');
+        }
+        else{
+            $row_data = DB::table('barang_golongan')->select('*')->where('created_unit', '=', $unituser);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('nama', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGolongan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGolongan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getJenis(Request $request) 
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        //$num_data = DB::table('barang_jenis')->select(['id']);
+             if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) )
+                 {
+                    $num_data = DB::table('barang_jenis')->select(['id']);
+                   $num_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
+                }
+                else {
+                    $num_data = DB::table('barang_jenis')->select(['id']);
+                 }
+               
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        
+        $row_data = DB::table('barang_jenis')->select('*');
+
+        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) )
+                 {
+                    //$num_data = DB::table('barang_jenis')->select(['id']);
+                   $row_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
+                }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseJenis($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseJenis($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+                'kat' =>  $value->kat_id,
+                'gol' =>  $value->gol_id,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBarangformutasi(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit; 
+
+
+        $num_data = Inputaset::select(['brgId'])->leftjoin('barang_unit', 'id', '=', 'brgUnit')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('brgId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = Inputaset::leftjoin('barang_unit', 'id', '=', 'brgUnit')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('brgId', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('brgId', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarangformutasi($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarangformutasi($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'      => $value->brgId,
+                'text'    => 'N : ' . $value->brgNama . ' - M : ' . $value->brgMerk. ' - T : ' . $value->brgTipe. ' - K : ' . $value->brgKode. ' - SN :  ' . $value->brgSN,
+                'name'    => $value->brgNama,
+                'kode'    => $value->brgKode,
+                'idunit'  => $value->brgUnit,
+                'nmunit'  => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBarangperunit(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)->first();
+        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6 || $group->id == 8 || $group->id == 12){
+            $num_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select(['lbId'])->where('lbTempApprove', '=', 0);
+        }
+        else{
+            $num_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select(['lbId'])->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
+        }
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('lbId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(lbBrgKode) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6|| $group->id == 8){
+            $row_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select('*')->where('lbTempApprove', '=', 0);
+        }
+        else{
+            $row_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select('*')->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('lbId', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(lbBrgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgMerk) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgTipe) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(lbBrgKode) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('lbId', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBarangperunit($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBarangperunit($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'      => $value->lbId,
+                'text'    => 'N : ' . $value->brgNama . ' - M : ' . $value->brgMerk. ' - T : ' . $value->brgTipe. ' - K : ' . $value->brgKode. ' - SN :  ' . $value->brgSN,
+                'name'    => $value->lbBrgNama,
+                'kdlm'    => $value->lbBrgKode,
+                'kode'    => $value->lbBrgKodeMutasi,
+                'idunit'  => $value->lbUnit,
+                'nmunit'  => $value->lbUnitNama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getLogistikformutasi(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)
+                    ->first();       
+            $num_data = DB::table('vwBaranglogistik')
+                        ->select(['brgId'])
+                        ->where('qty_sisa', '>', 0)
+                        ->where('brgvalidasi','=',1 );       
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id_masuk', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+       
+        $row_data = DB::table('vwBaranglogistik')->select('*')
+                    ->where('qty_sisa', '>', 0)
+                    ->where('brgvalidasi','=',1 );
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id_masuk', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id_masuk', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLogistikformutasi($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLogistikformutasi($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'        => $value->brgId,
+                'id_keluar' => $value->id,
+                'text'      => $value->brgNama . ' - ' . $value->brgMerk . ' - ' . $value->brgHarga . ' - ' . $value->brgTipe . ' - Stock=' . $value->qty_sisa,
+                'name'      => $value->brgNama,
+                'kode'      => $value->brgKode,
+                'qty'       => $value->qty,
+                'brgStok'   => $value->qty_sisa,
+                'harga'     => $value->brgHarga,
+                'id_masuk'  =>$value->id_masuk,
+                'image'     =>$value->image,
+            );
+        }
+        return $res_array;
+    }
+
+
+
+    public function getLogistikperunit(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)
+        ->first();
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
+            $num_data = DB::table('vwHistoriLogistik')->select(['id'])
+            ->where('statusid', '=', 1 )
+            ->where('approvalid', '=', 3 );
+        }
+        else{
+            $num_data = DB::table('vwHistoriLogistik')->select(['id'])
+            ->where('unitTujuanId', '=', $group->id)
+            ->where('status', '=', 1 )
+            ->where('approvalid', '=', 3 );
+        }
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+        if($group->id == 1|| $group->id == 5 || $group->id == 6 ){
+            $row_data = DB::table('vwHistoriLogistik')->select('*')
+            ->where('statusid', '=', 1 )
+            ->where('approvalid', '=', 3 );
+        }
+        else{
+            $row_data = DB::table('vwHistoriLogistik')->select('*')->where('unitTujuanId', '=', $user->unit
+            ->where('unitTujuanId', '=', $group->id))
+            ->where('statusid', '=', 1 )
+            ->where('approvalid', '=', 3 );
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLogistikperunit($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    
+    // cari barang mutasi in logistik
+    protected function pharseLogistikperunit($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->brgId,
+                'id_keluar'     => $value->id,
+                'text'          => $value->unitTujuan . ' - ' .$value->brgNama . ' - ' . $value->brgHarga . ' - Stock=' . $value->brgStok,
+                'name'          => $value->brgNama,
+                'unit'          => $value->unitTujuanId,
+                'namaunit'      => $value->unitTujuan,
+                'kode'          => $value->brgKode,
+                'qty'           => $value->qty,
+                'brgStok'       => $value->brgStok,
+                'harga'         => $value->brgHarga,
+                'mutasilama'    => $value->idMutasi,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getUser(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('users')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('users')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseUser($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseUser($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->name,
+                'name' => $value->name,
+            );
+        }
+        return $res_array;
+    }
+
+
+    public function getJenisRapat(Request $request) 
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+     
+                    $num_data = DB::table('rapat_jenis')->select(['id']);
+                  
+               
+               
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        
+        $row_data = DB::table('rapat_jenis')->select('*');
+
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseJenisRapat($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseJenisRapat($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'text'          => $value->id . ' - ' . $value->nama,
+                'nama_jenis'    =>  $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getGizibahan(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('gizibahan_sub')->select(['nama']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('gizibahan_sub')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGizibahan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGizibahan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'gizibahan_id'  =>$value->gizibahan_id,
+                'nama'          =>$value->nama,
+                'text'          => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getSatuan(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_satuan')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('satuan', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(satuan) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_satuan')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('satuan', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(satuan) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('satuan', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseSatuan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseSatuan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'satuan'        =>$value->satuan,
+                'text'          => $value->id . ' - ' . $value->satuan,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBahanStok(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+        $user = Auth::user();
+        $group = Groups::where('id', $user->group_id)
+                    ->first();       
+            $num_data = DB::table('VwGiziStock')
+                        ->select('gizibahan_sub_id')
+                        ->where('qty_sisa', '>', 0)
+                        ->where('validasi','=',1 );       
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('gizibahan_sub_id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(nama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+       
+        $row_data = DB::table('VwGiziStock')->select('*')
+                    ->where('qty_sisa', '>', 0)
+                    ->where('validasi','=',1 );
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('validasi', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->WhereRaw("LOWER(CAST(nama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('gizibahan_sub_id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBahanStok($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+    protected function pharseBahanStok($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->gizibahan_sub_id,
+                'gizibahan_id' => $value->gizibahan_id,
+                'input_id' => $value->id,
+                'text' => $value->nama . ' , Stock=' . $value->qty_sisa . ' , Harga=' . $value->harga,
+                'nama' => $value->nama,
+                'satuan'=>$value->satuan,
+                'stock' => $value->stock,
+                'stock_masuk' => $value->stock,
+                'jenis'=>$value->jenis,
+                'harga' => $value->harga,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getGiziMenu(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('gizimenu')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('gizimenu')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetGiziMenu($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetGiziMenu($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->nama,
+                'text'          => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBoga(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('users')->select(['id'])
+                ->where("unit",7);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id)
+                        ->where("unit",7);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(name) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("unit=7");
+            });
+            
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('users')->select('*')
+                    ->where("unit",7);
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id)
+                    ->whereRaw("unit=7");
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(name) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->whereRaw("unit=7");
+            });
+            
+        }
+
+        $row_data->orderBy('name', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetBoga($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetBoga($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->name,
+                'text'          => $value->id . ' - ' . $value->name,
+            );
+        }
+        return $res_array;
+    }
+
+
+   
+
+    public function getAsetTrouble(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = $request->input('q', '');
+        $limit = $request->input('limit', 5);
+        $page = $request->input('page', 1);
+
+        $offset = ($page - 1) * $limit;
+        $user = Auth::user();
+
+        if($user->unit== 1 ){
+            $num_data = DB::table('vwTrackData')
+                ->where(function ($query) 
+                {
+                    $query->where('lbBrgNama', 'like', '%CPU%')
+                        ->orWhere('lbBrgNama', 'like', 'monitor%')
+                        ->orWhere('lbBrgNama', 'like', '%printer%')
+                        ->orWhere('lbBrgNama', 'like', '%ups%')
+                        ->orWhere('lbBrgNama', 'like', '%keyboa%')
+                        ->orWhere('lbBrgNama', 'like', '%router%')
+                        ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
+                        ->orWhere('lbBrgNama', 'like', '%SWITCH%')
+                        ->orWhere('lbBrgNama', 'like', '%SCANNER%')
+                        ->orWhere('lbBrgNama', 'like', '%SERVER%');
+                })
+                ->select('lbId');
+        } else {
+            $num_data = DB::table('vwTrackData')
+                ->where ('lbUnit',$user->unit)
+                ->where(function ($query) 
+                {
+                    $query->where('lbBrgNama', 'like', '%CPU%')
+                        ->orWhere('lbBrgNama', 'like', 'monitor%')
+                        ->orWhere('lbBrgNama', 'like', '%printer%')
+                        ->orWhere('lbBrgNama', 'like', '%ups%')
+                        ->orWhere('lbBrgNama', 'like', '%keyboa%')
+                        ->orWhere('lbBrgNama', 'like', '%router%')
+                        ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
+                        ->orWhere('lbBrgNama', 'like', '%SWITCH%')
+                        ->orWhere('lbBrgNama', 'like', '%SCANNER%')
+                        ->orWhere('lbBrgNama', 'like', '%SERVER%');
+                })
+                ->select('lbId');
+        }
+
+        if ($request->has('id')) {
+            $num_data->where('brgId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $total_count = $num_data->count();
+
+        if($user->unit== 1 )
+        {
+            $row_data = DB::table('vwTrackData')
+                ->where(function ($query) 
+                {
+                    $query->where('lbBrgNama', 'like', '%CPU%')
+                        ->orWhere('lbBrgNama', 'like', 'monitor%')
+                        ->orWhere('lbBrgNama', 'like', '%printer%')
+                        ->orWhere('lbBrgNama', 'like', '%ups%')
+                        ->orWhere('lbBrgNama', 'like', '%keyboa%')
+                        ->orWhere('lbBrgNama', 'like', '%router%')
+                        ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
+                        ->orWhere('lbBrgNama', 'like', '%SWITCH%')
+                        ->orWhere('lbBrgNama', 'like', '%SCANNER%')
+                        ->orWhere('lbBrgNama', 'like', '%SERVER%');
+                });
+        }
+        else{
+            $row_data = DB::table('vwTrackData')
+                ->where ('lbUnit',$user->unit)
+                ->where(function ($query) 
+                {
+                    $query->where('lbBrgNama', 'like', '%CPU%')
+                        ->orWhere('lbBrgNama', 'like', 'monitor%')
+                        ->orWhere('lbBrgNama', 'like', '%printer%')
+                        ->orWhere('lbBrgNama', 'like', '%ups%')
+                        ->orWhere('lbBrgNama', 'like', '%keyboa%')
+                        ->orWhere('lbBrgNama', 'like', '%router%')
+                        ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
+                        ->orWhere('lbBrgNama', 'like', '%SWITCH%')
+                        ->orWhere('lbBrgNama', 'like', '%SCANNER%')
+                        ->orWhere('lbBrgNama', 'like', '%SERVER%');
+                });
+        }
+
+        if ($request->has('id')) 
+        {
+            $row_data->where('brgId', $request->id);
+        } 
+        else {
+            if($user->unit== 1 ){
+                $row_data->where(function ($query) use ($q) {
+                    $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(ip) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+                });
+            }
+        }
+
+        $row_data->orderBy('lbBrgNama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+
+        if ($items->isNotEmpty()) {
+            $d_arr = $this->pharsegetAsetTrouble($items);
+            $incomplete_results = true;
+        }
+
+        $data = [
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ];
+
+        return response()->json($data);
+    }
+
+
+
+
+    protected function pharsegetAsetTrouble($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->brgId,
+                'nama_barang'   => $value->lbBrgNama,
+                'unit_id'       => $value->lbUnit,
+                'ruangan_id'    => $value->lbRuangan,
+                'barang_sn'     => $value->brgSN,
+                'text'          => $value->lbBrgNama . ' - ' . $value->lbUnitNama.' - ' . $value->lbRuanganNama . ' - ' . $value->brgSN. ' - ' . $value->ip,
+            );
+        }
+        return $res_array;
+    }
+    
+
+    public function getPegawai(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('pegawai')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('nama', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('pegawai')->select('*');
+                   
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('nama', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+        
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetPegawai($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetPegawai($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          => $value->nama,
+                'text'          => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+    public function getTroubleFaktor(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('itTrouble_faktor')->select(['nama'])
+                                                ->where('aktif',1);
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('nama', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")->where('aktif',1);
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('itTrouble_faktor')->select('*')->where('aktif',1);
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('nama', $request->id)->where('aktif',1);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetTroubleFaktor($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharsegetTroubleFaktor($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'                => $value->id,
+                'nama'              => $value->nama,
+                'text'              => $value->id . ' - ' . $value->nama,
+            );
+        }
+        return $res_array;
+    }
+    
+
+
+    public function getGiziPermintaan(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('GiziMenuKs')->select(['nama']);
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('nama', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                            ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('GiziMenuKs')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('nama', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharsegetGiziPermintaan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+
+            
+    }
+
+    protected function pharsegetGiziPermintaan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->nama,
+                'hpp'           =>$value->hpp,
+                'harga'         =>$value->harga_jual,
+                'text'          => $value->id . ' - ' . $value->nama.'-'.$value->harga_jual,
+            );
+        }
+        return $res_array;
+    }
+  
+
+    public function getPermintaanERM(Request $request)
+
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+
+        $num_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD')
+        ->leftjoin('simksh3_prod.dbo.ERM_RADIOLOGY', 'RE_ERM_REQ_LABRAD.TRANS', '=', 'simksh3_prod.dbo.ERM_RADIOLOGY.idPerm')
+        ->select('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->where('RE_ERM_REQ_LABRAD.IS_LABORAT', '=', 0);
+        // ->whereIn('RE_ERM_REQ_LABRAD.STATUS', ['1']);
+
+        $num_data->where(function ($query) use ($q) {
+            $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(PASIEN) like '%" . strtolower($q) . "%'");
+        });
+            
+        $total_count = $num_data->count();
+
+        $row_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD')
+        ->leftjoin('simksh3_prod.dbo.ERM_RADIOLOGY', 'RE_ERM_REQ_LABRAD.TRANS', '=', 'simksh3_prod.dbo.ERM_RADIOLOGY.idPerm')
+        ->select('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD.TRANS','RE_ERM_REQ_LABRAD.ORDER_LABRAD_ID', 'RE_ERM_REQ_LABRAD.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD.PASIEN','RE_ERM_REQ_LABRAD.KD_PASIEN', 'RE_ERM_REQ_LABRAD.TANGGAL_PERMINTAAN','RE_ERM_REQ_LABRAD.STATUS','simksh3_prod.dbo.ERM_RADIOLOGY.idBilling',
+        )
+        ->where('RE_ERM_REQ_LABRAD.IS_LABORAT', '=', 0);
+        // ->whereIn('RE_ERM_REQ_LABRAD.STATUS', ['1']);
+                   
+        $row_data->where(function ($query) use ($q) {
+            $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(PASIEN) like '%" . strtolower($q) . "%'");
+        });
+
+        $row_data->orderBy('ORDER_LABRAD_ID', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+        
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGetPermintaanERM($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetPermintaanERM($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->ORDER_LABRAD_ID,
+                'nama'          => $value->TRANS,
+                'nobilling'     => $value->idBilling,
+                'namapas'       => $value->PASIEN,
+                'normpas'       => $value->KD_PASIEN,
+                'tglperm'       => date('Y-m-d', strtotime($value->TANGGAL_PERMINTAAN)),
+                'text'          => 'Nomor : '.$value->TRANS . ', Pasien : ' . $value->PASIEN. ', Tanggal Permintaan : ' .date('d-m-Y', strtotime($value->TANGGAL_PERMINTAAN)),
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDetailProduk(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $ID = (isset($request->ID)) ? $request->ID : '';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD_DETAIL')
+        ->select('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK',
+        )
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.TRANS', '=', $ID)
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT', '=', 0);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('KODE_PRODUK', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(PRODUK) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::connection('sqlsrv_ri')
+        ->table('RE_ERM_REQ_LABRAD_DETAIL')
+        ->select('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK','RE_ERM_REQ_LABRAD_DETAIL.STATUS',
+        )
+        ->groupBy('RE_ERM_REQ_LABRAD_DETAIL.TRANS','RE_ERM_REQ_LABRAD_DETAIL.ORDER_ID','RE_ERM_REQ_LABRAD_DETAIL.REQ_LABRAD_ID', 'RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT',
+                'RE_ERM_REQ_LABRAD_DETAIL.PRODUK','RE_ERM_REQ_LABRAD_DETAIL.KODE_PRODUK','RE_ERM_REQ_LABRAD_DETAIL.STATUS',
+        )
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.TRANS', '=', $ID)
+        // ->where('RE_ERM_REQ_LABRAD_DETAIL.STATUS', '=', 1)
+        ->where('RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT', '=', 0);
+                   
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('KODE_PRODUK', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(PRODUK) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+
+        $row_data->orderBy('ORDER_ID', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+        
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGetDetailProduk($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetDetailProduk($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->KODE_PRODUK,
+                'nomerurut'     => $value->ORDER_ID,
+                'nama'          => $value->PRODUK,
+                'text'          => $value->TRANS . ' - ' . $value->PRODUK,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDataPermintaan(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $where = (isset($request->ID)) ? $request->ID : '';
+
+        $offset = ($page - 1) * $limit;
+        $row_data = DB::connection('sqlsrv_bill')
+            ->table('TRANSAKSIPASIEND')
+            ->join('TRANSAKSIPASIEN', 'TRANSAKSIPASIEN.FTNO_TRANSAKSI', '=', 'TRANSAKSIPASIEND.FDTNO_TRANSAKSI')
+            ->join('PASIEN', 'PASIEN.KD_PASIEN', '=', 'TRANSAKSIPASIEN.FTKD_PASIEN')
+            ->select('FDTNO_TRANSAKSI', 'FDTNOMER',
+                    'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI', 
+                    'FDTKD_UNIT', 'FDTTGL_BERLAKU', 'FTNO_TRANSAKSI',
+                    'FTKD_PASIEN', 'FKUNCI', 'KD_PASIEN',
+                    'NAMAPASIEN', 'TGL_LAHIR', 'ALAMAT'
+                    )
+            ->groupBy(
+                'FDTNO_TRANSAKSI', 'FDTNOMER',
+                'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI', 
+                'FDTKD_UNIT', 'FDTTGL_BERLAKU', 'FTNO_TRANSAKSI',
+                'FTKD_PASIEN', 'FKUNCI', 'KD_PASIEN',
+                'NAMAPASIEN', 'TGL_LAHIR', 'ALAMAT'
+            )
+            ->where('FDTKD_UNIT', '=', 'PK019')
+            ->where('FTKD_PASIEN','=', $where)
+            ->where('FDTJENISTRANSAKSI', '=', 'DB');
+                   
+
+        if (isset($request->FDTNO_TRANSAKSI) && $request->FDTNO_TRANSAKSI) {
+            $row_data->where('FDTNO_TRANSAKSI', $request->FDTNO_TRANSAKSI);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(NAMAPASIEN) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(KD_PASIEN) like '%" . strtolower($q) . "%'");
+            });
+            
+        }
+
+        $row_data->orderBy('FDTNO_TRANSAKSI', 'DESC');
+        $row_data->offset($offset)->limit($limit);
+        
+        $total_count = $row_data->count();
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseGetDataDicom($items);
+
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetDataDicom($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->FDTNOMER,
+                'nama'          =>$value->NAMAPASIEN,
+                'notrans'       =>$value->FDTNO_TRANSAKSI,
+                'tglmasuk'      =>$value->FDTTGL_TRANSAKSI,
+                'kdbilling'     =>$value->FDTKD_PRODUK,
+                'unit'          =>$value->FDTKD_UNIT,
+                'text'          => $value->FDTNO_TRANSAKSI . ' - ' . $value->KD_PASIEN. ' - ' . $value->NAMAPASIEN. ' - ' . $value->FDTKDPRODUKN,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDataStudy(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $where = (isset($request->where)) ? $request->where : '';
+
+        $offset = ($page - 1) * $limit;
+
+            $apiUrl1 = 'http://53.2.0.210:8042/studies';
+            $username = 'KSHSEMARANG';
+            $password = 'Ksh3sm12g';
+    
+            $credentials = base64_encode($username . ':' . $password);
+    
+            $ch = curl_init($apiUrl1);
+
+    
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Authorization: Basic ' . $credentials,
+            ));
+    
+            $response = curl_exec($ch);
+            $res = json_decode($response, true);
+
+            curl_close($ch);
+            $study = [];
+            foreach ($res as $key => $r) {
+                $ch1= curl_init('http://53.2.0.210:8042/studies/'.$r);
+    
+                curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
+                    'Authorization: Basic ' . $credentials,
+                ));
+
+                $response1 = curl_exec($ch1);
+                $res1 = json_decode($response1, true);
+                array_push($study, $res1);    
+            }
+
+        $row_data = collect($study);
+
+        if($where != ''){
+            if (isset($request->ID) && $request->ID) {
+                $row_data = $row_data->where('ID', $request->ID);
+            } else {
+                // $row_data = $row_data->filter(function ($item) use ($q) {
+                    $row_data = $row_data->filter(function ($item) use ($where, $q) {
+                    return (stripos($item['PatientMainDicomTags']['PatientName'], $where) !== false) && (stripos($item['MainDicomTags']['StudyDescription'], $q) !== false);
+                });
+            }
+            
+            $row_data = $row_data->sortByDesc(function ($item) {
+                return $item['MainDicomTags']['StudyDate'];
+            })->splice($offset, $limit);
+            
+            $total_count = $row_data->count();
+            $items = $row_data->values()->all();
+            if (count($items) > 0) {
+                $d_arr = $this->pharseGetDataStudy($items);
+                $incomplete_results = true;
+            }
+            $data = array(
+                'total_count'           => $total_count,
+                'incomplete_results'    => $incomplete_results,
+                'results'               => $d_arr,
+            );
+        }
+        else{
+            $data = array(
+                'total_count'           => 0,
+                'incomplete_results'    => false,
+                'results'               => [],
+            );
+        }
+        
+        
+        return json_encode($data);
+    }
+
+    protected function pharseGetDataStudy($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'   => $value['ID'],
+                'nama' => $value['PatientMainDicomTags']['PatientName'],
+                'text' => $value['PatientMainDicomTags']['PatientID'] . ' - ' . $value['PatientMainDicomTags']['PatientName'] . ' - ' . $value['MainDicomTags']['StudyDescription'],
+            );
+        }
+        return $res_array;
+    }
+
+    public function getDataSeries(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+        $where = (isset($request->where)) ? $request->where : '';
+
+        $offset = ($page - 1) * $limit;
+
+        $apiUrl1 = 'http://53.2.0.210:8042/series';
+            $username = 'KSHSEMARANG';
+            $password = 'Ksh3sm12g';
+    
+            $credentials = base64_encode($username . ':' . $password);
+    
+            $ch = curl_init($apiUrl1);
+    
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Authorization: Basic ' . $credentials,
+            ));
+    
+            $response = curl_exec($ch);
+            $res = json_decode($response, true);
+
+            curl_close($ch);
+            $series = [];
+            foreach ($res as $key => $r) {
+                $ch1= curl_init('http://53.2.0.210:8042/series/'.$r);
+    
+                curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
+                    'Authorization: Basic ' . $credentials,
+                ));
+
+                $response1 = curl_exec($ch1);
+                $res1 = json_decode($response1, true);
+                array_push($series, $res1);    
+            }
+
+        $row_data = collect($series);
+
+        if ($where != '') {
+            if (isset($request->ID) && $request->ID) {
+                $row_data = $row_data->where('ID', $request->ID);
+            } else {
+                $row_data = $row_data->filter(function ($item) use ($q, $where) {
+                    return ((stripos($item['MainDicomTags']['SeriesDescription'], $q) !== false || stripos($item['MainDicomTags']['StationName'], $q) !== false)) && $item['ParentStudy'] == $where;
+                });
+            }
+            
+            $row_data = $row_data->sortByDesc(function ($item) {
+                return $item['MainDicomTags']['SeriesDate'];
+            })->splice($offset, $limit);
+            
+            $total_count = $row_data->count();
+            $items = $row_data->values()->all();
+            if (count($items) > 0) {
+                $d_arr = $this->pharseGetDataSeries($items);
+                $incomplete_results = true;
+            }
+            $data = array(
+                'total_count'           => $total_count,
+                'incomplete_results'    => $incomplete_results,
+                'results'               => $d_arr,
+            );
+        }
+        else{
+            $data = array(
+                'total_count'           => 0,
+                'incomplete_results'    => false,
+                'results'               => [],
+            );
+        }   
+
+        return json_encode($data);
+    }
+
+    protected function pharseGetDataSeries($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'        => $value['ID'],
+                'nama'      => $value['MainDicomTags']['SeriesDescription'],
+                'instances' => $value['Instances'],
+                'text'      => $value['MainDicomTags']['SeriesNumber'] . ' - ' . $value['MainDicomTags']['SeriesDescription'] . ' - ' . $value['MainDicomTags']['StationName'],
+            );
+        }
+        return $res_array;
+    }
+
+
+    public function getLinenBahan(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('linenBahanSub')->select(['bahan_nama_sub']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(bahan_nama_sub) like '%" . strtolower($q) . "%'")
+                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('linenBahanSub')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(bahan_nama_sub) like '%" . strtolower($q) . "%'")
+                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('bahan_nama_sub', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLinenBahan($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLinenBahan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->bahan_nama_sub,
+                'bahan_id'      =>$value->linenBahan_kode,
+                'text'          => $value->id . ' - ' . $value->bahan_nama_sub,
+            );
+        }
+        return $res_array;
+    }
+
+
+    public function getLinenJenis(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('linenJenisSub')->select(['jenis_nama_sub']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('linenJenisSub')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('jenis_nama_sub', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLinenJenis($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLinenJenis($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'jenis_id'      =>$value->linenJenis_kode,
+                'ukuran'        =>$value->ukuran,
+                'nama'          =>$value->jenis_nama_sub,
+                'text'          => $value->id . ' - ' . $value->jenis_nama_sub. ' - ' . $value->ukuran,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getLinenJenisStock(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+        $user = Auth::user();
+
+        if($user->unit== 1 ||$user->unit== 36){
+
+        $num_data = DB::table('vwLinenStockUnit')->select(['jenis_nama_sub'])
+                    ->where('unit_id',36);
+        }
+        else{
+            $num_data = DB::table('vwLinenStockUnit')
+                            ->select(['jenis_nama_sub'])
+                            ->where('unit_id',$user->unit);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        if($user->unit== 1 ||$user->unit== 36){
+            $row_data = DB::table('vwLinenStockUnit')->select('*')
+            ->where('unit_id',36);;
+        }
+        else{
+            $row_data = DB::table('vwLinenStockUnit')->select('*')
+                            ->where('unit_id',$user->unit);
+        }
+        
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('jenis_nama_sub', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLinenJenisStock($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLinenJenisStock($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'jenis_sub_id'  =>$value->jenis_sub_id,
+                'jenis_id'      =>$value->jenis_id,
+                'ukuran'        =>$value->ukuran,
+                'nama'          =>$value->jenis_nama_sub,
+                'qty'           =>$value->qty,
+                'text'          => $value->id . ' - ' . $value->jenis_nama_sub. ' - ' . $value->ukuran. ' - ' . $value->qty,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getLinenFormula(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('linenFormula')->select(['formula_nama']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(formula_nama) like '%" . strtolower($q) . "%'")
+                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('linenFormula')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(formula_nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('formula_nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLinenFormula($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLinenFormula($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->formula_nama,
+                'formula_kode'  =>$value->kode,
+                'text'          => $value->id . ' - ' . $value->formula_nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getLinenMesin(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+
+        $jenis_mesin = $request->input('jenis', ''); 
+
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('linenMesin')->select(['mesin_nama']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(mesin_nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('linenMesin')->select('*');
+
+        if (!empty($jenis_mesin)) {
+            if ($jenis_mesin == 'cuci') {
+                $row_data->where('mesin_nama', 'like', '%cuci%');
+            } elseif ($jenis_mesin == 'kering') {
+                $row_data->where('mesin_nama', 'like', '%pengering%');
+            }
+        }
+
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(mesin_nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('mesin_nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLinenMesin($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseLinenMesin($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->id,
+                'nama'          =>$value->mesin_nama,
+                'mesin_kode'    =>$value->mesin_kode,
+                'text'          => $value->id . ' - ' . $value->mesin_nama,
+            );
+        }
+        return $res_array;
+    }
+
+
+
+
+}
+
+

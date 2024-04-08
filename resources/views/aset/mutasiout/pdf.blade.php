@@ -1,0 +1,1 @@
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ url('historymutasiaset/' . $data[0]->lbBrgKodeMutasi) }}?param1=value1&param2=value2" alt="QR Code">
