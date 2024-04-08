@@ -64,7 +64,43 @@ $(function () {
                 var query = {
                     q: params.term,
                     page: params.page || 1,
-                    limit: 10
+                    limit: 10,
+                    jenis: 'cuci'
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#mesin_id2").select2({
+        placeholder: 'Pilih Mesin',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getLinenMesin'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10,
+                    jenis: 'kering'
                 };
                 return query;
             },
@@ -114,23 +150,18 @@ function getFormula(id) {
         var formula_id = $('#formula_id');
         $.ajax({
             url: base_url('reference/getLinenFormula'),
-
-        getJeniSubId(data.jenis_sub_id);
-    });
-
-   
-
-
-        
-
-});
+            success: function(data) {
+                getJeniSubId(data.jenis_sub_id);
+            }
+        });
+    }
+}
 
 function getJeniSubId(id) {
     if (id) {
-        var jenis_sub_id = $('#jenis_sub_id');
+        var formula_id = $('#formula_id'); // Pastikan Anda mendefinisikan formula_id di sini
         $.ajax({
             url: base_url('reference/getLinenJenisStock'),
-
             type: 'GET',
             dataType: 'json',
             delay: 250,
@@ -141,7 +172,6 @@ function getJeniSubId(id) {
 
             },
         }).then(function (data) {
-
             $.each(data.results, function (i, val) {
                 var option = new Option(val.text, val.id, true, true);
                 formula_id.append(option).trigger('change');
@@ -172,24 +202,12 @@ function getMesin(id) {
 
             },
         }).then(function (data) {
-
             $.each(data.results, function (i, val) {
                 var option = new Option(val.text, val.id, true, true);
                 mesin_id.append(option).trigger('change');
             });
 
-            mesin_id.trigger({
-
-                jenis_sub_id.append(option).trigger('change');
-            });
-
-            jenis_sub_id.trigger({
-
-                type: 'change.select2',
-                params: {
-                    data: data
-                }
-            });
+            mesin_id.trigger('change.select2'); // Pastikan Anda memanggil trigger dengan benar
         });
     }
 }

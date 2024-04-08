@@ -18,9 +18,9 @@
         <div class="col-sm-12">
             <div class="form-group mb-4">
                 <label class="form-label">Mesin yang digunakan</label>
-                <select name="mesin_id" id="mesin_id" class="form-select"></select>
-                <input type="text" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                <input type="text" name="mesin_id1" id="mesin_id1" value="{{ isset($data['mesin_id']) ? $data['mesin_id'] : '' }}"> 
+                <select name="mesin_id2" id="mesin_id2" class="form-select"></select>
+                <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
+                <input type="hidden" name="mesin_id1" id="mesin_id1" value="{{ isset($data['mesin_id']) ? $data['mesin_id'] : '' }}"> 
             </div>
         </div>       
     </div>
