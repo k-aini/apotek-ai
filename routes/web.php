@@ -803,6 +803,7 @@ Route::group([
         Route::get('/', [MutasioutLogistikController::class, 'index']);
         Route::post('/tableMain', [MutasioutLogistikController::class, 'tableMain']);
         Route::post('/tableListBarang', [MutasioutLogistikController::class, 'tableListBarang']);
+        Route::post('/tableDetail', [MutasioutLogistikController::class, 'tableDetail']);
         Route::get('/formMutasiAwal', [MutasioutLogistikController::class, 'formMutasiAwal']);
         Route::get('/formMutasiOut', [MutasioutLogistikController::class, 'formMutasiOut']);
         Route::get('/formListBarang', [MutasioutLogistikController::class, 'formListBarang']);

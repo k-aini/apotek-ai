@@ -153,16 +153,16 @@
                         </div>
                             <form name="form_bahan" id="form_bahan" autocomplete="off" method="POST" action="{{$url2}}">
                                 @csrf
-                                <input type="text" name="id2" id="id2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
+                                <input type="hidden" name="id2" id="id2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
                                 <div class="row">
                                     <div class="col-sm-6">
                                         <div class="form-group mb-3">
                                             <label class="form-label">Cari Linen</label>
                                             <select name="bahan_sub_id" id="bahan_sub_id" class="form-select ">
                                             </select>
-                                            <input type="text" name="nama_bahan" id="nama_bahan" value="{{ isset($data2['nama']) ? $data2['nama'] : '' }}">
-                                            <input type="text" name="bahan_id" id="bahan_id" value="{{ isset($data2['bahan_id']) ? $data2['bahan_id'] : '' }}">
-                                            <input type="text" name="bahan_sub_id1" id="bahan_sub_id1" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
+                                            <input type="hidden" name="nama_bahan" id="nama_bahan" value="{{ isset($data2['nama']) ? $data2['nama'] : '' }}">
+                                            <input type="hidden" name="bahan_id" id="bahan_id" value="{{ isset($data2['bahan_id']) ? $data2['bahan_id'] : '' }}">
+                                            <input type="hidden" name="bahan_sub_id1" id="bahan_sub_id1" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
                                         </div>
                                     </div>
                                     <div class="col-sm-2">
