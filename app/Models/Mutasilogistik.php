@@ -37,4 +37,14 @@ class Mutasilogistik extends Model
     {
         return $this->hasOne('App\Models\Inputlogistik', 'brgId', 'brgId');
     }
+
+    public function awal()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unitAwalId');
+    }
+
+    public function tujuan()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unitTujuanId');
+    }
 }
