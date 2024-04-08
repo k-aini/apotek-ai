@@ -83,43 +83,145 @@ class MutasioutLogistikController extends Controller
         ]);
     }
 
-    public function insertData(Request $request)
+    // public function insertData(Request $request)
+    // {
+    //     try {
+    //         if (!$request->ajax()) {
+    //             return redirect('');
+    //         }
+    //         $requestData = json_decode($request->input('data'), true);
+
+    //         DB::beginTransaction();
+    //         foreach ($requestData['detail'] as $detailData) { 
+    //            // dd($detailData['id_masuk']);
+    //             $this->response = Logistik_keluar::create([
+
+    //                 'idMutasi'          => $detailData['mutasi'],
+    //                 'brgKode'           => $detailData['kdBrg'],
+    //                 'qty'               => $detailData['qty'],  
+    //                 'tgl_mutasi'        => $detailData['tglMut'],
+    //                 'unitAwal'          => 0,
+    //                 'unitTujuan'        => $detailData['uniId'],
+    //                 'brgHarga'          => $detailData['harga'],
+    //                 'status'            => 1,
+    //                 'approval'          => 0,
+    //                 'ApprovalKet'       => '-',
+    //                 'created_by'        => $request->username,
+    //                 'id_asal'           =>0,
+    //                 'id_masuk'          => $detailData['id_masuk'],
+    //             ]);
+
+             
+
+    //         }
+            
+    //         $this->message = "Data berhasil disimpan";
+    //         DB::commit();
+    //     } catch (Exception $e) {
+    //         DB::rollBack();
+    //         $this->message = errorMessage($e->getMessage()); 
+    //         $this->code = 202;
+    //     }
+
+
+    //     return response()->json([
+    //         'metadata' => array(
+    //             'message' => $this->message,
+    //             'code' => $this->code,
+    //         ),
+    //         'response' => $this->response,
+    //     ], $this->code);
+    // }
+
+    public function insertData(Request $request) 
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $requestData = json_decode($request->input('data'), true);
+            $validator = Validator::make($request->all(), [
+                'brgKode'                    => 'required',
+                'mbTanggalMutasi'           => 'required',
+                'mbBrgNama'                 => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
 
             DB::beginTransaction();
-            foreach ($requestData['detail'] as $detailData) { 
-               // dd($detailData['id_masuk']);
-                $this->response = Logistik_keluar::create([
+            $tgl_beli1 = $request->mbTanggalMutasi;
+            $parts = explode('-', $tgl_beli1);
+            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+                
+                    
+                    
 
-                    'idMutasi'          => $detailData['mutasi'],
-                    'brgKode'           => $detailData['kdBrg'],
-                    'qty'               => $detailData['qty'],  
-                    'tgl_mutasi'        => $detailData['tglMut'],
-                    'unitAwal'          => 0,
-                    'unitTujuan'        => $detailData['uniId'],
-                    'brgHarga'          => $detailData['harga'],
-                    'status'            => 1,
-                    'approval'          => 0,
-                    'ApprovalKet'       => '-',
-                    'created_by'        => $request->username,
-                    'id_asal'           =>0,
-                    'id_masuk'          => $detailData['id_masuk'],
-                ]);
+                    
+                                $sisa_takaran = $request->qty;
+                                $cekStock = Inputlogistik::where('brgKode', '=', $request->mbBrgKodeMutasi)->first();
+                                    Inputlogistik::where('brgKode', '=', $request->mbBrgKodeMutasi)
+                                    ->update([
+                                            'brgStok'               => $cekStock->brgStok-$request->qty,
+                                            'qtyKeluar'             => $cekStock->qtyKeluar+$request->qty,
+                                            'updated_by'            => $request->username
+                                            ]);
+                                
+                                foreach (Logistik_masuk::where('brgKode', '=', $request->mbBrgKodeMutasi)
+                                                              ->where('qty_sisa', '>', 0)
+                                                              ->orderBy('brgTanggalTerima', 'asc')
+                                                              ->get() as $pembelian) {
 
-             
+                                
+                                  
+                                    $jumlah_pemakaian = min($sisa_takaran, $pembelian->qty_sisa);
+                                    $harga_total = $jumlah_pemakaian * $pembelian->harga;
 
-            }
-            
+                                    $this->response = Logistik_keluar::create([
+
+                                        'idMutasi'          => $request->mbNoMutasi,
+                                        'brgKode'           => $request->mbBrgKodeMutasi,
+                                        'qty'               => $jumlah_pemakaian,  
+                                        'tgl_mutasi'        => $request->mbTanggalMutasi,
+                                        'unitAwal'          => 0,
+                                        'unitTujuan'        => $request->mbUnit_hidden,
+                                        'brgHarga'          => $pembelian->brgHarga,
+                                        'status'            => 1,
+                                        'approval'          => 0,
+                                        'ApprovalKet'       => '-',
+                                        'id_asal'           =>0,
+                                        'id_masuk'          => $pembelian->id,
+                                        'created_by'       =>  Auth::user()->name,
+                                        'updated_by'       => Auth::user()->name
+                                        
+                                    
+                                    ]);
+                                    $pembelian->update(['qty_sisa' => $pembelian->qty_sisa - $jumlah_pemakaian]);
+                                    $cekStock->update(['stock' => $cekStock->stock - $jumlah_pemakaian]);
+                                    $sisa_takaran -= $jumlah_pemakaian;
+                                    if ($sisa_takaran <= 0) {
+                                        break;
+                                    }
+                                }
+                          
+
+                           
+                    
+                    
             $this->message = "Data berhasil disimpan";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            $this->message = errorMessage($e->getMessage()); 
+            $this->message = errorMessage($e->getMessage());
             $this->code = 202;
         }
 
