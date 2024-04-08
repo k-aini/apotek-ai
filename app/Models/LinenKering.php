@@ -12,6 +12,8 @@ class LinenKering extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'kode_kering'
+        ,'jam_mulai'
+        ,'jam_selesai'
       ,'jumlah'
       ,'satuan'
       ,'mesin_id'
