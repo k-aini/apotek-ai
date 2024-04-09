@@ -127,6 +127,13 @@ $(function () {
         getMesin(data.id);
     });
 
+    $('#mesin_id2').on('select2:select', function (e) {
+        $('#mesin_id1').val(e.params.data.id);
+        $('#nama').val(e.params.data.nama);
+
+        getMesin2(data.id);
+    });
+
     
     $('#jumlah').on('input', function(){
             // Allow only numbers and dot
@@ -211,6 +218,8 @@ function getMesin(id) {
         });
     }
 }
+
+
  
 function submit() {
     getMoney();
