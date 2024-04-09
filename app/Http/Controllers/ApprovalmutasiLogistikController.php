@@ -167,22 +167,22 @@ class ApprovalmutasiLogistikController extends Controller
                 ]);
   
                 $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
-                $cekmasuk  =logistik_keluar::where('id', '=', $request->id_masuk)->first();
+                $cekmasuk  =logistik_keluar::where('id_masuk', '=', $request->id_masuk)->first();
                 $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
                 $getstock2  =logistik_keluar::where ('idMutasi', '=', $getmutasi->id_asal)->where ('brgKode', '=', $getmutasi->brgKode)->first();
                // dd($request->id_masuk);
                 if ($getmutasi->status==1) {
-                 
+                // dd($getmutasi->qty);
                         if ($getmutasi->id_asal==0){
                             
                             $this->response =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)
                                                     ->update([
-                                                         'brgStok'      => ($getstock->brgStok) + ($request->qty),
-                                                         'qtyKeluar'    => ($getstock->qtyKeluar) + ($request->qty)
+                                                         'brgStok'      => ($getstock->brgStok) + ($getmutasi->qty),
+                                                         'qtyKeluar'    => ($getstock->qtyKeluar) - ($getmutasi->qty)
                                                     ]);
                             $this->response =Logistik_masuk::where ('id','=',$request->id_masuk)
                                                     ->update([
-                                                         'qty_sisa'      => ($cekmasuk->qty_sisa) + ($request->qty)
+                                                         'qty_sisa'      => ($cekmasuk->qty_sisa) + ($getmutasi->qty)
                                                     ]);
                                                        
                             }

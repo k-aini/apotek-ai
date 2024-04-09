@@ -302,6 +302,8 @@ class LinenCuciController extends Controller
                 'mesin_id1'        => 'required',
                 'tgl_cuci'         => 'required',
                 'jumlah'           => 'required',
+                'jam_mulai'        => 'required',
+                'jam_selesai'      => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -317,14 +319,25 @@ class LinenCuciController extends Controller
             }
 
             DB::beginTransaction();
+            $jamMulai = $request->input('jam_mulai');
+            $jamSelesai = $request->input('jam_selesai');
+
+            // Pisahkan jam dan menit
+            list($jamMulaiHours, $jamMulaiMinutes) = explode(':', $jamMulai);
+            list($jamSelesaiHours, $jamSelesaiMinutes) = explode(':', $jamSelesai);
+            $jumlahWaktuMulai = ($jamMulaiHours * 60) + $jamMulaiMinutes;
+            $jumlahWaktuSelesai = ($jamSelesaiHours * 60) + $jamSelesaiMinutes;
+            $selisihWaktu = $jumlahWaktuSelesai - $jumlahWaktuMulai;
             $tgl_beli1 = $request->tgl_cuci;
             $parts = explode('-', $tgl_beli1);
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
                 $this->response = LinenKering::create([
                         'kode_kering'       => now()->format('Ymd-His')
-                        ,'jumlah'           => $request->jumlah
-                        ,'satuan'           =>'Kg'
+                        ,'jumlah'           => $selisihWaktu 
+                        ,'satuan'           =>'Menit'
+                        ,'jam_mulai'        =>$request->jam_mulai
+                        ,'jam_selesai'      =>$request->jam_selesai
                         ,'mesin_id'         => $request->mesin_id1
                         ,'tgl_kering'       =>  $tgl
                         ,'pic'              =>  Auth::user()->name
