@@ -32,7 +32,8 @@
                         <div class="col-sm-4">
                             <div class="mb-3">
                                 <label class="form-label">Unit<small>(wajib)</small></label>
-                                @if($unit != 1)
+                                @if(!is_array($unit) && count($unit) < 0)
+                               
                                     <input type="text"  class="form-control" name="unit_id" id="unit_id" value="{{$unitname}}" readonly required />
                                 @else
                                 <select class="form-control" name="unit_id" id="unit_id">
