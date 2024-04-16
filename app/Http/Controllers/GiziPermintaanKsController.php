@@ -405,7 +405,7 @@ class GiziPermintaanKsController extends Controller
 
             ->addColumn('btn', function ($data) {
                 $user    = Auth::user();
-                if($user->unit == 1 || $user->group_id == 17 )
+                if($user->unit == 1 || $user->group_id == 13 || $user->group_id == 5 )
                 {
                     if($data->status == 0 )
                     {
