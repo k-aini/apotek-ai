@@ -179,7 +179,7 @@
                                         <div class="form-group mb-3">
                                             <label class="form-label">Qty</label> 
                                             <input type="text" class="form-control" name="qty_bahan" id="qty_bahan" value="0" required />
-                                            <input type="text" class="form-control" name="qtylama_bahan" id="qtylama_bahan" value="0" />
+                                            <input type="hidden" class="form-control" name="qtylama_bahan" id="qtylama_bahan" value="0" />
                                         </div>
                                     </div>
                                     <div class="col-sm-4">

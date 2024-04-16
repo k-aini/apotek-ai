@@ -10,7 +10,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="ml-1 mb-4">
+                <!-- <div class="ml-1 mb-4">
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Gizi" data-post-id="" data-action-url="giziPermintaanKs/listGiziStok" data-bs-target="#form-modal">
                         List Stock
@@ -21,7 +21,7 @@
                     </button>
                    
                     @endif
-                </div>
+                </div> -->
 
 
                 <div class="card">
