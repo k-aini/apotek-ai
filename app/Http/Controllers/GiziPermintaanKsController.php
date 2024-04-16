@@ -221,7 +221,7 @@ class GiziPermintaanKsController extends Controller
         }
 
 
-        return response()->json([
+        return response()->json([ 
             'metadata' => array(
                 'message' => $this->message,
                 'code' => $this->code,
@@ -374,7 +374,7 @@ class GiziPermintaanKsController extends Controller
        
         ->addColumn('qty_acc', function ($data) {
             $user    = Auth::user();
-                if($user->unit == 1 || $user->group_id == 17 ){
+                if($user->unit == 1 || $user->group_id == 13 || $user->group_id == 5){
                         if($data->status == 0 )
                     {
                         if ($data->qty_acc==NULL){
