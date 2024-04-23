@@ -44,6 +44,7 @@ $(function () {
         $('#jenis_sub_id1').val(e.params.data.jenis_sub_id);
         $('#ukuran').val(e.params.data.ukuran);
         $('#stock').val(e.params.data.qty);
+        getJeniSubId(data.id);
         
     });
 
@@ -84,70 +85,14 @@ $(function () {
     $('#unit_tujuan_id').on('select2:select', function (e) {
         $('#unit_tujuan_id1').val(e.params.data.id);
         $('#unit_nama').val(e.params.data.name);
-        getJeniSubId(data.jenis_sub_id);
-        
-        //$('#mbUnit').prop('disabled', true);
     });
 
-    tableListBarang = $('#tableListBarang').DataTable({
-        bProcessing: true,
-        bServerSide: true,
-        columnDefs: [{
-            "orderable": true,
-            "targets": 1
-        }],
-        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
-        columns: [
-            {"data": "id"}, 
-            { 
-                "data": "jenis_sub.jenis_nama_sub",
-                "render": function(data, type, row) {
-                    return data; 
-                }
-            },
-            {"data": "ukuran"},
-            {"data": "qty"},
-            {"data": "unit.nama"},
-            
-        ],
-        order: [
-            [0, "desc"],
-        ],
-        ajax: {
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            beforeSend: function () {
-                if (tableListBarang.hasOwnProperty('settings')) {
-                    tableListBarang.settings()[0].jqXHR.abort();
-                }
-            },
-            url: base_url('linen-mutasi/tableStock'),
-            method: 'POST'
-        },
-        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
-        oLanguage: datatableLang
-    });
-
-
-    $('#tableListBarang tfoot th').each(function () {
-        var title = $('#tableListBarang tfoot th').eq($(this).index()).text();
-        if (title !== "ID") {
-            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
-        } else {
-            $(this).html('');
-        }
-    });
-    tableListBarang.columns().every(function () {
-        var that = this;
-        $('input', this.footer()).on('keyup change', function (ev) {
-            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
-            that
-                .search(this.value)
-                .draw();
-            //}
-        });
-    });
+    if (jenis_sub_id) {
+        getJeniSubId(jenis_sub_id);
+    }
+    if (unit_id) {
+        getUnitId(unit_id);
+    }
 
 
         
@@ -176,6 +121,37 @@ function getJeniSubId(id) {
             });
 
             jenis_sub_id.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
+
+function getUnitId(id) {
+    if (id) {
+        var unit_id = $('#unit_tujuan_id');
+        $.ajax({
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+
+            },
+        }).then(function (data) {
+
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                unit_id.append(option).trigger('change');
+            });
+
+            unit_id.trigger({
                 type: 'change.select2',
                 params: {
                     data: data

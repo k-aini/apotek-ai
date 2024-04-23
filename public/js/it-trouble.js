@@ -451,31 +451,127 @@ $(function () {
     
 
 
-    function approvedata2(id) { swal({
-                title: "Konfirmasi Approve",
-                text: "Trouble Selesai",
-                icon: "warning",
+    // function approvedata2(id) { swal({
+    //             title: "Konfirmasi Approve",
+    //             text: "Trouble Selesai",
+    //             icon: "warning",
                 
+    //             buttons: true,
+    //         }).then((result) => {
+    //             if (result) {
+    //                 $.ajax({
+    //                     type: "POST",
+    //                     url: base_url('trouble/approvedata2'),
+    //                     data: {
+    //                         "id"  : id
+    //                         , '_token': $('meta[name="csrf-token"]').attr('content')
+    //                     },
+    //                     success: function (obj) {
+    //                         if (obj.metadata.code === 200) {
+    //                             tableMain.ajax.reload();
+    //                             $(".btn-refresh").click();
+    //                             toastbs(obj.metadata.message, 'Berhasil', 'success');
+    //                             swal({
+    //                                 title: "Sukses",
+    //                                 text: "Pendaftaran berhasil divalidasi!",
+    //                                 icon: "success",
+    //                             });
+    //                         } else {
+    //                             toastbs(obj.metadata.message, 'Kesalahan', 'error');
+    //                         }
+    //                     },
+    //                     error: function (event, textStatus, errorThrown) {
+    //                         pharseError(event, errorThrown);
+    //                     }
+    //                 }); 
+    //             }
+    //         });
+    //     }
+
+        // function approvedata2(id,tindakan) {
+        //     swal({
+        //         title: "Konfirmasi Approve",
+        //         text: "Isikan Tindakan oleh IT",
+        //         icon: "info",
+        //         content: "input",
+        //         buttons: true,
+        //         dangerMode: true,
+        //     }).then((value) => {
+        //         if (value == '') {
+        //             swal({
+        //                 title: "Kesalahan",
+        //                 text: "tindakan wajib diisi!",
+        //                 icon: "error",
+        //             }).then((value) => {
+        //                 rejectdata()
+        //             });
+        //         } else {
+                    
+        //             if(value!==null){
+        //                 $.ajax({
+        //                     type: "POST",
+        //                     url: base_url('trouble/approvedata'),
+        //                     data: {
+        //                         "id"            : id
+        //                         , "tindakan"    : value
+        //                         , '_token'      : $('meta[name="csrf-token"]').attr('content')
+        //                     },
+        //                     success: function (obj) {
+        
+        //                         if (obj.metadata.code === 200) {
+        //                             tableMain.ajax.reload();
+        //                             toastbs(obj.metadata.message, 'Berhasil', 'success');
+        //                         } else {
+        //                             toastbs(obj.metadata.message, 'Kesalahan', 'error');
+        //                         }
+        //                     },
+        //                     error: function (event, textStatus, errorThrown) {
+        //                         pharseError(event, errorThrown);
+        //                     }
+        //                 });
+        //             }
+                    
+        //         }
+        //     });
+        // }
+
+        function approvedata2(id, tindakan) {
+            swal({
+                title: "Konfirmasi Approve",
+                text: "Isikan Tindakan oleh IT",
+                icon: "info",
+                content: "input",
                 buttons: true,
-            }).then((result) => {
-                if (result) {
+                dangerMode: true,
+            }).then((value) => {
+                if (value === '') {
+                    swal({
+                        title: "Kesalahan",
+                        text: "Tindakan wajib diisi!",
+                        icon: "error",
+                    }).then((value) => {
+                        rejectdata()
+                    });
+                } else if (value === null) { 
+                    swal("Aksi Dibatalkan", "", "info");
+                } else {
+                    // If tindakan is null or empty, set value to an empty string
+                    if (!tindakan || tindakan == '') {
+                        tindakan = '';
+                    }
+        
                     $.ajax({
                         type: "POST",
                         url: base_url('trouble/approvedata2'),
                         data: {
-                            "id"  : id
-                            , '_token': $('meta[name="csrf-token"]').attr('content')
+                            "id": id,
+                            "tindakan": tindakan, // Use the value of tindakan if it exists, otherwise an empty string
+                            '_token': $('meta[name="csrf-token"]').attr('content')
                         },
                         success: function (obj) {
                             if (obj.metadata.code === 200) {
                                 tableMain.ajax.reload();
-                                $(".btn-refresh").click();
                                 toastbs(obj.metadata.message, 'Berhasil', 'success');
-                                swal({
-                                    title: "Sukses",
-                                    text: "Pendaftaran berhasil divalidasi!",
-                                    icon: "success",
-                                });
                             } else {
                                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
                             }
@@ -483,10 +579,15 @@ $(function () {
                         error: function (event, textStatus, errorThrown) {
                             pharseError(event, errorThrown);
                         }
-                    }); 
+                    });
                 }
             });
         }
+        
+        
+
+        
+        
     
 
 

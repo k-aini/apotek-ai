@@ -143,6 +143,9 @@ $(function () {
     if (mesin_id) {
         getMesin(mesin_id);
     }
+    if (mesin_id2) {
+        getMesin2(mesin_id);
+    }
     if (formula_id) {
         getFormula(formula_id);
     }

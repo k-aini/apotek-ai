@@ -116,6 +116,7 @@ $(function () {
         var data = tableMain.row($(this).parents('tr')).data();
         console.log(data);
         $("#id").val(data.id);
+        $("#tes").val(data.total_harga);
         $("#qty").val(data.qty);  
         $("#nama").val(data.menu);
         $("#gizimenu_id").val(data.menu_id);

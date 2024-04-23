@@ -3332,12 +3332,16 @@ class ReferenceController extends Controller
         if($user->unit== 1 ||$user->unit== 36){
 
         $num_data = DB::table('vwLinenStockUnit')->select(['jenis_nama_sub'])
-                    ->where('unit_id',36);
+                    ->where('unit_id',36)
+                    ->where('qty', '>', 0)
+                    ->where('status',1);
         }
         else{
             $num_data = DB::table('vwLinenStockUnit')
                             ->select(['jenis_nama_sub'])
-                            ->where('unit_id',$user->unit);
+                            ->where('qty', '>', 0)
+                            ->where('unit_id',$user->unit)
+                            ->where('status',1);
         }
 
         if (isset($request->id) && $request->id) {
@@ -3351,16 +3355,21 @@ class ReferenceController extends Controller
         $total_count = $num_data->count();
         if($user->unit== 1 ||$user->unit== 36){
             $row_data = DB::table('vwLinenStockUnit')->select('*')
-            ->where('unit_id',36);;
+            ->where('unit_id',36)
+            ->where('qty', '>', 0)
+            ->where('status',1);
         }
         else{
             $row_data = DB::table('vwLinenStockUnit')->select('*')
-                            ->where('unit_id',$user->unit);
+                            ->where('unit_id',$user->unit)
+                            ->where('qty', '>', 0)
+                            ->where('status',1);
         }
         
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('id', $request->id);
+            $row_data->where('id', $request->id)
+                    ->where('status',1);
         } else {
             $row_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
@@ -3389,18 +3398,26 @@ class ReferenceController extends Controller
     {
         $res_array = [];
         foreach ($items as $value) {
+            $text = '';
+            if ($value->pinjam == 0) {
+                $text = $value->id . ' - ' . $value->jenis_nama_sub . ' - ' . $value->ukuran . ' - ' . $value->qty;
+            } else {
+                $text = $value->id . ' - ' . $value->jenis_nama_sub . ' - ' . $value->ukuran . ' - ' . $value->qty . '-' . $value->ket . '-' . $value->unit_pinjam_nama;
+            }
+
             $res_array[] = array(
-                'id'            => $value->id,
-                'jenis_sub_id'  =>$value->jenis_sub_id,
-                'jenis_id'      =>$value->jenis_id,
-                'ukuran'        =>$value->ukuran,
-                'nama'          =>$value->jenis_nama_sub,
-                'qty'           =>$value->qty,
-                'text'          => $value->id . ' - ' . $value->jenis_nama_sub. ' - ' . $value->ukuran. ' - ' . $value->qty,
+                'id' => $value->id,
+                'jenis_sub_id' => $value->jenis_sub_id,
+                'jenis_id' => $value->jenis_id,
+                'ukuran' => $value->ukuran,
+                'nama' => $value->jenis_nama_sub,
+                'qty' => $value->qty,
+                'text' => $text,
             );
         }
         return $res_array;
     }
+
 
     public function getLinenFormula(Request $request)
     {

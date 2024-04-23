@@ -439,10 +439,12 @@ class RptLinenController extends Controller
         
             if($request->unit == ''){
                 $data = LinenStockUnit::with(['jenisSub','jenis','unit'])   
+                ->where('qty','>',0)
                 ->get();
             }
             else{
-                $data = LinenStockUnit::with(['jenisSub','jenis','unit'])    
+                $data = LinenStockUnit::with(['jenisSub','jenis','unit'])  
+                ->where('qty','>',0)  
                 ->where('unit_id', '=', $request->unit)
                 ->get();
             }
