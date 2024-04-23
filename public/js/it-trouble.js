@@ -189,9 +189,9 @@ $(function () {
     
         
     });
-    if(faktor_id){
-        getTroubleFaktor(faktor_id); 
-    }
+    // if(faktor_id){
+    //     getTroubleFaktor(faktor_id); 
+    // }
     
 });
 
@@ -451,91 +451,44 @@ $(function () {
     
 
 
-    // function approvedata2(id) { swal({
-    //             title: "Konfirmasi Approve",
-    //             text: "Trouble Selesai",
-    //             icon: "warning",
+    function approvedataInternet(id) { swal({
+                title: "Konfirmasi Approve",
+                text: "Trouble Selesai",
+                icon: "warning",
                 
-    //             buttons: true,
-    //         }).then((result) => {
-    //             if (result) {
-    //                 $.ajax({
-    //                     type: "POST",
-    //                     url: base_url('trouble/approvedata2'),
-    //                     data: {
-    //                         "id"  : id
-    //                         , '_token': $('meta[name="csrf-token"]').attr('content')
-    //                     },
-    //                     success: function (obj) {
-    //                         if (obj.metadata.code === 200) {
-    //                             tableMain.ajax.reload();
-    //                             $(".btn-refresh").click();
-    //                             toastbs(obj.metadata.message, 'Berhasil', 'success');
-    //                             swal({
-    //                                 title: "Sukses",
-    //                                 text: "Pendaftaran berhasil divalidasi!",
-    //                                 icon: "success",
-    //                             });
-    //                         } else {
-    //                             toastbs(obj.metadata.message, 'Kesalahan', 'error');
-    //                         }
-    //                     },
-    //                     error: function (event, textStatus, errorThrown) {
-    //                         pharseError(event, errorThrown);
-    //                     }
-    //                 }); 
-    //             }
-    //         });
-    //     }
+                buttons: true,
+            }).then((result) => {
+                if (result) {
+                    $.ajax({
+                        type: "POST",
+                        url: base_url('trouble/approvedataInternet'),
+                        data: {
+                            "id"  : id
+                            , '_token': $('meta[name="csrf-token"]').attr('content')
+                        },
+                        success: function (obj) {
+                            if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
+                                $(".btn-refresh").click();
+                                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                                swal({
+                                    title: "Sukses",
+                                    text: "Pendaftaran berhasil divalidasi!",
+                                    icon: "success",
+                                });
+                            } else {
+                                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                            }
+                        },
+                        error: function (event, textStatus, errorThrown) {
+                            pharseError(event, errorThrown);
+                        }
+                    }); 
+                }
+            });
+        }
 
-        // function approvedata2(id,tindakan) {
-        //     swal({
-        //         title: "Konfirmasi Approve",
-        //         text: "Isikan Tindakan oleh IT",
-        //         icon: "info",
-        //         content: "input",
-        //         buttons: true,
-        //         dangerMode: true,
-        //     }).then((value) => {
-        //         if (value == '') {
-        //             swal({
-        //                 title: "Kesalahan",
-        //                 text: "tindakan wajib diisi!",
-        //                 icon: "error",
-        //             }).then((value) => {
-        //                 rejectdata()
-        //             });
-        //         } else {
-                    
-        //             if(value!==null){
-        //                 $.ajax({
-        //                     type: "POST",
-        //                     url: base_url('trouble/approvedata'),
-        //                     data: {
-        //                         "id"            : id
-        //                         , "tindakan"    : value
-        //                         , '_token'      : $('meta[name="csrf-token"]').attr('content')
-        //                     },
-        //                     success: function (obj) {
-        
-        //                         if (obj.metadata.code === 200) {
-        //                             tableMain.ajax.reload();
-        //                             toastbs(obj.metadata.message, 'Berhasil', 'success');
-        //                         } else {
-        //                             toastbs(obj.metadata.message, 'Kesalahan', 'error');
-        //                         }
-        //                     },
-        //                     error: function (event, textStatus, errorThrown) {
-        //                         pharseError(event, errorThrown);
-        //                     }
-        //                 });
-        //             }
-                    
-        //         }
-        //     });
-        // }
-
-        function approvedata2(id, tindakan) {
+        function approvedata2(id,tindakan) {
             swal({
                 title: "Konfirmasi Approve",
                 text: "Isikan Tindakan oleh IT",
@@ -544,45 +497,92 @@ $(function () {
                 buttons: true,
                 dangerMode: true,
             }).then((value) => {
-                if (value === '') {
+                if (value == '') {
                     swal({
                         title: "Kesalahan",
-                        text: "Tindakan wajib diisi!",
+                        text: "tindakan wajib diisi!",
                         icon: "error",
                     }).then((value) => {
                         rejectdata()
                     });
-                } else if (value === null) { 
-                    swal("Aksi Dibatalkan", "", "info");
                 } else {
-                    // If tindakan is null or empty, set value to an empty string
-                    if (!tindakan || tindakan == '') {
-                        tindakan = '';
-                    }
+                    
+                    if(value!==null){
+                        $.ajax({
+                            type: "POST",
+                            url: base_url('trouble/approvedata2'),
+                            data: {
+                                "id"            : id
+                                , "tindakan"    : value
+                                , '_token'      : $('meta[name="csrf-token"]').attr('content')
+                            },
+                            success: function (obj) {
         
-                    $.ajax({
-                        type: "POST",
-                        url: base_url('trouble/approvedata2'),
-                        data: {
-                            "id": id,
-                            "tindakan": tindakan, // Use the value of tindakan if it exists, otherwise an empty string
-                            '_token': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function (obj) {
-                            if (obj.metadata.code === 200) {
-                                tableMain.ajax.reload();
-                                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                            } else {
-                                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                                if (obj.metadata.code === 200) {
+                                    tableMain.ajax.reload();
+                                    toastbs(obj.metadata.message, 'Berhasil', 'success');
+                                } else {
+                                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                                }
+                            },
+                            error: function (event, textStatus, errorThrown) {
+                                pharseError(event, errorThrown);
                             }
-                        },
-                        error: function (event, textStatus, errorThrown) {
-                            pharseError(event, errorThrown);
-                        }
-                    });
+                        });
+                    }
+                    
                 }
             });
         }
+
+        // function approvedata2(id, tindakan) {
+        //     swal({
+        //         title: "Konfirmasi Approve",
+        //         text: "Isikan Tindakan oleh IT",
+        //         icon: "info",
+        //         content: "input",
+        //         buttons: true,
+        //         dangerMode: true,
+        //     }).then((value) => {
+        //         if (value === '') {
+        //             swal({
+        //                 title: "Kesalahan",
+        //                 text: "Tindakan wajib diisi!",
+        //                 icon: "error",
+        //             }).then((value) => {
+        //                 rejectdata()
+        //             });
+        //         } else if (value === null) { 
+        //             swal("Aksi Dibatalkan", "", "info");
+        //         } else {
+        //             // If tindakan is null or empty, set value to an empty string
+        //             if (!tindakan || tindakan == '') {
+        //                 tindakan = '';
+        //             }
+        
+        //             $.ajax({
+        //                 type: "POST",
+        //                 url: base_url('trouble/approvedata2'),
+        //                 data: {
+        //                     "id": id,
+        //                     "tindakan": tindakan, // Use the value of tindakan if it exists, otherwise an empty string
+        //                     '_token': $('meta[name="csrf-token"]').attr('content')
+        //                 },
+        //                 success: function (obj) {
+        //                     if (obj.metadata.code === 200) {
+        //                         tableMain.ajax.reload();
+        //                         toastbs(obj.metadata.message, 'Berhasil', 'success');
+        //                     } else {
+        //                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
+        //                     }
+        //                 },
+        //                 error: function (event, textStatus, errorThrown) {
+        //                     pharseError(event, errorThrown);
+        //                 }
+        //             });
+        //         }
+        //     });
+        // }
         
         
 
