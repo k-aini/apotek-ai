@@ -710,7 +710,7 @@ class TroubleController extends Controller
                                             '</center>' .    
                                             '<center>' .
                                             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                            '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K Admin"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
+                                            '<a onclick="approvedata2(\'' . $data->id . '\',' . $data->tindakan .');" class="btn btn-sm btn-success" title="Approve K Admin"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                             '</center>';
                                     }
                                     
@@ -734,14 +734,14 @@ class TroubleController extends Controller
                                         '<center>' .
                                         '<br/>'.
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
+                                        '<a onclick="approvedata2(\'' . $data->id . '\', \'' . $data->tindakan . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                         '</center>';
                             } 
                             else if($data->approval== 2 ) 
                             {
                                 $btn = '<center>' .
                                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                    '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
+                                    '<a onclick="approvedata2(\'' . $data->id . '\',' . $data->tindakan .');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                     '</center>';
                             }
                             else if ($data->approval== 3)

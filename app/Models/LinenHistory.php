@@ -24,6 +24,7 @@ class LinenHistory extends Model
       ,'approval_by'
       ,'aproval_at'
       ,'status'
+      ,'pinjam'
       ,'created_at'
       ,'updated_at'
       ,'created_by'

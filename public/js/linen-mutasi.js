@@ -38,6 +38,7 @@ $(function () {
                     return data; 
                 }
             }, 
+            {"data": "ket"},
             {"data": "btn"},
         ],
         order: [
@@ -145,7 +146,6 @@ function validasiData(id) {
                 success: function (obj) {
                     enabled();
                     if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                         tableMain.ajax.reload();
                     } else {

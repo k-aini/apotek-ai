@@ -30,12 +30,16 @@ class TroubleDataController extends Controller
 
     public function index()
     {
-        $user = Auth::user();
+        $user = Auth::user(); 
+        // Controller
+        
+        //$unit = $user->unit == 1 ? BarangUnit::all() : [];
         $unit = $user->unit == 1 ? BarangUnit::all() : $user->unit;
     
         return view('it.trouble-data.index', [
             'url'                       => url('/troubleData/insertData'),
             'unit'                      => $unit,
+            'unitName'                  => $user->unit_name,
             'ItTroubleFaktor'           => ItTroubleFaktor::all(),
             'ItTroubleJenisAplikasi'    => ItTroubleJenisAplikasi::all(),
             'unitname'                  => $user->unit_name,
@@ -90,17 +94,29 @@ class TroubleDataController extends Controller
             $parts = explode('-', $tglTrouble1);
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tglTrouble = date_create_from_format('Y-m-d', $formattedTgl);
-
+            
+           
+            if(Auth::user()->unit == 1) {
+                $unit = $request->unit_id;
+                $app=0;
+            } else {
+                $unitcek = BarangUnit::where('nama', '=', $request->unit_id)->first();
+                $unit = $unitcek->id;
+                $app=1;
+            }
+            
+            
             
 
             if ($request->id) {
-                //dd($request->id);
+                
                 $exist = ItTroubleData::where('kd_trans', $request->id)->first();
                 
                 $this->response =ItTroubleData::where('kd_trans', $request->id)->update([
                     'aplikasi_id'               => $request->aplikasi_id,
-                    'unit_id'                   => $request->unit_id,
+                    'unit_id'                   => $unit ,
                     'ket_trouble'               => $request->ket_trouble,
+                    'approval'                  => $app,
                     'tindakan'                  => $request->tindakan,
                     'estimasi'                  => $request->estimasi,
                     'tanggal'                   => $tglTrouble,
@@ -117,7 +133,8 @@ class TroubleDataController extends Controller
                 $this->response = ItTroubleData::create([
                     'kd_trans'                  =>now()->format('Ymd-His'),
                     'aplikasi_id'               => $request->aplikasi_id,
-                    'unit_id'                   => $request->unit_id,
+                    'unit_id'                   => $unit ,
+                    'approval'                  => $app,
                     'ket_trouble'               => $request->ket_trouble,
                     'tindakan'                  => $request->tindakan,
                     'estimasi'                  => $request->estimasi,
@@ -324,7 +341,7 @@ class TroubleDataController extends Controller
                 $btn = '';
             
                 if ($user->group_id == 1 ) {
-                    if ($data->approval == 0) {
+                    if ($data->approval == 0||$data->approval == 1) {
                         $btn .= '<center>' .
                             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                             '<button class="btn btn-info btn-sm btn-edit">' .
@@ -361,6 +378,13 @@ class TroubleDataController extends Controller
                             '</center>' . 
                             '</div>';
                     } 
+                    else if($data->approval == 1){
+                        $btn .= '<center>' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="approvedata(\'' . $data->kd_trans . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>' .
+                                '</center>'. 
+                                '</div>';
+                    }
                       else {
                         $btn = 'Selesai';
                     }
@@ -372,6 +396,9 @@ class TroubleDataController extends Controller
                                 '<a onclick="approvedata(\'' . $data->kd_trans . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>' .
                                 '</center>'. 
                                 '</div>';
+                    }
+                    else if($data->approval == 1){
+                        $btn='menunggu approval IT';
                     }
                      else {
                         $btn = 'Selesai';
