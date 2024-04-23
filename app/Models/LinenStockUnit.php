@@ -17,6 +17,10 @@ class linenStockUnit extends Model
       ,'unit_id'
       ,'ukuran'
       ,'qty'
+      ,'status'
+      ,'pinjam'
+      ,'ket'
+      ,'unit_pinjam'
       ,'created_at'
       ,'updated_at'
       ,'created_by'
@@ -38,6 +42,11 @@ class linenStockUnit extends Model
     public function unit()
     {
         return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+    }
+
+    public function unitPinjam()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_pinjam');
     }
 
 }

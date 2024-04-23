@@ -86,7 +86,7 @@ $(function () {
         console.log(data);
         $("#id").val(data.kd_trans);
         $("#aplikasi_id").val(data.aplikasi_id);
-        $("#unit_id").val(data.unit_id);
+        //$("#unit_id").val(data.unit_id);
         $("#faktor_id").val(data.faktor_id);
         $("#ket_trouble").val(data.ket_trouble);
         $("#tindakan").val(data.tindakan);

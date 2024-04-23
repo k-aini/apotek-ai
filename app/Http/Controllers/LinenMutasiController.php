@@ -16,7 +16,7 @@ use Session;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Facades\File;
 use Mpdf\Mpdf;
-use Carbon\Carbon;
+use Carbon\Carbon; 
 
 class LinenMutasiController extends Controller
 {
@@ -55,6 +55,13 @@ class LinenMutasiController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        $user = Auth::user();
+        if($user->unit == 1||$user->unit == 36){
+            $info = 0;
+        }
+        else{
+            $info = 1;
+        }
         $data = LinenHistory::where('id', $request->id)->first();
         $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
         return view('linen.mutasi.mutasi', [
@@ -63,6 +70,7 @@ class LinenMutasiController extends Controller
             'username'          => Auth::user()->username,
             'unitId'            => Auth::user()->unit,
             'idLinen'           => $aset->id, 
+            'info'              =>$info,
             'nmLinen'           => $aset->nama,
             'jenis'             => $this->jenis,
         ]);
@@ -87,14 +95,22 @@ class LinenMutasiController extends Controller
     }
 
     public function formMutasi(Request $request)
-    {
+    {  
         if (!$request->ajax()) {
             return redirect('');
+        }
+        $user = Auth::user();
+        if($user->unit == 1||$user->unit == 36){
+            $info = 0;
+        }
+        else{
+            $info = 1;
         }
         $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
         return view('linen.mutasi.mutasi', [
             'idLinen'           => $aset->id, 
             'nmLinen'           => $aset->nama,
+            'info'              =>$info,
             'jenis'             => $this->jenis,
             'url'               => url('/linen-mutasi/insertMutasi'),
             'username'          => Auth::user()->username,
@@ -131,9 +147,24 @@ class LinenMutasiController extends Controller
             if($request->unit_id==36 ||$request->unit_id==1){
                 $test=36;
                 $status=2;
+                $pinjam=0;
+                $ket='-';
             }
-            else{
-                $status=1;
+            else{ 
+                if( $request->unit_tujuan_id1==36)
+                {
+                    $status=1;
+                    $pinjam=0;
+                    $ket='-';
+                    $unitPinjam=NULL;
+                }
+                else{
+                    $status=3;
+                    $pinjam=1;
+                    $ket='Pinjam';
+                    $unitPinjam=$request->unit_id;
+                }
+                
                 $test=$request->unit_id;
             }
             $tgl_beli1 = $request->tgl_serah;
@@ -145,7 +176,7 @@ class LinenMutasiController extends Controller
                         ,'jenis_id'         => $request->jenis_id
                         ,'jenis_sub_id'     => $request->jenis_sub_id1
                         ,'unit_tujuan_id'   => $request->unit_tujuan_id1
-                        ,'unit_asal_id'     => $request->unit_id
+                        ,'unit_asal_id'     => $test
                         ,'ukuran'           => $request->ukuran
                         ,'qty'              => $request->qty
                         ,'pic'              => Auth::user()->name
@@ -156,7 +187,9 @@ class LinenMutasiController extends Controller
                         
                     ]);
                 $cekstockunit  =linenStockUnit::where('jenis_sub_id', '=', $request->jenis_sub_id1)
-                                            ->where('unit_id', '=', $request->unit_tujuan_id1)->first();
+                                            ->where('unit_id', '=', $request->unit_tujuan_id1)
+                                            ->where('status','=',1)
+                                            ->first();
 
                                             
                 $cekstockasal  =linenStockUnit::where('jenis_sub_id', '=', $request->jenis_sub_id1)
@@ -176,6 +209,10 @@ class LinenMutasiController extends Controller
                             ,'jenis_id'         => $request->jenis_id
                             ,'jenis_sub_id'     => $request->jenis_sub_id1
                             ,'unit_id'          => $request->unit_tujuan_id1
+                            ,'status'           => 1
+                            ,'pinjam'           => $pinjam
+                            ,'ket'              => $ket
+                            ,'unit_pinjam'      => $unitPinjam
                             ,'ukuran'           => $request->ukuran
                             ,'qty'              => $request->qty
                             ,'created_by'       => Auth::user()->name
@@ -239,6 +276,21 @@ class LinenMutasiController extends Controller
                                 ->with(['jenisSub', 'jenis', 'unitTujuan', 'unitAsal']);
         }
         return DataTables::of($data)
+        ->addcolumn('ket',function($data)
+        {
+            if($data->status==1)
+            {
+                $ket='Kirim Pencucian';
+            }
+            else if($data->status==2)
+            {
+                $ket='Kirim';
+            }
+            else{
+                $ket='pinjam';
+            }
+            return $ket;
+        })
         ->addColumn('btn', function ($data) {
             if(Auth::user()->unit==1){
                 $btn = '<center>' .
@@ -267,7 +319,7 @@ class LinenMutasiController extends Controller
                     '</button>';
                 }
                 else{
-                    $btn ='';
+                    $btn ='Menunggu validasi unit tujuan';
                 }
             }
             
@@ -276,7 +328,7 @@ class LinenMutasiController extends Controller
                 '</center>';
             return $btn;
         })
-        ->rawColumns(['btn'])
+        ->rawColumns(['btn','ket'])
             ->make(true);
         
     }
@@ -288,15 +340,45 @@ class LinenMutasiController extends Controller
         }
         $user = Auth::user();
         if ($user->unit == 1 || $user->unit == 36) {
-            $data = LinenStockUnit::with(['jenisSub', 'jenis', 'unit'])->get();
+            $data = LinenStockUnit::with(['jenisSub', 'jenis', 'unit','unitPinjam'])
+                                    ->where('qty', '>', 0)
+                                    ->get();
         } else {
-            $data = LinenStockUnit::where('unit_id', $user->unit)
-                                ->with(['jenisSub', 'jenis', 'unit'])
+            $data = LinenStockUnit::where(function ($query) use ($user) {
+                                $query->where('unit_id', $user->unit)
+                                    ->orWhere('unit_pinjam', $user->unit);
+                            })
+                            ->with(['jenisSub', 'jenis', 'unit', 'unitPinjam'])
+                            ->where('qty', '>', 0)
                                 ->get();
         }
 
        
         return DataTables::of($data)
+        ->addcolumn('status',function($data)
+        {
+            if($data->unit_pinjam==Auth::user()->unit){
+                if($data->pinjam==1)
+                {
+                    $status='Dipinjam oleh: '.$data->unitPinjam->nama;
+                }
+                else{
+                    $status='';
+                }
+            }
+            else{
+                if($data->pinjam==1)
+                {
+                    $status='Pinjam dari '.$data->unitPinjam->nama;
+                }
+                else{
+                    $status='';
+                }
+            }
+            
+            return $status;
+        })
+        ->rawColumns(['status'])
 
         ->make(true);
     }
@@ -314,7 +396,7 @@ class LinenMutasiController extends Controller
 
        
         return DataTables::of($data)
-
+        
         ->make(true);
     }
 

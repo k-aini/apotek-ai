@@ -4,6 +4,13 @@
     <input type="hidden" name="username" id="username" value="{{ $username }}">
     <input type="hidden" name="unit_id" id="unit_id" value="{{ $unitId }}">
     <div class="row">
+        @if($info == 1)
+            <div class="alert alert-info"> 
+                    <strong>Informasi</strong>
+                    Jika unit tujuan bukan linen , maka akan di anggap pinjam.
+                
+            </div>
+        @endif
         <div class="col-sm-6">
             <div class="form-group mb-4">
                 <label class="form-label">Tujuan Unit</label>
@@ -60,6 +67,10 @@
         </button>
     </div>
 </form>
+<script>
+    var jenis_sub_id = "{{ isset($data['jenis_sub_id']) ? $data['jenis_sub_id'] : '' }}"; 
+    var unit_id = "{{ isset($data['unit_tujuan_id']) ? $data['unit_tujuan_id'] : '' }}";  
+</script>
 <script>
     var stockInput = document.getElementById('stock');
     var qtyInput = document.getElementById('qty');

@@ -32,18 +32,19 @@
                         <div class="col-sm-4">
                             <div class="mb-3">
                                 <label class="form-label">Unit<small>(wajib)</small></label>
-                                @if(!is_array($unit) && count($unit) < 0)
-                               
-                                    <input type="text"  class="form-control" name="unit_id" id="unit_id" value="{{$unitname}}" readonly required />
+
+                                @if (Auth::user()->unit == 1)
+                                    <select class="form-control" name="unit_id" id="unit_id">
+                                        <option value="">-- Pilih Unit --</option>
+                                        @foreach($unit as $val)
+                                            <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['unit_id']) && $data['unit_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
+                                        @endforeach
+                                    </select>
                                 @else
-                                <select class="form-control" name="unit_id" id="unit_id">
-                                    <option value="">-- Pilih Unit --</option>
-                                    @foreach($unit as $val)
-                                        <option id="option-{{$val->id}}" value="{{$val->id}}" {{ isset($data['unit_id']) && $data['unit_id']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
-                                    @endforeach
-                                </select>
+                                    <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_name }}" readonly required />
                                 @endif
                             </div>
+
                         </div>
 
                         <div class="col-sm-4">

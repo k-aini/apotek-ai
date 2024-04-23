@@ -10,6 +10,7 @@
                     <th>Ukuran</th>
                     <th style="width: 100px;text-align: center;">Qty</th>
                     <th style="width: 100px;text-align: center;">Unit</th>
+                    <th>Keterangan</th>
                     
                 </tr>
             </thead>
@@ -20,6 +21,7 @@
                     <th>Ukuran</th>
                     <th>Qty</th>
                     <th>Unit</th> 
+                    <th>Keterangan</th> 
                     
                 </tr>
             </tfoot>
@@ -30,4 +32,4 @@
     
 </form>
 
-<script src="{{  asset('/js/linen-mutasi-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/linen-mutasi-list-unit.js?v=') . rand(1,9) }}"></script>
