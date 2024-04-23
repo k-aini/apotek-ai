@@ -92,7 +92,7 @@ class TroubleController extends Controller
                 //'aset_id'       => 'required',
                 'barang_sn'     => 'required',
                 'ket_trouble'   => 'required',
-                'tindakan'      => 'required',
+                //'tindakan'      => 'required',
                 'estimasi'      => 'required',
                
             ]);
@@ -118,7 +118,14 @@ class TroubleController extends Controller
 
             $bl = ItTrouble::where('id', $request->id)
                         ->first();
-
+            if(Auth::user()->unit==1){
+                $app=0;
+                $appUn='';
+            }
+            else{
+                $app=1;
+                $appUn=Auth::user()->name;
+            }
             if ($request->id) {
                 $exist = ItTrouble::where('id', $request->id)->first();
                 
@@ -146,6 +153,7 @@ class TroubleController extends Controller
                     'barang_id'                 =>$request->aset_id,
                     'nama_barang'               => $request->barang_nama,
                     'SN'                        => $request->barang_sn,
+                    'approval'                  =>$app,
                     'unit_id'                   => $request->unit_id,
                     'ruangan_id'                => $request->ruangan_id,
                     'ket_trouble'               => $request->ket_trouble,
@@ -156,6 +164,8 @@ class TroubleController extends Controller
                     'faktor_nama'               => $request->faktor_nama,
                     'jenis_trouble'             => 'BARANG',
                     'image'                     => $request->gambar,
+                    'approvalUnit_by'           => $appUn,
+                    'approvalUnit_at'           => date('Y-m-d'),
                     'created_by'                => Auth::user()->name,
                     'tindakan_by'               => Auth::user()->name,
                 ]);
@@ -302,13 +312,13 @@ class TroubleController extends Controller
                 'unit_id'       => 1,
                 'ruangan_id'    => 130,
                 'ket_trouble'   => $request->ket_trouble,
-                'tindakan'      => $request->tindakan,
+                //'tindakan'      => $request->tindakan,
                 'estimasi'      => $request->estimasi,
                 'tanggal'       => $tglTrouble,
                 'jenis_trouble' => $request->jenis_trouble,
                 'image'         => $request->gambar,
                 'created_by'    => Auth::user()->name,
-                'tindakan_by'   => Auth::user()->name,
+                //'tindakan_by'   => Auth::user()->name,
             ];
 
             ItTrouble::where('id', $request->id)->update($updatedData);
@@ -336,80 +346,6 @@ class TroubleController extends Controller
         ], $this->code);
     }
 
-
-    // public function updateData(Request $request)
-    // {
-    //     try {
-    //         if (!$request->ajax()) {
-    //             return redirect('');
-    //         }
-    //         $validator = Validator::make($request->all(), [
-    //             'id'                => 'required',
-    //             'jenis_trouble'     => 'required',
-    //             'ket_trouble'       => 'required',
-    //         ]);
-
-    //         if ($validator->fails()) {
-    //             $errors = json_decode($validator->errors(), true);
-    //             $this->code = 202;
-    //             return response()->json([
-    //                 'metadata' => array(
-    //                     'message' => errorValidasi($validator->errors()),
-    //                     'code' => $this->code,
-    //                 ),
-    //                 'response' => $errors,
-    //             ], $this->code);
-    //         }
-    //         DB::beginTransaction();
-    //         $tglTrouble1 = $request->tgl;
-    //         $parts = explode('-', $tglTrouble1);
-    //         if (count($parts) === 3) {
-    //             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-    //             $tgl = date_create_from_format('Y-d-m', $formattedTgl);
-    //             if ($tgl !== false) {
-    //                 $tglTrouble = $tgl->format('Y-m-d');
-    //             } else {
-    //                 $tglTrouble = $request->tgl; 
-    //             }
-    //         } else {
-    //             $tglTrouble = $request->tgl;
-    //         }
-    //     // dd($request->id);
-    //         $this->response = ItTrouble::where('id', '=', $request->id)->update([
-    //             'nama_barang'               => $request->jenis_trouble,
-    //             'unit_id'                   => 1,
-    //             'ruangan_id'                => 130,
-    //             'ket_trouble'               => $request->ket_trouble,
-    //             'tindakan'                  => $request->tindakan,
-    //             'estimasi'                  => $request->estimasi,
-    //             'tanggal'                   => $tglTrouble,
-    //             'jenis_trouble'             => $request->jenis_trouble,
-    //             'image'                     => $request->gambar,
-    //             'created_by'                => Auth::user()->name,
-    //             'tindakan_by'               => Auth::user()->name,
-                    
-    //         ]);
-    //         $this->response->barang_id = $this->response->id;
-    //         $this->response->save();
-    //         $this->uploadImage($this->response->id, $request);
-
-    //         $this->message = "Data berhasil diupdate";
-    //         DB::commit(); 
-    //     } catch (Exception $e) {
-    //         DB::rollBack();
-    //         $this->message = errorMessage($e->getMessage());
-    //         $this->code = 202;
-    //     }
-
-
-    //     return response()->json([
-    //         'metadata' => array(
-    //             'message' => $this->message,
-    //             'code' => $this->code,
-    //         ),
-    //         'response' => $this->response,
-    //     ], $this->code);
-    // }
 
     public function batalApprove(Request $request)
     {
@@ -536,7 +472,7 @@ class TroubleController extends Controller
             DB::beginTransaction();
             $this->response = ItTrouble::where('id', $request->id)
                 ->update([
-                    'approval'                  => 1,
+                    'approval'                  => 4,
                     'approvalUnit_by'           => Auth::user()->name,
                     'approvalUnit_at'           => date('Y-m-d H:i:s'),
                     'updated_by'                => Auth::user()->name,
@@ -560,6 +496,56 @@ class TroubleController extends Controller
     }
 
     public function approvedata2(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id'                => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+ 
+            DB::beginTransaction();
+            $this->response = ItTrouble::where('id', $request->id)
+                ->update([
+                    'tindakan'                  => $request->tindakan,
+                    'approval'                  => 4,
+                    'approval_by'               => Auth::user()->name,
+                    'approval_at'               => date('Y-m-d H:i:s'),
+                    'updated_by'                => Auth::user()->name,
+                    'tindakan_by'               => Auth::user()->name,
+                ]);
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function approvedataInternet(Request $request)
     {
         try {
             if (!$request->ajax()) {
@@ -686,7 +672,7 @@ class TroubleController extends Controller
                                                 '</div></center> <br/>' .
                                                 '<center>' .
                                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                                '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K Admin"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
+                                                '<a onclick="approvedataInternet(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K Admin"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                 
                                                 '</center>';
                                         
@@ -710,7 +696,7 @@ class TroubleController extends Controller
                                             '</center>' .    
                                             '<center>' .
                                             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                            '<a onclick="approvedata2(\'' . $data->id . '\',' . $data->tindakan .');" class="btn btn-sm btn-success" title="Approve K Admin"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
+                                            '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K Admin"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                             '</center>';
                                     }
                                     
@@ -721,27 +707,28 @@ class TroubleController extends Controller
                                     $btn = 'Menunggu aproval unit';
                                 }
                             }
-                            else if($data->approval==1)
+                            else if($data->approval==1) 
                             {
-                                $btn =  '<center>' .
-                                        'SIM-RS' .
-                                        '<br/>'.
-                                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K IT"><center><i class="icofont icofont-verification-check"></i></center></a>' .
-                                        '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak K IT"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
-                                        '</div>' .
-                                        '</center>' .
+                                $btn =  
+                                // '<center>' .
+                                //         'SIM-RS' .
+                                //         '<br/>'.
+                                //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                //         '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K IT"><center><i class="icofont icofont-verification-check"></i></center></a>' .
+                                //         '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak K IT"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
+                                //         '</div>' .
+                                //         '</center>' .
                                         '<center>' .
                                         '<br/>'.
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<a onclick="approvedata2(\'' . $data->id . '\', \'' . $data->tindakan . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
+                                        '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                         '</center>';
                             } 
                             else if($data->approval== 2 ) 
                             {
                                 $btn = '<center>' .
                                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                    '<a onclick="approvedata2(\'' . $data->id . '\',' . $data->tindakan .');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
+                                    '<a onclick="approvedata2(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Selesai"><center><i class="icofont icofont-verification-check">Selesai</i></center></a>'.
                                     '</center>';
                             }
                             else if ($data->approval== 3)
@@ -758,10 +745,10 @@ class TroubleController extends Controller
                             {
                                 $btn = '<center>' .
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<button class="btn btn-info btn-sm btn-edit">' .
-                                        'Edit' .
-                                        '</button>' .
-                                        '</div>' .
+                                        // '<button class="btn btn-info btn-sm btn-edit">' .
+                                        // 'Edit' .
+                                        // '</button>' .
+                                        // '</div>' .
                                         '</center>'.
                                         '<center>' .
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
