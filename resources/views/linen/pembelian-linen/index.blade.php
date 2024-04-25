@@ -110,7 +110,8 @@
                                         <th>Jenis Barang</th>
                                         <th>Nama Barang</th>
                                         <th>Ukuran</th>
-                                        <th style="width: 100px;text-align: center;">stock</th>
+                                        <th>Qty</th>
+                                        <th style="width: 100px;text-align: center;">stock validasi</th>
                                         <th style="width: 100px;text-align: center;">stock blm validasi</th>
                                         <th style="width: 100px;text-align: center;">satuan</th>
                                         <th>Status</th>
@@ -122,6 +123,7 @@
                                     <th>Jenis Barang</th>
                                         <th>Nama Barang</th>
                                         <th>Ukuran</th>
+                                        <th>Qty</th>
                                         <th>stock</th>
                                         <th>stock blm validasi</th>
                                         <th>satuan</th>

@@ -705,7 +705,7 @@ class LinenBeliController extends Controller
 
         $data = LinenPembelian::selectRaw('*') 
                         ->with(['stock','jenis'])
-                        ->where ('validasi',0)
+                        ->where ('validasi',0) 
                         ;
               
         
