@@ -85,6 +85,7 @@ use App\Http\Controllers\LinenMutasiController;
 use App\Http\Controllers\LinenCuciController;
 
 use App\Http\Controllers\SarprasMasterController;
+use App\Http\Controllers\SarprasMaintenaceController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -1640,5 +1641,29 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteSubMenu', [SarprasMasterController::class, 'deleteSubMenu']);
     });
 
+
+    Route::group([
+        'prefix' => 'sarpras-maintenace',
+    ], function () {
+        Route::get('/', [SarprasMaintenaceController::class, 'index']);
+        Route::post('/tableMain', [SarprasMaintenaceController::class, 'tableMain']);
+        Route::post('/tableDetail', [SarprasMaintenaceController::class, 'tableDetail']);
+        Route::post('/tableDetailMaintenanceee', [SarprasMaintenaceController::class, 'tableDetailMaintenance']);
+        Route::post('/tableListMaintenance', [SarprasMaintenaceController::class, 'tableListMaintenance']);
+        //tabel list sudah maintenace
+        Route::post('/tableList', [SarprasMaintenaceController::class, 'tableList']);
+        Route::get('/formAdd', [SarprasMaintenaceController::class, 'formAdd']);
+        Route::get('/formEdit', [SarprasMaintenaceController::class, 'formEdit']);
+        Route::get('/formList', [SarprasMaintenaceController::class, 'formList']);
+        Route::get('/formListMaintenance', [SarprasMaintenaceController::class, 'formListMaintenance']);
+        Route::get('/formDetail', [SarprasMaintenaceController::class, 'formDetail']);
+
+        Route::middleware('can:Update')->post('/validasiData', [SarprasMaintenaceController::class, 'validasiData']);
+        Route::middleware('can:Insert')->post('/insertData', [SarprasMaintenaceController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [SarprasMaintenaceController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [SarprasMaintenaceController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [SarprasMaintenaceController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [SarprasMaintenaceController::class, 'deleteSubMenu']);
+    });
 
 });
