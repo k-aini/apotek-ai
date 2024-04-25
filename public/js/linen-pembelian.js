@@ -96,7 +96,8 @@ $(function () {
         columns: [  
             {"data": "jenis.jenis_nama"},   
             {"data": "nama"}, 
-            {"data": "ukuran"},     
+            {"data": "ukuran"},
+            {"data": "qty"},     
             {"data": "stock.stock"},
             {"data": "stock.stock_blmValidasi"},       
             {"data": "satuan"},                    
