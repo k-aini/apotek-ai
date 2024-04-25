@@ -55,6 +55,18 @@ $(function () {
             $(this).html('');
         }
     });
+    $('#tableMain_bahan tbody').on('click', 'button.btn-edit', function () {
+
+        $('html, body').animate({
+            scrollTop: 0
+        }, 500);
+
+        var data = tableMain_bahan.row($(this).parents('tr')).data();
+        console.log(data);
+        $("#id2").val(data.no_trans);
+        $("#qty_bahan").val(data.qty);
+  
+    });
 
     tableDetail.columns().every(function () {
         var that = this;
