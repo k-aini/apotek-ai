@@ -6,12 +6,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-use App\Models\CekPerangkat;
-use App\Models\JenisCek;
+use App\Models\SarprasMasterMaintenanceSub;
+use App\Models\SarprasMasterMaintenance;
 use Exception;
 use Yajra\DataTables\DataTables;
 
-class SarprasMasterMaintenaceController extends Controller
+class SarprasMasterController extends Controller
 {
     //
     protected $message = 'Data berhasil di proses';
@@ -39,7 +39,7 @@ class SarprasMasterMaintenaceController extends Controller
             return redirect('');
         }
         return view('master.sarpras.form', [
-            'url' => url('/sarpras-master-maintenace/insertData'),
+            'url' => url('/sarpras-master/insertData'),
         ]);
     }
 
@@ -48,9 +48,9 @@ class SarprasMasterMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = JenisCek::where('id', $request->id)->first();
+        $data = SarprasMasterMaintenance::where('id', $request->id)->first();
         return view('master.sarpras.form', [
-            'url' => url('/sarpras-master-maintenace/updateData'),
+            'url' => url('/sarpras-master/updateData'),
             'data' => $data,
         ]);
     }
@@ -62,7 +62,7 @@ class SarprasMasterMaintenaceController extends Controller
         }
 
         return view('master.sarpras.formSubMenu', [
-            'url'       => url('/sarpras-master-maintenace/submitSubMenu'),
+            'url'       => url('/sarpras-master/submitSubMenu'),
             'jenis_id'  => $request->id,
             'stat' => $this->stat,
         ]);
@@ -91,7 +91,7 @@ class SarprasMasterMaintenaceController extends Controller
             }
             DB::beginTransaction();
 
-            $this->response = JenisCek::create([
+            $this->response = SarprasMasterMaintenance::create([
                 'nama'                  => $request->nama,
                 'user_input'            => Auth::user()->name,
             ]);
@@ -138,7 +138,7 @@ class SarprasMasterMaintenaceController extends Controller
             }
             DB::beginTransaction();
 
-            $this->response = JenisCek::where('id', '=', $request->id)->update([
+            $this->response = SarprasMasterMaintenance::where('id', '=', $request->id)->update([
                 'nama'                      => $request->nama,
                 'user_update'               => Auth::user()->name,
                
@@ -169,7 +169,7 @@ class SarprasMasterMaintenaceController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama'      => 'required|string|unique:itCekPerangkat',
+                'nama'      => 'required|string|unique:SarprasMasterMaintenanceSub',
                 'stat'    => 'required',
             ]);
 
@@ -186,9 +186,9 @@ class SarprasMasterMaintenaceController extends Controller
             }
             
             DB::beginTransaction();
-            $exist = CekPerangkat::where('id', $request->id)->first();
+            $exist = SarprasMasterMaintenanceSub::where('id', $request->id)->first();
             if($exist){
-                $this->response = CekPerangkat::where('id', $request->id)
+                $this->response = SarprasMasterMaintenanceSub::where('id', $request->id)
                 ->update([
                     'jenis_id'          => $request->jenis_id,
                     'nama'              => $request->nama,
@@ -197,8 +197,7 @@ class SarprasMasterMaintenaceController extends Controller
                 ]);
                 $this->message = "Data berhasil diupdate";
             }else{
-                 //dd($request->satuan);
-                $this->response = CekPerangkat::create([
+                $this->response = SarprasMasterMaintenanceSub::create([
                     'jenis_id'          => $request->jenis_id,
                     'nama'              => $request->nama,
                     'status'            => $request->stat,
@@ -247,7 +246,7 @@ class SarprasMasterMaintenaceController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = JenisCek::where('id', '=', $request->id)->delete();
+            $this->response = SarprasMasterMaintenance::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -288,7 +287,7 @@ class SarprasMasterMaintenaceController extends Controller
                 ], 200);
             }
             DB::beginTransaction();
-            $this->response = CekPerangkat::where('id', '=', $request->id)->delete();
+            $this->response = SarprasMasterMaintenanceSub::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             
             DB::commit();
@@ -314,7 +313,7 @@ class SarprasMasterMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = JenisCek::select('*');
+        $data = SarprasMasterMaintenance::select('*');
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
@@ -323,7 +322,7 @@ class SarprasMasterMaintenaceController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Sub Mantenace Master : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="master-maintenace/formSubMenu"' .
+                    ' data-action-url="sarpras-master/formSubMenu"' .
                     ' data-bs-target="#form-modal">' .
                     'Sub Menu' .
                     '</button>' .
@@ -331,7 +330,7 @@ class SarprasMasterMaintenaceController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="master-maintenace/formEdit"' .
+                    ' data-action-url="sarpras-master/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
@@ -353,13 +352,16 @@ class SarprasMasterMaintenaceController extends Controller
             return redirect('');
         }
         
-        $table = CekPerangkat::where('jenis_id', $request->jenis_id)
+        $table = SarprasMasterMaintenanceSub::where('jenis_id', $request->jenis_id)
         ->select('*');
      
         return DataTables::of($table)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm btn-edit">' .
+                    '<i class="icofont icofont-ui-edit"></i>Edit' .
+                    '</button>' .
                     '<button class="btn btn-danger btn-sm btn-delete-detail">' .
                     'Hapus' .
                     '</button>' .
