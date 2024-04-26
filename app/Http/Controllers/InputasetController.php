@@ -493,7 +493,7 @@ class InputAsetController extends Controller
                     'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
                     'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
                     'barang_jenis.kat_id','barang_kategori.nama AS namakategori','barang_jenis.nama AS namajenis',
-                    'barang_supplier.nama','barangaset.ip'
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
                 )
                 ->groupBy(
                     'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
@@ -504,7 +504,7 @@ class InputAsetController extends Controller
                     'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
                     'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
                     'barang_jenis.kat_id','barang_kategori.nama','barang_jenis.nama',
-                    'barang_supplier.nama','barangaset.ip'
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
                 )
                 ->get();
         return DataTables::of($data)
