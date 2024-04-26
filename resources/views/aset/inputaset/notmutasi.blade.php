@@ -12,6 +12,7 @@
                     <th style="width: 100px;text-align: center;">SN</th>
                     <th style="width: 100px;text-align: center;">Harga</th>
                     <th style="width: 100px;text-align: center;">Supplier</th>
+                    <th style="width: 100px;text-align: center;">Keterangan</th>
                 </tr>
             </thead>
             <tfoot>
@@ -24,6 +25,7 @@
                     <th>SN</th>
                     <th></th>
                     <th>Supplier</th>
+                    <th>Keterangan</th>
                 </tr>
             </tfoot>
             <tbody>
