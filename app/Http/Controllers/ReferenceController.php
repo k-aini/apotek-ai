@@ -2997,7 +2997,6 @@ class ReferenceController extends Controller
         $q = (isset($request->q)) ? $request->q : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
-        $where = (isset($request->where)) ? $request->where : '';
 
         $offset = ($page - 1) * $limit;
 
@@ -3035,13 +3034,12 @@ class ReferenceController extends Controller
 
         $row_data = collect($study);
 
-        if($where != ''){
             if (isset($request->ID) && $request->ID) {
                 $row_data = $row_data->where('ID', $request->ID);
             } else {
                 // $row_data = $row_data->filter(function ($item) use ($q) {
-                    $row_data = $row_data->filter(function ($item) use ($where, $q) {
-                    return (stripos($item['PatientMainDicomTags']['PatientName'], $where) !== false) && (stripos($item['MainDicomTags']['StudyDescription'], $q) !== false);
+                    $row_data = $row_data->filter(function ($item) use ($q) {
+                    return (stripos($item['PatientMainDicomTags']['PatientName'], $q) !== false) || (stripos($item['MainDicomTags']['StudyDescription'], $q) !== false);
                 });
             }
             
@@ -3060,14 +3058,6 @@ class ReferenceController extends Controller
                 'incomplete_results'    => $incomplete_results,
                 'results'               => $d_arr,
             );
-        }
-        else{
-            $data = array(
-                'total_count'           => 0,
-                'incomplete_results'    => false,
-                'results'               => [],
-            );
-        }
         
         
         return json_encode($data);
@@ -3080,6 +3070,7 @@ class ReferenceController extends Controller
             $res_array[] = array(
                 'id'   => $value['ID'],
                 'nama' => $value['PatientMainDicomTags']['PatientName'],
+                'norm' => $value['PatientMainDicomTags']['PatientID'],
                 'text' => $value['PatientMainDicomTags']['PatientID'] . ' - ' . $value['PatientMainDicomTags']['PatientName'] . ' - ' . $value['MainDicomTags']['StudyDescription'],
             );
         }
@@ -3180,10 +3171,10 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    
 
-    public function getLinenBahan(Request $request)
+    public function getAlat(Request $request)
     {
-
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
@@ -3192,9 +3183,69 @@ class ReferenceController extends Controller
 
         $offset = ($page - 1) * $limit;
 
+        $num_data = DB::table('RAD_BACA')->select(['idBaca']);
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('idBaca', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(patNmBaca) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(idBaca) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('RAD_BACA')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('idBaca', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(patNmBaca) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(idBaca) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('stuDateBaca', 'DESC');
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseAlat($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+        
+        return json_encode($data);
+    }
+
+    protected function pharseAlat($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'      => $value->idBaca,
+                'idpas'   => $value->patIdBaca,
+                'nama'    => $value->patNmBaca,
+                'text'    => $value->idBaca . ' - ' . $value->patIdBaca . ' - ' . $value->patNmBaca,
+            );
+        }
+        return $res_array;
+        
+    }
+
+    public function getLinenBahan(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
 
         $num_data = DB::table('linenBahanSub')->select(['bahan_nama_sub']);
-
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -3248,6 +3299,7 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
+    
 
 
     public function getLinenJenis(Request $request)
@@ -3563,6 +3615,7 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
+    
 
 
 
