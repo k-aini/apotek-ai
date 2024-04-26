@@ -1,14 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\CustomClass\CodeGenerator;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-use App\Models\CekPerangkat;
-use App\Models\JenisCek;
+use App\Models\SarprasMasterMaintenance;
 use App\Models\SarprasMaintenace;
 use App\Models\Inputaset;
 use App\Models\SarprasMaintenaceDetail;
@@ -43,10 +41,10 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('vwmaintenance')
+        $data = DB::table('vwSarprasMaintenance')
                 ->where('brgId', $request->id)->first();
         return view('sarpras.maintenace.form', [
-            'url' => url('/maintenace/insertData'),
+            'url' => url('/sarpras-maintenace/insertData'),
             'data' => $data,
             'id'    =>$data->brgId,
             'nama'  =>$data->brgNama,
@@ -59,9 +57,9 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = JenisCek::where('id', $request->id)->first();
+        $data = SarprasMasterMaintenance::where('id', $request->id)->first();
         return view('sarpras.maintenace.form', [
-            'url' => url('/maintenace/updateData'),
+            'url' => url('/sarpras-maintenace/updateData'),
             'data' => $data,
         ]);
     }
@@ -72,14 +70,14 @@ class SarprasMaintenaceController extends Controller
             return redirect('');
         }
         $user = Auth::user();
-        if ($user->group_id == 8) {
+        if ($user->group_id == 8||$user->unit == 23) {
             $aksi=0;
         }
         else{
             $aksi=1;
         }
         return view('sarpras.maintenace.formList', [
-            'url' => url('/maintenace/validasiData'),
+            'url' => url('/sarpras-maintenace/validasiData'),
             'aksi'=>$aksi,
         ]);
     }
@@ -91,7 +89,7 @@ class SarprasMaintenaceController extends Controller
         }
 
         return view('sarpras.maintenace.formListMaintenance', [
-            'url' => url('/maintenace/detailMaintenance'),
+            'url' => url('/sarpras-maintenace/detailMaintenance'),
             
 
         ]);
@@ -102,13 +100,13 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('vwmaintenance')
+        $data = DB::table('vwSarprasMaintenance')
                 ->where('id', $request->id)->first();
-        $data2 = DB::table('itMaintenanceDetail')
+        $data2 = DB::table('sarprasMaintenanceDetail')
                 ->where('maintenance_id',  $request->id)
                 ->get();
         return view('sarpras.maintenace.formDetail', [
-            'url'   => url('/maintenace/insertData'),
+            'url'   => url('/sarpras-maintenace/insertData'),
             'data'  => $data,
             'id'    =>$data->id,
             'nama'  =>$data->brgNama,
@@ -155,12 +153,12 @@ class SarprasMaintenaceController extends Controller
                 'keterangan'       => $request->keterangan,
                 'tgl_pengecekan'   => $tgl,
                 'pengecekan_by'    => Auth::user()->name,
-                'status'           => 1,
+                'status'           => 11,
                 'created_by'       => Auth::user()->name,
             ]);
 
             Inputaset::where('brgId', '=', $request->barang_id)->update([
-                'maintenance'                      => 1
+                'maintenance'                      => 11
                
             ]);
 
@@ -168,9 +166,9 @@ class SarprasMaintenaceController extends Controller
             // Assuming $data is supposed to be an array or collection
            
 
-            if ($data = DB::table('itJenisBersih')
-                ->join('itCekPerangkat', 'itCekPerangkat.jenis_id', '=', 'itJenisBersih.id')
-                ->where(DB::raw("SUBSTRING(itJenisBersih.nama, 1, 3)"), 'like', $request->nama . '%')
+            if ($data = DB::table('sarprasMasterMaintenance')
+                ->join('sarprasMasterMaintenanceSub', 'sarprasMasterMaintenanceSub.jenis_id', '=', 'sarprasMasterMaintenance.id')
+                ->where(DB::raw("SUBSTRING(sarprasMasterMaintenance.nama, 1, 3)"), 'like', $request->nama . '%')
                 ->get()) {
                 foreach ($data as $row) {
                     $status = $request->has("status_{$row->id}") ? $request->input("status_{$row->id}") : 0;
@@ -228,7 +226,7 @@ class SarprasMaintenaceController extends Controller
             }
             DB::beginTransaction();
 
-            $this->response = JenisCek::where('id', '=', $request->id)->update([
+            $this->response = SarprasMasterMaintenance::where('id', '=', $request->id)->update([
                 'nama'                      => $request->nama,
                 'user_update'               => Auth::user()->name,
                
@@ -279,7 +277,7 @@ class SarprasMaintenaceController extends Controller
 
             //update validasi Gizi bahan masuk
             $this->response = SarprasMaintenace::where('id', '=', $request->id)->update([
-                'status' => 2,
+                'status' => 22,
                 'aproval_at'=>date('Y-m-d'),
                 'updated_by'  => Auth::user()->username,
                 'aproval_by' => Auth::user()->username,
@@ -310,38 +308,11 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         } 
-        if (Auth::user()->unit == 1){
-            $data = Inputaset::with(['lokasi'])
-            ->where('brgSudahMutasi', 1)
-            ->where('maintenance ', 0)
-            ->where(function ($query) {
-                $query->where('brgNama', 'like', 'CPU%')
-                    ->orWhere('brgNama', 'like', 'monitor%')
-                    ->orWhere('brgNama', 'like', '%ups%')
-                    ->orWhere('brgNama', 'like', '%keybo%')
-                    ->orWhere('brgNama', 'like', '%ROUTER%')
-                    ->orWhere('brgNama', 'like', '%printer%');
-            })
-            ->get();
-        }
-        else{
-            $data = Inputaset::with(['lokasi'])
-            ->where('brgSudahMutasi', 1)
-            ->where('maintenance ', 0)
-            ->where('brgUnit',Auth::user()->unit)
-            ->where(function ($query) {
-                $query->where('brgNama', 'like', 'CPU%')
-                    ->orWhere('brgNama', 'like', 'monitor%')
-                    ->orWhere('brgNama', 'like', '%ups%')
-                    ->orWhere('brgNama', 'like', '%keybo%')
-                    ->orWhere('brgNama', 'like', '%ROUTER%')
-                    ->orWhere('brgNama', 'like', '%printer%');
-            })
-            ->get();
-        }
-        
-                
-        
+        if (Auth::user()->unit == 1||Auth::user()->unit == 23) {
+            $data = DB::select('select * from vwSarprasCariMaintenance');
+        } else {
+            $data = DB::select('select * from vwSarprasCariMaintenance where brgUnit = ?', [Auth::user()->unit]);
+        }        
                 return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 if (Auth::user()->unit == 1) {
@@ -351,7 +322,7 @@ class SarprasMaintenaceController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Mantenance "' .
                     ' data-post-id="' . $data->brgId . '"' .
-                    ' data-action-url="maintenace/formAdd"' .
+                    ' data-action-url="sarpras-maintenace/formAdd"' .
                     ' data-bs-target="#form-modal">' .
                     'Maintenance' .
                     '</button>' .
@@ -374,13 +345,13 @@ class SarprasMaintenaceController extends Controller
             return redirect('');
         }
         if(Auth::user()->unit==1){
-            $data = DB::table('vwmaintenance')
-                ->where('status',  1)
+            $data = DB::table('vwSarprasMaintenance')
+                ->where('status',  11)
                 ->get();
         }
         else{
-            $data = DB::table('vwmaintenance')
-            ->where('status',  1)
+            $data = DB::table('vwSarprasMaintenance')
+            ->where('status',  11)
             ->where('unit_id',Auth::user()->unit)
             ->get();
         }
@@ -405,8 +376,8 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('vwmaintenance')
-                ->where('status',  2)
+        $data = DB::table('vwSarprasMaintenance')
+                ->where('status',  22)
                 ->get();
 
 
@@ -419,7 +390,7 @@ class SarprasMaintenaceController extends Controller
                                 ' data-bs-toggle="modal"' .
                                 ' data-title="Detail Mantenance"' .
                                 ' data-post-id="' . $data->id. '"' .    
-                                ' data-action-url="maintenace/formDetail"' .
+                                ' data-action-url="sarpras-maintenace/formDetail"' .
                                 ' data-bs-target="#form-modal2"><center><i class="icofont icofont-paper"> Detail</i>'.
                                 '</center>';
             return $checkbox;
@@ -434,16 +405,10 @@ class SarprasMaintenaceController extends Controller
             return redirect('');
         }
         $nama = Str::substr($request->nama, 0, 5);
-        $table = DB::table('itJenisBersih')
-                ->join('itCekPerangkat', 'itCekPerangkat.jenis_id', '=', 'itJenisBersih.id')
-                ->where(DB::raw("SUBSTRING(itJenisBersih.nama, 1, 50)"), 'like', $nama.'%')
+        $table = DB::table('sarprasMasterMaintenance')
+                ->join('sarprasMasterMaintenanceSub', 'sarprasMasterMaintenanceSub.jenis_id', '=', 'sarprasMasterMaintenance.id')
+                ->where(DB::raw("SUBSTRING(sarprasMasterMaintenance.nama, 1, 50)"), 'like', $nama.'%')
                 ->get();
-
-                // $nama = Str::substr($request->nama, 0, 5);
-                // $table = DB::table('itJenisBersih')
-                //         ->join('itCekPerangkat', 'itCekPerangkat.jenis_id', '=', 'itJenisBersih.id')
-                //         ->where("itJenisBersih.nama",  "LIKE", "%.$nama.%")
-                //         ->get();
         return DataTables::of($table)
             
             ->make(true);
@@ -455,10 +420,55 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('itMaintenanceDetail')
+        $data = DB::table('sarprasMaintenanceDetail')
                 ->where('maintenance_id',  $request->id)
                 ->get();
                 return $data;
+    }
+
+
+    public function clear(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $this->response = Inputaset::where('maintenance', '=', 11)
+                                ->update([
+                                    'maintenance' => 0
+                                ]);
+            $this->message = "Data berhasil reset";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
     }
 
 }

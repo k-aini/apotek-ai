@@ -17,9 +17,7 @@
                     <button class="btn btn-danger" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="maintenace/formListMaintenance" data-bs-target="#form-modal">
                         List Sudah Maintenance
                     </button>
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="maintenace/formList" data-bs-target="#form-modal">
-                        Clear Maintenance
-                    </button>
+                    <button class="btn btn-danger" onclick="clearData('1');">Clear Maintenance</button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
                 <div class="table-responsive">
