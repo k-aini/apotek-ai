@@ -33,6 +33,7 @@ class Rptlistbarang extends Model
         'brgHarga', 
         'mbTanggalMutasi', 
         'mbBrgId', 
+        'brgKet', 
         'id',
         'nama',
     ];
