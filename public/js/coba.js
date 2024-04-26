@@ -7,14 +7,28 @@ var chartBarPengeluaran;
 var chartBarPengeluaranLogistik;
 var chartBarTrouble;
 var chartBarTroubleBulanan;
+var chartBarTroubleData;
+var chartBarTroubleBulananData;
+var chartBarSosial;
+var chartBarSaldoSosial;
+var chartBarGiziPembelian;
+var chartBarGiziKs;
 
 $(document).ready(function () {
     $("#tabel-barTrouble").hide();
+    $("#tabel-barTrouble-Data").hide();
     barPengeluaran();
     barPengeluaranLogistik();
     barTrouble();
     barTroubleBulanan();
     pieTroubleUnit();
+    barTroubleData();
+    barTroubleBulananData();
+    pieTroubleUnitData();
+    barSosial();
+    barSaldoSosial();
+    barGiziPembelian();
+    barGiziKs();
 });
 
 function barPengeluaran() {
@@ -70,22 +84,6 @@ function barPengeluaran() {
                             },
                         }
                     },
-                    // plotOptions: {
-                    //     series: {
-                    //         events: {
-                    //         click: function (e) {
-                    //             console.log("Click event triggered");
-                    //             var bulan = e.point.dtLabel;
-                    //             console.log("Bulan:", bulan);
-                    //             //getDetailPengeluaranAset(tanggal, bulan); 
-                    //         }
-                    //     },
-                    //         borderWidth: 0,
-                    //         dataLabels: {
-                    //             enabled: true,
-                    //         }
-                    //     }
-                    // },
                     markers: {
                         size: 5,
                     },
@@ -277,165 +275,6 @@ function barPengeluaranLogistik() {
 }
 
 
-// function barTrouble() {
-//     $.ajax({
-//         type: "GET",
-//         url: base_url('home/barTrouble'),
-//         data: {
-//             '_token': $('meta[name="csrf-token"]').attr('content')
-//         },
-//         beforeSend: function(){
-//             $('.body-Pengeluaran').html('');
-//         },
-//         success: function (obj) {
-//             if (obj) {
-//                 var dtLabel = [];
-//                 var dtPerolehan = [];
-//                 var dtJumlah = [];
-//                 var bdPengeluaran = '';
-//                 var tNilai = 0;
-//                 var tBarang = 0;
-//                 obj.forEach(function (currentValue, index, arr) {
-//                     tNilai+=Number(currentValue.nilai);
-//                     tBarang+=Number(currentValue.jumlah);
-//                     dtLabel.push(currentValue.label);
-//                     dtPerolehan.push(currentValue.nilai);
-//                     dtJumlah.push(currentValue.jumlah);
-//                     bdPengeluaran+='<tr>' + 
-//                                     '<td>'+currentValue.label+'</td>' +
-//                                     '<td class="text-end">'+numeral(currentValue.jumlah)+'</td>' +
-//                                     '<td class="text-end">'+ numeral(currentValue.nilai) +'</td>' +
-//                                 '</tr>'
-//                 });
-//                 bdPengeluaran+='<tr>' + 
-//                                 '<th class="fw-bold">Total</th>' +
-//                                 '<th class="text-end">'+numeral(tBarang)+'</th>' +
-//                                 '<th class="text-end">'+ numeral(tNilai) +'</th>' +
-//                             '</tr>';
-//                 $('.body-Pengeluaran').html(bdPengeluaran);
-//                 var opt = {
-//                     chart: {
-//                         height: 350,
-//                         type: 'bar',
-//                         toolbar: {
-//                             show: true,
-//                             tools: {
-//                                 download: true,
-//                                 selection: false,
-//                                 zoom: true,
-//                                 zoomin: true,
-//                                 zoomout: true,
-//                                 pan: false,
-//                                 reset: false
-//                             },
-//                         }
-//                     },
-//                     markers: {
-//                         size: 5,
-//                     },
-//                     legend: {
-//                         show: true,
-//                         position: 'top',
-//                     },
-//                     dataLabels: {
-//                         enabled: true,
-//                         formatter: function (val, opt) {
-//                             return val;
-//                         },background: {
-//                             enabled: true,
-//                             foreColor: '#000',
-//                             borderColor: '#ff0000',
-//                           },
-//                     },
-//                     labels: dtLabel,
-//                     series: [{
-//                         name: "Total Trouble IT",
-//                         type: 'bar',
-//                         data: dtPerolehan,
-//                     }],
-                    
-//                     colors: chartColorsL,
-//                     grid: {
-//                         show: true,
-//                     },
-//                     yaxis: {
-//                         show: true,
-//                         labels: {
-//                             formatter: function (val, opt) {
-//                                 return val;
-//                             },
-//                         },
-//                     },
-//                     tooltip: {
-//                         enabled: true,
-//                         y: {
-//                             formatter: function (val, opt) {
-//                                 return val;
-//                             },
-//                             title: {
-//                                 formatter: (seriesName) => seriesName,
-//                             },
-//                         },
-//                     },
-//                     stroke: {
-//                         curve: 'smooth',
-//                     },
-//                     title: {
-//                         text: 'Chart Trouble IT',
-//                         align: 'center',
-//                     }
-//                 }
-
-               
-                
-//                 if (chartBarTrouble !== undefined) {
-//                     chartTrouble.destroy();
-//                 }
-//                 chartBarTrouble = new ApexCharts(document.querySelector("#barTrouble"), opt);
-//                 chartBarTrouble.render();
-
-//                 chartBarTrouble.on('dataPointSelection', function(event, chartContext, config) {
-//                     var selectedMonth = config.dataPointIndex; // index dari bulan yang dipilih
-//                     var selectedMonthName = dtLabel[selectedMonth]; // nama bulan yang dipilih
-                
-//                     // Lakukan request AJAX ke controller untuk mendapatkan data tabel berdasarkan bulan yang dipilih
-//                     $.ajax({
-//                         type: "GET",
-//                         url: base_url('home/getTableBarTrouble'+ selectedMonthName),
-//                         data: {
-//                             '_token': $('meta[name="csrf-token"]').attr('content'),
-//                             'selectedMonth': selectedMonthName
-//                         },
-//                         beforeSend: function(){
-//                             // Tampilkan loading spinner atau indikator lainnya
-//                         },
-//                         success: function (response) {
-//                             // Contoh: Memasukkan data ke dalam tabel dengan class .tabel-pengeluaran
-//                             var tableData = '';
-                        
-//                             $.each(response, function(index, value){
-//                                 tableData += '<tr>';
-//                                 tableData += '<td>' + value.unit.nama + '</td>';
-//                                 tableData += '<td>' + value.nama_barang + '</td>';
-//                                 // Tambahkan baris sesuai dengan jumlah kolom yang ada dalam tabel
-//                                 tableData += '</tr>';
-//                             });
-                        
-//                             $(".tabel-barTrouble").html(tableData);
-//                         },
-                        
-//                         error: function (event, textStatus, errorThrown) {
-//                             pharseError(event, textStatus);
-//                         }
-//                     });
-//                 });
-//             }
-//         },
-//         error: function (event, textStatus, errorThrown) {
-//             pharseError(event, textStatus);
-//         }
-//     });
-// }
 
 function barTrouble() {
     $.ajax({
@@ -494,42 +333,13 @@ function barTrouble() {
                             dataPointSelection: function (event, chartContext, config) {
                                 var selectedMonth = config.dataPointIndex; // index dari bulan yang dipilih
                                 var selectedMonthName = dtLabel[selectedMonth]; 
-                                // Lakukan request AJAX ke controller untuk mendapatkan data tabel berdasarkan bulan yang dipilih
-                                // $.ajax({
-                                //     type: "GET",
-                                //     url: base_url('home/getTableBarTrouble'),
-                                //     data: {
-                                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                                //         'selectedMonth': selectedMonth
-                                //     },
-                                //     beforeSend: function(){
-                                //         // Tampilkan loading spinner atau indikator lainnya
-                                //     },
-                                //     success: function (response) {
-                                //         // Contoh: Memasukkan data ke dalam tabel dengan class .tabel-pengeluaran
-                                //         var tableData = '';
-                                    
-                                //         $.each(response, function(index, value){
-                                //             tableData += '<tr>';
-                                //             tableData += '<td>' + value.unit.nama + '</td>';
-                                //             tableData += '<td>' + value.nama_barang + '</td>';
-                                //             // Tambahkan baris sesuai dengan jumlah kolom yang ada dalam tabel
-                                //             tableData += '</tr>';
-                                //         });
-                                    
-                                //         $(".tabel-barTrouble").html(tableData);
-                                //     },
-                                    
-                                //     error: function (event, textStatus, errorThrown) {
-                                //         pharseError(event, textStatus);
-                                //     }
-                                // });
+                               
                                 $.ajax({
                                     type: "GET",
                                     url: base_url('home/getTableBarTrouble'),
                                     data: {
                                         '_token': $('meta[name="csrf-token"]').attr('content'),
-                                        'selectedMonth': selectedMonthName
+                                        'selectedMonth': selectedMonthName 
                                     },
                                     beforeSend: function(){
                                         // Tampilkan loading spinner atau indikator lainnya
@@ -541,6 +351,7 @@ function barTrouble() {
                                             tableData += '<td>' + value.nama_barang + '</td>';
                                             tableData += '<td>' + value.unit.nama + '</td>';
                                             tableData += '<td>' + value.tindakan + '</td>';
+                                            tableData += '<td>' + value.ket_trouble + '</td>';
                                             tableData += '</tr>';
                                         });
                                         $("#tabel-barTrouble tbody").html(tableData);
@@ -751,7 +562,7 @@ function barTroubleBulanan() {
     });
 }
 
-// JS
+
 function pieTroubleUnit() {
     fetch('home/pieTroubleUnit')
     .then(response => response.json())
@@ -799,7 +610,831 @@ function pieTroubleUnit() {
     });
 }
 
+function barTroubleData() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barTroubleData'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran-Data').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaranData = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaranData+='<tr>' + 
+                                    '<td>'+currentValue.label+'</td>' +
+                                    '<td class="text-end">'+numeral(currentValue.jumlah)+'</td>' +
+                                    '<td class="text-end">'+ numeral(currentValue.nilai) +'</td>' +
+                                '</tr>'
+                });
+                bdPengeluaranData+='<tr>' + 
+                                '<th class="fw-bold">Total</th>' +
+                                '<th class="text-end">'+numeral(tBarang)+'</th>' +
+                                '<th class="text-end">'+ numeral(tNilai) +'</th>' +
+                            '</tr>';
+                $('.body-Pengeluaran-Data').html(bdPengeluaranData);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        },
+                        events: {
+                            
+                            dataPointSelection: function (event, chartContext, config) {
+                                var selectedMonth = config.dataPointIndex; // index dari bulan yang dipilih
+                                var selectedMonthName = dtLabel[selectedMonth];
+                                $.ajax({
+                                    type: "GET",
+                                    url: base_url('home/getTableBarTroubleData'),
+                                    data: {
+                                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                                        'selectedMonth': selectedMonthName 
+                                    },
+                                    beforeSend: function(){
+                                        // Tampilkan loading spinner atau indikator lainnya
+                                    },
+                                    success: function (response) {
+                                        var tableData = '';
+                                        $.each(response, function(index, value){
+                                            tableData += '<tr>';
+                                            tableData += '<td>' + value.nama_barang + '</td>';
+                                            tableData += '<td>' + value.unit.nama + '</td>';
+                                            tableData += '<td>' + value.tindakan + '</td>';
+                                            tableData += '<td>' + value.ket_trouble + '</td>';
+                                            tableData += '</tr>';
+                                        });
+                                        $("#tabel-barTrouble-Data tbody").html(tableData);
+                                        $("#tabel-barTrouble-Data").show();
+                                    },
+                                    error: function (event, textStatus, errorThrown) {
+                                        console.log("Error: " + errorThrown);
+                                    }
+                                });
+                                
+                                
+                            }
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return val;
+                        },background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Total Trouble Aplikasi",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsL,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Chart Trouble IT Aplikasi',
+                        align: 'center',
+                    }
+                }
 
+               
+                
+                if (chartBarTroubleData !== undefined) {
+                    chartTroubleData.destroy();
+                }
+                chartBarTroubleData = new ApexCharts(document.querySelector("#barTroubleData"), opt);
+                chartBarTroubleData.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+
+function barTroubleBulananData() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barTroubleBulananData'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                                    '<td>'+currentValue.label+'</td>' +
+                                    '<td class="text-end">'+numeral(currentValue.jumlah)+'</td>' +
+                                    '<td class="text-end">'+ numeral(currentValue.nilai) +'</td>' +
+                                '</tr>'
+                });
+                bdPengeluaran+='<tr>' + 
+                                '<th class="fw-bold">Total</th>' +
+                                '<th class="text-end">'+numeral(tBarang)+'</th>' +
+                                '<th class="text-end">'+ numeral(tNilai) +'</th>' +
+                            '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return val;
+                        },background: {
+                            enabled: true,
+                            foreColor: '#DF07DF',
+                            borderColor: '#FF33FF',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Jenis Trouble Aplikasi",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsTB,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Jenis Trouble Aplikasi Bulan Ini',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarTroubleBulananData !== undefined) {
+                    chartTroubleBulananData.destroy();
+                }
+                chartBarTroubleBulananData = new ApexCharts(document.querySelector("#barTroubleBulananData"), opt);
+                chartBarTroubleBulananData.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+
+function pieTroubleUnitData() {
+    fetch('home/pieTroubleUnitData')
+    .then(response => response.json())
+    .then(data => {
+        const labels = data.map(d => d.label);
+        const values = data.map(d => d.nilai);
+        const ctx = document.getElementById('pieChartData').getContext('2d');
+        const myPieChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Jumlah trouble',
+                    data: values,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)',
+                        'rgba(75, 192, 192, 0.2)',
+                        'rgba(153, 102, 255, 0.2)',
+                        'rgba(255, 159, 64, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+}
+
+function barSosial() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barSosial'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                    '<td>'+currentValue.label+'</td>' +
+                    '<td class="text-end">'+numeral(currentValue.jumlah).format('0,0')+'</td>' +
+                    '<td class="text-end">Rp. '+ numeral(currentValue.nilai).format('0,0') +'</td>' +
+                '</tr>'
+                });
+                    bdPengeluaran+='<tr>' + 
+                    '<th class="fw-bold">Total</th>' +
+                    '<th class="text-end">'+numeral(tBarang).format('0,0')+'</th>' +
+                    '<th class="text-end">Rp. '+ numeral(tNilai).format('0,0') +'</th>' +
+                '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return 'Rp ' + numeral(val).format('0.0 a');
+                        },background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Jumlah Dana Terkumpul",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColors,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0.0a');
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0,0.00');
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Hasil pengumpulan Sosial',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarSosial !== undefined) {
+                    chartSosial.destroy();
+                }
+                chartBarSosial = new ApexCharts(document.querySelector("#barSosial"), opt);
+                chartBarSosial.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+function barSaldoSosial() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barSaldoSosial'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                    '<td>'+currentValue.label+'</td>' +
+                    '<td class="text-end">'+numeral(currentValue.jumlah).format('0,0')+'</td>' +
+                    '<td class="text-end">Rp. '+ numeral(currentValue.nilai).format('0,0') +'</td>' +
+                '</tr>'
+                });
+                    bdPengeluaran+='<tr>' + 
+                    '<th class="fw-bold">Total</th>' +
+                    '<th class="text-end">'+numeral(tBarang).format('0,0')+'</th>' +
+                    '<th class="text-end">Rp. '+ numeral(tNilai).format('0,0') +'</th>' +
+                '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return 'Rp ' + numeral(val).format('0.0 a');
+                        },background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Sisa saldo",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsTB,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0.0a');
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0,0.00');
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Saldo yang Ada di sosial',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarSaldoSosial !== undefined) {
+                    chartSaldoSosial.destroy();
+                }
+                chartBarSaldoSosial = new ApexCharts(document.querySelector("#barSaldoSosial"), opt);
+                chartBarSaldoSosial.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+function barGiziPembelian() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barGiziPembelian'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                    '<td>'+currentValue.label+'</td>' +
+                    '<td class="text-end">'+numeral(currentValue.jumlah).format('0,0')+'</td>' +
+                    '<td class="text-end">Rp. '+ numeral(currentValue.nilai).format('0,0') +'</td>' +
+                '</tr>'
+                });
+                    bdPengeluaran+='<tr>' + 
+                    '<th class="fw-bold">Total</th>' +
+                    '<th class="text-end">'+numeral(tBarang).format('0,0')+'</th>' +
+                    '<th class="text-end">Rp. '+ numeral(tNilai).format('0,0') +'</th>' +
+                '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return 'Rp ' + numeral(val).format('0.0 a');
+                        },background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Total Pengeluaran per bulan Gizi",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColors,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0.0a');
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0,0.00');
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Pengeluran Gizi Tahunan',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarGiziPembelian !== undefined) {
+                    chartGiziPembelian.destroy();
+                }
+                chartBarGiziPembelian = new ApexCharts(document.querySelector("#barGiziPembelian"), opt);
+                chartBarGiziPembelian.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+function barGiziKs() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barGiziKs'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                    '<td>'+currentValue.label+'</td>' +
+                    '<td class="text-end">'+numeral(currentValue.jumlah).format('0,0')+'</td>' +
+                    '<td class="text-end">Rp. '+ numeral(currentValue.nilai).format('0,0') +'</td>' +
+                '</tr>'
+                });
+                    bdPengeluaran+='<tr>' + 
+                    '<th class="fw-bold">Total</th>' +
+                    '<th class="text-end">'+numeral(tBarang).format('0,0')+'</th>' +
+                    '<th class="text-end">Rp. '+ numeral(tNilai).format('0,0') +'</th>' +
+                '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return 'Rp ' + numeral(val).format('0.0 a');
+                        },background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Total Pengeluaran per bulan",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsL,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0.0a');
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return 'Rp ' + numeral(val).format('0,0.00');
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Pendapatan Gizi dari Ks mart',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarGiziKs !== undefined) {
+                    chartGiziKs.destroy();
+                }
+                chartBarGiziKs = new ApexCharts(document.querySelector("#barGiziKs"), opt);
+                chartBarGiziKs.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
 
 
 

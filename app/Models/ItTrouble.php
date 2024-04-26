@@ -27,6 +27,8 @@ class ItTrouble extends Model
       ,'approval_by'
       ,'approval_at'
       ,'status'
+      ,'faktor_id'
+      ,'faktor_nama'
       ,'created_at'
       ,'created_by'
       ,'updated_at'
