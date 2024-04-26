@@ -33,7 +33,7 @@ class InputAsetController extends Controller
     public function index()
     {
         $user = Auth::user();
-        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 6){
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 6|| $user->group_id == 12){
             $validasi = 1;
         }
         else{
@@ -477,7 +477,36 @@ class InputAsetController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = Rptlistbarang::all();
+        // $data = Rptlistbarang::all();
+        $data = DB::table('listbarangaset')
+                ->join('barangaset', 'listbarangaset.lbBrgKode', '=', 'barangaset.brgKode')
+                ->join('barang_supplier', 'barangaset.brgSupp', '=', 'barang_supplier.id')
+                ->join('barang_jenis', 'barangaset.brgJenis', '=', 'barang_jenis.id')
+                ->join('barang_kategori', 'barang_jenis.kat_id', '=', 'barang_kategori.id')
+                ->distinct()
+                ->select(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama AS namakategori','barang_jenis.nama AS namajenis',
+                    'barang_supplier.nama','barangaset.ip'
+                )
+                ->groupBy(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama','barang_jenis.nama',
+                    'barang_supplier.nama','barangaset.ip'
+                )
+                ->get();
         return DataTables::of($data)
             ->make(true);
     }

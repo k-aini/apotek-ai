@@ -19,6 +19,7 @@ class Mutasilogistik extends Model
         'status',
         'statusid',      
         'approval',
+        'id_masuk',
         'appAdmin',
         'appKadmin',
         'qty',

@@ -22,10 +22,11 @@
                     <button class="btn btn-secondary" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formLacak" data-bs-target="#form-modal">
                         Track Data
                     </button>
+                    @endif
                     <button class="btn btn-info" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formNotMutasi" data-bs-target="#form-modal">
                         Cek Data Belum Mutasi
                     </button>
-                    @endif
+                    
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">

@@ -5,7 +5,7 @@
         <td style="width: 40px;">No.</td>
         <td style="width: 150px;">Tanggal</td>
         <td style="width: 100px;">Jenis Barang</td>
-        <td  style="width: 250px;">nama</td>
+        <td style="width: 250px;">Nama</td>
         <td style="width: 80px;">Jumlah Barang</td>
         <td style="width: 120px;">Satuan</td>
         <td style="width: 120px;">Total Harga</td>
@@ -19,6 +19,7 @@
     </tr>
     @php
         $no = 1;
+        $total_harga = 0; 
     @endphp
     @if(count($data) > 0)
     @foreach($data as $key => $val)
@@ -35,7 +36,7 @@
         <td style="text-align: center;">{{$val->supplier->nama}}</td>
         @endif
 
-     
+        <?php $total_harga += $val->total_harga; ?> 
     </tr>
     @php
         $no++;
@@ -46,4 +47,9 @@
         <td style="text-align: center;" colspan="7">Tidak Ada Data</td>    
     </tr>
     @endif
+
+    <tr>
+        <td colspan="{{ $mutasi == 1 ? '6' : '5' }}">Total Harga</td>
+        <td style="text-align: left;" colspan="2">Rp {{ number_format($total_harga, 0, ',', '.') }},-</td>
+    </tr>
 </table>

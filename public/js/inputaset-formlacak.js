@@ -8,7 +8,6 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "mbTanggalMutasi"},
             {"data": "brgTanggalTerima"},
             {"data": "lbBrgKode"},
             {"data": "lbBrgNama"},

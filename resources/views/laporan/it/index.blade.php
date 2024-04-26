@@ -8,11 +8,11 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-            <h4>Laporan Trouble</h4>
+            <h4>Laporan Trouble Hardware</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     <button class="btn btn-primary btn-maintenance" data-title="Laporan Manitenance"  data-action-url="{{ url('RptIT/maintenance') }}" > Laporan Maintenance </button>
-                  
+                    <button class="btn btn-secondary btn-trouble-data" data-title="Laporan Trouble Data"  data-action-url="{{ url('RptIT/troubleData') }}" > Laporan Trouble Aplikasi </button>
             </div>
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptIT/printDataTrouble')}}">

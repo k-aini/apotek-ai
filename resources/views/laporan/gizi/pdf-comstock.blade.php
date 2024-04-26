@@ -13,6 +13,7 @@
         <td style="width: 80px;">Makanan Nabati</td>
         <td style="width: 80px;"> Sayur</td>
         <td style="width: 80px;"> Sisa Susu</td>
+        <td style="width: 80px;"> Sisa Mpasi</td>
         <td style="width: 80px;"> Rata Rata</td>
         <td style="width: 120px;">PIC</td>
         
@@ -28,6 +29,8 @@
         $totalSisaSayur = 0;
         $totalSisaSusu = 0;
         $countCairSusu = 0;
+        $totalSisaMpasi = 0;
+        $countMpasi = 0;
         $bagi=0
     @endphp
         @if(count($data) > 0)
@@ -45,6 +48,7 @@
                     <td style="text-align: center;">{{ isset($val->sisa_nabati) ? $val->sisa_nabati : '' }}</td>
                     <td style="text-align: center;">{{ isset($val->sisa_sayur) ? $val->sisa_sayur : '' }}</td>
                     <td style="text-align: center;">{{ isset($val->sisa_susu) ? $val->sisa_susu : '' }}</td>
+                    <td style="text-align: center;">{{ isset($val->sisa_mpasi) ? $val->sisa_mpasi : '' }}</td>
                     <td style="text-align: center;">{{ isset($val->rata_rata) ? $val->rata_rata : '' }}</td>
                     <td style="text-align: center;">{{$val->comstock_by}}</td>
                 
@@ -57,12 +61,18 @@
                 $totalSisaNabati += isset($val->sisa_nabati) ? $val->sisa_nabati : 0;
                 $totalSisaSayur += isset($val->sisa_sayur) ? $val->sisa_sayur : 0;
                 $totalSisaSusu += isset($val->sisa_susu) ? $val->sisa_susu : 0;
+                $totalSisaMpasi += isset($val->sisa_mpasi) ? $val->sisa_mpasi : 0;
                     if ($val->bentuk_diet == 'Cair Susu') {
                         $countCairSusu++;
+                    }
+                    else if ($val->bentuk_diet == 'MP-ASI') {
+                        $countMpasi++;
                     }
                     else{
                         $bagi++;
                     }
+
+                
                 $no++;
             
             @endphp
@@ -71,12 +81,26 @@
            
 
         <tr>
-            <td colspan="5" style="text-align: center;">Total Rata-rata</td>
+            <td colspan="6" style="text-align: center;">Total Rata-rata</td>
             <td style="text-align: center;">{{ number_format($totalSisaPokok / $bagi, 2) . '%' }}</td>
             <td style="text-align: center;">{{ number_format($totalSisaHewani / $bagi, 2) . '%' }}</td>
             <td style="text-align: center;">{{ number_format($totalSisaNabati / $bagi, 2) . '%' }}</td>
             <td style="text-align: center;">{{ number_format($totalSisaSayur / $bagi, 2) . '%' }}</td>
-            <td style="text-align: center;">{{ number_format($totalSisaSusu / $countCairSusu , 2) . '%' }}</td>
+            <td style="text-align: center;">
+            @if ($countCairSusu > 0)
+                {{ number_format($totalSisaSusu / $countCairSusu , 2) . '%' }}
+            @else
+                0%
+            @endif
+        </td>
+        <td style="text-align: center;">
+            @if ($countMpasi > 0)
+                {{ number_format($totalSisaMpasi / $countMpasi , 2) . '%' }}
+            @else
+                0%
+            @endif
+        </td>
+
             <td colspan="2"></td>
         </tr>
     @else
