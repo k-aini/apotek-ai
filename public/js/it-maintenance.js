@@ -65,6 +65,39 @@ $(function () {
     });
 });
 
+function clearData(id) {
+    swal({
+        title: "Konfirmasi Reset Maintenance",
+        text: "Jika Di klik maka semua data yang sudah di Mantenance akan di kembalikan lagi!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('maintenace/clear'),
+                data: {
+                    "id": id,
+                    "stat": "reset",
+                    '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        tableMain.ajax.reload();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
 
 
 
