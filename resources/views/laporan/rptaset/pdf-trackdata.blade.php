@@ -9,6 +9,7 @@
         <td style="width: 150px;">Harga</td>
         <td >Tipe</td>
         <td >Merk</td>
+        <td >Keterangan</td>
   
         
     
@@ -29,6 +30,7 @@
         <td style="text-align: center;">{{$val->brgHarga}}</td>  
         <td style="text-align: center;">{{$val->brgTipe}}</td>
         <td style="text-align: center;">{{$val->brgMerk}}</td>  
+        <td style="text-align: center;">{{$val->brgKet}}</td>  
     </tr>
     @php
         $no++;
@@ -36,7 +38,7 @@
     @endforeach
     @else
     <tr>
-        <td style="text-align: center;" colspan="6">Tidak Ada Data</td>    
+        <td style="text-align: center;" colspan="7">Tidak Ada Data</td>    
     </tr>
     @endif
 </table>
