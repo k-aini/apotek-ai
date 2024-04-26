@@ -1,0 +1,81 @@
+<form name="form_add" enctype="multipart/form-data" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
+    @csrf
+    <input type="hidden" name="id" id="id" value="{{$id}}"  />
+    <input type="hidden" name="unit" id="unit" value="{{ $unitid }}">
+    <input type="hidden" name="nm_unit" id="nm_unit" value="{{ $unitname }}">
+
+    <input type="hidden" name="username" id="username" value="{{ $username }}"> 
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="form-group mb-6">
+                <label class="form-label">Jenis Trouble</label>
+               
+                <select class="form-control" name="jenis_trouble" id="jenis_trouble">
+                    <option value="INTERNET" >INTERNET</option>
+                    <option value="LAIN-LAIN" >LAIN-LAIN</option>           
+                </select>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Tanggal Trouble</label>
+                    <input type="text" class="form-control calendar" name="tgl" id="tgl" value="{{ isset($data['tanggal']) ? $data['tanggal'] : date('d-m-Y') }}" required />    
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <div class="form-group mb-12">
+                <label class="form-label">Trouble</label>
+                <input type="text"  class="form-control" name="ket_trouble" id="ket_trouble" value="{{ isset($data['ket_trouble']) ? $data['ket_trouble'] : '' }}"  required  />
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-12">
+                <label class="form-label">Penyelesaian</label>
+                <textarea rows="3" name="tindakan" id="tindakan" class="form-control " required>{{ isset($data['tindakan']) ? $data['tindakan'] : '' }}</textarea>
+            </div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-12">
+                <label class="form-label">Estimasi</label>
+                <input type="text"  class="form-control" name="estimasi" id="estimasi" value="{{ isset($data['estimasi']) ? $data['estimasi'] : '' }}"  required />
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <div class="mb-3">
+                <label for="image" class="form-label">Foto trouble <small style="color: red;">*jika ada</small></label>
+                <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image"value="{{ isset($data['image']) ? $data['image'] : '' }}" onchange="previewImage(this)"  >
+                @error('image')
+                <div class="invalid-feedback">
+                    {{$masage}}
+                    <div>
+                @enderror
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <img id="image-preview2" src="" alt="Preview Image" style="height: 5cm; width: 5cm; display: none;">
+        </div>
+
+        
+
+    </div>
+    
+
+    <br>
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary btn-sm btn-submit">
+            Simpan
+        </button>
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+            Tutup
+        </button>
+    </div>
+</form>
+
+
+
+
+<script src="{{  asset('/js/sarpras-trouble-form.js?v=') . rand(1,9) }}"></script>
