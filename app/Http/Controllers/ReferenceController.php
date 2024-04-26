@@ -2519,9 +2519,97 @@ class ReferenceController extends Controller
     }
 
 
-
-
     protected function pharsegetAsetTrouble($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->brgId,
+                'nama_barang'   => $value->lbBrgNama,
+                'unit_id'       => $value->lbUnit,
+                'ruangan_id'    => $value->lbRuangan,
+                'barang_sn'     => $value->brgSN,
+                'text'          => $value->lbBrgNama . ' - ' . $value->lbUnitNama.' - ' . $value->lbRuanganNama . ' - ' . $value->brgSN. ' - ' . $value->ip,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getSarprasAsetTrouble(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = $request->input('q', '');
+        $limit = $request->input('limit', 5);
+        $page = $request->input('page', 1);
+
+        $offset = ($page - 1) * $limit;
+        $user = Auth::user();
+
+        if($user->unit== 1 ){
+            $num_data = DB::table('vwTrackDataSarpras')
+                ->select('lbId');
+        } else {
+            $num_data = DB::table('vwTrackDataSarpras')
+                ->where ('lbUnit',$user->unit)
+                ->select('lbId');
+        }
+
+        if ($request->has('id')) {
+            $num_data->where('brgId', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $total_count = $num_data->count();
+
+        if($user->unit== 1 )
+        {
+            $row_data = DB::table('vwTrackDataSarpras');
+        }
+        else{
+            $row_data = DB::table('vwTrackDataSarpras')
+                ->where ('lbUnit',$user->unit);
+        }
+
+        if ($request->has('id')) 
+        {
+            $row_data->where('brgId', $request->id);
+        } 
+        else {
+            if($user->unit== 1 ){
+                $row_data->where(function ($query) use ($q) {
+                    $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+                });
+            }
+        }
+
+        $row_data->orderBy('lbBrgNama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+
+        if ($items->isNotEmpty()) {
+            $d_arr = $this->pharsegetSarprasAsetTrouble($items);
+            $incomplete_results = true;
+        }
+
+        $data = [
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ];
+
+        return response()->json($data);
+    }
+
+    protected function pharsegetSarprasAsetTrouble($items)
     {
         $res_array = [];
         foreach ($items as $value) {
