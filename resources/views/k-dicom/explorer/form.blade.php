@@ -1,0 +1,123 @@
+<form name="form_baca" id="form_baca" autocomplete="off" method="POST" action="{{$url}}" enctype="multipart/form-data">
+    @csrf
+    <!-- <input type="hidden" name="idStud" id="idStud" value="{{ isset($id) ? $id : '' }}"> -->
+
+    <div class="text-center profile-details">
+        <h5>{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientName'] : $patient['MainDicomTags']['PatientName'] }}</h5>
+        <h6>{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientID'] : $patient['MainDicomTags']['PatientID'] }}</h6>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Study ID</label>
+                <input type="hidden" name="idPat" id="idPat" value="{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientID'] : $patient['MainDicomTags']['PatientID'] }}">
+                <input type="hidden" name="patNm" id="patNm" value="{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientName'] : $patient['MainDicomTags']['PatientName'] }}">
+                <input type="text" class="form-control" name="idStud" id="idStud" value="{{ is_array($studies) ? $studies[0]['ID'] : $studies['ID'] }}" readonly />
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Study UID</label>
+                <input type="text" class="form-control" name="uidStud" id="uidStud" value="{{ is_array($studies) ? $studies[0]['MainDicomTags']['StudyInstanceUID'] : $studies['MainDicomTags']['StudyInstanceUID'] }}" readonly />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Study</label>
+                <input type="text" class="form-control" name="nmStud" id="nmStud" value="{{ is_array($studies) ? $studies[0]['MainDicomTags']['StudyDescription'] : $studies['MainDicomTags']['StudyDescription'] }}" readonly />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Study Date</label>
+                <input type="text" class="form-control" name="dtStud" id="dtStud" value="{{ is_array($studies) ? date('Y-m-d', strtotime($studies[0]['MainDicomTags']['StudyDate'])) : date('Y-m-d', strtotime($studies['MainDicomTags']['StudyDate'])) }}" readonly />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Institution Name</label>
+                <input type="text" class="form-control" name="inStud" id="inStud" value="{{ is_array($studies) ? $studies[0]['MainDicomTags']['InstitutionName'] : $studies['MainDicomTags']['InstitutionName'] }}" readonly  />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Birth Date</label>
+                <input type="text" class="form-control" name="brtStud" id="brtStud" value="{{ is_array($patient) ? date('Y-m-d', strtotime($patient[0]['MainDicomTags']['PatientBirthDate'])) : date('Y-m-d', strtotime($patient['MainDicomTags']['PatientBirthDate'])) }}" readonly  />
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="tableDetail" class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Series Number</th>
+                    <th>Series Description</th>
+                    <th style="width: 120px;text-align: center;">Modality</th>
+                    <th style="width: 100px;text-align: center;"># instances</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($data as $val)
+                <tr>
+                    <td>{{$val['MainDicomTags']['SeriesNumber']}}</td>
+                    <td>{{$val['MainDicomTags']['SeriesDescription']}}</td>
+                    <td style="text-align: center;">{{$val['MainDicomTags']['Modality']}}</td>
+                    <td style="text-align: center;">{{ count($val['Instances']) }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Pilih Template</label> 
+                <select name="tempPil" id="tempPil" class="form-select"></select>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Pilih Dokter Pembaca</label> 
+                <select name="dokBaca" id="dokBaca" class="form-select">
+                    <option value="">-------Pilih Dokter------</option>
+                    @foreach($reader as $rea)
+                        <option value="{{$rea->namaDokter}}">{{$rea->namaDokter}}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group mb-3">
+                <label class="form-label">OSIMIS</label><br>
+                <button type="button" class="btn btn-outline-primary btn-sm btn-osimis"><i class="icofont icofont-eye-alt"></i></button>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group mb-3">
+                <label class="form-label">OHIF</label><br>
+                <button type="button" class="btn btn-outline-info btn-sm btn-ohif"><i class="icofont icofont-heart-alt"></i></button>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">Template</label> 
+                <textarea rows="20" name="template" id="template" class="ckeditor-textarea" placeholder="TEMPLATE RADIOLOGI"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <br>
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary btn-sm btn-submit">
+            Simpan
+        </button>
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+            Tutup
+        </button>
+    </div>
+</form>
+<script src="{{  asset('/js/explore-form.js?v=') . rand(1,9) }}"></script>
