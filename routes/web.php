@@ -35,6 +35,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\KoreksiasetController;
+use App\Http\Controllers\PemusnahanAsetController;
 use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
@@ -73,8 +74,9 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
 use App\Http\Controllers\DicomtojpgController;
-use App\Http\Controllers\DicomViewerController;
+use App\Http\Controllers\ExplorerOrthancController;
 use App\Http\Controllers\ErmRadiologyController;
+use App\Http\Controllers\TemplateRadiologyController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
@@ -224,6 +226,8 @@ Route::group([
         Route::get('/getDataSeries', [ReferenceController::class, 'getDataSeries']);
         Route::get('/getPermintaanERM', [ReferenceController::class, 'getPermintaanERM']);
         Route::get('/getAsetTrouble', [ReferenceController::class, 'getAsetTrouble']);
+        Route::get('/getTemplateRadiologi', [ReferenceController::class, 'getTemplateRadiologi']);
+        Route::get('/getAlat', [ReferenceController::class, 'getAlat']);
         
     });
 
@@ -646,6 +650,19 @@ Route::group([
         Route::post('/getData', [KoreksiasetController::class, 'getData']);
         Route::middleware('can:Update')->post('/updateData', [KoreksiasetController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [KoreksiasetController::class, 'deleteData']);
+    });
+
+    // Route untuk modul pemusnahan aset
+    Route::group([
+        'prefix' => 'pemusnahanaset',
+    ], function () {
+        Route::get('/', [PemusnahanAsetController::class, 'index']);
+        Route::post('/tableMain', [PemusnahanAsetController::class, 'tableMain']);
+        Route::get('/formAdd', [PemusnahanAsetController::class, 'formAdd']);
+        Route::get('/formEdit', [PemusnahanAsetController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [PemusnahanAsetController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [PemusnahanAsetController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [PemusnahanAsetController::class, 'deleteData']);
     });
 
     // Route untuk modul input aset
@@ -1094,6 +1111,8 @@ Route::group([
         Route::get('/listPasien', [ErmRadiologyController::class, 'listPasien']);
         Route::get('/doneERM', [ErmRadiologyController::class, 'doneERM']);
         Route::get('/getFile', [ErmRadiologyController::class, 'getFile']);
+        Route::get('/getDataAlat', [ErmRadiologyController::class, 'getDataAlat']);
+        Route::get('/templateRadiologi', [ErmRadiologyController::class, 'templateRadiologi']);
         Route::get('/printData', [ErmRadiologyController::class, 'printData']);
         Route::post('/tableFind', [ErmRadiologyController::class, 'tableFind']);
         Route::post('/tableListPasien', [ErmRadiologyController::class, 'tableListPasien']);
@@ -1101,17 +1120,35 @@ Route::group([
         Route::middleware('can:Insert')->post('/putIntoIndex', [ErmRadiologyController::class, 'putIntoIndex']);
         Route::middleware('can:Insert')->post('/insertData', [ErmRadiologyController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/saveDoneERM', [ErmRadiologyController::class, 'saveDoneERM']);
+        Route::middleware('can:Insert')->post('/saveImageFromDicom', [ErmRadiologyController::class, 'saveImageFromDicom']);
 
     });
 
      // Route untuk K-Dicom DICOM to JPG
-    //  Route::group([
-    //     'prefix' => 'dicomviewer',
-    // ], function () {
-    //     Route::get('/', [DicomViewerController::class, 'index']);
-    //     Route::get('/getDicomImage', [DicomViewerController::class, 'getDicomImage']);
+     Route::group([
+        'prefix' => 'explorer',
+    ], function () {
+        Route::get('/', [ExplorerOrthancController::class, 'index']);
+        Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
+        Route::post('/tableMain', [ExplorerOrthancController::class, 'tableMain']);
+        Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
+    });
 
-    // });
+    // Route untuk Templateradiology 
+    Route::group([
+        'prefix' => 'templateradiology',
+    ], function () {
+        Route::get('/', [TemplateRadiologyController::class, 'index']);
+        Route::post('/tableMain', [TemplateRadiologyController::class, 'tableMain']);
+        Route::post('/tableProduct', [TemplateRadiologyController::class, 'tableProduct']);
+        Route::get('/formAdd', [TemplateRadiologyController::class, 'formAdd']);
+        Route::get('/formEdit', [TemplateRadiologyController::class, 'formEdit']);
+        Route::get('/formDetail', [TemplateRadiologyController::class, 'formDetail']);
+        Route::middleware('can:Insert')->post('/insertData', [TemplateRadiologyController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [TemplateRadiologyController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [TemplateRadiologyController::class, 'deleteData']);
+
+    });
 
     
     Route::group([

@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+
+class RAD_BACA extends Model
+{
+    use HasFactory;
+    protected $table = 'RAD_BACA';
+    public $timestamps = false;
+    protected $primaryKey = 'idBaca';
+    protected $fillable = [
+        'idStuBaca',
+        'idStuLongBaca',
+        'stuNmBaca',
+        'stuDateBaca',
+        'stuInstanBaca',
+        'stuBirthDateBaca',
+        'patIdBaca',
+        'patNmBaca',
+        'tempIdBaca',
+        'tempBaca',
+         
+        'readed_by',
+        'created_by',
+        'last_updated',
+    ];
+
+    protected $hidden = [];
+}
