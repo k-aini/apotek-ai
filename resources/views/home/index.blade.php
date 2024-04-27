@@ -33,7 +33,7 @@
                 </div>
                 <div class="card-body mb-0">
                     <div class="row">
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <div id="barTrouble" class="apex-charts"></div>
                             <table id="tabel-barTrouble" class="table">
                                 <thead>
@@ -49,10 +49,10 @@
                             </table>
 
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <div id="barTroubleBulanan" class="apex-charts"></div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <canvas id="pieChart" width="400" height="400"></canvas>
                         </div>
                     </div>
@@ -65,7 +65,7 @@
                 </div>
                 <div class="card-body mb-0">
                     <div class="row">
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <div id="barTroubleData" class="apex-charts"></div>
                             <table id="tabel-barTrouble-Data" class="table">
                                 <thead>
@@ -81,15 +81,47 @@
                             </table>
 
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <div id="barTroubleBulananData" class="apex-charts"></div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <canvas id="pieChartData" width="400" height="400"></canvas>
                         </div>
                     </div>
               </div>
             </div>
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Chart Sarpras</h4>
+                </div>
+                <div class="card-body mb-0">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div id="barTroubleSarpras" class="apex-charts"></div>
+                            <table id="tabel-barTroubleSarpras" class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Nama Barang</th>
+                                        <th scope="col">Unit</th>
+                                        <th scope="col">Tindakan</th>
+                                        <th scope="col">Penyebab</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+
+                        </div>
+                        <div class="col-sm-4">
+                            <div id="barTroubleBulananSarpras" class="apex-charts"></div>
+                        </div>
+                        <div class="col-sm-4">
+                            <canvas id="pieChartSarpras" width="400" height="400"></canvas>
+                        </div>
+                    </div>
+              </div>
+            </div>
+            
 
             <div class="card">
                 <div class="card-header">

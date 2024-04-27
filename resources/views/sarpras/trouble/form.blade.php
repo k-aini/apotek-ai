@@ -11,7 +11,9 @@
                 <label class="form-label">Jenis Trouble</label>
                
                 <select class="form-control" name="jenis_trouble" id="jenis_trouble">
-                    <option value="INTERNET" >INTERNET</option>
+                    <option value="BANGUNAN" >BANGUNAN</option>
+                    <option value="LIFT" >LIFT</option>
+                    <option value="PARKIR" >PARKIR</option>
                     <option value="LAIN-LAIN" >LAIN-LAIN</option>           
                 </select>
             </div>
