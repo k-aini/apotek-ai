@@ -26,7 +26,7 @@ function submit() {
             if (obj.metadata.code === 200) {
                 tableMain.ajax.reload(); // Refresh tabel setelah berhasil menghapus data
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
-                $('#form-modal').modal("close");
+                $('#form-modal').modal("hide");
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }

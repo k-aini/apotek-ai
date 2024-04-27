@@ -14,8 +14,12 @@ var chartBarSaldoSosial;
 var chartBarGiziPembelian;
 var chartBarGiziKs;
 
+var chartBarTroubleSarpras;
+var chartBarTroubleBulananSarpras;
+
 $(document).ready(function () {
     $("#tabel-barTrouble").hide();
+    $("#tabel-barTroubleSarpras").hide();
     $("#tabel-barTrouble-Data").hide();
     barPengeluaran();
     barPengeluaranLogistik();
@@ -29,6 +33,10 @@ $(document).ready(function () {
     barSaldoSosial();
     barGiziPembelian();
     barGiziKs();
+//sarpras
+    barTroubleSarpras();
+    barTroubleBulananSarpras();
+    pieTroubleUnitSarpras();
 });
 
 function barPengeluaran() {
@@ -681,7 +689,7 @@ function barTroubleData() {
                                         var tableData = '';
                                         $.each(response, function(index, value){
                                             tableData += '<tr>';
-                                            tableData += '<td>' + value.nama_barang + '</td>';
+                                            tableData += '<td>' + value.aplikasi.nama + '</td>';
                                             tableData += '<td>' + value.unit.nama + '</td>';
                                             tableData += '<td>' + value.tindakan + '</td>';
                                             tableData += '<td>' + value.ket_trouble + '</td>';
@@ -1433,6 +1441,341 @@ function barGiziKs() {
         error: function (event, textStatus, errorThrown) {
             pharseError(event, textStatus);
         }
+    });
+}
+
+
+function barTroubleSarpras() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barTroubleSarpras'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                                    '<td>'+currentValue.label+'</td>' +
+                                    '<td class="text-end">'+numeral(currentValue.jumlah)+'</td>' +
+                                    '<td class="text-end">'+ numeral(currentValue.nilai) +'</td>' +
+                                '</tr>'
+                });
+                bdPengeluaran+='<tr>' + 
+                                '<th class="fw-bold">Total</th>' +
+                                '<th class="text-end">'+numeral(tBarang)+'</th>' +
+                                '<th class="text-end">'+ numeral(tNilai) +'</th>' +
+                            '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        },
+                        events: {
+                            
+                            dataPointSelection: function (event, chartContext, config) {
+                                var selectedMonth = config.dataPointIndex; 
+                                var selectedMonthName = dtLabel[selectedMonth]; 
+                               
+                                $.ajax({
+                                    type: "GET",
+                                    url: base_url('home/getTableBarTroubleSarpras'),
+                                    data: {
+                                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                                        'selectedMonth': selectedMonthName 
+                                    },
+                                    beforeSend: function(){
+                                        // Tampilkan loading spinner atau indikator lainnya
+                                    },
+                                    success: function (response) {
+                                        var tableData = '';
+                                        $.each(response, function(index, value){
+                                            tableData += '<tr>';
+                                            tableData += '<td>' + value.nama_barang + '</td>';
+                                            tableData += '<td>' + value.unit.nama + '</td>';
+                                            tableData += '<td>' + value.tindakan + '</td>';
+                                            tableData += '<td>' + value.ket_trouble + '</td>';
+                                            tableData += '</tr>';
+                                        });
+                                        $("#tabel-barTroubleSarpras tbody").html(tableData);
+                                        $("#tabel-barTroubleSarpras").show();
+                                    },
+                                    error: function (event, textStatus, errorThrown) {
+                                        console.log("Error: " + errorThrown);
+                                    }
+                                });
+                                
+                                
+                            }
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return val;
+                        },background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Total Trouble Sarpras",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsL,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Chart Trouble Sarpras',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarTroubleSarpras !== undefined) {
+                    chartTroubleSarpras.destroy();
+                }
+                chartBarTroubleSarpras = new ApexCharts(document.querySelector("#barTroubleSarpras"), opt);
+                chartBarTroubleSarpras.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+
+function barTroubleBulananSarpras() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barTroubleBulananSarpras'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                                    '<td>'+currentValue.label+'</td>' +
+                                    '<td class="text-end">'+numeral(currentValue.jumlah)+'</td>' +
+                                    '<td class="text-end">'+ numeral(currentValue.nilai) +'</td>' +
+                                '</tr>'
+                });
+                bdPengeluaran+='<tr>' + 
+                                '<th class="fw-bold">Total</th>' +
+                                '<th class="text-end">'+numeral(tBarang)+'</th>' +
+                                '<th class="text-end">'+ numeral(tNilai) +'</th>' +
+                            '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return val;
+                        },background: {
+                            enabled: true,
+                            foreColor: '#DF07DF',
+                            borderColor: '#FF33FF',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Jenis Trouble",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsTB,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Jenis Trouble Bulan Ini',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarTroubleBulananSarpras !== undefined) {
+                    chartTroubleBulanan.destroy();
+                }
+                chartBarTroubleBulananSarpras = new ApexCharts(document.querySelector("#barTroubleBulananSarpras"), opt);
+                chartBarTroubleBulananSarpras.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+
+function pieTroubleUnitSarpras() {
+    fetch('home/pieTroubleUnitSarpras')
+    .then(response => response.json())
+    .then(data => {
+        // Membuat array untuk menyimpan label dan nilai dari data
+        const labels = data.map(d => d.label);
+        const values = data.map(d => d.nilai);
+        
+        // Membuat grafik lingkaran menggunakan Chart.js
+        const ctx = document.getElementById('pieChartSarpras').getContext('2d');
+        const myPieChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Jumlah trouble',
+                    data: values,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)',
+                        'rgba(75, 192, 192, 0.2)',
+                        'rgba(153, 102, 255, 0.2)',
+                        'rgba(255, 159, 64, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
     });
 }
 

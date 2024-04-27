@@ -87,6 +87,9 @@ use App\Http\Controllers\LinenCuciController;
 use App\Http\Controllers\SarprasMasterController;
 use App\Http\Controllers\SarprasMaintenaceController;
 use App\Http\Controllers\SarprasTroubleController;
+use App\Http\Controllers\RptSarprasController;
+
+use App\Http\Controllers\MutuMasterController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -189,6 +192,12 @@ Route::group([
        Route::get('/barSaldoSosial', [HomeController::class, 'barSaldoSosial']);
        Route::get('/barGiziPembelian', [HomeController::class, 'barGiziPembelian']);
        Route::get('/barGiziKs', [HomeController::class, 'barGiziKs']);
+
+
+       Route::get('/barTroubleSarpras', [HomeController::class, 'barTroubleSarpras']);
+       Route::get('/barTroubleBulananSarpras', [HomeController::class, 'barTroubleBulananSarpras']);
+       Route::get('/getTableBarTroubleSarpras', [HomeController::class, 'getTableBarTroubleSarpras']);
+       Route::get('/pieTroubleUnitSarpras', [HomeController::class, 'pieTroubleUnitSarpras']);
       
     });
 
@@ -261,6 +270,7 @@ Route::group([
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
         Route::get('/getLinenFormula', [ReferenceController::class, 'getLinenFormula']); 
         Route::get('/getLinenMesin', [ReferenceController::class, 'getLinenMesin']);
+        Route::get('/getSarprasAsetTrouble', [ReferenceController::class, 'getSarprasAsetTrouble']);
     });
 
 
@@ -1691,6 +1701,47 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [SarprasTroubleController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [SarprasTroubleController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [SarprasTroubleController::class, 'deleteSubMenu']);
+    });
+
+
+    Route::group([
+        'prefix' => 'RptSarpras',
+    ], function () {
+        Route::get('/', [RptSarprasController::class, 'index']);
+        Route::get('/maintenance', [RptSarprasController::class, 'maintenance']);
+        Route::get('/troubleData', [RptSarprasController::class, 'troubleData']);
+        Route::get('/previewDataTrouble', [RptSarprasController::class, 'previewDataTrouble']);
+        Route::get('/printDataTrouble', [RptSarprasController::class, 'printDataTrouble']);
+        Route::get('/previewDataMaintenance', [RptSarprasController::class, 'previewDataMaintenance']);
+        Route::get('/printDataMaintenance', [RptSarprasController::class, 'printDataMaintenance']);
+    });
+
+
+    Route::group([
+        'prefix' => 'mutu_master',
+    ], function () {
+
+        Route::get('/', [MutuMasterController::class, 'index'])->name('linenJenis.index');
+        Route::post('/tableMain', [MutuMasterController::class, 'tableMain']);
+        Route::post('/tableMainBahan', [MutuMasterController::class, 'tableMainBahan']);
+        Route::get('/formAdd', [MutuMasterController::class, 'formAdd']);
+        Route::get('/formAddBahan', [MutuMasterController::class, 'formAddBahan']);
+        Route::get('/formEdit', [MutuMasterController::class, 'formEdit']);
+        Route::get('/formEditBahan', [MutuMasterController::class, 'formEditBahan']);
+        Route::get('/formSubMenu', [MutuMasterController::class, 'formSubMenu']);
+        Route::post('/tableDetail', [MutuMasterController::class, 'tableDetail']);
+
+        Route::middleware('can:Insert')->post('/insertData', [MutuMasterController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertDataBahan', [MutuMasterController::class, 'insertDataBahan']);
+        Route::middleware('can:Update')->post('/updateData', [MutuMasterController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/updateDataBahan', [MutuMasterController::class, 'updateDataBahan']);
+        Route::middleware('can:Update')->post('/updateDataFormula', [MutuMasterController::class, 'updateDataFormula']);
+        Route::middleware('can:Insert')->post('/submitSubBahan', [MutuMasterController::class, 'submitSubBahan']); 
+        Route::middleware('can:Update')->post('/aktifkanData', [MutuMasterController::class, 'aktifkanData']);
+        Route::middleware('can:Update')->post('/nonaktifData', [MutuMasterController::class, 'nonaktifData']);
+        Route::middleware('can:Update')->post('/aktifkanDataBahan', [MutuMasterController::class, 'aktifkanDataBahan']);
+        Route::middleware('can:Update')->post('/nonaktifDataBahan', [MutuMasterController::class, 'nonaktifDataBahan']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [MutuMasterController::class, 'deleteSubMenu']);
     });
 
 });
