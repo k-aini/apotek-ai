@@ -24,9 +24,9 @@ function submit() {
         },
         success: function (obj) {
             if (obj.metadata.code === 200) {
-                tableMain.ajax.reload(); // Refresh tabel setelah berhasil menghapus data
+                tableMain.ajax.reload(); 
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
-                $('#form-modal').modal("close");
+                $('#form-modal').modal("hide");
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }

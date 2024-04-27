@@ -604,7 +604,7 @@ class SarprasTroubleController extends Controller
         }
         $user    = Auth::user();
         $oneMonthAgo = Carbon::now()->subMonth();
-       if ($user->unit==1){
+       if ($user->unit==1||$user->unit==23){
         $table = SarprasTrouble::with(['DetailBarang','unit','ruangan']);
        }
        else{
@@ -619,21 +619,21 @@ class SarprasTroubleController extends Controller
             
                 if ($data->approval == 0) {
                     $keterangan = '<center>' .
-                        '<td>Pengajuan ke IT</td>' .
+                        '<td>Pengajuan ke Sarpras</td>' .
                         '</center>';
                 } else if ($data->approval == 1) {
                     $keterangan = '<center>' .
-                        '<td>APP Unit -> K IT</td>' .
+                        '<td>APP Unit -> K Sarpras</td>' .
                         '</center>';
                 }
                 else if ($data->approval == 2) {
                     $keterangan = '<center>' .
-                        '<td>Diterima IT </td>' .
+                        '<td>Diterima Sarpras </td>' .
                         '</center>';
                 }
                 else if ($data->approval == 3) {
                     $keterangan = '<center>' .
-                        '<td>Tolak IT </td>' .
+                        '<td>Tolak Sarpras </td>' .
                         '</center>';
                 }
                 
@@ -648,7 +648,7 @@ class SarprasTroubleController extends Controller
             ->addColumn('btn', function ($data) 
                 {
                     $user    = Auth::user();
-                    if($user->group_id == 1 ||$user->group_id == 8 ) 
+                    if($user->group_id == 1 ||$user->unit == 23 ) 
                         {                 
                             if($data->approval==0)
                             {
@@ -751,21 +751,21 @@ class SarprasTroubleController extends Controller
                                         '</center>'.
                                         '<center>' .
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                        '<a onclick="approvedata1(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Unit"><center><i class="icofont icofont-verification-check">Admin Unit</i></center></a>' .
+                                        '<a onclick="approvedata1(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Unit"><center><i class="icofont icofont-verification-check">Approval Unit</i></center></a>' .
                                         '</div>' .
                                         '</center>' ;
                             }
                         else if($data->approval==1)
                             {
-                                $btn =  'Menunggu persetujuan SIM-RS';
+                                $btn =  'Menunggu persetujuan Sarpras';
                             } 
                         else if($data->approval== 2 ) 
                             {
-                                    $btn = 'Proses SIM RS';
+                                    $btn = 'Proses Sarpras';
                             }
                         else if ($data->approval== 3)
                             {
-                                $btn='Persetujuan Ditolak IT';
+                                $btn='Persetujuan Ditolak Sarpras';
                             }
                         else {
                                 $btn='Selesai';
@@ -832,7 +832,7 @@ class SarprasTroubleController extends Controller
                     $file       = $request->file('image');
                     $filename   = 'trouble-'. $id .'.'. $file->getClientOriginalExtension();
                     $image      = $filename;
-                    $path       = public_path('storage/SarprasTrouble'); 
+                    $path       = public_path('storage/sarprasTrouble'); 
                     $file->move($path, $filename);
                 }
 
