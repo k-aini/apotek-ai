@@ -24,6 +24,7 @@ $(function () {
                 className: 'text-center'
             },
             {"data": "nama"},    
+            {"data": "brgKet"},    
         ],
         order: [
             [0, "desc"],
