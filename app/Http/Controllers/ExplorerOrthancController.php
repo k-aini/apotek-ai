@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Exception;
 use App\Models\RAD_BACA;
+use App\Models\RAD_HASIL;
 use Yajra\DataTables\DataTables;
+use Mpdf\Mpdf;
 use Illuminate\Support\Facades\Auth;
 
 class ExplorerOrthancController extends Controller
@@ -33,7 +35,7 @@ class ExplorerOrthancController extends Controller
             return redirect('');
         }
 
-        $apiUrl      = 'http://53.2.0.210:8042/series';
+        $apiUrl      = 'http://53.2.0.2:8042/series';
         $username    = 'KSHSEMARANG';
         $password    = 'K5hT!gaSm$g';
         $credentials = base64_encode($username . ':' . $password);
@@ -52,7 +54,7 @@ class ExplorerOrthancController extends Controller
         $studies = [];
         $patient = [];
         foreach ($res as $key => $r) {
-            $ch1 = curl_init('http://53.2.0.210:8042/series/' . $r);
+            $ch1 = curl_init('http://53.2.0.2:8042/series/' . $r);
             curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
                 'Authorization: Basic ' . $credentials,
@@ -64,7 +66,7 @@ class ExplorerOrthancController extends Controller
             if($res1['ParentStudy'] == $request->id){
                 $data[] = $res1;
 
-                $ch2 = curl_init('http://53.2.0.210:8042/series/' . $r. '/patient');
+                $ch2 = curl_init('http://53.2.0.2:8042/series/' . $r. '/patient');
                 curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
                     'Authorization: Basic ' . $credentials,
@@ -74,7 +76,7 @@ class ExplorerOrthancController extends Controller
                 curl_close($ch2);
                 $patient[] = $res2;
 
-                $ch3 = curl_init('http://53.2.0.210:8042/series/' . $r. '/study');
+                $ch3 = curl_init('http://53.2.0.2:8042/series/' . $r. '/study');
                 curl_setopt($ch3, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch3, CURLOPT_HTTPHEADER, array(
                     'Authorization: Basic ' . $credentials,
@@ -98,6 +100,16 @@ class ExplorerOrthancController extends Controller
         ]);
     }
 
+    public function listPasien(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('k-dicom.explorer.listpasien', [
+            'url' => url('/explorer/printData'),
+        ]);
+    }
+
     public function insertData(Request $request)
     {
         try {
@@ -105,11 +117,12 @@ class ExplorerOrthancController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'idStud'     => 'required',
-                'idPat'     => 'required',
+                'idStud'      => 'required',
+                'idPat'       => 'required',
                 'uidStud'     => 'required',
                 'dokBaca'     => 'required',
                 'tempPil'     => 'required',
+                'transBill'   => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -134,12 +147,28 @@ class ExplorerOrthancController extends Controller
                 'stuBirthDateBaca'  => $request->brtStud,
                 'patIdBaca'         => $request->idPat,
                 'patNmBaca'         => $request->patNm,
+                'bilNoTrans'        => $request->transBill,
+                'bilTglTrans'       => $request->tglBill,
+                'bilUnit'           => $request->unitBill,
+                'bilKdProduk'       => $request->kdProdBill,
+                'bilNomor'          => $request->orderidBill,
                 'tempIdBaca'        => $request->tempPil,
                 'tempBaca'          => $request->template,
 
                 'readed_by'         => $request->dokBaca,
                 'created_by'        => auth::user()->username,
                 'last_updated'      => now(),
+            ]);
+
+            RAD_HASIL::create([
+                'MRHNO_TRANSAKSI'       => $request->transBill,
+                'MRHNOMER'              => $request->orderidBill,
+                'MRHKD_PASIEN'          => $request->idPat,
+                'MRHKD_UNIT'            => $request->unitBill,
+                'MRHTGL_MASUK'          => $request->tglBill,
+                'MRHKD_PRODUK'          => $request->kdProdBill,
+                'MRHHASIL'              => $request->template,
+                'MRHKLINIS'             => '',
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -166,7 +195,7 @@ class ExplorerOrthancController extends Controller
             return redirect('');
         }
 
-        $apiUrl      = 'http://53.2.0.210:8042/studies';
+        $apiUrl      = 'http://53.2.0.2:8042/studies';
         $username    = 'KSHSEMARANG';
         $password    = 'K5hT!gaSm$g';
         $credentials = base64_encode($username . ':' . $password);
@@ -183,7 +212,7 @@ class ExplorerOrthancController extends Controller
 
         $data = [];
         foreach ($res as $key => $r) {
-            $ch1 = curl_init('http://53.2.0.210:8042/studies/' . $r);
+            $ch1 = curl_init('http://53.2.0.2:8042/studies/' . $r);
             curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
                 'Authorization: Basic ' . $credentials,
@@ -192,7 +221,7 @@ class ExplorerOrthancController extends Controller
             $res1 = json_decode($response1, true);
             curl_close($ch1);
         
-            $ch2 = curl_init('http://53.2.0.210:8042/studies/' . $r . '/series');
+            $ch2 = curl_init('http://53.2.0.2:8042/studies/' . $r . '/series');
             curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
                 'Authorization: Basic ' . $credentials,
@@ -237,4 +266,78 @@ class ExplorerOrthancController extends Controller
             ->rawColumns(['btn'])
             ->make(true);
     }
+
+    public function tableListPasien(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = RAD_BACA::all();
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<a onclick="printERM(\'' . $data->idBaca . '\');" style="color:blue;" title="Print Hasil Pemeriksaan"><center><i class="icon-printer"></i></center></a>'.
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function printData(Request $request)
+    {
+        $data = $this->getData($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'CETAK-'.$data[0]->patIdBaca;
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $mpdf->setTitle($title);
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 5;
+        $margin_bottom = 5;
+        $paper_type = 'A4';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->Image(public_path("storage/image/kop_atas.jpg"), 0, 0);
+
+        $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data[0]->additional_data->FMDDOKTERN)->first();
+
+        $mpdf->WriteHTML(view('k-dicom.explorer.pdf', [
+            'data' => $data,
+            'ttd'  => public_path($ttd->sourceTTD),
+        ]));
+
+        $mpdf->Output();
+    }
+
+    private function getData($request)
+    {
+        $RadiImage = RAD_BACA::where('idBaca', '=', $request->idRad)
+            ->get();
+
+            $additionalData = DB::connection('sqlsrv_bill')
+            ->table('KUNJUNGANPASIEN')
+            ->join('PASIEN', 'KUNJUNGANPASIEN.KPKD_PASIEN', '=', 'PASIEN.KD_PASIEN')
+            ->join('DOKTER', 'KUNJUNGANPASIEN.KPKD_DOKTER', '=', 'DOKTER.FMDDOKTER_ID')
+            ->where('KUNJUNGANPASIEN.KPNO_TRANSAKSI', '=', $RadiImage[0]->bilNoTrans)
+            ->get();
+
+            $RadiImage->map(function ($item) use ($additionalData) {
+                $additionalDatum = $additionalData->where('KPNO_TRANSAKSI', $item->bilNoTrans)->first();
+                $item->additional_data = $additionalDatum;
+                return $item;
+            });
+            
+        return $RadiImage;
+    }
+    
 }

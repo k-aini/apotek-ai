@@ -3,6 +3,10 @@ $(function () {
         tableMain.ajax.reload();
     });
 
+    setInterval(function() {
+        tableMain.ajax.reload();
+    }, 120000);
+
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,

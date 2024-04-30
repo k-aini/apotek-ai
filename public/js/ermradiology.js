@@ -1,33 +1,15 @@
 
 $(function () {
-    $(".btn-refresh").click(function () {
-        tableMain.ajax.reload();
-    });
-
     $(".btn-submit").click(function () {
         submit();
     });
-    
-CKEDITOR.replace( 'hasil', {
-    on: {
-        contentDom: function( evt ) {
-            evt.editor.editable().on( 'contextmenu', function( contextEvent ) {
-                var path = evt.editor.elementPath();
 
-                if ( !path.contains( 'table' ) ) {
-                    contextEvent.cancel();
-                }
-            }, null, null, 5 );
-        }
-    }
-});
-
-    $("#study").select2({
-        placeholder: 'Pilih Study',
+    $("#modalityalat").select2({
+        placeholder: 'Pilih Data Alat',
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getDataStudy'),
+            url: base_url('reference/getAlat'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -36,45 +18,6 @@ CKEDITOR.replace( 'hasil', {
                     q: params.term,
                     page: params.page || 1,
                     limit: 10,
-                    where: $('#namapasien').val()
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
-    $('#study').on('select2:select', function (e) {
-        document.getElementById('idStudy').value = e.params.data.id;
-    });
-
-
-    $("#series").select2({
-        placeholder: 'Pilih Series',
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getDataSeries'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    page: params.page || 1,
-                    limit: 10,
-                    where: $('#idStudy').val(),
                 };
                 return query;
             },
@@ -94,93 +37,88 @@ CKEDITOR.replace( 'hasil', {
         }
     });
 
-    $('#series').on('select2:select', function (e) {
-        // console.log(e.params.data);
-        showLoading();
-        $.ajax({
-            type: "GET",
-            url: base_url('ermradiology/getFile'),
-            data: {
-                "instances"         : e.params.data.instances
-                ,"noTrans"          : $('#notrans').val()
-                ,"nomer"            : $('#mhrnomer').val()
-                ,"idStudy"          : $('#idStudy').val()
-                ,"idSeries"         : e.params.data.id
-                , '_token'          : $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function (obj) {
-                // console.log(obj);
-                var filePaths = obj.response;
+    // $('#modalityalat').on('select2:select', function (e) {
+    //     showLoading();
+    //     $.ajax({
+    //         type: "GET",
+    //         url: base_url('ermradiology/getDataAlat'),
+    //         data: {
+    //             "idpasien"         : e.params.data.idpas
+    //             , '_token'          : $('meta[name="csrf-token"]').attr('content')
+    //         },
+    //         success: function (obj) {
+    //             // console.log(obj);
+    //             var filePaths = obj.response;
 
-                function readNextImage(index) {
-                    if (index >= filePaths.length) return;
+    //             function readNextImage(index) {
+    //                 if (index >= filePaths.length) return;
 
-                    var container = document.createElement('div');
-                    container.classList.add('img-preview-container');
+    //                 var container = document.createElement('div');
+    //                 container.classList.add('img-preview-container');
 
-                    var img = document.createElement('img');
-                    img.classList.add('img-preview');
+    //                 var img = document.createElement('img');
+    //                 img.classList.add('img-preview');
 
-                    var checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.name = 'image' + index;
-                    checkbox.value = filePaths[index];
-                    checkbox.checked = true;
-                    checkbox.id = 'image' + index; 
-                    checkbox.classList.add('form-check-input');         
+    //                 var checkbox = document.createElement('input');
+    //                 checkbox.type = 'checkbox';
+    //                 checkbox.name = 'image' + index;
+    //                 checkbox.value = filePaths[index];
+    //                 checkbox.checked = true;
+    //                 checkbox.id = 'image' + index; 
+    //                 checkbox.classList.add('form-check-input');         
 
-                    var reader = new FileReader();
+    //                 var reader = new FileReader();
                     
-                    reader.onload = function (e) {
-                        img.src = e.target.result;
-                        img.style.display = 'block';
+    //                 reader.onload = function (e) {
+    //                     img.src = e.target.result;
+    //                     img.style.display = 'block';
 
-                        img.addEventListener('click', function() {
-                            const viewer = new Viewer(img, {
-                                toolbar: {
-                                    zoomIn: true,
-                                    zoomOut: true,
-                                    oneToOne: true,
-                                    reset: true,
-                                    prev: false,
-                                    play: false,
-                                    next: false,
-                                    rotateLeft: true,
-                                    rotateRight: true,
-                                    flipHorizontal: true,
-                                    flipVertical: true,
-                                },
-                                button: false, // Sembunyikan tombol aksi
-                            });
-                        });
+    //                     img.addEventListener('click', function() {
+    //                         const viewer = new Viewer(img, {
+    //                             toolbar: {
+    //                                 zoomIn: true,
+    //                                 zoomOut: true,
+    //                                 oneToOne: true,
+    //                                 reset: true,
+    //                                 prev: false,
+    //                                 play: false,
+    //                                 next: false,
+    //                                 rotateLeft: true,
+    //                                 rotateRight: true,
+    //                                 flipHorizontal: true,
+    //                                 flipVertical: true,
+    //                             },
+    //                             button: false, // Sembunyikan tombol aksi
+    //                         });
+    //                     });
                         
-                        container.appendChild(checkbox);
-                        container.appendChild(img);
+    //                     container.appendChild(checkbox);
+    //                     container.appendChild(img);
                     
-                        document.getElementById('imagepreview').appendChild(container);
+    //                     document.getElementById('imagepreview').appendChild(container);
                         
-                        readNextImage(index + 1);
-                    };
+    //                     readNextImage(index + 1);
+    //                 };
                     
-                    // Baca file menggunakan fetch
-                    fetch(filePaths[index])
-                        .then(response => response.blob())
-                        .then(blob => reader.readAsDataURL(blob))
-                        .catch(error => console.error('Error reading file:', error));
+    //                 // Baca file menggunakan fetch
+    //                 fetch(filePaths[index])
+    //                     .then(response => response.blob())
+    //                     .then(blob => reader.readAsDataURL(blob))
+    //                     .catch(error => console.error('Error reading file:', error));
 
-                        $('#index').val(index);
-                }
+    //                     $('#index').val(index);
+    //             }
 
-                // Panggil fungsi untuk membaca gambar pertama
-                readNextImage(0);
-                hideLoading();
-            },
-            error: function (event, textStatus, errorThrown) {
-                hideLoading();
-                pharseError(event, errorThrown);
-            }
-        });
-    });
+    //             // Panggil fungsi untuk membaca gambar pertama
+    //             readNextImage(0);
+    //             hideLoading();
+    //         },
+    //         error: function (event, textStatus, errorThrown) {
+    //             hideLoading();
+    //             pharseError(event, errorThrown);
+    //         }
+    //     });
+    // });
 
     $("#detailproduk").select2({
         placeholder: 'Pilih Detail Produk',
@@ -293,15 +231,14 @@ function SetAutoSelect2(url, idx, field){
 function showLoading() {
     document.querySelector('.overlay').style.display = 'block';
     document.querySelector('.spinner').style.display = 'block';
-    // Optionally, disable clicks
+
     document.body.style.pointerEvents = 'none';
   }
 
-  // Function to hide loading spinner and enable clicks
   function hideLoading() {
     document.querySelector('.overlay').style.display = 'none';
     document.querySelector('.spinner').style.display = 'none';
-    // Re-enable clicks
+
     document.body.style.pointerEvents = 'auto';
   }
 
@@ -347,12 +284,12 @@ function showLoading() {
 }
 
 function clearAllFields() {
-    // Memilih semua elemen input dalam formulir
     const inputFields = document.querySelectorAll('input');
-    // Membersihkan nilai dari setiap elemen input
+    
     inputFields.forEach(input => {
         input.value = '';
     });
+    
     $('#detailproduk').val(null).trigger('change');
     $('#nomorpermintaan').val(null).trigger('change');
     $('#study').val(null).trigger('change');

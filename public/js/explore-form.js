@@ -5,10 +5,13 @@
     });
 
     $(".btn-osimis").click(function () {
-        window.open('http://53.2.0.210:8042/osimis-viewer/app/index.html?study='+$('#idStud').val(), '_blank', 'width=800,height=600');
+        window.open('http://53.2.0.2:8042/osimis-viewer/app/index.html?study='+$('#idStud').val(), '_blank', 'width=800,height=600');
+    });
+    $(".btn-stone").click(function () {
+        window.open('http://53.2.0.2:8042/stone-webviewer/index.html?study='+$('#uidStud').val(), '_blank', 'width=800,height=600');
     });
     $(".btn-ohif").click(function () {
-        window.open('http://53.2.0.210:8042/ohif/viewer?url=../studies/'+$('#idStud').val()+'/ohif-dicom-json', '_blank', 'width=800,height=600');
+        window.open('http://53.2.0.2:8042/ohif/viewer?url=../studies/'+$('#idStud').val()+'/ohif-dicom-json', '_blank', 'width=800,height=600');
     });
 
     CKEDITOR.replace( 'template', {
@@ -63,6 +66,50 @@
         if (CKEDITOR.instances.hasOwnProperty('template')) {
             CKEDITOR.instances.template.setData(e.params.data.templ);
         }
+    });
+
+    $("#notrans_show").select2({
+        placeholder: 'Pilih Nomor Transaksi Billing',
+        allowClear: true,
+        dropdownParent: $("#form-modal"),
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getDataPermintaan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10,
+                    ID: $('#idPat').val(),
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $('#notrans_show').on('select2:select', function (e) {
+        // console.log(e.params.data);
+        $('#tglBill').val(moment(e.params.data.tglmasuk).format('YYYY-MM-DD'));
+        $('#kdProdBill').val(e.params.data.kdbilling);
+        $('#unitBill').val(e.params.data.unit);
+        $('#orderidBill').val(e.params.data.no);
+        $('#transBill').val(e.params.data.notrans);
     });
 
 });

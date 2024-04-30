@@ -100,6 +100,20 @@
                     </div>
                 </div>
 
+                <div class="modal fade" id="form-modal-caridata" role="dialog" data-backdrop="static" aria-labelledby="form-modal-caridata" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                        <div class="modal-content animated fadeInLeft">
+                            <div class="modal-header">
+                            <h4 class="modal-title" id="form-modal-caridata-title" style="font-size: 18px;"></h4>
+                                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="form-modal-caridata-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- <div class="modal fade" id="form-modal2" aria-hidden="true" aria-labelledby="form-modal" tabindex="-1">
                     <div class="modal-dialog modal-xl" role="document">
                         <div class="modal-content">
