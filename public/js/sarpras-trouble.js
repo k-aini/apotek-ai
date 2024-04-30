@@ -5,11 +5,11 @@ $(function () {
         tableMain.ajax.reload();
     });
     $("#aset_id").select2({
-        placeholder: 'Masukkan SN/Nama Barang/IP',
+        placeholder: 'Masukkan SN/Nama Barang',
         allowClear: true,
         width: 'resolve',
         ajax: {
-            url: base_url('reference/getAsetTroubleSarpras'),
+            url: base_url('reference/getSarprasAsetTrouble'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -243,7 +243,7 @@ $(function () {
         if (id) {
             var id_masuk = $('#aset_id');
             $.ajax({
-                url: base_url('reference/getAsetTrouble'),
+                url: base_url('reference/getSarprasAsetTrouble'),
                 type: 'GET',
                 dataType: 'json',
                 delay: 250,
@@ -491,7 +491,7 @@ $(function () {
         function approvedata2(id,tindakan) {
             swal({
                 title: "Konfirmasi Approve",
-                text: "Isikan Tindakan oleh IT",
+                text: "Isikan Tindakan oleh Sarpras",
                 icon: "info",
                 content: "input",
                 buttons: true,
@@ -535,54 +535,7 @@ $(function () {
             });
         }
 
-        // function approvedata2(id, tindakan) {
-        //     swal({
-        //         title: "Konfirmasi Approve",
-        //         text: "Isikan Tindakan oleh IT",
-        //         icon: "info",
-        //         content: "input",
-        //         buttons: true,
-        //         dangerMode: true,
-        //     }).then((value) => {
-        //         if (value === '') {
-        //             swal({
-        //                 title: "Kesalahan",
-        //                 text: "Tindakan wajib diisi!",
-        //                 icon: "error",
-        //             }).then((value) => {
-        //                 rejectdata()
-        //             });
-        //         } else if (value === null) { 
-        //             swal("Aksi Dibatalkan", "", "info");
-        //         } else {
-        //             // If tindakan is null or empty, set value to an empty string
-        //             if (!tindakan || tindakan == '') {
-        //                 tindakan = '';
-        //             }
-        
-        //             $.ajax({
-        //                 type: "POST",
-        //                 url: base_url('sarpras-trouble/approvedata2'),
-        //                 data: {
-        //                     "id": id,
-        //                     "tindakan": tindakan, // Use the value of tindakan if it exists, otherwise an empty string
-        //                     '_token': $('meta[name="csrf-token"]').attr('content')
-        //                 },
-        //                 success: function (obj) {
-        //                     if (obj.metadata.code === 200) {
-        //                         tableMain.ajax.reload();
-        //                         toastbs(obj.metadata.message, 'Berhasil', 'success');
-        //                     } else {
-        //                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
-        //                     }
-        //                 },
-        //                 error: function (event, textStatus, errorThrown) {
-        //                     pharseError(event, errorThrown);
-        //                 }
-        //             });
-        //         }
-        //     });
-        // }
+     
         
         
 
