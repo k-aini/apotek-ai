@@ -86,6 +86,45 @@ $('#form-modal2').on('hidden.bs.modal', function () {
     $("#form-modal2-content").html("");
 });
 
+$('#form-modal-caridata').on('show.bs.modal', function (event) {
+    var button = $(event.relatedTarget);
+    var title = button.data('title');
+    var action_url = button.data('action-url');
+    var post_id = button.data('post-id');
+    var width = button.data('width');
+    if (width) {
+        $(".modal-dialog").css("min-width", width);
+    } else {
+        $(".modal-dialog").css("min-width", "");
+    }
+    if (action_url !== undefined) {
+        $.ajax({
+            type: "GET",
+            url: base_url(action_url),
+            data: { "id": post_id },
+            beforeSend: function () {
+                $("#form-modal-caridata-content").html('');
+            },
+            success: function (resp) {
+                $("#form-modal-caridata-content").html(resp);
+                set_controls();
+            },
+            error: function (event, textStatus, errorThrown) {
+                pharseError(event, errorThrown);
+            }
+        });
+        var modal = $(this);
+        modal.find('.modal-title').text(title);
+    }
+});
+
+
+
+$('#form-modal-caridata').on('hidden.bs.modal', function () {
+    $(".modal-dialog").css("min-width", "");
+    $("#form-modal-caridata-content").html("");
+});
+
 var bulan = ["Nama Bulan", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 var bulan_short = ["Nama Bulan", "Jan", "Feb", "Mar", "Apr", "Mei", "Juni", "Juli", "Agt", "Sept", "Okt", "Nov", "Des"];
 

@@ -73,13 +73,50 @@
     <br>
 
     <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group mb-4">
+                <label class="form-label">Pilih Nomor Transaksi</label> 
+                <select name="notrans_show" id="notrans_show" class="form-select"></select>
+            </div>
+        </div>
         <div class="col-sm-3">
-            <div class="form-group mb-3">
+            <div class="form-group mb-4">
+                <label class="form-label">No Transaksi Billing</label> 
+                <input type="text" class="form-control" name="transBill" id="transBill" value="" readonly  />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-4">
+                <label class="form-label">Tanggal Transaksi</label> 
+                <input type="text" class="form-control" name="tglBill" id="tglBill" value="" readonly  />
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group mb-4">
+                <label class="form-label">Unit</label> 
+                <input type="text" class="form-control" name="unitBill" id="unitBill" value="" readonly  />
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group mb-4">
+                <label class="form-label">Kode Produk</label> 
+                <input type="text" class="form-control" name="kdProdBill" id="kdProdBill" value="" readonly  />
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group mb-4">
+                <label class="form-label">Nomor</label> 
+                <input type="text" class="form-control" name="orderidBill" id="orderidBill" value="" readonly  />
+            </div>
+        </div>
+
+        <div class="col-sm-6">
+            <div class="form-group mb-4">
                 <label class="form-label">Pilih Template</label> 
                 <select name="tempPil" id="tempPil" class="form-select"></select>
             </div>
         </div>
-        <div class="col-sm-3">
+        <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Pilih Dokter Pembaca</label> 
                 <select name="dokBaca" id="dokBaca" class="form-select">
@@ -90,6 +127,7 @@
                 </select>
             </div>
         </div>
+
         <div class="col-sm-2">
             <div class="form-group mb-3">
                 <label class="form-label">OSIMIS</label><br>
@@ -98,10 +136,17 @@
         </div>
         <div class="col-sm-2">
             <div class="form-group mb-3">
-                <label class="form-label">OHIF</label><br>
-                <button type="button" class="btn btn-outline-info btn-sm btn-ohif"><i class="icofont icofont-heart-alt"></i></button>
+                <label class="form-label">STONE</label><br>
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-stone"><i class="icofont icofont-eye-alt"></i></button>
             </div>
         </div>
+        <div class="col-sm-2">
+            <div class="form-group mb-3">
+                <label class="form-label">OHIF</label><br>
+                <button type="button" class="btn btn-outline-info btn-sm btn-ohif"><i class="icofont icofont-server"></i></button>
+            </div>
+        </div>
+
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Template</label> 
