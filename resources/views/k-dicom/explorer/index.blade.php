@@ -11,7 +11,10 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                    <button class="btn btn-light btn-refresh">Refresh</button>
+                    <button class="btn btn-pill btn-outline-info" data-bs-toggle="modal" data-title="Cetak Data ERM" data-post-id="" data-action-url="explorer/listPasien" data-bs-target="#form-modal">
+                        Cetak Data
+                    </button>
+                    <button class="btn btn-pill btn-outline-light btn-refresh">Refresh</button>
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
