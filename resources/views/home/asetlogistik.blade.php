@@ -32,10 +32,12 @@
                 </div>
                 <div class="card-body mb-0">
                     <div class="row">
-                        <div class="col-sm-12">
+                        <div class="col-sm-6">
                             <div id="barSosial" class="apex-charts"></div>
                         </div>
-                        
+                        <div class="col-sm-6">
+                            <div id="barSaldoSosial" class="apex-charts"></div>
+                        </div>
                     </div>
                 </div>  
             </div>

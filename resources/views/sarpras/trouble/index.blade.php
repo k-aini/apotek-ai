@@ -25,7 +25,7 @@
                             <div class="form-group mb-3">
                                 <label class="form-label">Cari Perangkat 
                                     @if($validasi == 1)    
-                                        <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="trouble/formTrouble" data-bs-target="#form-modal">Trouble Lain</button>
+                                        <button type="button" class="btn btn-xs btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="sarpras-trouble/formTrouble" data-bs-target="#form-modal">Trouble Lain</button>
                                     @endif
                                 </label>
                                 <select name="aset_id" id="aset_id" class="form-select ">
