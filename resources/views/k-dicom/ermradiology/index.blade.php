@@ -67,7 +67,6 @@
                     <button class="btn btn-pill btn-outline-primary" data-bs-toggle="modal" data-title="Cari Data Pasien Radiology" data-post-id="" data-action-url="ermradiology/findPasien" data-bs-target="#form-modal">
                         Cari Data
                     </button>
-                    <button class="btn btn-pill btn-outline-light txt-dark btn-refresh">Refresh</button>
                     <button class="btn btn-pill btn-outline-info" data-bs-toggle="modal" data-title="Cetak Data ERM" data-post-id="" data-action-url="ermradiology/listPasien" data-bs-target="#form-modal">
                         Cetak Data
                     </button>
@@ -146,40 +145,28 @@
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
-                                <label class="form-label">Study</label> 
-                                <input type="hidden" class="form-control" name="idStudy" id="idStudy">
-                                <input type="hidden" class="form-control" name="index" id="index">
-                                <select name="study" id="study" class="form-select "></select>
+                                <label class="form-label">Data Alat</label> 
+                                <select name="modalityalat" id="modalityalat" class="form-select "></select>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
-                                <label class="form-label">Series</label> 
-                                <select name="series" id="series" class="form-select "></select>
+                                <label class="form-label">Upload Gambar</label> 
+                                <input class="form-control" type="file" id="uploadGambar" name="uploadGambar" >
                             </div>
                         </div>
                         <div class="col-sm-12" id="imagepreview">
                             
-                        </div>   
-                        <div class="col-sm-3">
-                            <div class="form-group mb-3">
-                                <button type="button" class="btn btn-secondary btn-sm btn-reset" onclick="resetDiv()">
-                                    Reset Gambar
-                                </button>
-                            </div>
                         </div>
-                        <div class="col-sm-12">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Hasil</label> 
-                                <textarea rows="20" name="hasil" id="hasil" class="ckeditor-textarea" placeholder="HASIL RADIOLOGY"></textarea>
-                            </div>
-                        </div>    
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group mb-3">
                             <button type="submit" class="btn btn-primary btn-sm btn-submit">
                                 Simpan
                             </button>
+                            <!-- <button type="button" class="btn btn-secondary btn-sm btn-reset" onclick="resetDiv()">
+                                    Reset Gambar
+                            </button> -->
                         </div>
                     </div>
                 </form>

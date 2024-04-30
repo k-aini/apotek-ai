@@ -1169,7 +1169,10 @@ Route::group([
     ], function () {
         Route::get('/', [ExplorerOrthancController::class, 'index']);
         Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
+        Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
+        Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
         Route::post('/tableMain', [ExplorerOrthancController::class, 'tableMain']);
+        Route::post('/tableListPasien', [ExplorerOrthancController::class, 'tableListPasien']);
         Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
     });
 
