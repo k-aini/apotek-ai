@@ -3029,7 +3029,8 @@ class ReferenceController extends Controller
                 'NAMAPASIEN', 'TGL_LAHIR', 'ALAMAT'
             )
             ->where('FDTKD_UNIT', '=', 'PK019')
-            ->where('FTKD_PASIEN','=', $where)
+            ->where('FDTKDPRODUKN', 'not like', '%BIAYA%')
+            ->where('FTKD_PASIEN', '=', $where)
             ->where('FDTJENISTRANSAKSI', '=', 'DB');
                    
 
@@ -3068,13 +3069,14 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id'            => $value->FDTNOMER,
-                'nama'          =>$value->NAMAPASIEN,
-                'notrans'       =>$value->FDTNO_TRANSAKSI,
-                'tglmasuk'      =>$value->FDTTGL_TRANSAKSI,
-                'kdbilling'     =>$value->FDTKD_PRODUK,
-                'unit'          =>$value->FDTKD_UNIT,
-                'text'          => $value->FDTNO_TRANSAKSI . ' - ' . $value->KD_PASIEN. ' - ' . $value->NAMAPASIEN. ' - ' . $value->FDTKDPRODUKN,
+                'id'            => $value->FDTNO_TRANSAKSI,
+                'no'            => $value->FDTNOMER,
+                'nama'          => $value->NAMAPASIEN,
+                'notrans'       => $value->FDTNO_TRANSAKSI,
+                'tglmasuk'      => $value->FDTTGL_TRANSAKSI,
+                'kdbilling'     => $value->FDTKD_PRODUK,
+                'unit'          => $value->FDTKD_UNIT,
+                'text'          => $value->FDTNO_TRANSAKSI . ' - ' . $value->KD_PASIEN . ' - ' . date('Y-m-d', strtotime($value->FDTTGL_TRANSAKSI)) . ' - ' . $value->NAMAPASIEN. ' - ' . $value->FDTKDPRODUKN,
             );
         }
         return $res_array;
@@ -3090,7 +3092,7 @@ class ReferenceController extends Controller
 
         $offset = ($page - 1) * $limit;
 
-            $apiUrl1 = 'http://53.2.0.210:8042/studies';
+            $apiUrl1 = 'http://53.2.0.2:8042/studies';
             $username = 'KSHSEMARANG';
             $password = 'Ksh3sm12g';
     
@@ -3110,7 +3112,7 @@ class ReferenceController extends Controller
             curl_close($ch);
             $study = [];
             foreach ($res as $key => $r) {
-                $ch1= curl_init('http://53.2.0.210:8042/studies/'.$r);
+                $ch1= curl_init('http://53.2.0.2:8042/studies/'.$r);
     
                 curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
@@ -3178,7 +3180,7 @@ class ReferenceController extends Controller
 
         $offset = ($page - 1) * $limit;
 
-        $apiUrl1 = 'http://53.2.0.210:8042/series';
+        $apiUrl1 = 'http://53.2.0.2:8042/series';
             $username = 'KSHSEMARANG';
             $password = 'Ksh3sm12g';
     
@@ -3197,7 +3199,7 @@ class ReferenceController extends Controller
             curl_close($ch);
             $series = [];
             foreach ($res as $key => $r) {
-                $ch1= curl_init('http://53.2.0.210:8042/series/'.$r);
+                $ch1= curl_init('http://53.2.0.2:8042/series/'.$r);
     
                 curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
@@ -3705,9 +3707,8 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
-    
-
-    public function getPpiJenis(Request $request)
+  
+  public function getTemplateRadiologi(Request $request)
     {
 
         $d_arr = [];
@@ -3718,7 +3719,58 @@ class ReferenceController extends Controller
 
         $offset = ($page - 1) * $limit;
 
+        $num_data = DB::table('TEMPLATE_RADIOLOGY')->select(['kdProduk']);
 
+        if (isset($request->id) && $request->id) {
+            $num_data->where('kdProduk', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(kdProduk) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('TEMPLATE_RADIOLOGY')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('kdProduk', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nmProduk) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $row_data->orderBy('kdProduk', 'DESC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseTemplateRadiologi($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseTemplateRadiologi($items)
+        {
+            $res_array = [];
+            foreach ($items as $value) {
+                $res_array[] = array(
+                    'id'                => $value->kdProduk,
+                    'nama'              => $value->nmProduk,
+                    'templ'             => $value->template,
+                    'text'              => $value->kdProduk . ' - ' . $value->nmProduk,
+                );
+            }
+            return $res_array;
+        }
+
+    
+    public function getPpiJenis(Request $request)
         $num_data = PpiJenis::select(['id']);
         $num_data->where('aktif', 1);
 
@@ -3841,8 +3893,6 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
-
-
 
 
 }

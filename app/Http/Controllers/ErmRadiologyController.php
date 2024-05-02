@@ -13,9 +13,13 @@ use App\Models\RAD_HASIL;
 use App\Models\RE_ERM_REQ_LABRAD;
 use App\Models\RE_ERM_REQ_LABRAD_DETAIL;
 use App\Models\RE_ERM_RAD_IMAGE;
+use App\Models\FILE_DICOM_RAD;
+use App\Models\TEMPLATE_RADIOLOGY;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Mpdf\Mpdf;
+use Illuminate\Support\Str;
 
 class ErmRadiologyController extends Controller
 {
@@ -33,7 +37,8 @@ class ErmRadiologyController extends Controller
     {
 
         return view('k-dicom.ermradiology.index', [
-            'url'   => url('/ermradiology/insertData')
+            'url'             => url('/ermradiology/insertData'),
+            'linktarikdata'   => url('/dicomviewer')
         ]);
     }
 
@@ -67,6 +72,32 @@ class ErmRadiologyController extends Controller
         ]);
     }
 
+    public function templateRadiologi(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $this->response = TEMPLATE_RADIOLOGY::where('kdProduk', '=', $request->kdproduk)->first();
+            $this->message = "Data berhasil didapat";
+            // DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function getFile(Request $request)
     {
         try {
@@ -80,41 +111,52 @@ class ErmRadiologyController extends Controller
     
             $credentials = base64_encode($username . ':' . $password);
             foreach($request->instances as $req){
-                $ch1 = curl_init('http://53.2.0.210:8042/instances/'.$req.'/preview');
-                
-                curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
+                $ch1 = curl_init('http://53.2.0.2:8042/instances/'.$req.'/file');
+                $fp = fopen(public_path("storage/DICOM/".date('Y-m-d')."-".$req.".dcm"), 'w');
+
+                curl_setopt($ch1, CURLOPT_FILE, $fp);
+                // curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch1, CURLOPT_HEADER, 0);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
                     'Authorization: Basic ' . $credentials,
                 ));
             
                 $response1 = curl_exec($ch1);
-                $path_y         = public_path("storage/JpegDicom/".date('Y')."/");
-                $path_m         = public_path("storage/JpegDicom/".date('Y')."/".date('m')."/");
-                $path_notrans   = public_path("storage/JpegDicom/".date('Y')."/".date('m')."/".$request->noTrans."/");
+                $withoutC      = "storage/DICOM/".date('Y-m-d')."-".$req.".dcm";
 
-                if (!is_dir($path_y)) {
-                    mkdir($path_y, 0777, true);
-                    mkdir($path_m, 0777, true);
-                    mkdir($path_notrans, 0777, true);
-                }
-                else{
-                    if (!is_dir($path_m)) {
-                        mkdir($path_m, 0777, true);
-                        mkdir($path_notrans, 0777, true);
-                    }
-                    else{
-                        if (!is_dir($path_notrans)) {
-                            mkdir($path_notrans, 0777, true);
-                        }
-                    }
-                }
-
-                $filePath      = $path_notrans.$req.".png";
-                $withoutC      = "storage/JpegDicom/".date('Y')."/".date('m')."/".$request->noTrans."/".$req.".png";
-
-                file_put_contents($filePath, $response1);
                 array_push($data, $withoutC);
                 curl_close($ch1);
+                fclose($fp);
+            }
+            $this->response = $data;
+            $this->message = "Data berhasil didapat";
+            // DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function getDataAlat(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $data = [];
+            $getdata = FILE_DICOM_RAD::where('idPasFile', '=', $request->idpasien)->get();
+            foreach($getdata as $getd){
+                array_push($data, $getd->namafile);
             }
             $this->response = $data;
             $this->message = "Data berhasil didapat";
@@ -306,6 +348,66 @@ class ErmRadiologyController extends Controller
             $this->code = 202;
         }
 
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function saveImageFromDicom(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $gambarData     = $request->input('gambar');
+            $path_y         = public_path("storage/JpegDicom/".date('Y')."/");
+            $path_m         = public_path("storage/JpegDicom/".date('Y')."/".date('m')."/");
+            $path_norm      = public_path("storage/JpegDicom/".date('Y')."/".date('m')."/".$request->input('norm')."/");
+
+            if (!is_dir($path_y)) {
+                mkdir($path_y, 0777, true);
+                mkdir($path_m, 0777, true);
+                mkdir($path_norm, 0777, true);
+            }
+            else{
+                if (!is_dir($path_m)) {
+                    mkdir($path_m, 0777, true);
+                    mkdir($path_norm, 0777, true);
+                }
+                else{
+                    if (!is_dir($path_norm)) {
+                        mkdir($path_norm, 0777, true);
+                    }
+                }
+            }
+
+            $imageName = 'dicom_' . $request->input('norm') . '_'. rand() .'.png';
+            $imagePath = $path_norm . '/' . $imageName;
+            list($type, $gambarData) = explode(';', $gambarData);
+            list(, $gambarData)      = explode(',', $gambarData);
+            $gambarData = base64_decode($gambarData);
+            file_put_contents($imagePath, $gambarData);
+
+            DB::beginTransaction();
+            $this->response = FILE_DICOM_RAD::create([
+                'idFile'        => md5($request->input('norm')),
+                'idPasFile'     => $request->input('norm'),
+                'namaPasFile'   => $request->input('namapasien'),
+                'namafile'      => "storage/JpegDicom/".date('Y')."/".date('m')."/".$request->input('norm')."/". $imageName,
+                'created_by'    => Auth::user()->username,
+            ]);
+            $this->message = "Data berhasil didapat";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
 
         return response()->json([
             'metadata' => array(

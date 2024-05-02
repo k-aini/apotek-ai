@@ -29,7 +29,8 @@ class RE_ERM_REQ_LABRAD_DETAIL extends Model
         'CANCEL_TEXT',
         'IS_ADD_BY_LABRAD',
     ];
-    protected $connection = 'sqlsrv_ri';
+    // protected $connection = 'sqlsrv_ri';
+    protected $connection = 'sqlsrv';
     protected $hidden = [];
 
     

@@ -21,6 +21,7 @@ class RAD_HASIL extends Model
         'MRHKLINIS',
     ];
     protected $connection = 'sqlsrv_bill';
+    // protected $connection = 'sqlsrv';
     protected $hidden = [];
 
     
