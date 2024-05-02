@@ -124,10 +124,9 @@ class MutuMasterController extends Controller
                     $status=0;
                 }
             $this->response = MutuJenis::create([
-                'jenis_nama'      => $request->jenis_nama,
-                'kode'            => now()->format('Ymd-His'),
-                'aktif'           => $status,
-                'created_by'      => Auth::user()->name,
+                'nama'              => $request->jenis_nama,
+                'aktif'             => $status,
+                'created_by'        => Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -235,7 +234,7 @@ class MutuMasterController extends Controller
             }
 
             $this->response = MutuJenis::where('id', '=', $request->id)->update([
-                'jenis_nama'          => $request->jenis_nama,
+                'nama'          => $request->jenis_nama,
                 'aktif'                => $status,
                 'updated_by'            =>Auth::user()->name,
             ]);
@@ -518,7 +517,7 @@ class MutuMasterController extends Controller
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<button class="btn btn-success btn-sm"' .
                     ' data-bs-toggle="modal"' .
-                    ' data-title="Sub Jenis Linen : ' . $data->jenis_nama . '"' .
+                    ' data-title="Sub Jenis Linen : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="mutu_masterr/formSubMenu"' .
                     ' data-bs-target="#form-modal">' .
@@ -527,8 +526,8 @@ class MutuMasterController extends Controller
 
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->jenis_nama . '"' .
-                    ' data-post-id="' . $data->kode . '"' .
+                    ' data-title="Edit Data : ' . $data->nama . '"' .
+                    ' data-post-id="' . $data->id . '"' .
                     ' data-action-url="mutu_masterr/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
@@ -536,12 +535,12 @@ class MutuMasterController extends Controller
 
                 if($data->aktif==1){
                     $btn .= '<button class="btn btn-danger btn-sm"' .
-                        ' onclick="nonaktifData(\'' . $data->kode . '\');">' .
+                        ' onclick="nonaktifData(\'' . $data->id . '\');">' .
                         'Non Aktifkan' .
                         '</button>';
                 } else {
                     $btn .= '<button class="btn btn-success btn-sm"' .
-                        ' onclick="aktifkanData(\'' . $data->kode . '\');">' .
+                        ' onclick="aktifkanData(\'' . $data->id . '\');">' .
                         'Aktifkan' .
                         '</button>';
                 }
@@ -622,32 +621,7 @@ class MutuMasterController extends Controller
         ]);
     }
 
-    public function formSubBahan(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
 
-        return view('master.mutu.formSubBahan', [
-            'url'       => url('/mutu_master/submitSubBahan'),
-            'stat'      => $this->stat,
-            'bahan_id'  => $request->id
-        ]);
-    }
-
-    public function formSubFormula(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        return view('master.mutu.formSubFormula', [
-            'url'           => url('/mutu_master/submitSubFormula'),
-            'stat'          => $this->stat,
-            'satuan'        => $this->satuan,
-            'formula_id'    => $request->id
-        ]);
-    }
 
     public function tableDetail(Request $request)
     {
