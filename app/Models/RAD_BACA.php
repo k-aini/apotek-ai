@@ -21,6 +21,11 @@ class RAD_BACA extends Model
         'stuBirthDateBaca',
         'patIdBaca',
         'patNmBaca',
+        'bilNoTrans',
+        'bilTglTrans',
+        'bilUnit',
+        'bilKdProduk',
+        'bilNomor',
         'tempIdBaca',
         'tempBaca',
          
