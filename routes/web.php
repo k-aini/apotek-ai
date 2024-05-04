@@ -281,6 +281,8 @@ Route::group([
         Route::get('/getSarprasAsetTrouble', [ReferenceController::class, 'getSarprasAsetTrouble']);
         Route::get('/getPpiJenis', [ReferenceController::class, 'getPpiJenis']);
         Route::get('/getPpiJenisSub', [ReferenceController::class, 'getPpiJenisSub']);
+        Route::get('/getPpiTindakan', [ReferenceController::class, 'getPpiTindakan']);
+        Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
     });
 
 
@@ -1601,11 +1603,13 @@ Route::group([
         Route::post('/tableValidasiBahan', [LinenBeliController::class, 'tableValidasiBahan']);
         Route::post('/tableListLinen', [LinenBeliController::class, 'tableListLinen']);
         Route::post('/tableListLinenBahan', [LinenBeliController::class, 'tableListLinenBahan']);
+        Route::post('/tableListLinenHarga', [LinenBeliController::class, 'tableListLinenHarga']);
         Route::get('/formEdit', [LinenBeliController::class, 'formEdit']);
         Route::get('/formValidasi', [LinenBeliController::class, 'formValidasi']);
         Route::get('/formValidasiBahan', [LinenBeliController::class, 'formValidasiBahan']);
         Route::get('/listLinenStok', [LinenBeliController::class, 'listLinenStok']); 
         Route::get('/listLinenStokBahan', [LinenBeliController::class, 'listLinenStokBahan']);
+        Route::get('/listLinenHarga', [LinenBeliController::class, 'listLinenHarga']);
         Route::post('/validasiData', [LinenBeliController::class, 'validasiData']);
         Route::post('/validasiDataBahan', [LinenBeliController::class, 'validasiDataBahan']);
 

@@ -22,6 +22,10 @@
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Unit" data-post-id="" data-action-url="linen-pembelian/listLinenStok" data-bs-target="#form-modal">
                                 List Stock Jenis
                             </button>
+
+                            <button class="btn btn-secondary" data-bs-toggle="modal" data-title="List Stok Harga" data-post-id="" data-action-url="linen-pembelian/listLinenHarga" data-bs-target="#form-modal">
+                                List Stock Harga
+                            </button>
                             @if($validasi == 1)
                             <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="linen-pembelian/formValidasi" data-bs-target="#form-modal">
                                 Validasi Barang
