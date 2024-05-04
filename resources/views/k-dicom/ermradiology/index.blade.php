@@ -80,8 +80,8 @@
                         <div class="col-sm-3">
                             <div class="form-group mb-3">
                                 <label class="form-label">Nomor Transaksi</label>
-                                <input type="" name="mhrnomer" id="mhrnomer">
-                                <input type="" name="koderirj" id="koderirj">
+                                <input type="hidden" name="mhrnomer" id="mhrnomer">
+                                <input type="hidden" name="koderirj" id="koderirj">
                                 <input type="text" name="notrans" id="notrans" class="form-control" readonly>
                             </div>
                         </div>
@@ -118,19 +118,19 @@
                         <div class="col-sm-4">
                             <div class="form-group mb-3">
                                 <label class="form-label">Produk</label> 
-                                <input type="" name="kdproduk" id="kdproduk">
-                                <input type="" name="nomerurutdet" id="nomerurutdet">
+                                <input type="hidden" name="kdproduk" id="kdproduk">
+                                <input type="hidden" name="nomerurutdet" id="nomerurutdet">
                                 <input type="text" class="form-control" name="produk" id="produk" readonly>
                             </div>
                         </div>    
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Data Alat</label> 
-                                <input type="" name="orderbill" id="orderbill">
-                                <input type="" name="notransbilling" id="notransbilling">
-                                <input type="" name="kdunit" id="kdunit">
-                                <input type="" name="kdprodukbilling" id="kdprodukbilling">
-                                <input type="" name="tglmasuk" id="tglmasuk">
+                                <input type="hidden" name="orderbill" id="orderbill">
+                                <input type="hidden" name="notransbilling" id="notransbilling">
+                                <input type="hidden" name="kdunit" id="kdunit">
+                                <input type="hidden" name="kdprodukbilling" id="kdprodukbilling">
+                                <input type="hidden" name="tglmasuk" id="tglmasuk">
                                 <select name="modalityalat" id="modalityalat" class="form-select "></select>
                             </div>
                         </div>
