@@ -46,4 +46,8 @@ class LinenPembelian extends Model
     {
         return $this->hasOne('App\Models\LinenStock', 'jenis_sub_id', 'jenis_sub_id');
     }
+    public function supplier()
+    {
+        return $this->hasOne('App\Models\BarangSupplier', 'id', 'supplier_id');
+    }
 }
