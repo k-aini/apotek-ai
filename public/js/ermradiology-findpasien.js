@@ -10,7 +10,16 @@ $(function () {
       lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
       columns: [
           {"data": "TRANS"},
-          {"data": "KODE_ASAL"},
+          {"data": "KODE_ASAL",
+            render: function (data, type, row) {
+                if(!row.KODE_ASAL){
+                    return "-";
+                }
+                else{
+                    return data;
+                }
+            }
+          },
           {"data": "TANGGAL_PERMINTAAN",
               render: function (data, type, row) {
                 return moment(data).format('YYYY-MM-DD');
@@ -35,7 +44,8 @@ $(function () {
           url: base_url('ermradiology/tableFind'),
           data: function (d) {
             d.tgl_transaksi =  $('#tgl_transaksi').val()
-            d.pilpasien       =  $('#pilpasien').val()
+            d.pilpasien     =  $('#pilpasien').val()
+            d.rirj          =  $('#rirj').val()
           },
           method: 'POST'
       },
@@ -84,15 +94,16 @@ function refresh(){
   tableFind.ajax.reload();
 }
 
-function sendToIndex(id, nomer, tgl){
+function sendToIndex(id, nomer, tgl, rirj){
     $.ajax({
       type: "POST",
       url: base_url('ermradiology/putIntoIndex'),
       data: {
-          "ID"        : id
-          ,"nomer"        : nomer
-          ,"tglpermintaan"        : tgl
-          , '_token'  : $('meta[name="csrf-token"]').attr('content')
+          "ID"              : id
+          ,"nomer"          : nomer
+          ,"tglpermintaan"  : tgl
+          ,"rirj"           : rirj
+          , '_token'        : $('meta[name="csrf-token"]').attr('content')
       },
       success: function (obj) {
           // console.log(obj);
@@ -100,11 +111,22 @@ function sendToIndex(id, nomer, tgl){
           $('#norm').val(obj.response[0].KD_PASIEN);
           $('#namapasien').val(obj.response[0].PASIEN);
           $('#tglpermintaan').val(moment(obj.response[0].TANGGAL_PERMINTAAN).format('YYYY-MM-DD'));
-          $('#kodeasal').val(obj.response[0].KODE_ASAL);
-          $('#produk').val(obj.response[0].PRODUK);
+          if(!obj.response[0].KODE_ASAL){
+            $('#kodeasal').val('-');
+          }
+          else{
+            $('#kodeasal').val(obj.response[0].KODE_ASAL);
+          }
           $('#mhrnomer').val(obj.response[0].ORDER_LABRAD_ID);
-          $('#kdproduk').val(obj.response[0].KODE_PRODUK);
           $('#form-modal').modal('hide');
+          if(rirj == 2){
+            $('#detailproduk').attr('disabled', false);
+          }
+          else{
+            $('#detailproduk').attr('disabled', true);
+            $('#produk').val(obj.response[0].detailrad); 
+          }
+          $('#koderirj').val(rirj);
       },
       error: function (event, textStatus, errorThrown) {
           pharseError(event, errorThrown);

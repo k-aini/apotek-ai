@@ -19,12 +19,29 @@ $(function () {
             {
                 "data": "study.PatientMainDicomTags.PatientBirthDate",
                 render: function (data, type, row) {
-                    return moment(data).format('YYYY-MM-DD');
+                    if (data === '') {
+                        return '-';
+                    } else {
+                        return moment(data).format('YYYY-MM-DD');
+                    }
                 }
             },
             {"data": "study.PatientMainDicomTags.PatientName"},
             {"data": "study.PatientMainDicomTags.PatientID"},
-            {"data": "study.MainDicomTags.StudyDescription"},
+            {
+                "data": "study.MainDicomTags.StudyDescription",
+                render: function (data, type, row) {
+                    if (!data) {
+                        if (row.series && row.series.length > 0 && row.series[0].MainDicomTags && row.series[0].MainDicomTags.Manufacturer) {
+                            return row.series[0].MainDicomTags.Manufacturer;
+                        } else {
+                            return "Data tidak tersedia";
+                        }
+                    } else {
+                        return data;
+                    }
+                }
+            },
             {
                 "data": "study.MainDicomTags.StudyDate",
                 render: function (data, type, row) {
