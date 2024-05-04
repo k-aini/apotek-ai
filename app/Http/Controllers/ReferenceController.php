@@ -3770,7 +3770,16 @@ class ReferenceController extends Controller
         }
 
     
-    public function getPpiJenis(Request $request)
+    public function getPpiJenis(Request $request){
+        
+    $d_arr = [];
+    $incomplete_results = false;
+    $q = (isset($request->q)) ? $request->q : '';
+    $limit =  (isset($request->limit)) ? $request->limit : '5';
+    $page = (isset($request->page)) ? $request->page : '1';
+
+    $offset = ($page - 1) * $limit;
+
         $num_data = PpiJenis::select(['id']);
         $num_data->where('aktif', 1);
 
