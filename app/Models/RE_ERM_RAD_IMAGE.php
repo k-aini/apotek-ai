@@ -22,8 +22,8 @@ class RE_ERM_RAD_IMAGE extends Model
         'UPDATED_BY',
         'MRHNO',
     ];
-    // protected $connection = 'sqlsrv_ri';
-    protected $connection = 'sqlsrv';
+    protected $connection = 'sqlsrv_ri';
+    // protected $connection = 'sqlsrv';
     protected $hidden = [];
 
     

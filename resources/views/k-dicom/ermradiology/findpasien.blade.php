@@ -2,9 +2,15 @@
     @csrf
     <div class="row">
         <div class="col-2">
+            <select class="form-control" name="rirj" id="rirj" onchange="refresh()">
+                <option value="1">Rawat Jalan</option>
+                <option value="2">Rawat Inap</option>
+            </select>
+        </div>
+        <div class="col-2">
             <select class="form-control" name="pilpasien" id="pilpasien" onchange="refresh()">
-                <option value="TGL">Per Tanggal</option>
-                <option value="ALL">Semua Pasien</option>
+                <option value="1">Per Tanggal</option>
+                <option value="2">Semua Pasien</option>
             </select>
         </div>
         <div class="col-2">

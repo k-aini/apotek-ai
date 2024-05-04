@@ -1,6 +1,6 @@
 
 $(function () {
-    $(".btn-submit").click(function () {
+    $(".btn-submit").click(function() {
         submit();
     });
 
@@ -18,6 +18,7 @@ $(function () {
                     q: params.term,
                     page: params.page || 1,
                     limit: 10,
+                    where: $('#norm').val(),
                 };
                 return query;
             },
@@ -36,6 +37,47 @@ $(function () {
             return markup;
         }
     });
+
+    document.getElementById('uploadGambar').addEventListener('change', function() {
+        var files = this.files;
+        var imagepreview = document.getElementById('imagepreview');
+        imagepreview.innerHTML = ''; // Menghapus pratinjau yang ada sebelumnya
+    
+        for (var i = 0; i < files.length; i++) {
+            var file = files[i];
+            if (file.type.match('image.*')) {
+                var reader = new FileReader();
+                reader.onload = function(event) {
+                    var img = document.createElement('img');
+                    img.src = event.target.result;
+                    img.style.maxWidth = '10%';
+                    img.style.marginBottom = '10px';
+                    img.style.marginLeft = '10px';
+                    imagepreview.appendChild(img);
+    
+                    img.addEventListener('click', function() {
+                        const viewer = new Viewer(img, {
+                            toolbar: {
+                                zoomIn: true,
+                                zoomOut: true,
+                                oneToOne: true,
+                                reset: true,
+                                prev: false,
+                                play: false,
+                                next: false,
+                                rotateLeft: true,
+                                rotateRight: true,
+                                flipHorizontal: true,
+                                flipVertical: true,
+                            },
+                            button: false, // Sembunyikan tombol aksi
+                        });
+                    });
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    });    
 
     // $('#modalityalat').on('select2:select', function (e) {
     //     showLoading();
@@ -242,47 +284,6 @@ function showLoading() {
     document.body.style.pointerEvents = 'auto';
   }
 
-  function submit() {
-    var index = $('#index').val();
-    var arrayImage = [];
-    for (let i = 0; i <= index; i++) {
-        if(document.getElementById('image'+i).checked){
-            arrayImage.push(document.getElementById('image'+i).value);
-        }
-    }
-    var requestData = {
-        "request": true,
-        "arrayImage": arrayImage,
-        "index": index 
-    };
-    var ajaxData = {
-        "data": JSON.stringify(requestData)
-    };
-
-    $("#form_erm").ajaxForm({
-        type: "POST",
-        url: $("#form_erm").attr('action'),
-        data: ajaxData,
-        beforeSend: function (result) {
-            showLoading();
-        },
-        success: function (obj) {
-            hideLoading();
-            // console.log(obj);
-            if (obj.metadata.code === 200) {
-                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                clearAllFields();
-            } else {
-                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-            }
-        },
-        error: function (event, textStatus, errorThrown) {
-            hideLoading();
-            pharseError(event, errorThrown);
-        }
-    });
-}
-
 function clearAllFields() {
     const inputFields = document.querySelectorAll('input');
     
@@ -302,4 +303,31 @@ function resetDiv(){
     document.getElementById('imagepreview').innerHTML = '';
     $('#study').val(null).trigger('change');
     $('#series').val(null).trigger('change');
+}
+
+function submit() {
+    $("#form_erm").ajaxForm({
+        type: "POST",
+        url: $("#form_erm").attr('action'),
+        data: {
+            "request": true
+        },
+        beforeSend: function (result) {
+            disabled();
+        },
+        success: function (obj) {
+            enabled();
+            console.log(obj);
+            if (obj.metadata.code === 200) {
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+            setMoney();
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+            pharseError(event, errorThrown);
+        }
+    });
 }
