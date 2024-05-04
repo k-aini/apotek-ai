@@ -67,9 +67,9 @@
                     <button class="btn btn-pill btn-outline-primary" data-bs-toggle="modal" data-title="Cari Data Pasien Radiology" data-post-id="" data-action-url="ermradiology/findPasien" data-bs-target="#form-modal">
                         Cari Data
                     </button>
-                    <button class="btn btn-pill btn-outline-info" data-bs-toggle="modal" data-title="Cetak Data ERM" data-post-id="" data-action-url="ermradiology/listPasien" data-bs-target="#form-modal">
+                    <!-- <button class="btn btn-pill btn-outline-info" data-bs-toggle="modal" data-title="Cetak Data ERM" data-post-id="" data-action-url="ermradiology/listPasien" data-bs-target="#form-modal">
                         Cetak Data
-                    </button>
+                    </button> -->
                     <button class="btn btn-pill btn-outline-success" data-bs-toggle="modal" data-title="Selesaikan ERM" data-post-id="" data-action-url="ermradiology/doneERM" data-bs-target="#form-modal">
                         Selesaikan ERM
                     </button>
@@ -81,6 +81,7 @@
                             <div class="form-group mb-3">
                                 <label class="form-label">Nomor Transaksi</label>
                                 <input type="hidden" name="mhrnomer" id="mhrnomer">
+                                <input type="hidden" name="koderirj" id="koderirj">
                                 <input type="text" name="notrans" id="notrans" class="form-control" readonly>
                             </div>
                         </div>
@@ -111,7 +112,7 @@
                         <div class="col-sm-4">
                             <div class="form-group mb-3">
                                 <label class="form-label">Detail Produk</label> 
-                                <select name="detailproduk" id="detailproduk" class="form-select "></select>
+                                <select name="detailproduk" id="detailproduk" class="form-select " disabled></select>
                             </div>
                         </div> 
                         <div class="col-sm-4">
@@ -122,37 +123,21 @@
                                 <input type="text" class="form-control" name="produk" id="produk" readonly>
                             </div>
                         </div>    
-                        <div class="col-sm-4">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Nomor Transaksi Billing</label> 
-                                <input type="hidden" name="orderbill" id="orderbill">
-                                <input type="hidden" name="notransbilling" id="notransbilling">
-                                <input type="hidden" name="kdunit" id="kdunit">
-                                <select name="nomorpermintaan" id="nomorpermintaan" class="form-select "></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-4">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Tanggal Masuk</label> 
-                                <input type="text" class="form-control" name="tglmasuk" id="tglmasuk" readonly>
-                            </div>
-                        </div>
-                        <div class="col-sm-4">
-                            <div class="form-group mb-3">
-                                <label class="form-label">Kode Produk Billing</label> 
-                                <input type="text" class="form-control" name="kdprodukbilling" id="kdprodukbilling" readonly>
-                            </div>
-                        </div>
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Data Alat</label> 
+                                <input type="hidden" name="orderbill" id="orderbill">
+                                <input type="hidden" name="notransbilling" id="notransbilling">
+                                <input type="hidden" name="kdunit" id="kdunit">
+                                <input type="hidden" name="kdprodukbilling" id="kdprodukbilling">
+                                <input type="hidden" name="tglmasuk" id="tglmasuk">
                                 <select name="modalityalat" id="modalityalat" class="form-select "></select>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Upload Gambar</label> 
-                                <input class="form-control" type="file" id="uploadGambar" name="uploadGambar" >
+                                <input class="form-control" type="file" id="uploadGambar" name="uploadGambar[]" multiple>
                             </div>
                         </div>
                         <div class="col-sm-12" id="imagepreview">
@@ -164,9 +149,9 @@
                             <button type="submit" class="btn btn-primary btn-sm btn-submit">
                                 Simpan
                             </button>
-                            <!-- <button type="button" class="btn btn-secondary btn-sm btn-reset" onclick="resetDiv()">
+                            <button type="button" class="btn btn-secondary btn-sm btn-reset" onclick="resetDiv()">
                                     Reset Gambar
-                            </button> -->
+                            </button>
                         </div>
                     </div>
                 </form>
