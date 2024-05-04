@@ -93,6 +93,7 @@ use App\Http\Controllers\RptSarprasController;
 use App\Http\Controllers\MutuMasterController;
 
 use App\Http\Controllers\PpiMasterController;
+use App\Http\Controllers\PpiController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -1818,6 +1819,14 @@ Route::group([
         Route::middleware('can:Update')->post('/aktifkanDataTindakan', [PpiMasterController::class, 'aktifkanDataTindakan']);
         Route::middleware('can:Update')->post('/nonaktifDataTindakan', [PpiMasterController::class, 'nonaktifDataTindakan']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [PpiMasterController::class, 'deleteSubMenu']);
+        Route::middleware('can:Delete')->post('/deleteSubTindakan', [PpiMasterController::class, 'deleteSubTindakan']);
+    });
+
+    Route::group([
+        'prefix' => 'ppi',
+    ], function () {
+
+        Route::get('/', [PpiController::class, 'index'])->name('linenJenis.index');
     });
 
 });

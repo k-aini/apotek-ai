@@ -154,22 +154,18 @@ $(function () {
 
     $('#tableDetailTindakan tbody').on('click', 'button.btn-edit-detail', function () {
         var data = tableDetailTindakan.row($(this).parents('tr')).data();
-        $("#id").val(data.id);
-        $("#jenis_nama_sub").val(data.jenis_nama_sub);
-        $("#ukuran").val(data.ukuran);
+        $("#id").val(data.id2);
+        getJenis(data.jenis_id);
+        getJenisSub(data.jenis_id_sub);
+        $("#tindakan_nama_sub").val(data.tindakan_nama_sub);
         $("#keterangan").val(data.keterangan);
-        if (data.aktif == 1) {
-            $("#stat").val('Aktif');
-        } else {
-            $("#stat").val('Tidak Aktif');
-        }
         scrollModalToTop();
     });
 
 
     $('#tableDetailTindakan tbody').on('click', 'button.btn-delete-detail', function () {
         var data = tableDetailTindakan.row($(this).parents('tr')).data();
-        deleteDetail(data.id);
+        deleteDetail(data.id2);
     });
 
     
@@ -294,7 +290,7 @@ function submit() {
 
 function deleteDetail(id) {
     swal({
-        title: "Konfirmasi Hapus",
+        title: "Konfirmasi Hapus Sub Tindakan",
         text: "Data yang dihapus, tidak dapat dikembalikan!",
         icon: "warning",
         buttons: true,
@@ -312,7 +308,7 @@ function deleteDetail(id) {
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
                         $(".btn-refresh").click();
-                        tableDetail.ajax.reload();
+                        tableDetailTindakan.ajax.reload();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');

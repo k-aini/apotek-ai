@@ -24,7 +24,7 @@ $(function () {
             {
                 "data": "total_harga",
                 render: function (data, type, row) {
-                    return numeral(data).format('0,0');
+                    return numeral(data).format('0,0'); 
                 },
                 className: 'text-center'
             },
@@ -106,8 +106,9 @@ function validasiData(id, id2,jenis_id,ukuran,qty) {
                     enabled();
                     if (obj.metadata.code === 200) {
                         $(".btn-refresh").click();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
                         tableValidasi.ajax.reload();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
                     }
