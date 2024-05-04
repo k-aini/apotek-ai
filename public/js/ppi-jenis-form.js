@@ -21,8 +21,9 @@ function submit() {
         success: function (obj) {
             enabled();
             if (obj.metadata.code === 200) {
-                toastbs(obj.metadata.message, 'Berhasil', 'success');
                 tableMain.ajax.reload();
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                
                 $('#form-modal').modal("hide");
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');

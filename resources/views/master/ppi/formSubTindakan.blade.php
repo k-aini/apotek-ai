@@ -9,14 +9,14 @@
         <div class="col-sm-12 jenis">
             <div class="form-group mb-3">
                 <label class="form-label">Jenis PPI</label>
-                <select class="form-control" name="jenis_id" id="jenis_id">
+                <select class="form-control" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_nama_sub']) ? $data['jenis_nama_sub'] : '' }}">
                 </select>
             </div>
         </div>
         <div class="col-sm-12 jenis" style="display: none;">
             <div class="form-group mb-3">
                 <label class="form-label">Sub Jenis</label>
-                <select class="form-control" name="jenis_sub_id" id="jenis_sub_id">
+                <select class="form-control" name="jenis_sub_id" id="jenis_sub_id" >
                 </select>
                 <input type="hidden" name="tindakan_nama_sub" id="tindakan_nama_sub" value="">
             </div>
