@@ -100,6 +100,15 @@ class LinenBeliController extends Controller
         ]);
     }
 
+    public function listLinenHarga(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('linen.pembelian-linen.formListLinenHarga', [
+        ]);
+    }
+
     public function listLinenStokBahan(Request $request)
     {
         if (!$request->ajax()) {
@@ -853,6 +862,21 @@ class LinenBeliController extends Controller
 
         $data = LinenStock::select('*')
                 ->with(['jenisSub','jenis']);
+
+
+
+        return DataTables::of($data)
+            ->make(true);
+    }
+
+    public function tableListLinenHarga(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $data = LinenPembelian::select('*')
+                ->with(['jenisSub','jenis','supplier']);
 
 
 
