@@ -3010,6 +3010,7 @@ class ReferenceController extends Controller
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
         $where = (isset($request->ID)) ? $request->ID : '';
+        $tgl = (isset($request->tgl)) ? $request->tgl : date('Y-m-d');
 
         $offset = ($page - 1) * $limit;
         $row_data = DB::connection('sqlsrv_bill')
@@ -3032,6 +3033,7 @@ class ReferenceController extends Controller
             ->where('FDTKD_UNIT', '=', 'PK019')
             ->where('FDTKDPRODUKN', 'not like', '%BIAYA%')
             ->where('FTKD_PASIEN', '=', $where)
+            ->where('FDTTGL_TRANSAKSI', '=', $tgl)
             ->where('FDTJENISTRANSAKSI', '=', 'DB');
                    
 

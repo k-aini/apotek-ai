@@ -4,6 +4,11 @@
         submit();
     });
 
+    $('#tableDetail').DataTable({
+        "paging": true,
+        lengthMenu: [[2, 3, 5], [2, 3, 5]],
+    });
+
     $(".btn-osimis").click(function () {
         window.open('http://53.2.0.2:8042/osimis-viewer/app/index.html?study='+$('#idStud').val(), '_blank', 'width=800,height=600');
     });
@@ -84,6 +89,7 @@
                     page: params.page || 1,
                     limit: 10,
                     ID: $('#idPat').val(),
+                    tgl: $('#dtStud').val(),
                 };
                 return query;
             },
