@@ -3050,7 +3050,7 @@ class ReferenceController extends Controller
         $total_count = $row_data->count();
         $items = $row_data->get();
         if (count($items) > 0) {
-            $d_arr = $this->pharseGetDataDicom($items);
+            $d_arr = $this->pharseGetDataPermintaan($items);
 
             $incomplete_results = true;
         }
@@ -3064,7 +3064,7 @@ class ReferenceController extends Controller
         return json_encode($data);
     }
 
-    protected function pharseGetDataDicom($items)
+    protected function pharseGetDataPermintaan($items)
     {
         $res_array = [];
         foreach ($items as $value) {
@@ -3272,10 +3272,11 @@ class ReferenceController extends Controller
         $q = (isset($request->q)) ? $request->q : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
+        $where = (isset($request->where)) ? $request->where : 'ITKSH3SMG';
 
         $offset = ($page - 1) * $limit;
 
-        $num_data = DB::table('RAD_BACA')->select(['idBaca']);
+        $num_data = DB::table('RAD_BACA')->select(['idBaca'])->where('patIdBaca', '=', $where);
 
         if (isset($request->id) && $request->id) {
             $num_data->where('idBaca', $request->id);
@@ -3286,7 +3287,7 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
-        $row_data = DB::table('RAD_BACA')->select('*');
+        $row_data = DB::table('RAD_BACA')->select('*')->where('patIdBaca', '=', $where);
 
         if (isset($request->id) && $request->id) {
             $row_data->where('idBaca', $request->id);
