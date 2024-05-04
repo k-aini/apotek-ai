@@ -92,6 +92,8 @@ use App\Http\Controllers\RptSarprasController;
 
 use App\Http\Controllers\MutuMasterController;
 
+use App\Http\Controllers\PpiMasterController;
+
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -276,6 +278,8 @@ Route::group([
         Route::get('/getLinenFormula', [ReferenceController::class, 'getLinenFormula']); 
         Route::get('/getLinenMesin', [ReferenceController::class, 'getLinenMesin']);
         Route::get('/getSarprasAsetTrouble', [ReferenceController::class, 'getSarprasAsetTrouble']);
+        Route::get('/getPpiJenis', [ReferenceController::class, 'getPpiJenis']);
+        Route::get('/getPpiJenisSub', [ReferenceController::class, 'getPpiJenisSub']);
     });
 
 
@@ -1783,6 +1787,37 @@ Route::group([
         Route::middleware('can:Update')->post('/aktifkanDataBahan', [MutuMasterController::class, 'aktifkanDataBahan']);
         Route::middleware('can:Update')->post('/nonaktifDataBahan', [MutuMasterController::class, 'nonaktifDataBahan']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [MutuMasterController::class, 'deleteSubMenu']);
+    });
+
+    Route::group([
+        'prefix' => 'ppi_master',
+    ], function () {
+
+        Route::get('/', [PpiMasterController::class, 'index'])->name('linenJenis.index');
+        Route::post('/tableMain', [PpiMasterController::class, 'tableMain']);
+        Route::post('/tableMainTindakan', [PpiMasterController::class, 'tableMainTindakan']);
+        Route::get('/formAdd', [PpiMasterController::class, 'formAdd']);
+        Route::get('/formAddTindakan', [PpiMasterController::class, 'formAddTindakan']);
+        Route::get('/formEdit', [PpiMasterController::class, 'formEdit']);
+        Route::get('/formEditTindakan', [PpiMasterController::class, 'formEditTindakan']);
+        Route::get('/formSubMenu', [PpiMasterController::class, 'formSubMenu']);
+        Route::get('/formSubTindakan', [PpiMasterController::class, 'formSubTindakan']);
+        Route::post('/tableDetail', [PpiMasterController::class, 'tableDetail']);
+        Route::post('/tableDetailTindakan', [PpiMasterController::class, 'tableDetailTindakan']);
+
+        Route::middleware('can:Insert')->post('/insertData', [PpiMasterController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [PpiMasterController::class, 'submitSubMenu']);
+        
+        Route::middleware('can:Insert')->post('/insertDataTindakan', [PpiMasterController::class, 'insertDataTindakan']);
+        Route::middleware('can:Update')->post('/updateData', [PpiMasterController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/updateDataTindakan', [PpiMasterController::class, 'updateDataTindakan']);
+        Route::middleware('can:Update')->post('/updateDataFormula', [PpiMasterController::class, 'updateDataFormula']);
+        Route::middleware('can:Insert')->post('/submitSubTindakan', [PpiMasterController::class, 'submitSubTindakan']); 
+        Route::middleware('can:Update')->post('/aktifkanData', [PpiMasterController::class, 'aktifkanData']);
+        Route::middleware('can:Update')->post('/nonaktifData', [PpiMasterController::class, 'nonaktifData']);
+        Route::middleware('can:Update')->post('/aktifkanDataTindakan', [PpiMasterController::class, 'aktifkanDataTindakan']);
+        Route::middleware('can:Update')->post('/nonaktifDataTindakan', [PpiMasterController::class, 'nonaktifDataTindakan']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [PpiMasterController::class, 'deleteSubMenu']);
     });
 
 });
