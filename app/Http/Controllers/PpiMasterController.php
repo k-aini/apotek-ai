@@ -31,10 +31,6 @@ class PpiMasterController extends Controller
             'Aktif',
             'Tidak',
         ];
-        $this->satuan = [
-            'Ml',
-            'Gr',
-        ];
     }
     
 
@@ -72,7 +68,7 @@ class PpiMasterController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = PpiJenis::where('kode', $request->id)->first();
+        $data = PpiJenis::where('id', $request->id)->first();
         return view('master.ppi.form', [
             'url' => url('/ppi_master/updateData'),
             'stat' => $this->stat,
@@ -85,7 +81,7 @@ class PpiMasterController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = PpiTindakan::where('kode', $request->id)->first();
+        $data = PpiTindakan::where('id', $request->id)->first();
         return view('master.ppi.formTindakan', [
             'url' => url('/ppi_master/updateDataTindakan'),
             'stat' => $this->stat,
@@ -266,7 +262,7 @@ class PpiMasterController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'Tindakan_nama' => ['required', 'string', 'max:255', Rule::unique('linenTindakan')->ignore($request->id)],
+                'nama' => ['required', 'string', 'max:255', Rule::unique('ppiTindakan')->ignore($request->id)],
             ]);
 
             if ($validator->fails()) {
@@ -289,8 +285,8 @@ class PpiMasterController extends Controller
             }
 
             $this->response = PpiTindakan::where('id', '=', $request->id)->update([
-                'Tindakan_nama'          => $request->Tindakan_nama,
-                'aktif'                => $status,
+                'nama'                  => $request->nama,
+                'aktif'                 => $status,
                 'updated_by'            =>Auth::user()->name,
             ]);
 
@@ -384,7 +380,7 @@ class PpiMasterController extends Controller
             }
             
             DB::beginTransaction();
-            $this->response = PpiTindakan::where('kode', '=', $request->id)->update([
+            $this->response = PpiTindakan::where('id', '=', $request->id)->update([
                  'aktif'        =>0
                 ,'updated_by'   =>auth::user()->name
             ]);
@@ -478,7 +474,7 @@ class PpiMasterController extends Controller
             }
             
             DB::beginTransaction();
-            $this->response = PpiTindakan::where('kode', '=', $request->id)->update([
+            $this->response = PpiTindakan::where('id', '=', $request->id)->update([
                  'aktif'        =>1
                 ,'updated_by'   =>auth::user()->name
             ]);
@@ -692,7 +688,7 @@ class PpiMasterController extends Controller
         $table = PpiTindakanSub::where('tindakan_id', $request->id)
         ->with(['jenis'])
         ->select([
-            '*',      
+            '*','ppiTindakanSub.id as id2',      
         ]);
      
 
@@ -779,8 +775,7 @@ class PpiMasterController extends Controller
             }else{
                  //dd($request->satuan);
                 $this->response = PpiJenisSub::create([
-                    'kode_sub'          => now()->format('Ymd-His')
-                    ,'jenis_id'         =>$request->jenis_id
+                    'jenis_id'         =>$request->jenis_id
                     ,'jenis_nama_sub'   =>$request->jenis_nama_sub
                     ,'keterangan'       =>$request->keterangan
                     ,'aktif'            =>$status
@@ -911,6 +906,49 @@ class PpiMasterController extends Controller
             }
             DB::beginTransaction();
             $this->response = PpiJenisSub::where('id', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function deleteSubTindakan(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            DB::beginTransaction();
+            $this->response = PpiTindakanSub::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             
             DB::commit();

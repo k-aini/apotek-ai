@@ -203,7 +203,7 @@ function nonaktifDataTindakan(id) {
                 },
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
+                        tableMainTindakan.ajax.reload();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -236,7 +236,7 @@ function aktifkanDataTindakan(id) {
                 },
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
+                        tableMainTindakan.ajax.reload();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
