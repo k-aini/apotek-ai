@@ -359,14 +359,14 @@ class RptGiziController extends Controller
     }
 
 
-    private function getDataInOut($request){
+    private function getDataInOut($request){ 
         if ($request->jenis == 2) {
             $jenis = '2,4,5';
         } else if($request->jenis == 3) {
-            $jenis = '3';
+            $jenis = '3,6';
         }
         else{
-            $jenis = '2,3,4,5';
+            $jenis = '2,3,4,5,6';
         }
         
         if ($request->status==1){

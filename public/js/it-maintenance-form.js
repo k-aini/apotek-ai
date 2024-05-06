@@ -26,7 +26,7 @@ $(function () {
         // ],  
         columns: [
             {"data": "id"},
-            {"data": "nama",
+            {"data": "nama", 
              "render": function (data, type, row) {
                 return data;
              }

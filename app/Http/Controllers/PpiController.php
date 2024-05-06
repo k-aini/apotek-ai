@@ -12,7 +12,7 @@ use App\Models\LinenStockBahan;
 use App\Models\linenStockUnit;
 use App\Models\LinenPembelian;
 use App\Models\LinenPembelianBahan;
-use App\Models\BarangSatuan;
+use App\Models\BarangUnit;
 
 use App\Models\User;
 use App\Models\Groups;
@@ -54,12 +54,13 @@ class PpiController extends Controller
         else{
             $validasi = 0;
         }
-        
+        $unit = $user->unit == 1 ? BarangUnit::all() : $user->unit;
 
         return view('mutu-ppi.ppi.index', [
             'validasi'              => $validasi,
             'pembayaran'            => $this->satuan,
             'satuan2'               => $this->satuan2,
+            'unit'                  => $unit,
             'url'                   => url('/linen-pembelian/insertData'),
             'url2'                  => url('/linen-pembelian/insertDataBahan'),
 
