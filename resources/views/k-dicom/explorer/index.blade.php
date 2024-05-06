@@ -28,7 +28,7 @@
                                 <th>Modalities in Study</th>
                                 <th>Accession Number</th>
                                 <th># Series</th>
-                                <th>Action</th>
+                                <th style="width: 150px;text-align: center;">Action</th>
                             </tr>
                         </thead>
                         <tfoot>
