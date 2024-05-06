@@ -90,15 +90,18 @@ class ExplorerOrthancController extends Controller
 
         $reader = DB::table('TTD_DRRAD')->get();
 
+        $datareader = RAD_BACA::where('idStuBaca', '=', $request->id)->first();
+
         return view('k-dicom.explorer.form', [
             'url' => url('/explorer/insertData'),
-            'id' => $request->id,
             'data' => $data,
             'patient' => $patient,
             'studies' => $studies,
             'reader' => $reader,
+            'datareader' => $datareader,
         ]);
     }
+
 
     public function listPasien(Request $request)
     {
@@ -121,7 +124,6 @@ class ExplorerOrthancController extends Controller
                 'idPat'       => 'required',
                 'uidStud'     => 'required',
                 'dokBaca'     => 'required',
-                'tempPil'     => 'required',
                 'transBill'   => 'required',
             ]);
 
@@ -258,7 +260,10 @@ class ExplorerOrthancController extends Controller
                 $isRead = $dataexist->contains('idStuBaca', $study['ID']);
 
                 if ($isRead) {
-                    $btn = 'Readed by ' . $dataexist->where('idStuBaca', $study['ID'])->first()->readed_by;
+                    $readData = $dataexist->where('idStuBaca', $study['ID'])->first();
+                    $btn = 'Readed by ' . $readData->readed_by . '. ';
+                    $btn .= '<a href="#" data-bs-toggle="modal" data-title="BACA HASIL ALAT" data-post-id="' . $study['ID'] . '" data-action-url="explorer/formDetail" data-bs-target="#form-modal">';
+                    $btn .= 'Lihat hasil bacaan</a>';
                 }
 
                 return $btn;
