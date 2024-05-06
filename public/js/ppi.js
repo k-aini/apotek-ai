@@ -42,26 +42,68 @@ $(function () {
             url: base_url('reference/getPpiTindakanSub'), 
             type: 'GET',
             dataType: 'json',
-            data: {tindakan_id: selectedTindakanId},
+            data: {id: selectedTindakanId},
             success: function(response){
                 $('#tindakan_sub_table_body').empty();
-                $.each(response.data, function(index, item){
+                $.each(response.results, function(index, item){
                     var newRow = '<tr>' +
+                        '<td>' + item.jenis_nama + '</td>' +
                         '<td>' + item.tindakan_nama_sub + '</td>' +
-                        '<td>' + item.jenis_id + '</td>' +
-                        '<td>' + item.jenis_id_sub + '</td>' +
                         '<td>' +
                             '<select class="form-select">' +
-                                '<option value="Ya">Ya</option>' +
-                                '<option value="Tidak">Tidak</option>' +
+                                '<option value="100">Ya</option>' +
+                                '<option value="0">Tidak</option>' +
                             '</select>' +
                         '</td>' +
                         '</tr>';
                     $('#tindakan_sub_table_body').append(newRow);
                 });
             }
+            
         });
     });
+
+
+    $("#petugas").select2({
+        placeholder: 'Masukkan Nama Petugas',
+        allowClear: true,
+        width: 'resolve',
+        ajax: {
+            url: base_url('reference/getPpiPetugas'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) { 
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }, 
+        templateSelection: formatSelection
+    });
+
+    $('#petugas').on('select2:select', function (e) {
+        $('#jabatan').val(e.params.data.jenis_pegawai );
+        
+    });
+
+    
     
 
     $(".btn-refresh").click(function () {
