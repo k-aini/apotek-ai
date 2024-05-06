@@ -1,6 +1,6 @@
 <form name="form_baca" id="form_baca" autocomplete="off" method="POST" action="{{$url}}" enctype="multipart/form-data">
     @csrf
-    <!-- <input type="hidden" name="idStud" id="idStud" value="{{ isset($id) ? $id : '' }}"> -->
+    <input type="hidden" name="idBaca" id="idBaca" value="{{ isset($datareader['idBaca']) ? $datareader['idBaca'] : '' }}">
 
     <div class="text-center profile-details">
         <h5>{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientName'] : $patient['MainDicomTags']['PatientName'] }}</h5>
@@ -76,44 +76,45 @@
         <div class="col-sm-12">
             <div class="form-group mb-4">
                 <label class="form-label">Pilih Nomor Transaksi</label> 
-                <select name="notrans_show" id="notrans_show" class="form-select"></select>
+                <select name="notrans_show" id="notrans_show" class="form-select" @if(isset($datareader['idBaca'])) disabled @endif></select>
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-4">
                 <label class="form-label">No Transaksi Billing</label> 
-                <input type="text" class="form-control" name="transBill" id="transBill" value="" readonly  />
+                <input type="text" class="form-control" name="transBill" id="transBill" value="{{ isset($datareader['bilNoTrans']) ? $datareader['bilNoTrans'] : '' }}" readonly  />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-4">
                 <label class="form-label">Tanggal Transaksi</label> 
-                <input type="text" class="form-control" name="tglBill" id="tglBill" value="" readonly  />
+                <input type="text" class="form-control" name="tglBill" id="tglBill" value="{{ isset($datareader['bilTglTrans']) ? $datareader['bilTglTrans'] : '' }}" readonly  />
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form-group mb-4">
                 <label class="form-label">Unit</label> 
-                <input type="text" class="form-control" name="unitBill" id="unitBill" value="" readonly  />
+                <input type="text" class="form-control" name="unitBill" id="unitBill" value="{{ isset($datareader['bilUnit']) ? $datareader['bilUnit'] : '' }}" readonly  />
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form-group mb-4">
                 <label class="form-label">Kode Produk</label> 
-                <input type="text" class="form-control" name="kdProdBill" id="kdProdBill" value="" readonly  />
+                <input type="text" class="form-control" name="kdProdBill" id="kdProdBill" value="{{ isset($datareader['bilKdProduk']) ? $datareader['bilKdProduk'] : '' }}" readonly  />
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form-group mb-4">
                 <label class="form-label">Nomor</label> 
-                <input type="text" class="form-control" name="orderidBill" id="orderidBill" value="" readonly  />
+                <input type="text" class="form-control" name="orderidBill" id="orderidBill" value="{{ isset($datareader['bilNomor']) ? $datareader['bilNomor'] : '' }}" readonly  />
             </div>
         </div>
 
         <div class="col-sm-6">
             <div class="form-group mb-4">
                 <label class="form-label">Pilih Template</label> 
-                <select name="tempPil" id="tempPil" class="form-select"></select>
+                <input type="hidden" id="temphidden" name="temphidden" value="{{ isset($datareader['tempBaca']) ? $datareader['tempBaca'] : '' }}">
+                <select name="tempPil" id="tempPil" class="form-select" @if(isset($datareader['idBaca'])) disabled @endif></select>
             </div>
         </div>
         <div class="col-sm-6">
@@ -122,7 +123,7 @@
                 <select name="dokBaca" id="dokBaca" class="form-select">
                     <option value="">-------Pilih Dokter------</option>
                     @foreach($reader as $rea)
-                        <option value="{{$rea->namaDokter}}">{{$rea->namaDokter}}</option>
+                        <option value="{{$rea->namaDokter}}" {{ $datareader && $rea->namaDokter == $datareader['readed_by'] ? 'selected' : '' }}>{{$rea->namaDokter}}</option>
                     @endforeach
                 </select>
             </div>
