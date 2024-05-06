@@ -73,6 +73,12 @@
         }
     });
 
+    if($('#temphidden').val() != ''){
+        if (CKEDITOR.instances.hasOwnProperty('template')) {
+            CKEDITOR.instances.template.setData($('#temphidden').val());
+        }
+    }
+
     $("#notrans_show").select2({
         placeholder: 'Pilih Nomor Transaksi Billing',
         allowClear: true,
