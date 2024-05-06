@@ -283,6 +283,7 @@ Route::group([
         Route::get('/getPpiJenisSub', [ReferenceController::class, 'getPpiJenisSub']);
         Route::get('/getPpiTindakan', [ReferenceController::class, 'getPpiTindakan']);
         Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
+        Route::get('/getPpiPetugas', [ReferenceController::class, 'getPpiPetugas']);
     });
 
 

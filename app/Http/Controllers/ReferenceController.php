@@ -20,6 +20,7 @@ use App\Models\Tindakan;
 use App\Models\Groups;
 use App\Models\Inputaset;
 use App\Models\PpiTindakan;
+use App\Models\PpiTindakanSub;
 use App\Models\Prosesdicom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -3969,6 +3970,140 @@ class ReferenceController extends Controller
             }
             return $res_array;
         }
+
+
+        public function getPpiTindakanSub(Request $request){
+        
+            $d_arr = [];
+            $incomplete_results = false;
+            $q = (isset($request->q)) ? $request->q : '';
+            $limit =  (isset($request->limit)) ? $request->limit : '5';
+            $page = (isset($request->page)) ? $request->page : '1';
+        
+            $offset = ($page - 1) * $limit;
+        
+                $num_data = PpiTindakanSub::select(['id']);
+                $num_data->where('aktif', 1);
+        
+                if (isset($request->id) && $request->id) {
+                    $num_data->where('tindakan_id', $request->id);
+                } else {
+                    $num_data->where(function ($query) use ($q) {
+                        $query->whereRaw("lower(tindakan_id) like '%" . strtolower($q) . "%'")
+                            ->orWhereRaw("lower(tindakan_nama_sub) like '%" . strtolower($q) . "%'");
+                    });
+                }
+                $total_count = $num_data->count();
+                $row_data = PpiTindakanSub::with(['jenis'])
+                                            ->select('*');
+                $row_data->where('aktif', 1);
+        
+                if (isset($request->id) && $request->id) {
+                    $row_data->where('tindakan_id', $request->id);
+                } else {
+                    $row_data->where(function ($query) use ($q) {
+                        $query->whereRaw("lower(tindakan_id) like '%" . strtolower($q) . "%'")
+                            ->orWhereRaw("lower(tindakan_nama_sub) like '%" . strtolower($q) . "%'");
+                    });
+                }
+        
+                $row_data->orderBy('id', 'ASC');
+                $row_data->offset($offset)->limit($limit);
+        
+                $items = $row_data->get();
+                if (count($items) > 0) {
+                    $d_arr = $this->pharsePpiTindakanSub($items);
+                    $incomplete_results = true;
+                }
+                $data = array(
+                    'total_count' => $total_count,
+                    'incomplete_results' => $incomplete_results,
+                    'results' => $d_arr,
+                );
+        
+                return json_encode($data);
+            }
+        
+            protected function pharsePpiTindakanSub($items)
+            {
+                $res_array = [];
+                foreach ($items as $value) {
+                    $res_array[] = array(
+                        'id' => $value->id,
+                        'text' => $value->tindakan_nama_sub,
+                       'jenis_nama'        =>$value->jenis->nama,
+                        'tindakan_nama_sub' => $value->tindakan_nama_sub,
+                        'jenis_id'              =>$value->jenis_id
+                    );
+                }
+                return $res_array;
+            }
+
+            public function getPpiPetugas(Request $request){
+        
+                $d_arr = [];
+                $incomplete_results = false;
+                $q = (isset($request->q)) ? $request->q : '';
+                $limit =  (isset($request->limit)) ? $request->limit : '5';
+                $page = (isset($request->page)) ? $request->page : '1';
+            
+                $offset = ($page - 1) * $limit;
+            
+                    $num_data = Pegawai::select(['id']);
+            
+                    if (isset($request->id) && $request->id) {
+                        $num_data->where('nama', $request->id);
+                    } else {
+                        $num_data->where(function ($query) use ($q) {
+                            $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                                ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                        });
+                    }
+                    $total_count = $num_data->count();
+                    $row_data = Pegawai::with(['pegawaijenis'])
+                                                ->where(function($query) {
+                                                        $query->whereIn('jenis_pegawai_id', [1, 2, 5]);
+                                                })
+                                                ->select('*');
+            
+                    if (isset($request->id) && $request->id) {
+                        $row_data->where('nama', $request->id);
+                    } else {
+                        $row_data->where(function ($query) use ($q) {
+                            $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                                ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                        });
+                    }
+            
+                    $row_data->orderBy('id', 'ASC');
+                    $row_data->offset($offset)->limit($limit);
+            
+                    $items = $row_data->get();
+                    if (count($items) > 0) {
+                        $d_arr = $this->pharsePpiPetugas($items);
+                        $incomplete_results = true;
+                    }
+                    $data = array(
+                        'total_count' => $total_count,
+                        'incomplete_results' => $incomplete_results,
+                        'results' => $d_arr,
+                    );
+            
+                    return json_encode($data);
+                }
+            
+                protected function pharsePpiPetugas($items)
+                {
+                    $res_array = [];
+                    foreach ($items as $value) {
+                        $res_array[] = array(
+                            'id'                => $value->id,
+                            'text'              => $value->pegawaijenis->nama.'-'.$value->nama,
+                            'jenis_pegawai'     =>$value->pegawaijenis->nama,
+                        );
+                    }
+                    return $res_array;
+                }
 
 
 }
