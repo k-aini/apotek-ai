@@ -92,7 +92,7 @@
     <tr>
         <td width="12%">Tanggal Periksa</td>
         <td width="2%">:</td>
-        <td width="20%">{{ date('d-m-Y', strtotime($data[0]->bilTglTrans)) }}</td>
+        <td width="20%">{{ date('d-m-Y', strtotime($data[0]->bilTglTrans)) }} ( {{ date('h:i:s', strtotime($data[0]->last_updated)) }} WIB )</td>
         <td width="15%">Halaman</td>
         <td width="2%">:</td>
         <td width="20%">1</td>
