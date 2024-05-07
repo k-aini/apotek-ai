@@ -25,7 +25,7 @@
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Study</label>
-                <input type="text" class="form-control" name="nmStud" id="nmStud" value="{{ is_array($studies) ? $studies[0]['MainDicomTags']['StudyDescription'] : $studies['MainDicomTags']['StudyDescription'] }}" readonly />
+                <input type="text" class="form-control" name="nmStud" id="nmStud" value="{{ is_array($studies) && isset($studies[0]['MainDicomTags']['StudyDescription']) ? $studies[0]['MainDicomTags']['StudyDescription'] : (isset($studies['MainDicomTags']['StudyDescription']) ? $studies['MainDicomTags']['StudyDescription'] : $data[0]['MainDicomTags']['Manufacturer']) }}" readonly />
             </div>
         </div>
         <div class="col-sm-3">
@@ -62,7 +62,11 @@
                 @foreach($data as $val)
                 <tr>
                     <td>{{$val['MainDicomTags']['SeriesNumber']}}</td>
-                    <td>{{$val['MainDicomTags']['SeriesDescription']}}</td>
+                    @if(isset($val['MainDicomTags']['SeriesDescription']))
+                        <td>{{$val['MainDicomTags']['SeriesDescription']}}</td>
+                    @else
+                        <td>{{$val['MainDicomTags']['Manufacturer']}}</td>
+                    @endif
                     <td style="text-align: center;">{{$val['MainDicomTags']['Modality']}}</td>
                     <td style="text-align: center;">{{ count($val['Instances']) }}</td>
                 </tr>
