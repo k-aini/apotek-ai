@@ -139,39 +139,79 @@ class ExplorerOrthancController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+            $hasNum = RAD_BACA::where('idStuBaca', $request->idStud)->where('patIdBaca', $request->idPat)->exists();
 
-            $this->response = RAD_BACA::create([
-                'idStuBaca'         => $request->idStud,
-                'idStuLongBaca'     => $request->uidStud,
-                'stuNmBaca'         => $request->nmStud,
-                'stuDateBaca'       => $request->dtStud,
-                'stuInstanBaca'     => $request->inStud,
-                'stuBirthDateBaca'  => $request->brtStud,
-                'patIdBaca'         => $request->idPat,
-                'patNmBaca'         => $request->patNm,
-                'bilNoTrans'        => $request->transBill,
-                'bilTglTrans'       => $request->tglBill,
-                'bilUnit'           => $request->unitBill,
-                'bilKdProduk'       => $request->kdProdBill,
-                'bilNomor'          => $request->orderidBill,
-                'tempIdBaca'        => $request->tempPil,
-                'tempBaca'          => $request->template,
+            if($hasNum){
+                $this->response = RAD_BACA::where('idStuBaca', '=', $request->idStud)->where('patIdBaca', '=', $request->idPat)->update([
+                    'idStuBaca'         => $request->idStud,
+                    'idStuLongBaca'     => $request->uidStud,
+                    'stuNmBaca'         => $request->nmStud,
+                    'stuDateBaca'       => $request->dtStud,
+                    'stuInstanBaca'     => $request->inStud,
+                    'stuBirthDateBaca'  => $request->brtStud,
+                    'patIdBaca'         => $request->idPat,
+                    'patNmBaca'         => $request->patNm,
+                    'bilNoTrans'        => $request->transBill,
+                    'bilTglTrans'       => $request->tglBill,
+                    'bilUnit'           => $request->unitBill,
+                    'bilKdProduk'       => $request->kdProdBill,
+                    'bilNomor'          => $request->orderidBill,
+                    'tempIdBaca'        => $request->tempPil,
+                    'tempBaca'          => $request->template,
 
-                'readed_by'         => $request->dokBaca,
-                'created_by'        => auth::user()->username,
-                'last_updated'      => now(),
-            ]);
+                    'last_updated'      => now(),
+                ]);
+            }
+            else{
+                $this->response = RAD_BACA::create([
+                    'idStuBaca'         => $request->idStud,
+                    'idStuLongBaca'     => $request->uidStud,
+                    'stuNmBaca'         => $request->nmStud,
+                    'stuDateBaca'       => $request->dtStud,
+                    'stuInstanBaca'     => $request->inStud,
+                    'stuBirthDateBaca'  => $request->brtStud,
+                    'patIdBaca'         => $request->idPat,
+                    'patNmBaca'         => $request->patNm,
+                    'bilNoTrans'        => $request->transBill,
+                    'bilTglTrans'       => $request->tglBill,
+                    'bilUnit'           => $request->unitBill,
+                    'bilKdProduk'       => $request->kdProdBill,
+                    'bilNomor'          => $request->orderidBill,
+                    'tempIdBaca'        => $request->tempPil,
+                    'tempBaca'          => $request->template,
+    
+                    'readed_by'         => $request->dokBaca,
+                    'created_by'        => auth::user()->username,
+                    'last_updated'      => now(),
+                ]);
+            }
 
-            RAD_HASIL::create([
-                'MRHNO_TRANSAKSI'       => $request->transBill,
-                'MRHNOMER'              => $request->orderidBill,
-                'MRHKD_PASIEN'          => $request->idPat,
-                'MRHKD_UNIT'            => $request->unitBill,
-                'MRHTGL_MASUK'          => $request->tglBill,
-                'MRHKD_PRODUK'          => $request->kdProdBill,
-                'MRHHASIL'              => $request->template,
-                'MRHKLINIS'             => '',
-            ]);
+            $hasNumBill = RAD_HASIL::where('MRHNO_TRANSAKSI', $request->transBill)->where('MRHNOMER', $request->orderidBill)->exists();
+
+            if($hasNumBill){
+                RAD_HASIL::where('MRHNO_TRANSAKSI', '=', $request->transBill)->where('MRHNOMER', '=', $request->orderidBill)->where('MRHKD_PASIEN', '=', $request->idPat)->update([
+                    'MRHNO_TRANSAKSI'       => $request->transBill,
+                    'MRHNOMER'              => $request->orderidBill,
+                    'MRHKD_PASIEN'          => $request->idPat,
+                    'MRHKD_UNIT'            => $request->unitBill,
+                    'MRHTGL_MASUK'          => $request->tglBill,
+                    'MRHKD_PRODUK'          => $request->kdProdBill,
+                    'MRHHASIL'              => $request->template,
+                    'MRHKLINIS'             => '',
+                ]);
+            }
+            else{
+                RAD_HASIL::create([
+                    'MRHNO_TRANSAKSI'       => $request->transBill,
+                    'MRHNOMER'              => $request->orderidBill,
+                    'MRHKD_PASIEN'          => $request->idPat,
+                    'MRHKD_UNIT'            => $request->unitBill,
+                    'MRHTGL_MASUK'          => $request->tglBill,
+                    'MRHKD_PRODUK'          => $request->kdProdBill,
+                    'MRHHASIL'              => $request->template,
+                    'MRHKLINIS'             => '',
+                ]);
+            }
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
