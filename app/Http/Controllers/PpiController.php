@@ -8,13 +8,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\LinenStock;
+use App\Models\PpiTrnNilai; 
+use App\Models\PpiTrnNilaiDetail;
 use App\Models\LinenStockBahan;
 use App\Models\linenStockUnit;
 use App\Models\LinenPembelian;
 use App\Models\LinenPembelianBahan;
 use App\Models\BarangUnit;
 
-use App\Models\User;
+use Carbon\Carbon;
 use App\Models\Groups;
 use Exception;
 use Session;
@@ -61,8 +63,8 @@ class PpiController extends Controller
             'pembayaran'            => $this->satuan,
             'satuan2'               => $this->satuan2,
             'unit'                  => $unit,
-            'url'                   => url('/linen-pembelian/insertData'),
-            'url2'                  => url('/linen-pembelian/insertDataBahan'),
+            'url'                   => url('/ppi/insertData'),
+            'url2'                  => url('/ppi/insertDataBahan'),
 
         ]);
     }
@@ -77,7 +79,7 @@ class PpiController extends Controller
         }
             $data = LinenPembelian::where('validasi', '=', 0)->get();
             return view('mutu-ppi.ppi.validasi', [
-                'url' => url('/linen-pembelian/validasiData'),
+                'url' => url('/ppi/validasiData'),
         ]);
     }
 
@@ -88,7 +90,7 @@ class PpiController extends Controller
         }
             $data = LinenPembelian::where('validasi', '=', 0)->get();
             return view('mutu-ppi.ppi.validasiBahan', [
-                'url' => url('/linen-pembelian/validasiDataBahan'),
+                'url' => url('/ppi/validasiDataBahan'),
         ]);
     }
 
@@ -118,13 +120,12 @@ class PpiController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'jenis_sub_id'              => 'required',
-                'qty'                       => 'required',
-                'satuan'                 => 'required',
-                'harga'                     => 'required',
-                'supplier_id'               => 'required',
-                'tgl_beli'                  => 'required',
-                'ukuran'                    => 'required'
+                'nama'                      => 'required',
+                'unit_id'                   => 'required',
+                'tgl'                       => 'required',
+                'waktu'                     => 'required',
+                'petugas'                   => 'required',
+                'jabatan'                   => 'required'
             ]);
 
             if ($validator->fails()) {
@@ -145,8 +146,8 @@ class PpiController extends Controller
             if ($request->id) 
             {
                 //dd($request->tgl_beli);
-                $tgl_beli1 = $request->tgl_beli;
-                    $parts = explode('-', $tgl_beli1);
+                $tgl1 = $request->tgl;
+                    $parts = explode('-', $tgl1);
                     if (count($parts) === 3) {
                         $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
                         $tgl = date_create_from_format('Y-d-m', $formattedTgl); 
@@ -155,81 +156,80 @@ class PpiController extends Controller
                             
                         } else {
                             
-                            $tgl = $request->tgl_beli; 
+                            $tgl = $request->tgl; 
                         }
                     } else {
-                        $tgl = $request->tgl_beli;
+                        $tgl = $request->tgl;
                     }
                     //dd($request->id);
-                    $this->response = LinenPembelian::where('no_trans', '=', $request->id)->update([
-                        'no_trans'              =>now()->format('Ymd-His'),
-                        'qty'                   => $request->qty,
-                        'nama'                  => $request->nama,
-                        'ukuran'                =>$request->ukuran,               
-                        'jenis_id'              => $request->jenis_id,
-                        'jenis_sub_id'          => $request->jenis_sub_id,
-                        'supplier_id'           => $request->supplier_id,
-                        'satuan'                => $request->satuan,
-                        'harga'                 => $request->harga,
-                        'total_harga'           => $request->total_harga,
-                        'keterangan'            => $request->keterangan,
-                        'tgl_beli'              => $tgl,
-                        'updated_by'            => Auth::user()->username,
+                    $this->response = PpiTrnNilai::where('id', '=', $request->id)->update([
+                        'kode'                  =>now()->format('Ymd-His')
+                        ,'tindakan_id'          =>$request->tindakan_id
+                        ,'unit_id'              =>$request->unit_id
+                        ,'tindakan_nama'        =>$request->nama
+                        ,'jenis_id'             =>$request->jenis_id
+                        ,'penanggung_jawab'     =>$request->petugas
+                        ,'jenis_pegawai_id'     =>$request->jabatan_id
+                        ,'tanggal'              =>$request->tgl
+                        ,'waktu'                =>$request->waktu
+                        ,'update_by'           =>Auth::user()->username
                     ]);
 
-                $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
-                    $stockBlm = (($cek->stock_blmValidasi + $request->qty)-$request->qtylama);
-                    $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
-                        'stock_blmValidasi'        => $stockBlm,
-                        'updated_by'               => Auth::user()->username, 
-                    ]);
             } 
                     else {
             
-                $tgl_beli1 = $request->tgl_beli;
-                $parts = explode('-', $tgl_beli1);
-                $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-                $total=($request->harga)*($request->qty);
+                
 
 
-                $this->response = LinenPembelian::create([
-                    'no_trans'                  => now()->format('Ymd-His'),
-                    'jenis_sub_id'              => $request->jenis_sub_id,               
-                    'jenis_id'                  => $request->jenis_id,
-                    'nama'                      => $request->nama,
-                    'ukuran'                    =>$request->ukuran,
-                    'qty'                       => $request->qty,
-                    'satuan'                    => $request->satuan,
-                    'harga'                     => $request->harga,
-                    'total_harga'               => $request->total_harga,
-                    'tgl_beli'                  => $tgl,
-                    'keterangan'                => $request->keterangan,
-                    'validasi'                  => 0,
-                    'supplier_id'               =>$request->supplier_id,
-                    'created_by'                => Auth::user()->username,
+                $this->response = PpiTrnNilai::create([
+                    'kode'                  =>now()->format('Ymd-His')
+                        ,'tindakan_id'          =>$request->tindakan_id
+                        ,'unit_id'              =>$request->unit_id
+                        ,'tindakan_nama'        =>$request->nama
+                        ,'jenis_id'             =>$request->jenis_id
+                        ,'penanggung_jawab'     =>$request->petugas
+                        ,'jenis_pegawai_id'     =>$request->jabatan_id
+                        ,'tanggal'              =>$request->tgl
+                        ,'waktu'                =>$request->waktu
+                        ,'created_by'           =>Auth::user()->username
                 ]);   
-                    $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
-                    if(!$cek){
-                        $this->response = LinenStock::create([
-                            'jenis_sub_id'              => $request->jenis_sub_id,
-                            'jenis_id'                  => $request->jenis_id,
-                            'nama'                      => $request->nama,
-                            'ukuran'                    =>$request->ukuran,
-                            'stock_blmValidasi'         => $request->qty,
-                            'created_by'                => Auth::user()->username,
-                            'satuan'                    => $request->satuan,
-                        ]);
+
+        // Decode the JSON string into an array
+                    $items = json_decode($request->items, true);
+
+                    if (!is_null($items) && is_array($items)) {
+                        foreach ($items as $item) {
+                           
+                            if (isset($item['jenis_id']) && isset($item['jenis_sub_id']) && isset($item['total_jumlah'])) {
+                                // Determine the value for 'nilai' field
+                                //$nilai = ($item['nilai'] == 100) ? 100 : 0;
+                                //dd($nilai);
+                                // Create PpiTrnNilaiDetail record
+                                PpiTrnNilaiDetail::create([
+                                    'kode_id'      => $this->response->id,
+                                    'tanggal'      => $request->tgl, // Make sure 'tanggal' key exists in $item
+                                    'unit_id'      => $request->unit_id,
+                                    'jenis_id'     => $item['jenis_id'],
+                                    'jenis_sub_id' => $item['jenis_sub_id'],
+                                    'tindakan_id'  => $request->tindakan_id,
+                                    'nilai'        => $item['total_jumlah'],
+                                    'jum_nilai'    => $item['total_jumlah'],
+                                    'created_by'   => Auth::user()->username
+                                ]);
+                            } else {
+                                // Handle case where necessary keys are missing in $item
+                                $this->message = "Error: Necessary keys are missing in the item data.";
+                                $this->code = 400;
+                                break; // Exit the loop since data is invalid
+                            }
+                        }
+                    } else {
+                        // Handle case where $items is null or not an array
+                        $this->message = "Error: Items data is missing or invalid.";
+                        $this->code = 400;
                     }
-                    else
-                    {  
-                            $stockBlm = ($cek->stock_blmValidasi + $request->qty);
-                        
-                        $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
-                            'stock_blmValidasi'       => $stockBlm,
-                            'updated_by'               => Auth::user()->username,
-                        ]);
-                    }
+
+                    
                 $this->message = "Data berhasil disimpan";
             }
 
@@ -875,6 +875,48 @@ class PpiController extends Controller
         return DataTables::of($data)
             ->make(true);
     }
-
+    public function barPpiCuci(Request $request) {
+        $year = date("Y");
+        $inv = PpiTrnNilaiDetail::select([ 
+            DB::raw("CAST(tanggal AS DATE) as tanggal"),
+            DB::raw("SUM(nilai) AS nilai_perolehan"),
+            DB::raw("SUM(nilai) AS jml_barang"),
+        ])
+        ->whereYear('tanggal', $year)
+        ->groupBy([
+            DB::raw("CAST(tanggal AS DATE)"),
+        ]);
+    
+        $result = [];
+        foreach($inv->get() as $val) {
+            $date = Carbon::parse($val->tanggal)->format('d'); // Mengambil hanya tanggal
+            $result[$date] = [
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+    
+        // Mengisi tanggal yang kosong dengan nilai nol
+        $daysInMonth = Carbon::now()->daysInMonth;
+        for ($i = 1; $i <= $daysInMonth; $i++) {
+            if (!isset($result[$i])) {
+                $result[$i] = ['nilai' => 0, 'jumlah' => 0];
+            }
+        }
+    
+        // Mengurutkan hasil berdasarkan tanggal
+        ksort($result);
+    
+        // Menyusun data menjadi array numerik
+        $finalResult = [];
+        for ($i = 1; $i <= $daysInMonth; $i++) {
+            $finalResult[] = isset($result[$i]) ? $result[$i] : ['nilai' => 0, 'jumlah' => 0];
+        }
+    
+        return $finalResult;
+    }
+    
+    
+    
 
 }
