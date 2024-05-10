@@ -24,115 +24,56 @@
                     <div class="tab-pane fade show active" id="pills-iconhome" role="tabpanel" aria-labelledby="pills-iconhome-tab">
                         <div class="ml-1 mb-4">
                             <button class="btn btn-light btn-refresh">Refresh</button>
-                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Unit" data-post-id="" data-action-url="ppi/listLinenStok" data-bs-target="#form-modal">
-                                List Stock Jenis
+                            <button class="btn btn-success" data-bs-toggle="modal" data-title="List Stok Unit" data-post-id="" data-action-url="ppi/listLinenStok" data-bs-target="#form-modal">
+                                Tambah
                             </button>
                             @if($validasi == 1)
-                            <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasi" data-bs-target="#form-modal">
+                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasi" data-bs-target="#form-modal">
                                 Validasi PPI
                             </button>
                             @endif
                         </div>
-                        <div class="alert alert-info"> 
-                                <strong>Informasi</strong>
-                                Tolong memasukkan satuan terkecil pada aplikasi .
-                        </div>
 
                         <div class="row">
                             <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
-                                <div class="col-sm-12">
-                                    <div class="card">
-                                         @csrf
-                                        <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <div class="form-group mb-3">
-                                                    <label class="form-label">Cari Tindakan</label>
-                                                    <select name="tindakan_id" id="tindakan_id" class="form-select ">
-                                                    </select>
-                                                    <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                                                </div>
-                                            </div>
+                                <div class="col-sm-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Unit<small>(wajib)</small></label>
 
-                                            <div class="col-sm-6">
-                                                <div class="mb-3">
-                                                    <label class="form-label">Unit<small>(wajib)</small></label>
-                                                    @if (Auth::user()->unit == 1)
-                                                        <select class="form-control" name="unit_id" id="unit_id">
-                                                            <option value="">-- Pilih Unit --</option>
-                                                            @foreach($unit as $val)
-                                                                <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['unit_id']) && $data['unit_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    @else
-                                                        <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_name }}" readonly required />
-                                                    @endif
-                                                </div>
-
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="form-group mb-3">
-                                                    <label class="form-label">Tanggal </label>
-                                                    <input type="text" class="form-control calendar" name="tgl_beli" id="tgl_beli" value="{{ date('d-m-Y') }}" required />
-                                                </div>
-                                            </div>     
-                                            <div class="col-sm-6">
-                                                <div class="form-group mb-3">
-                                                    <label class="form-label">Waktu</label> 
-                                                    <input type="time" class="form-control time" name="waktu" id="waktu" value="{{ isset($data['waktu']) ? $data['waktu'] : date('H:i') }}" required />
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="form-group mb-3">
-                                                    <label class="form-label">Petugas</label>
-                                                    <select name="Petugas" id="petugas" name="petugas" class="form-select "></select>
-                                                </div>
-                                            </div>  
-                                            <div class="col-sm-6">
-                                                <div class="form-group mb-3">
-                                                    <label class="form-label">Dokter/Parmed</label>
-                                                    <input  class="form-control" type="text" name="jabatan" id="jabatan" value="{{ isset($data['jabatan']) ? $data['jabatan'] : '' }}" readonly>
-                                                </div>
-                                            </div>    
-                                            <div class="col-sm-12">
-                                                <div class="form-group mb-3">
-                                                    <label class="form-label">Keterangan</label>
-                                                    <textarea rows="3" class="form-control" name="keterangan" id="keterangan">{{ isset($data['keterangan']) ? $data['keterangan'] : '' }}</textarea>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-12">
-                                    <div class="card">
-                                        <div class="table-responsive">
-                                            <div id="tindakan_sub_table" class="mt-3">
-                                                <table class="table">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Kepatuhan</th>
-                                                                <th>Nama</th>
-                                                                <th>Pilihan</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody id="tindakan_sub_table_body">
-                                                        </tbody>
-                                                    </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-group right">
-                                        <button type="submit" class="btn btn-primary btn-sm btn-submit-input-linen">
-                                            Simpan
-                                        </button>
-                                        <a href="{{url('linen-pembelian')}}" class="btn btn-light btn-sm">
-                                            Reset
-                                        </a>
+                                        @if (Auth::user()->unit == 1)
+                                            <select class="form-control" name="unit_id" id="unit_id">
+                                                <option value="">-- Pilih Unit --</option>
+                                                @foreach($unit as $val)
+                                                    <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['unit_id']) && $data['unit_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
+                                                @endforeach
+                                            </select>
+                                        @else
+                                            <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_name }}" readonly required />
+                                        @endif
                                     </div>
                                 </div>
                             </form>
+                            <div class="table-responsive">
+                                <table id="tableMain" class="display">
+                                    <thead>
+                                        <tr>
+                                            <th>Nama Kategori</th>
+                                            <th>gambar</th>
+                                            <th style="width: 150px;text-align: center;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>Nama Kategori</th>
+                                            <th>gambar</th>
+                                            <th>ID</th>
+                                            
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div> 
                     </div>
                 <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
@@ -379,7 +320,32 @@
 @endsection
 
 @push('script-default')
+<script>
+    function updateTime() {
+        var now = new Date();
+        var hours = now.getHours();
+        var minutes = now.getMinutes();
+        var seconds = now.getSeconds();
 
+        // Pad single digit minutes and seconds with leading zero
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        seconds = seconds < 10 ? '0' + seconds : seconds;
+
+        // Set the value of the input field with the current time
+        document.getElementById('waktu').value = hours + ':' + minutes ;
+    }
+
+    // Update the time every second
+    setInterval(updateTime, 1000);
+
+    // Initial call to update the time when the page loads
+    updateTime();
+
+    var tindakan_id = "{{ isset($data['tindakan_id']) ? $data['tindakan_id'] : '' }}";
+    var jenis_id = "{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}";
+</script>
+
+<script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{  asset('/js/ppi.js?v='.rand(1,9)) }}"></script>
 @endpush

@@ -149,6 +149,7 @@ class LinenMutasiController extends Controller
                 $status=2;
                 $pinjam=0;
                 $ket='-';
+                $unitPinjam=NULL;
             }
             else{ 
                 if( $request->unit_tujuan_id1==36)
