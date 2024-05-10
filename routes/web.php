@@ -284,6 +284,8 @@ Route::group([
         Route::get('/getPpiTindakan', [ReferenceController::class, 'getPpiTindakan']);
         Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
         Route::get('/getPpiPetugas', [ReferenceController::class, 'getPpiPetugas']);
+        Route::get('/getPpiTindakanKepatuhan', [ReferenceController::class, 'getPpiTindakanKepatuhan']);
+        
     });
 
 
@@ -1832,6 +1834,11 @@ Route::group([
     ], function () {
 
         Route::get('/', [PpiController::class, 'index'])->name('linenJenis.index');
+        Route::get('/barPpiCuci', [PpiController::class, 'barPpiCuci']);
+
+        Route::middleware('can:Insert')->post('/insertData', [PpiController::class, 'insertData']);
+        
+        
     });
 
 });
