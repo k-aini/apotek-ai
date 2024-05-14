@@ -155,7 +155,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Template</label> 
-                <textarea rows="20" name="template" id="template" class="ckeditor-textarea" placeholder="TEMPLATE RADIOLOGI"></textarea>
+                <textarea rows="10" name="template" id="template" class="form-control" placeholder="TEMPLATE RADIOLOGI">{{ isset($datareader['tempBaca']) ? $datareader['tempBaca'] : '' }}</textarea>
             </div>
         </div>
     </div>
