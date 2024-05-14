@@ -809,15 +809,28 @@ class PpiMasterController extends Controller
                 return redirect('');
             }
             
-            // $validator = Validator::make($request->all(), [
-            //     'tindakan_nama_sub'           => 'required|string|unique:ppiTindakanSub',
-            // ]);
-
             $validator = Validator::make($request->all(), [
-                'tindakan_nama_sub' => 'required|string|unique:ppiTindakanSub,tindakan_nama_sub,NULL,id,jenis_id,' . $request->jenis_id . ',jenis_id_sub,' . $request->jenis_sub_id,
-                // 'jenis_id'          => 'required|exists:ppiTindakanSub,id', // Ganti 'jenis_table' dengan nama tabel yang sesuai
-                // 'jenis_sub_id'      => 'required|exists:ppiTindakanSub,id', // Ganti 'jenis_sub_table' dengan nama tabel yang sesuai
+                'tindakan_nama_sub' => [
+                    'required',
+                    'string',
+                    function ($attribute, $value, $fail) use ($request) {
+                        // Lakukan pengecekan apakah ada kombinasi jenis_id dan jenis_sub_id yang sama
+                        $exists = PpiTindakanSub::where('jenis_id', $request->jenis_id)
+                                           ->where('jenis_id_sub', $request->jenis_sub_id)
+                                           ->exists();
+                        
+                        // Jika kombinasi jenis_id dan jenis_sub_id sudah ada, validasi gagal
+                        if ($exists) {
+                            $fail('sudah jenis dan tindakan yang di input');
+                        }
+                    },
+                ],
             ]);
+
+            // $validator = Validator::make($request->all(), [
+            //     'tindakan_nama_sub' => 'required|string|unique:ppiTindakanSub,tindakan_nama_sub,NULL,id,jenis_id,' . $request->jenis_id . ',jenis_id_sub,' . $request->jenis_sub_id,
+               
+            // ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);

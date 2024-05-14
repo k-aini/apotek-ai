@@ -12,7 +12,8 @@ class PpiTrnNilaiDetail extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'kode_id'
-      , 'tanggal'
+      ,'tanggal'
+      ,'unit_id'
       ,'jenis_id'
       ,'jenis_sub_id'
       ,'tindakan_id'
