@@ -51,6 +51,7 @@ use App\Http\Controllers\FormKembaliController;
 use App\Http\Controllers\PermintaanLogistikController;
 
 use App\Http\Controllers\AntrianController;
+use App\Http\Controllers\PesanMakananController;
 
 use App\Http\Controllers\RapatJenisController;
 use App\Http\Controllers\AbsenRapatController; 
@@ -145,6 +146,12 @@ Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
         'data' => $gethistory
     ]);
 })->name('historymutasiaset');
+
+Route::group([
+    'prefix' => 'pesanmakanan',
+], function () {
+    Route::get('/', [PesanMakananController::class, 'index']);
+});
 
 // Route untuk tampilan antrian admisi
 Route::group([
