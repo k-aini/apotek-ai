@@ -115,7 +115,7 @@
         <td colspan="2" style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data[0]->bilTglTrans))}}</td>
     </tr>
     <tr>
-        <td colspan="2" style="text-align:right;"><img src={{$ttd}} alt="ttddr" style="width:20%;height:20%;"><td>
+        <td colspan="2" style="text-align:right;"><img src={{$ttd}} alt="ttddr" style="width:8%;height:8%;"><td>
     </tr>
     <tr>
         <td colspan="2" style="text-align:right;">{{$data[0]->additional_data->FMDDOKTERN}}<td>

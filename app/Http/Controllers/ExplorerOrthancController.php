@@ -352,7 +352,7 @@ class ExplorerOrthancController extends Controller
         $paper_type = 'A4';
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->Image(public_path("storage/image/kop_atas.jpg"), 0, 0);
+        $mpdf->Image(public_path("storage/image/kop_atas_bintang1.jpg"), 30, 0);
 
         $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data[0]->additional_data->FMDDOKTERN)->first();
 
