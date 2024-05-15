@@ -99,6 +99,7 @@ class ExplorerOrthancController extends Controller
             'studies' => $studies,
             'reader' => $reader,
             'datareader' => $datareader,
+            'bacaan' => nl2br($datareader->tempBaca),
         ]);
     }
 
@@ -357,6 +358,7 @@ class ExplorerOrthancController extends Controller
         $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data[0]->additional_data->FMDDOKTERN)->first();
 
         $mpdf->WriteHTML(view('k-dicom.explorer.pdf', [
+            'bacaan' => nl2br($data[0]->tempBaca),
             'data' => $data,
             'ttd'  => public_path($ttd->sourceTTD),
         ]));

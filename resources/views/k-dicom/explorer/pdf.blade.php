@@ -108,7 +108,8 @@
 </table>
 <hr>
 {{-- {!! html_entity_decode($data[0]->tempBaca) !!} --}}
-{{ $data[0]->tempBaca }}
+{{-- {{ $data[0]->tempBaca }} --}}
+{!! $bacaan !!}
 <hr>
 
 <table width="100%" border="0"> 
