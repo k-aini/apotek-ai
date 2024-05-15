@@ -99,7 +99,6 @@ class ExplorerOrthancController extends Controller
             'studies' => $studies,
             'reader' => $reader,
             'datareader' => $datareader,
-            'bacaan' => nl2br($datareader->tempBaca),
         ]);
     }
 
