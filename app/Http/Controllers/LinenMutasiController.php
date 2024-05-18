@@ -184,6 +184,7 @@ class LinenMutasiController extends Controller
                         ,'tgl_serah'        => $tgl
                         ,'approval'         => 0
                         ,'status'           => $status
+                        ,'keterangan'       => $request->keterangan
                         ,'created_by'       =>  Auth::user()->name
                         
                     ]);

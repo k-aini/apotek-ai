@@ -1802,8 +1802,6 @@ Route::group([
     ], function () {
 
         Route::get('/', [PpiMasterController::class, 'index'])->name('linenJenis.index');
-        Route::post('/tableMain', [PpiMasterController::class, 'tableMain']);
-        Route::post('/tableMainTindakan', [PpiMasterController::class, 'tableMainTindakan']);
         Route::get('/formAdd', [PpiMasterController::class, 'formAdd']);
         Route::get('/formAddTindakan', [PpiMasterController::class, 'formAddTindakan']);
         Route::get('/formEdit', [PpiMasterController::class, 'formEdit']);
@@ -1812,6 +1810,8 @@ Route::group([
         Route::get('/formSubTindakan', [PpiMasterController::class, 'formSubTindakan']);
         Route::post('/tableDetail', [PpiMasterController::class, 'tableDetail']);
         Route::post('/tableDetailTindakan', [PpiMasterController::class, 'tableDetailTindakan']);
+        Route::post('/tableMain', [PpiMasterController::class, 'tableMain']);
+        Route::post('/tableMainTindakan', [PpiMasterController::class, 'tableMainTindakan']);
 
         Route::middleware('can:Insert')->post('/insertData', [PpiMasterController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/submitSubMenu', [PpiMasterController::class, 'submitSubMenu']);
@@ -1835,8 +1835,15 @@ Route::group([
 
         Route::get('/', [PpiController::class, 'index'])->name('linenJenis.index');
         Route::get('/barPpiCuci', [PpiController::class, 'barPpiCuci']);
-
+        Route::get('/formAdd', [PpiController::class, 'formAdd']);
+        Route::get('/formApd', [PpiController::class, 'formApd']);
+        Route::post('/tableMain', [PpiController::class, 'tableMain']);
+        Route::post('/tableDetail', [PpiController::class, 'tableDetail']);
+        Route::post('/tableNilai', [PpiController::class, 'tableNilai']);
+        
         Route::middleware('can:Insert')->post('/insertData', [PpiController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertTindakanUnit', [PpiController::class, 'insertTindakanUnit']);
+        
         
         
     });
