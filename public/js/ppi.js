@@ -1,6 +1,10 @@
 
 $(function () {
-    barPpiCuci();
+
+    $(".btn-refresh").click(function () {
+        tableMain.ajax.reload();
+    });
+
     $("#unit_id").select2({
         placeholder: 'Masukkan Unit',
         allowClear: true,
@@ -33,6 +37,16 @@ $(function () {
             return markup;
         }, 
         templateSelection: formatSelection
+    }).on('select2:select', function (e) {
+
+        var selectedUnitId = e.params.data.id;
+        tableMain.ajax.reload(null, true); 
+        // var selectedUnitId = e.params.data.id;
+        // tableMain.ajax.reload({
+        //     data: {
+        //         unit_id: selectedUnitId
+        //     }
+        // });
     });
  
 
@@ -56,10 +70,10 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [  
-            {"data": "jenis.jenis_nama"},   
-            {"data": "nama"}, 
-            {"data": "ukuran"},
-            {"data": "qty"},     
+            {"data": "id"},   
+            {"data": "unit.nama"}, 
+            {"data": "jenis"}, 
+            {"data": "jajal"},     
             {"data": "btn"}
         ],
         order: [
@@ -70,12 +84,19 @@ $(function () {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
             beforeSend: function () {
+                if ($("#unit_id").val() == '') {
+                    return false;
+                }
                 if (tableMain.hasOwnProperty('settings')) {
                     tableMain.settings()[0].jqXHR.abort();
                 }
             },
             url: base_url('ppi/tableMain'),
-            method: 'POST'
+            method: 'POST',
+            data: function (d) {
+                // Mengirim nilai unit_id yang dipilih sebagai parameter
+                d.unit_id = $("#unit_id").val();
+            }
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
         oLanguage: datatableLang
@@ -93,7 +114,6 @@ $(function () {
     tableMain.columns().every(function () {
         var that = this;
         $('input', this.footer()).on('keyup change', function (ev) {
-            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
             that
                 .search(this.value)
                 .draw();
