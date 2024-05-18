@@ -8,7 +8,7 @@
 
 <div class="row">
     
-	<div class="col-sm-12 col-xxl-6 box-col-12">
+	<div class="col-sm-12 col-xxl-12 box-col-12">
         <div class="card">
             <div class="card-header">
                 <ul class="nav nav-pills" id="pills-icontab" role="tablist">
@@ -24,7 +24,7 @@
                     <div class="tab-pane fade show active" id="pills-iconhome" role="tabpanel" aria-labelledby="pills-iconhome-tab">
                         <div class="ml-1 mb-4">
                             <button class="btn btn-light btn-refresh">Refresh</button>
-                            <button class="btn btn-success" data-bs-toggle="modal" data-title="List Stok Unit" data-post-id="" data-action-url="ppi/listLinenStok" data-bs-target="#form-modal">
+                            <button class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Tindakan Unit" data-post-id="" data-action-url="ppi/formAdd" data-bs-target="#form-modal">
                                 Tambah
                             </button>
                             @if($validasi == 1)
@@ -35,7 +35,7 @@
                         </div>
 
                         <div class="row">
-                            <form name="form_add" id="form_add" autocomplete="off" method="POST" action="{{$url}}">
+                            <form name="form_add" id="form_add" autocomplete="off" method="POST" >
                                 <div class="col-sm-4">
                                     <div class="mb-3">
                                         <label class="form-label">Unit<small>(wajib)</small></label>
@@ -57,17 +57,20 @@
                                 <table id="tableMain" class="display">
                                     <thead>
                                         <tr>
-                                            <th>Nama Kategori</th>
-                                            <th>gambar</th>
-                                            <th style="width: 150px;text-align: center;">Aksi</th>
+                                            <th>Nomor</th>
+                                            <th>Unit</th>
+                                            <th>Jenis</th>
+                                            <th style="width: 150px;text-align: center;">Tindakan</th>
+                                            <th>Aksi</th>
                                         </tr>
                                     </thead>
                                     <tfoot>
                                         <tr>
-                                            <th>Nama Kategori</th>
-                                            <th>gambar</th>
-                                            <th>ID</th>
-                                            
+                                            <th>Nomor</th>
+                                            <th>Unit</th>
+                                            <th>Jenis</th>
+                                            <th>Tindakan</th>
+                                            <th>ID</th>  
                                         </tr>
                                     </tfoot>
                                     <tbody>
@@ -97,7 +100,7 @@
                                 @csrf
                                 <input type="hidden" name="id2" id="id2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
                                 <div class="row">
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-12">
                                         <div class="form-group mb-3">
                                             <label class="form-label">Cari Linen</label>
                                             <select name="bahan_sub_id" id="bahan_sub_id" class="form-select ">
@@ -111,9 +114,9 @@
                                         <div class="form-group mb-2">
                                             <label class="form-label">Satuan</label>
                                             <select class="form-control" name="satuan_bahan" id="satuan_bahan">
-                                                @foreach($satuan2 as $val)
+                                                
                                                 <option value="{{$val}}" {{ isset($data2['satuan']) && $data2['satuan']==$val ? 'selected' : '' }}>{{$val}}</option>
-                                                @endforeach
+                                               
                                             </select>
                                         </div>
                                     </div>
@@ -215,7 +218,7 @@
                                 @csrf
                                 <input type="hidden" name="id2" id="id2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
                                 <div class="row">
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-12">
                                         <div class="form-group mb-3">
                                             <label class="form-label">Cari Linen</label>
                                             <select name="bahan_sub_id" id="bahan_sub_id" class="form-select ">
@@ -229,9 +232,9 @@
                                         <div class="form-group mb-2">
                                             <label class="form-label">Satuan</label>
                                             <select class="form-control" name="satuan_bahan" id="satuan_bahan">
-                                                @foreach($satuan2 as $val)
+                                                
                                                 <option value="{{$val}}" {{ isset($data2['satuan']) && $data2['satuan']==$val ? 'selected' : '' }}>{{$val}}</option>
-                                                @endforeach
+                                                
                                             </select>
                                         </div>
                                     </div>
@@ -320,30 +323,7 @@
 @endsection
 
 @push('script-default')
-<script>
-    function updateTime() {
-        var now = new Date();
-        var hours = now.getHours();
-        var minutes = now.getMinutes();
-        var seconds = now.getSeconds();
 
-        // Pad single digit minutes and seconds with leading zero
-        minutes = minutes < 10 ? '0' + minutes : minutes;
-        seconds = seconds < 10 ? '0' + seconds : seconds;
-
-        // Set the value of the input field with the current time
-        document.getElementById('waktu').value = hours + ':' + minutes ;
-    }
-
-    // Update the time every second
-    setInterval(updateTime, 1000);
-
-    // Initial call to update the time when the page loads
-    updateTime();
-
-    var tindakan_id = "{{ isset($data['tindakan_id']) ? $data['tindakan_id'] : '' }}";
-    var jenis_id = "{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}";
-</script>
 
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>

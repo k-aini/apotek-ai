@@ -4183,9 +4183,9 @@ class ReferenceController extends Controller
                 $res_array = [];
                 foreach ($items as $value) {
                     $res_array[] = array(
-                        'id' => $value->jenis_id,
-                        'text' => $value->jenis_nama,
-                       'jenis_nama'        =>$value->jenis_nama,
+                        'id'            => $value->jenis_id,
+                        'text'          => $value->jenis_nama,
+                       'jenis_nama'     =>$value->jenis_nama,
                     );
                 }
                 return $res_array;

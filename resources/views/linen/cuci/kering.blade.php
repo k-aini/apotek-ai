@@ -4,7 +4,7 @@
     <div class="row">
         <div class="col-sm-6">
             <div class="form-group mb-6">
-                <label class="form-label">Jam Mulai Rapat</label>
+                <label class="form-label">Jam Mulai </label>
                 <input type="time" class="form-control" name="jam_mulai" id="jam_mulai" value="{{ isset($data['jam_mulai']) ? $data['jam_mulai'] : '' }}" required  onchange="hitungJumlahWaktu()"/>
             </div>
         </div>
