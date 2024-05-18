@@ -20,6 +20,8 @@ class PpiTrnNilai extends Model
       ,'jenis_pegawai_id'
       ,'tanggal'
       ,'waktu'
+      ,'nilai'
+      ,'rata_rata'
       ,'validasi'
       ,'validasi_nama'
       ,'validasi_tgl'
@@ -34,6 +36,14 @@ class PpiTrnNilai extends Model
     public function detail()
     {
         return $this->hasOne('App\Models\PpiTrnNilaiDetail', 'kode_id', 'kode');
+    }
+    public function unit()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+    }
+    public function jenis()
+    {
+        return $this->hasOne('App\Models\PpiJenis', 'id', 'jenis_id');
     }
 
 }
