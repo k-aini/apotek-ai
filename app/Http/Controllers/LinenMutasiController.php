@@ -295,6 +295,7 @@ class LinenMutasiController extends Controller
         })
         ->addColumn('btn', function ($data) {
             if(Auth::user()->unit==1){
+                
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                 '<button class="btn btn-success btn-sm"' .

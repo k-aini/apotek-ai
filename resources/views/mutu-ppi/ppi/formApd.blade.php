@@ -155,44 +155,13 @@
         var now = new Date();
         var hours = now.getHours();
         var minutes = now.getMinutes();
-
-        // Pad single digit minutes with leading zero
         minutes = minutes < 10 ? '0' + minutes : minutes;
-
-        // Set the value of the input field with the current time (hours and minutes)
         document.getElementById('waktu').value = hours + ':' + minutes ;
     }
-
-    // Update the time every minute (60,000 milliseconds)
     setInterval(updateTime, 60000);
-
-    // Initial call to update the time when the page loads
     updateTime();
 
-//     $(function() {
-//             $('#bulan_tahun').datepicker({
-//                 dateFormat: 'mm-yy',
-//                 changeMonth: true,
-//                 changeYear: true,
-//                 showButtonPanel: true,
-
-//                 onClose: function(dateText, inst) {
-//                     var month = $("#ui-datepicker-div .ui-datepicker-month :selected").val();
-//                     var year = $("#ui-datepicker-div .ui-datepicker-year :selected").val();
-//                     $(this).datepicker('setDate', new Date(year, month, 1));
-//                 }
-//             });
-
-//             $('#bulan_tahun').focus(function () {
-//                 $(".ui-datepicker-calendar").hide();
-//                 $("#ui-datepicker-div").position({
-//                     my: "center top",
-//                     at: "center bottom",
-//                     of: $(this)
-//                 });
-//             });
-//         });
-// </script>
+ </script>
 
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>

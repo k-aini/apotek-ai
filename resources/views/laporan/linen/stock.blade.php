@@ -8,7 +8,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-            <h4>Laporan Mutasi Linen Unit</h4>
+            <h4>Laporan Stock Unit</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     <button class="btn btn-primary btn-linen" data-title="Laporan Manitenance"  data-action-url="{{ url('RptLinen/') }}" > Laporan Pembelian Linen </button>
