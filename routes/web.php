@@ -1835,15 +1835,18 @@ Route::group([
 
         Route::get('/', [PpiController::class, 'index'])->name('linenJenis.index');
         Route::get('/barPpiCuci', [PpiController::class, 'barPpiCuci']);
+            Route::get('/barPpiSejam', [PpiController::class, 'barPpiSejam']);
         Route::get('/formAdd', [PpiController::class, 'formAdd']);
         Route::get('/formApd', [PpiController::class, 'formApd']);
+            Route::get('/formAddSejam', [PpiController::class, 'formAddSejam']);
         Route::post('/tableMain', [PpiController::class, 'tableMain']);
         Route::post('/tableDetail', [PpiController::class, 'tableDetail']);
         Route::post('/tableNilai', [PpiController::class, 'tableNilai']);
+            Route::post('/tableSejam', [PpiController::class, 'tableSejam']);
         
         Route::middleware('can:Insert')->post('/insertData', [PpiController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertTindakanUnit', [PpiController::class, 'insertTindakanUnit']);
-        
+            Route::middleware('can:Insert')->post('/insertDataSejam', [PpiController::class, 'insertDataSejam']);
         
         
     });

@@ -81,122 +81,77 @@
                     </div>
                 <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
 
-                    <div class="ml-1 mb-4">
-                            <button class="btn btn-light btn-refresh-bahan">Refresh</button>
-                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Bahan" data-post-id="" data-action-url="ppi/listLinenStokBahan" data-bs-target="#form-modal">
-                                List Stock Bahan
+                        <div class="ml-1 mb-4">
+                            <button class="btn btn-light btn-refresh-sejam">Refresh</button>
+                            <button id="btnTambah" class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Audit Senjata tajam" data-post-id="" data-action-url="ppi/formAddSejam" data-bs-target="#form-modal">
+                                Tambah
                             </button>
                             @if($validasi == 1)
-                            <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasiBahan" data-bs-target="#form-modal">
-                                Validasi Bahan
+                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasi" data-bs-target="#form-modal">
+                                Validasi PPI
                             </button>
                             @endif
-                    </div>
-                    <div class="alert alert-info"> 
-                                <strong>Informasi</strong>
-                                Tolong memasukkan satuan terkecil pada aplikasi .
                         </div>
-                            <form name="form_bahan" id="form_bahan" autocomplete="off" method="POST" action="{{$url2}}">
-                                @csrf
-                                <input type="hidden" name="id2" id="id2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
-                                <div class="row">
-                                    <div class="col-sm-12">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Cari Linen</label>
-                                            <select name="bahan_sub_id" id="bahan_sub_id" class="form-select ">
-                                            </select>
-                                            <input type="hidden" name="nama_bahan" id="nama_bahan" value="{{ isset($data2['nama']) ? $data2['nama'] : '' }}">
-                                            <input type="hidden" name="bahan_id" id="bahan_id" value="{{ isset($data2['bahan_id']) ? $data2['bahan_id'] : '' }}">
-                                            <input type="hidden" name="bahan_sub_id1" id="bahan_sub_id1" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="form-group mb-2">
-                                            <label class="form-label">Satuan</label>
-                                            <select class="form-control" name="satuan_bahan" id="satuan_bahan">
-                                                
-                                                <option value="{{$val}}" {{ isset($data2['satuan']) && $data2['satuan']==$val ? 'selected' : '' }}>{{$val}}</option>
-                                               
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Qty</label> 
-                                            <input type="text" class="form-control" name="qty_bahan" id="qty_bahan" value="0" required />
-                                            <input type="hidden" class="form-control" name="qtylama_bahan" id="qtylama_bahan" value="0" />
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Harga</label><small>*satuan</small>
-                                            <input type="text" class="form-control money" name="harga_bahan" id="harga_bahan" value="{{ isset($data2['harga']) ? $data2['harga'] : '' }}" required />
-                                            <label class="form-label">Total Harga</label>
-                                            <input type="text" class="form-control money" name="total_harga_bahan" id="total_harga_bahan" value="" required />
-                                        </div>
-                                    </div>
 
+                        <div class="row">
+                            <form name="form_add" id="form_add" autocomplete="off" method="POST">
+                                <div class="row">    
                                     <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Supplier</label>
-                                            <select name="supplier_id_bahan" id="supplier_id_bahan" class="form-select"></select>
+                                        <div class="mb-3">
+                                            <label class="form-label">Unit<small>(wajib)</small></label>
+                                            @if (Auth::user()->unit == 1)
+                                                <select class="form-control" name="unit_id_sejam" id="unit_id_sejam">
+                                                    <option value="">-- Pilih Unit --</option>
+                                                    @foreach($unit as $val)
+                                                        <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['unit_id']) && $data['unit_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
+                                                    @endforeach
+                                                </select>
+                                            @else
+                                                <input type="text" class="form-control" name="unit_id_sejam" id="unit_id_sejam" value="{{ Auth::user()->unit_name }}" readonly required />
+                                            @endif
                                         </div>
                                     </div>
                                     <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Tanggal terima</label>
-                                            <input type="text" class="form-control calendar" name="tgl_beli_bahan" id="tgl_beli_bahan" value="{{ isset($data2['tgl_beli']) ? $data2['tgl_beli'] : date('d-m-Y') }}" required />
-                                        </div>
-                                    </div>          
-                                    <div class="col-sm-12">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Keterangan</label>
-                                            <textarea rows="3" class="form-control" name="keterangan_bahan" id="keterangan_bahan">{{ isset($data2['keterangan']) ? $data2['keterangan'] : '' }}</textarea>
+                                        <div class="mb-3">
+                                            <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
+                                            <input type="text" id="bulan_tahun_sejam" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_tahun_sejam" value="{{ date('m-Y') }}" required>
                                         </div>
                                     </div>
-
-                                </div>
-
-                                <div class="form-group right">
-                                    <button type="submit" class="btn btn-primary btn-sm btn-submit-input-bahan">
-                                        Simpan
-                                    </button>
-                                    <a href="{{url('linen-pembelian')}}" class="btn btn-light btn-sm">
-                                        Reset
-                                    </a>
                                 </div>
                             </form>
                             <div class="table-responsive">
-                            <table id="tableMain_bahan" class="display">
-                                <thead>
-                                    <tr>
-                                        <th>Jenis Barang</th>
-                                        <th>Nama Barang</th>
-                                        <th style="width: 100px;text-align: center;">stock</th>
-                                        <th style="width: 100px;text-align: center;">stock Pembelian</th>
-                                        <th style="width: 100px;text-align: center;">stock blm validasi</th>
-                                        <th style="width: 100px;text-align: center;">satuan</th>
-                                        <th>Status</th>
-                                        <th style="width: 150px;text-align: center;">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tfoot>
-                                    <tr>
-                                    <th>Jenis Barang</th>
-                                        <th>Nama Barang</th>
-                                        <th>stock</th>
-                                        <th>stock Pembelian </th>
-                                        <th>stock blm validasi</th>
-                                        <th>satuan</th>
-                                        <th>status</th>
-                                        <th>ID</th>
-                                    </tr>
-                                </tfoot>
-                                <tbody>
-                                </tbody>
-                            </table>
+                                <table id="tableSejam" class="display">
+                                    <thead>
+                                        <tr>
+                                            <th>Nomor</th>
+                                            <th>Unit</th>
+                                            <th>keterangan</th>
+                                            <th style="width: 150px;text-align: center;">Total Nilai</th>
+                                            <th>rata rata</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>Nomor</th>
+                                            <th>Unit</th>
+                                            <th>keterangan</th>
+                                            <th>Nilai</th>
+                                            <th>rata rata</th>
+                                            <th>ID</th>  
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-md-12">
+                                <div style="height: 350px">
+                                    <div id="lineSejam" name="lineSejam" class="apex-charts"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
                 <div class="tab-pane fade" id="pills-ido" role="tabpanel" aria-labelledby="pills-ido-tab">
 
                     <div class="ml-1 mb-4">
@@ -323,8 +278,6 @@
 @endsection
 
 @push('script-default')
-
-
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{  asset('/js/ppi.js?v='.rand(1,9)) }}"></script>

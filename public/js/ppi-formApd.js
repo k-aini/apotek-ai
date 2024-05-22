@@ -3,7 +3,7 @@ var chartColors = ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0'];
 var chartBarPpiCuci;
 
 $(function () {
-    barPpiCuci();
+    //barPpiCuci();
 
     $(".btn-submit").click(function () {
         submit();
@@ -49,97 +49,28 @@ $(function () {
         $('#jabatan_id').val(e.params.data.jenis_pegawai_id  );
     });
 
-    // $('#bulan_tahun').datepicker({
-    //     language: 'en',
-    //     minView: 'months',
-    //     view: 'months',
-    //     dateFormat: 'mm yyyy',
-    //     onSelect: function(formattedDate, date, inst) {
-    //         $('#bulan_tahun').val(formattedDate);
-    //         tableDetail.ajax.reload();
-    //         selectedDate = formattedDate; // Set selected date
-    //         barPpiCuci(); // Reload DataTables when date is selected
-    //     }
-    // });
-
-        $('#bulan_tahun').datepicker({
-            language: 'en',
-            minView: 'months',
-            view: 'months',
-            dateFormat: 'mm-yyyy',
-            onSelect: function(formattedDate, date, inst) {
-                selectedDate = formattedDate; // Set selected date
-                barPpiCuci(); // Panggil fungsi untuk memuat ulang grafik
-            }
-        }).data('datepicker').selectDate(new Date()); // Set nilai default
-    
-        // Set nilai default ke input tanggal dalam format m-Y
-        var defaultDate = new Date();
-        var formattedDefaultDate = ("0" + (defaultDate.getMonth() + 1)).slice(-2) + "-" + defaultDate.getFullYear();
-        $('#bulan_tahun').val(formattedDefaultDate);
-    
-
-
-    tableDetail = $('#tableDetail').DataTable({
-        bProcessing: true,
-        bServerSide: true,
-        columnDefs: [{
-            "orderable": true,
-            "targets": 2
-        }],
-        lengthMenu: [[7, 25, 50, 100, 250], [7, 25, 50, 100, 250]],
-        columns: [
-            {"data": "tanggal"},
-            {"data": "tindakan_nama"},
-            {"data": "nilai"},
-            {"data": "btn"}
-        ],
-        order: [
-            [0, "desc"],
-        ],
-        ajax: {
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            beforeSend: function () {
-                if (tableDetail.hasOwnProperty('settings')) {
-                    tableDetail.settings()[0].jqXHR.abort();
-                }
-            },
-            url: base_url('ppi/tableDetail'),
-            data: function (d) {
-                d.id = $("#tindakan_id").val(),
-                d.unit = $("#unit_id").val(),
-                d.tgl=$("#bulan_tahun").val()
-            },
-            method: 'POST'
-        },
-        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
-        oLanguage: datatableLang
-    });
-
-    $('#tableDetail tfoot th').each(function () {
-        var title = $('#tableDetail tfoot th').eq($(this).index()).text();
-        if (title !== "ID") {
-            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
-        } else {
-            $(this).html('');
+    $('#bulan_tahun').datepicker({
+        language: 'en',
+        minView: 'months',
+        view: 'months',
+        dateFormat: 'mm-yyyy',
+        onSelect: function(formattedDate, date, inst) {
+            $('#bulan_tahun').val(formattedDate);
+            selectedDate = formattedDate;
+            tableDetail.ajax.reload(); 
+            barPpiCuci(); 
         }
     });
+    var defaultDate = new Date();
+    var formattedDefaultDate = ("0" + (defaultDate.getMonth() + 1)).slice(-2) + "-" + defaultDate.getFullYear();
+    $('#bulan_tahun').val(formattedDefaultDate);
 
-    tableDetail.columns().every(function () {
-        var that = this;
-        $('input', this.footer()).on('keyup change', function (ev) {
-            that
-                .search(this.value)
-                .draw();
-        });
-    });
+    initializeTableDetail();
+    barPpiCuci();
+    
 
-    $('#bulan_tahun').change(function() {
-        tableDetail.ajax.reload(); 
-        barPpiCuci();// Reload DataTables when date is changed
-    });
+    
+   
 });
 
 function submit() {
@@ -185,6 +116,7 @@ function submit() {
                 $("#petugas").val('');
                 $("#jabatan").val('');
                 $("#jabatan_id").val('');
+                initializeTableDetail();
                 $("#line-penilaian-unit").html(obj.response);
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -200,7 +132,9 @@ function submit() {
 
 function barPpiCuci() {
     var unitId = $('#unit_id').val();
-    var bulanTahun = $('#bulan_tahun').val(); // Ambil nilai bulan dan tahun
+    var bulanTahun = $('#bulan_tahun').val();
+
+    console.log('Sending request with:', { unit_id: unitId, bulan_tahun: bulanTahun });
 
     $.ajax({
         type: "GET",
@@ -208,44 +142,41 @@ function barPpiCuci() {
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
             'unit_id': unitId,
-            'bulan_tahun': bulanTahun // Kirim parameter bulan dan tahun
+            'bulan_tahun': bulanTahun
         },
         beforeSend: function() {
-            $('#line-penilaian-unit').html(''); // Kosongkan konten grafik sebelum memuat ulang
+            $('#line-penilaian-unit').html('');
         },
-        success: function (data) {
+        success: function(data) {
+            console.log('Received response:', data);
+
             if (data) {
                 var seriesData = {};
                 var categories = [];
 
-                // Generate categories array dengan tanggal dari 1 hingga 31
                 for (var i = 1; i <= 31; i++) {
                     categories.push(i.toString());
                 }
 
-                // Proses data
                 data.forEach(function(item) {
                     if (!seriesData[item.nama]) {
                         seriesData[item.nama] = {
                             name: item.nama,
-                            data: new Array(31).fill(null), // Buat array null dengan panjang 31
+                            data: new Array(31).fill(null),
                             color: chartColors[categories.indexOf(item.hari.toString()) % chartColors.length]
                         };
                     }
                     var tanggal = parseInt(item.hari);
-                    var index = tanggal - 1; // Indeks dimulai dari 0
-                    seriesData[item.nama].data[index] = parseFloat(item.rata_rata); // Set nilai pada indeks yang sesuai
+                    var index = tanggal - 1;
+                    seriesData[item.nama].data[index] = parseFloat(item.rata_rata);
                 });
 
-                // Hapus data yang semuanya null
                 for (var key in seriesData) {
                     seriesData[key].data = seriesData[key].data.map(value => value !== null ? value : 0);
                 }
 
-                // Konversi objek menjadi array
                 var seriesArray = Object.values(seriesData);
 
-                // Konfigurasi grafik
                 var options = {
                     chart: {
                         height: 350,
@@ -272,7 +203,7 @@ function barPpiCuci() {
                     },
                     dataLabels: {
                         enabled: true,
-                        formatter: function (val, opt) {
+                        formatter: function(val, opt) {
                             return val !== 0 ? val : '';
                         },
                         background: {
@@ -282,7 +213,7 @@ function barPpiCuci() {
                         },
                     },
                     xaxis: {
-                        categories: categories // Atur categories array ke sumbu x
+                        categories: categories
                     },
                     series: seriesArray,
                     colors: chartColors,
@@ -292,7 +223,7 @@ function barPpiCuci() {
                     yaxis: {
                         show: true,
                         labels: {
-                            formatter: function (val, opt) {
+                            formatter: function(val, opt) {
                                 return val;
                             },
                         },
@@ -300,7 +231,7 @@ function barPpiCuci() {
                     tooltip: {
                         enabled: true,
                         y: {
-                            formatter: function (val, opt) {
+                            formatter: function(val, opt) {
                                 return val !== 0 ? val : '';
                             },
                             title: {
@@ -317,14 +248,73 @@ function barPpiCuci() {
                     }
                 };
 
-                // Render grafik
                 var lineChart = new ApexCharts(document.querySelector("#line-penilaian-unit"), options);
                 lineChart.render();
             }
         },
-        error: function (event, textStatus, errorThrown) {
+        error: function(event, textStatus, errorThrown) {
             console.error("Error: ", textStatus, errorThrown);
         }
+    });
+}
+
+
+
+
+function initializeTableDetail() {
+    tableDetail = $('#tableDetail').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            "orderable": true,
+            "targets": 2
+        }],
+        lengthMenu: [[7, 25, 50, 100, 250], [7, 25, 50, 100, 250]],
+        columns: [
+            {"data": "tanggal"},
+            {"data": "tindakan_nama"},
+            {"data": "nilai"},
+            {"data": "btn"}
+        ],
+        order: [
+            [0, "desc"],
+        ],
+        ajax: {
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            url: base_url('ppi/tableDetail'),
+            data: function(d) {
+                d.id = $("#tindakan_id").val();
+                d.unit = $("#unit_id").val();
+                d.tgl = $("#bulan_tahun").val();
+            },
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>>",
+        oLanguage: datatableLang
+    });
+    $('#tableDetail tfoot th').each(function () {
+        var title = $('#tableDetail tfoot th').eq($(this).index()).text();
+        if (title !== "ID") {
+            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+        } else {
+            $(this).html('');
+        }
+    });
+
+    tableDetail.columns().every(function () {
+        var that = this;
+        $('input', this.footer()).on('keyup change', function (ev) {
+            that
+                .search(this.value)
+                .draw();
+        });
+    });
+
+    $('#bulan_tahun').change(function() {
+        tableDetail.ajax.reload(); 
+        barPpiCuci();// Reload DataTables when date is changed
     });
 }
 
