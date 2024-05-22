@@ -25,6 +25,7 @@ class PpiTrnNilai extends Model
       ,'validasi'
       ,'validasi_nama'
       ,'validasi_tgl'
+      ,'keterangan'
       ,'created_at'
       ,'updated_at'
       ,'created_by'
