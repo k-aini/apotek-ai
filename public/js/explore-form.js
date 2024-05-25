@@ -19,19 +19,19 @@
         window.open('http://53.2.0.2:8042/ohif/viewer?url=../studies/'+$('#idStud').val()+'/ohif-dicom-json', '_blank', 'width=800,height=600');
     });
 
-    CKEDITOR.replace( 'template', {
-        on: {
-            contentDom: function( evt ) {
-                evt.editor.editable().on( 'contextmenu', function( contextEvent ) {
-                    var path = evt.editor.elementPath();
+    // CKEDITOR.replace( 'template', {
+    //     on: {
+    //         contentDom: function( evt ) {
+    //             evt.editor.editable().on( 'contextmenu', function( contextEvent ) {
+    //                 var path = evt.editor.elementPath();
     
-                    if ( !path.contains( 'table' ) ) {
-                        contextEvent.cancel();
-                    }
-                }, null, null, 5 );
-            }
-        }
-    });
+    //                 if ( !path.contains( 'table' ) ) {
+    //                     contextEvent.cancel();
+    //                 }
+    //             }, null, null, 5 );
+    //         }
+    //     }
+    // });
 
     $("#tempPil").select2({
         placeholder: 'Pilih Template',
@@ -67,11 +67,17 @@
         }
     });
 
-    $('#tempPil').on('select2:select', function (e) {
-        if (CKEDITOR.instances.hasOwnProperty('template')) {
-            CKEDITOR.instances.template.setData(e.params.data.templ);
-        }
-    });
+    // $('#tempPil').on('select2:select', function (e) {
+    //     if (CKEDITOR.instances.hasOwnProperty('template')) {
+    //         CKEDITOR.instances.template.setData(e.params.data.templ);
+    //     }
+    // });
+
+    // if($('#temphidden').val() != ''){
+    //     if (CKEDITOR.instances.hasOwnProperty('template')) {
+    //         CKEDITOR.instances.template.setData($('#temphidden').val());
+    //     }
+    // }
 
     $("#notrans_show").select2({
         placeholder: 'Pilih Nomor Transaksi Billing',
