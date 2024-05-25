@@ -18,7 +18,7 @@
                 <input type="hidden" name="unit_tujuan_id1" id="unit_tujuan_id1" value="{{ isset($data['unit_tujuan_id']) ? $data['unit_tujuan_id'] : $idLinen }}">
                 <select name="unit_tujuan_id" id="unit_tujuan_id" class="form-select "></select>
             </div>
-        </div>
+        </div> 
         <div class="col-sm-6">
             <div class="form-group mb-4">
             <label class="form-label">Cari Linen</label>
