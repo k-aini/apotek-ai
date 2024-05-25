@@ -92,7 +92,7 @@
     <tr>
         <td width="12%">Tanggal Periksa</td>
         <td width="2%">:</td>
-        <td width="20%">{{ date('d-m-Y', strtotime($data[0]->bilTglTrans)) }}</td>
+        <td width="20%">{{ date('d-m-Y', strtotime($data[0]->bilTglTrans)) }} ( {{ date('h:i:s', strtotime($data[0]->last_updated)) }} WIB )</td>
         <td width="15%">Halaman</td>
         <td width="2%">:</td>
         <td width="20%">1</td>
@@ -107,7 +107,9 @@
     </tr>
 </table>
 <hr>
-{!! html_entity_decode($data[0]->tempBaca) !!}
+{{-- {!! html_entity_decode($data[0]->tempBaca) !!} --}}
+{{-- {{ $data[0]->tempBaca }} --}}
+{!! $bacaan !!}
 <hr>
 
 <table width="100%" border="0"> 
@@ -115,7 +117,7 @@
         <td colspan="2" style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data[0]->bilTglTrans))}}</td>
     </tr>
     <tr>
-        <td colspan="2" style="text-align:right;"><img src={{$ttd}} alt="ttddr" style="width:20%;height:20%;"><td>
+        <td colspan="2" style="text-align:right;"><img src={{$ttd}} alt="ttddr" style="width:8%;height:8%;"><td>
     </tr>
     <tr>
         <td colspan="2" style="text-align:right;">{{$data[0]->additional_data->FMDDOKTERN}}<td>

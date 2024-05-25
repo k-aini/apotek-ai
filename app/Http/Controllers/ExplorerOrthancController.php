@@ -90,15 +90,18 @@ class ExplorerOrthancController extends Controller
 
         $reader = DB::table('TTD_DRRAD')->get();
 
+        $datareader = RAD_BACA::where('idStuBaca', '=', $request->id)->first();
+
         return view('k-dicom.explorer.form', [
             'url' => url('/explorer/insertData'),
-            'id' => $request->id,
             'data' => $data,
             'patient' => $patient,
             'studies' => $studies,
             'reader' => $reader,
+            'datareader' => $datareader,
         ]);
     }
+
 
     public function listPasien(Request $request)
     {
@@ -121,7 +124,6 @@ class ExplorerOrthancController extends Controller
                 'idPat'       => 'required',
                 'uidStud'     => 'required',
                 'dokBaca'     => 'required',
-                'tempPil'     => 'required',
                 'transBill'   => 'required',
             ]);
 
@@ -137,39 +139,79 @@ class ExplorerOrthancController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+            $hasNum = RAD_BACA::where('idStuBaca', $request->idStud)->where('patIdBaca', $request->idPat)->exists();
 
-            $this->response = RAD_BACA::create([
-                'idStuBaca'         => $request->idStud,
-                'idStuLongBaca'     => $request->uidStud,
-                'stuNmBaca'         => $request->nmStud,
-                'stuDateBaca'       => $request->dtStud,
-                'stuInstanBaca'     => $request->inStud,
-                'stuBirthDateBaca'  => $request->brtStud,
-                'patIdBaca'         => $request->idPat,
-                'patNmBaca'         => $request->patNm,
-                'bilNoTrans'        => $request->transBill,
-                'bilTglTrans'       => $request->tglBill,
-                'bilUnit'           => $request->unitBill,
-                'bilKdProduk'       => $request->kdProdBill,
-                'bilNomor'          => $request->orderidBill,
-                'tempIdBaca'        => $request->tempPil,
-                'tempBaca'          => $request->template,
+            if($hasNum){
+                $this->response = RAD_BACA::where('idStuBaca', '=', $request->idStud)->where('patIdBaca', '=', $request->idPat)->update([
+                    'idStuBaca'         => $request->idStud,
+                    'idStuLongBaca'     => $request->uidStud,
+                    'stuNmBaca'         => $request->nmStud,
+                    'stuDateBaca'       => $request->dtStud,
+                    'stuInstanBaca'     => $request->inStud,
+                    'stuBirthDateBaca'  => $request->brtStud,
+                    'patIdBaca'         => $request->idPat,
+                    'patNmBaca'         => $request->patNm,
+                    'bilNoTrans'        => $request->transBill,
+                    'bilTglTrans'       => $request->tglBill,
+                    'bilUnit'           => $request->unitBill,
+                    'bilKdProduk'       => $request->kdProdBill,
+                    'bilNomor'          => $request->orderidBill,
+                    'tempIdBaca'        => $request->tempPil,
+                    'tempBaca'          => $request->template,
 
-                'readed_by'         => $request->dokBaca,
-                'created_by'        => auth::user()->username,
-                'last_updated'      => now(),
-            ]);
+                    'last_updated'      => now(),
+                ]);
+            }
+            else{
+                $this->response = RAD_BACA::create([
+                    'idStuBaca'         => $request->idStud,
+                    'idStuLongBaca'     => $request->uidStud,
+                    'stuNmBaca'         => $request->nmStud,
+                    'stuDateBaca'       => $request->dtStud,
+                    'stuInstanBaca'     => $request->inStud,
+                    'stuBirthDateBaca'  => $request->brtStud,
+                    'patIdBaca'         => $request->idPat,
+                    'patNmBaca'         => $request->patNm,
+                    'bilNoTrans'        => $request->transBill,
+                    'bilTglTrans'       => $request->tglBill,
+                    'bilUnit'           => $request->unitBill,
+                    'bilKdProduk'       => $request->kdProdBill,
+                    'bilNomor'          => $request->orderidBill,
+                    'tempIdBaca'        => $request->tempPil,
+                    'tempBaca'          => $request->template,
+    
+                    'readed_by'         => $request->dokBaca,
+                    'created_by'        => auth::user()->username,
+                    'last_updated'      => now(),
+                ]);
+            }
 
-            RAD_HASIL::create([
-                'MRHNO_TRANSAKSI'       => $request->transBill,
-                'MRHNOMER'              => $request->orderidBill,
-                'MRHKD_PASIEN'          => $request->idPat,
-                'MRHKD_UNIT'            => $request->unitBill,
-                'MRHTGL_MASUK'          => $request->tglBill,
-                'MRHKD_PRODUK'          => $request->kdProdBill,
-                'MRHHASIL'              => $request->template,
-                'MRHKLINIS'             => '',
-            ]);
+            $hasNumBill = RAD_HASIL::where('MRHNO_TRANSAKSI', $request->transBill)->where('MRHNOMER', $request->orderidBill)->exists();
+
+            if($hasNumBill){
+                RAD_HASIL::where('MRHNO_TRANSAKSI', '=', $request->transBill)->where('MRHNOMER', '=', $request->orderidBill)->where('MRHKD_PASIEN', '=', $request->idPat)->update([
+                    'MRHNO_TRANSAKSI'       => $request->transBill,
+                    'MRHNOMER'              => $request->orderidBill,
+                    'MRHKD_PASIEN'          => $request->idPat,
+                    'MRHKD_UNIT'            => $request->unitBill,
+                    'MRHTGL_MASUK'          => $request->tglBill,
+                    'MRHKD_PRODUK'          => $request->kdProdBill,
+                    'MRHHASIL'              => $request->template,
+                    'MRHKLINIS'             => '',
+                ]);
+            }
+            else{
+                RAD_HASIL::create([
+                    'MRHNO_TRANSAKSI'       => $request->transBill,
+                    'MRHNOMER'              => $request->orderidBill,
+                    'MRHKD_PASIEN'          => $request->idPat,
+                    'MRHKD_UNIT'            => $request->unitBill,
+                    'MRHTGL_MASUK'          => $request->tglBill,
+                    'MRHKD_PRODUK'          => $request->kdProdBill,
+                    'MRHHASIL'              => $request->template,
+                    'MRHKLINIS'             => '',
+                ]);
+            }
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -258,7 +300,10 @@ class ExplorerOrthancController extends Controller
                 $isRead = $dataexist->contains('idStuBaca', $study['ID']);
 
                 if ($isRead) {
-                    $btn = 'Readed by ' . $dataexist->where('idStuBaca', $study['ID'])->first()->readed_by;
+                    $readData = $dataexist->where('idStuBaca', $study['ID'])->first();
+                    $btn = 'Readed by ' . $readData->readed_by . '. ';
+                    $btn .= '<a href="#" data-bs-toggle="modal" data-title="BACA HASIL ALAT" data-post-id="' . $study['ID'] . '" data-action-url="explorer/formDetail" data-bs-target="#form-modal">';
+                    $btn .= 'Lihat hasil bacaan</a>';
                 }
 
                 return $btn;
@@ -307,11 +352,12 @@ class ExplorerOrthancController extends Controller
         $paper_type = 'A4';
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->Image(public_path("storage/image/kop_atas.jpg"), 0, 0);
+        $mpdf->Image(public_path("storage/image/kop_atas_bintang1.jpg"), 30, 0);
 
         $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data[0]->additional_data->FMDDOKTERN)->first();
 
         $mpdf->WriteHTML(view('k-dicom.explorer.pdf', [
+            'bacaan' => nl2br($data[0]->tempBaca),
             'data' => $data,
             'ttd'  => public_path($ttd->sourceTTD),
         ]));
