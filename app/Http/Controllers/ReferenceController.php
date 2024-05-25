@@ -1150,6 +1150,8 @@ class ReferenceController extends Controller
         return json_encode($data);
     }
 
+    
+
     protected function pharseUnit($items)
     {
         $res_array = [];
@@ -1162,6 +1164,67 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
+
+    public function getUnitLinen(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = $request->input('q', '');
+        $limit = $request->input('limit', 10);
+        $page = $request->input('page', 1);
+        $exclude_unit_id = $request->input('exclude_unit_id', 0);
+
+        $offset = ($page - 1) * $limit;
+
+        $num_data = DB::table('barang_unit')
+            ->select(['id'])
+            ->where('id', '!=', $exclude_unit_id)
+            ->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+
+        $total_count = $num_data->count();
+
+        $row_data = DB::table('barang_unit')
+            ->select('*')
+            ->where('id', '!=', $exclude_unit_id)
+            ->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+
+        if ($items->count() > 0) {
+            $d_arr = $this->pharseUnitLinen($items);
+            $incomplete_results = true;
+        }
+
+        $data = [
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ];
+
+        return response()->json($data);
+    }
+    protected function pharseUnitLinen($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+                'name' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
 
     public function getRuangan(Request $request)
     {

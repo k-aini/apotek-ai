@@ -19,6 +19,8 @@ class RptLinenController extends Controller
     protected $message = 'Data berhasil di proses';
     protected $code = 200;
     protected $response = array();
+    
+
 
 
     public function __construct()
@@ -26,35 +28,94 @@ class RptLinenController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(){
-        return view('laporan.linen.index', []);
+    public function index() {
+    $user = Auth::user();
+    $validasi = ($user->unit == 1 || $user->unit == 36 || $user->unit == 59) ? 1 : 0;
+
+    if ($validasi) {
+        return view('laporan.linen.index', [
+            'validasi' => $validasi,
+        ]);
+    } else {
+        return view('laporan.linen.mutasi', [
+            'validasi' => $validasi,
+        ]);
     }
+}
+
 
 
     public function mutasi(){
+        $user = Auth::user();
+        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
         return view('laporan.linen.mutasi', [ 
-            
+            'validasi' => $validasi,
         ]);
     }
 
     public function linenStock(){
-        return view('laporan.linen.stock', [           
+        $user = Auth::user();
+        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
+        return view('laporan.linen.stock', [ 
+            'validasi' => $validasi,          
         ]);
     }
     public function linenBeliBahan(){
-        return view('laporan.linen.beli-bhp', [           
+        $user = Auth::user();
+        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
+        return view('laporan.linen.beli-bhp', [    
+            'validasi' => $validasi,       
         ]);
     }
     public function linenCuci(){
-        return view('laporan.linen.cuci', [           
+        $user = Auth::user();
+        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
+        return view('laporan.linen.cuci', [   
+            'validasi' => $validasi,        
         ]);
     }
     public function linenKering(){
-        return view('laporan.linen.kering', [           
+        $user = Auth::user();
+        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
+        return view('laporan.linen.kering', [ 
+            'validasi' => $validasi,          
         ]);
     }
     public function linenHabisBahan(){
-        return view('laporan.linen.bhp', [           
+        $user = Auth::user();
+        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
+        return view('laporan.linen.bhp', [  
+            'validasi' => $validasi,         
         ]);
     }
    
