@@ -106,6 +106,7 @@ class LinenMutasiController extends Controller
         else{
             $info = 1;
         }
+        
         $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
         return view('linen.mutasi.mutasi', [
             'idLinen'           => $aset->id, 
