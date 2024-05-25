@@ -8,15 +8,18 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-            <h4>Laporan Pembelian Linen</h4>
+            <h4>Laporan Pembelian Linen {{$validasi}}</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
-                    <button class="btn btn-primary btn-mutasi" data-title="Laporan Mutasi"  data-action-url="{{ url('RptLinen/mutasi') }}" > Laporan Mutasi </button>
+                    @if($validasi == 1)
                     <button class="btn btn-secondary btn-stock-data" data-title="Laporan Stock Unit"  data-action-url="{{ url('RptLinen/linenStock') }}" > Laporan Stock Unit </button>
                     <button class="btn btn-success btn-beli-bhp" data-title="Laporan Stock Unit"  data-action-url="{{ url('RptLinen/linenBeliBahan') }}" > Pembelian BHP </button>
                     <button class="btn btn-warning btn-cuci" data-title="Laporan Stock Unit"  data-action-url="{{ url('RptLinen/linenCuci') }}" > Pencucian </button>
                     <button class="btn btn-info btn-kering" data-title="Laporan Stock Unit"  data-action-url="{{ url('RptLinen/linenKering') }}" > Pengeringan </button>
                     <button class="btn btn-danger btn-bhp" data-title="Laporan Stock Unit"  data-action-url="{{ url('RptLinen/linenHabisBahan') }}" > BHP Keluar </button>
+                    @endif
+                    <button class="btn btn-primary btn-mutasi" data-title="Laporan Mutasi"  data-action-url="{{ url('RptLinen/mutasi') }}" > Laporan Mutasi </button>
+                    
             </div>
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptLinen/printDataTrouble')}}">
