@@ -3523,6 +3523,7 @@ class ReferenceController extends Controller
                 'jenis_id'      =>$value->linenJenis_kode,
                 'ukuran'        =>$value->ukuran,
                 'nama'          =>$value->jenis_nama_sub,
+                'golongan_id'   =>$value->golongan_id,
                 'text'          => $value->id . ' - ' . $value->jenis_nama_sub. ' - ' . $value->ukuran,
             );
         }

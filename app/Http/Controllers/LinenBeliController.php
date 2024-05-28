@@ -181,7 +181,7 @@ class LinenBeliController extends Controller
                         'harga'                 => $request->harga,
                         'total_harga'           => $request->total_harga,
                         'keterangan'            => $request->keterangan,
-                        'tgl_beli'              => $tgl,
+                        'tgl_beli'              => $tgl,   
                         'updated_by'            => Auth::user()->username,
                     ]);
 
@@ -215,6 +215,7 @@ class LinenBeliController extends Controller
                     'keterangan'                => $request->keterangan,
                     'validasi'                  => 0,
                     'supplier_id'               =>$request->supplier_id,
+                    'golongan_id'               =>$request->golongan_id,
                     'created_by'                => Auth::user()->username,
                 ]);   
                     $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();

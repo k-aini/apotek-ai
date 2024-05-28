@@ -16,6 +16,17 @@
                 <input type="text" class="form-control" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}" />
             </div>
         </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">Golongan</label>
+                <select class="form-control" name="golongan_id" id="golongan_id">
+                    <option value="0">LAIN-LAIN</option>
+                    @foreach($golongan_id as $val)
+                    <option value="{{$val->id}}" {{ isset($data['id']) && $data['id']==$val->id ? 'selected' : '' }}>{{$val->nama_gol}}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
         <div class="col-sm-12"> 
             <div class="form-group mb-3">
                 <label class="form-label">Status</label>
