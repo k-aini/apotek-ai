@@ -14,6 +14,7 @@ use App\Models\LinenJenisSub;
 use App\Models\LinenBahanSub;
 use App\Models\LinenFormulaSub;
 use App\Models\BarangSatuan;
+use App\Models\LinenGolongan;
 use Yajra\DataTables\DataTables;
 use Exception;
 use Illuminate\Validation\Rule;
@@ -1155,9 +1156,10 @@ class LinenJenisController extends Controller
         }
 
         return view('master.linen-jenis.formSubMenu', [
-            'url'       => url('/linenJenis/submitSubMenu'),
-            'stat'      => $this->stat,
-            'jenis_id'  => $request->id
+            'url'           => url('/linenJenis/submitSubMenu'),
+            'stat'          => $this->stat,
+            'jenis_id'      => $request->id,
+            'golongan_id'   => LinenGolongan::all(),
         ]);
     }
 
@@ -1338,7 +1340,8 @@ class LinenJenisController extends Controller
             }
             
             $validator = Validator::make($request->all(), [
-                'jenis_nama_sub' => 'required|string',
+                'jenis_nama_sub'    => 'required|string',
+                'golongan_id'       =>'required',
                 
                 'jenis_nama_sub' => Rule::unique('linenJenisSub')->where(function ($query) use ($request) {
                     $ukuran = $request->filled('ukuran') ? $request->ukuran : 'one size';
@@ -1382,6 +1385,7 @@ class LinenJenisController extends Controller
                     ,'jenis_nama_sub'   =>$request->jenis_nama_sub
                     ,'keterangan'       =>$request->keterangan
                     ,'aktif'            =>$status
+                    ,'golongan_id'      =>$request->golongan_id
                     ,'updated_by'       => Auth::user()->name,
                 ]);
                 $this->message = "Data berhasil diupdate";
@@ -1394,6 +1398,7 @@ class LinenJenisController extends Controller
                     ,'jenis_nama_sub'   =>$request->jenis_nama_sub
                     ,'keterangan'       =>$request->keterangan
                     ,'aktif'            =>$status
+                    ,'golongan_id'      =>$request->golongan_id
                     ,'created_by'        => Auth::user()->name,
                 ]);
                 $this->message = "Data berhasil disimpan";
