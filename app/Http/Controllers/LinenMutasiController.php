@@ -120,14 +120,16 @@ class LinenMutasiController extends Controller
     }
 
 
-    public function insertMutasi(Request $request) 
+    public function insertMutasi(Request $request)  
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
+                'unit_nama'             =>'required',
                 'unit_tujuan_id1'       => 'required',
+                'unit_tujuan_id'       => 'required',
                 'jenis_sub_id1'         => 'required',
                 'jenis'                 => 'required',
             ]);

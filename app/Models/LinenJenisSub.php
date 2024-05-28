@@ -17,6 +17,7 @@ class LinenJenisSub extends Model
       ,'keterangan'
       ,'ukuran'
       ,'aktif'
+      ,'golongan_id'
       ,'created_at'
       ,'updated_at'
       ,'created_by'
