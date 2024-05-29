@@ -70,6 +70,7 @@ $(function () {
                 }
             },
             {"data": "btn"},
+            {"data": "cetak"},
         ],
         "rowId": "study.ID",
         order: [
@@ -100,8 +101,7 @@ $(function () {
             $(this).html('');
         }
     });
-  
-    
+
     tableMain.columns().every(function () {
         var that = this;
         $('input', this.footer()).on('keyup change', function (ev) {
@@ -113,3 +113,8 @@ $(function () {
         });
     });
 });
+
+function printERM(id){
+    $('#idRad').val(id);
+    document.getElementById('printqr').click();
+}
