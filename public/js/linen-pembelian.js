@@ -260,6 +260,7 @@ $('#jenis_sub_id').on('select2:select', function (e) {
     $('#jenis_id').val(e.params.data.jenis_id);
     $('#jenis_sub_id1').val(e.params.data.id);
     $('#ukuran').val(e.params.data.ukuran);
+    $('#golongan_id').val(e.params.data.golongan_id);
 });
 
 $('#bahan_sub_id').on('select2:select', function (e) {

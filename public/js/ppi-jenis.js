@@ -11,7 +11,7 @@ $(function () {
         tableMainTindakan.ajax.reload();
     });
 
-//table Jenis
+            //table Jenis
     tableMain = $('#tableMain').DataTable({ 
         bProcessing: true,
         bServerSide: true,
@@ -56,14 +56,14 @@ $(function () {
     tableMain.columns().every(function () {
         var that = this;
         $('input', this.footer()).on('keyup change', function (ev) {
-            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
+                    //if (ev.keyCode == 13) { //only on enter keypress (code 13)
             that
                 .search(this.value)
                 .draw();
             //}
         });
     });
-//tabel Tindakan
+            //tabel Tindakan
         tableMainTindakan = $('#tableMainTindakan').DataTable({ 
             bProcessing: true,
             bServerSide: true,

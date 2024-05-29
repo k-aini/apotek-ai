@@ -2,7 +2,7 @@
     @csrf
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <input type="hidden" name="username" id="username" value="{{ $username }}">
-    <input type="text" name="unit_id" id="unit_id" value="{{ $unitId }}">
+    <input type="hidden" name="unit_id" id="unit_id" value="{{ $unitId }}">
     <div class="row">
         @if($info == 1)
             <div class="alert alert-info"> 
@@ -14,11 +14,11 @@
         <div class="col-sm-6">
             <div class="form-group mb-4">
                 <label class="form-label">Tujuan Unit</label>
-                <input type="hidden" id="unit_nama" value="{{ isset($data['unit_nama']) ? $data['unit_nama'] : $nmLinen }}">
+                <input type="hidden" name ="unit_nama" id="unit_nama" value="{{ isset($data['unit_nama']) ? $data['unit_nama'] : $nmLinen }}" required>
                 <input type="hidden" name="unit_tujuan_id1" id="unit_tujuan_id1" value="{{ isset($data['unit_tujuan_id']) ? $data['unit_tujuan_id'] : $idLinen }}">
                 <select name="unit_tujuan_id" id="unit_tujuan_id" class="form-select "></select>
             </div>
-        </div>
+        </div> 
         <div class="col-sm-6">
             <div class="form-group mb-4">
             <label class="form-label">Cari Linen</label>
@@ -55,8 +55,13 @@
                 <label class="form-label">Tanggal mutasi</label>
                 <input type="text" class="form-control calendar"  name="tgl_serah" id="tgl_serah" value="{{ isset($data['tgl_serah']) ? $data['tgl_serah'] : date('d-m-Y') }}" required />
             </div>
-        </div>    
-    </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">Keterangan</label>
+                <textarea rows="3" class="form-control" name="keterangan" id="keterangan">{{ isset($data['keterangan']) ? $data['keterangan'] : '' }}</textarea>
+            </div>    
+        </div>
     <br>
     <div class="form-group">
         <button type="submit" class="btn btn-primary btn-sm btn-submit">

@@ -30,5 +30,17 @@ class PpiTrnNilaiDetail extends Model
     {
         return $this->hasOne('App\Models\PpiTrnNilai', 'kode', 'kode_id');
     }
+    public function unit()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+    }
+    public function jenis()
+    {
+        return $this->hasOne('App\Models\PpiJenis', 'id', 'jenis_id');
+    }
+    public function jenisSub()
+    {
+        return $this->hasOne('App\Models\PpiJenisSub', 'id', 'jenis_sub_id');
+    }
    
 }

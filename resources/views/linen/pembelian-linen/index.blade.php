@@ -49,6 +49,7 @@
                                             <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
                                             <input type="hidden" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['id']) ? $data['id'] : '' }}">
                                             <input type="hidden" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
+                                            <input type="text" name="golongan_id" id="golongan_id" value="{{ isset($data['golongan_id']) ? $data['golongan_id'] : '' }}">
                                         </div>
                                     </div>
                                     <div class="col-sm-2">

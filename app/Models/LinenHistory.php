@@ -25,6 +25,7 @@ class LinenHistory extends Model
       ,'aproval_at'
       ,'status'
       ,'pinjam'
+      ,'keterangan'
       ,'created_at'
       ,'updated_at'
       ,'created_by'
