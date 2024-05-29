@@ -39,6 +39,8 @@ $(function () {
                 }
             }, 
             {"data": "ket"},
+           {"data": "keterangan"},
+           {"data": "pic"},
             {"data": "btn"},
         ],
         order: [

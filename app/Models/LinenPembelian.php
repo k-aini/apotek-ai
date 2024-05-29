@@ -24,6 +24,7 @@ class LinenPembelian extends Model
       ,'supplier_id'
       ,'keterangan'
       ,'validasi'
+      ,'golongan_id'
       ,'created_at'
       ,'updated_at'
       ,'created_by'

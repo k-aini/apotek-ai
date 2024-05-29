@@ -1,4 +1,6 @@
 $(function () {
+    var excludeUnitId = $('#unit_id').val();
+
     $(".btn-submit").click(function () {
         submit();
     });
@@ -44,7 +46,7 @@ $(function () {
         $('#jenis_sub_id1').val(e.params.data.jenis_sub_id);
         $('#ukuran').val(e.params.data.ukuran);
         $('#stock').val(e.params.data.qty);
-        getJeniSubId(data.id);
+        getJeniSubId(data.id); 
         
     });
 
@@ -54,17 +56,17 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit'),
+            url: base_url('reference/getUnitLinen'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
             data: function (params) {
-                var query = {
+                return {
                     q: params.term,
                     page: params.page || 1,
-                    limit: 10
+                    limit: 10,
+                    exclude_unit_id: excludeUnitId  
                 };
-                return query;
             },
             processResults: function (data, params) {
                 params.page = params.page || 1;
@@ -80,6 +82,11 @@ $(function () {
         escapeMarkup: function (markup) {
             return markup;
         }
+    });
+
+    $('#unit_tujuan_id').on('select2:select', function (e) {
+        $('#unit_tujuan_id1').val(e.params.data.id);
+        $('#unit_nama').val(e.params.data.name);
     });
 
     $('#unit_tujuan_id').on('select2:select', function (e) {

@@ -106,6 +106,7 @@ class LinenMutasiController extends Controller
         else{
             $info = 1;
         }
+        
         $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
         return view('linen.mutasi.mutasi', [
             'idLinen'           => $aset->id, 
@@ -119,14 +120,16 @@ class LinenMutasiController extends Controller
     }
 
 
-    public function insertMutasi(Request $request) 
+    public function insertMutasi(Request $request)  
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
+                'unit_nama'             =>'required',
                 'unit_tujuan_id1'       => 'required',
+                'unit_tujuan_id'       => 'required',
                 'jenis_sub_id1'         => 'required',
                 'jenis'                 => 'required',
             ]);
@@ -184,6 +187,7 @@ class LinenMutasiController extends Controller
                         ,'tgl_serah'        => $tgl
                         ,'approval'         => 0
                         ,'status'           => $status
+                        ,'keterangan'       => $request->keterangan
                         ,'created_by'       =>  Auth::user()->name
                         
                     ]);
@@ -294,6 +298,7 @@ class LinenMutasiController extends Controller
         })
         ->addColumn('btn', function ($data) {
             if(Auth::user()->unit==1){
+                
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                 '<button class="btn btn-success btn-sm"' .

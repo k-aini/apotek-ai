@@ -36,6 +36,8 @@
                                 <th style="width: 50px;text-align: center;">Asal Unit</th>
                                 <th style="width: 50px;text-align: center;">Unit Tujuan</th>
                                 <th style="width: 150px;text-align: center;">Status</th>
+                                <th>Ket</th>
+                                <th>Seng ngeterno</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -49,6 +51,8 @@
                                 <th>Asal Unit</th>
                                 <th>Tujuan Unit</th>
                                 <th>Status</th>
+                                <th>Keterangan</th>
+                                <th>PJ</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
