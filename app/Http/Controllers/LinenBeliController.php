@@ -16,6 +16,7 @@ use App\Models\BarangSatuan;
 
 use App\Models\User;
 use App\Models\Groups;
+use App\Models\LinenJenisSub;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
@@ -128,7 +129,7 @@ class LinenBeliController extends Controller
             $validator = Validator::make($request->all(), [
                 'jenis_sub_id'              => 'required',
                 'qty'                       => 'required',
-                'satuan'                 => 'required',
+                'satuan'                    => 'required',
                 'harga'                     => 'required',
                 'supplier_id'               => 'required',
                 'tgl_beli'                  => 'required',
@@ -184,14 +185,25 @@ class LinenBeliController extends Controller
                         'tgl_beli'              => $tgl,   
                         'updated_by'            => Auth::user()->username,
                     ]);
-
-                $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
-                    $stockBlm = (($cek->stock_blmValidasi + $request->qty)-$request->qtylama);
-                    $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
-                        'stock_blmValidasi'        => $stockBlm,
-                        'updated_by'               => Auth::user()->username, 
-                    ]);
-            } 
+                    
+                        if ($request->golongan_id == 0) {
+                                $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
+                                    $stockBlm = (($cek->stock_blmValidasi + $request->qty)-$request->qtylama);
+                                    $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
+                                        'stock_blmValidasi'        => $stockBlm,
+                                        'updated_by'               => Auth::user()->username, 
+                                    ]);
+                                }else{
+                                    
+                                    $cekGolongan = LinenStock::where('golongan_id', '=', $request->golongan_id)->first();
+                                    $stockBlm = (($cekGolongan->stock_blmValidasi + $request->qty)-$request->qtylama);
+                                    //dd($stockBlm);
+                                    $this->response = LinenStock::where('golongan_id', '=', $request->golongan_id)->update([
+                                    'stock_blmValidasi'       => $stockBlm,
+                                    'updated_by'              => Auth::user()->username,
+                                ]);
+                                }
+                    } 
                     else {
             
                 $tgl_beli1 = $request->tgl_beli;
@@ -218,27 +230,74 @@ class LinenBeliController extends Controller
                     'golongan_id'               =>$request->golongan_id,
                     'created_by'                => Auth::user()->username,
                 ]);   
-                    $cek  =LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
-                    if(!$cek){
+
+                if ($request->golongan_id == 0) {
+                    $cek = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->first();
+                    if (!$cek) {
                         $this->response = LinenStock::create([
                             'jenis_sub_id'              => $request->jenis_sub_id,
                             'jenis_id'                  => $request->jenis_id,
                             'nama'                      => $request->nama,
-                            'ukuran'                    =>$request->ukuran,
+                            'ukuran'                    => $request->ukuran,
                             'stock_blmValidasi'         => $request->qty,
                             'created_by'                => Auth::user()->username,
                             'satuan'                    => $request->satuan,
                         ]);
-                    }
-                    else
-                    {  
-                            $stockBlm = ($cek->stock_blmValidasi + $request->qty);
-                        
+                    } else {
+                        $stockBlm = ($cek->stock_blmValidasi + $request->qty);
                         $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
                             'stock_blmValidasi'       => $stockBlm,
-                            'updated_by'               => Auth::user()->username,
+                            'updated_by'              => Auth::user()->username,
                         ]);
                     }
+                } else {
+                    $cekGolongan = LinenStock::where('golongan_id', '=', $request->golongan_id)->first();
+                    if (!$cekGolongan) {
+                        if ($request->golongan_id == 1) {
+                            $cekJenis = LinenJenisSub::where('jenis_nama_sub', 'like', '%SELIMUT ANAK')->first();
+                            $this->response = LinenStock::create([
+                                'jenis_sub_id'              => $cekJenis->id,
+                                'jenis_id'                  => $request->jenis_id,
+                                'nama'                      => $cekJenis->jenis_nama_sub,
+                                'ukuran'                    => $cekJenis->ukuran,
+                                'stock_blmValidasi'         => $request->qty,
+                                'golongan_id'               => $request->golongan_id,
+                                'created_by'                => Auth::user()->username,
+                                'satuan'                    => $request->satuan,
+                            ]);
+                        } elseif ($request->golongan_id == 2) {
+                            $cekJenis = LinenJenisSub::where('jenis_nama_sub', 'like', '%BEDCOVER VVIP')->first();
+                            $this->response = LinenStock::create([
+                                'jenis_sub_id'              => $cekJenis->id,
+                                'jenis_id'                  => $request->jenis_id,
+                                'nama'                      => $cekJenis->jenis_nama_sub,
+                                'ukuran'                    => $cekJenis->ukuran,
+                                'stock_blmValidasi'         => $request->qty,
+                                'golongan_id'               => $request->golongan_id,
+                                'created_by'                => Auth::user()->username,
+                                'satuan'                    => $request->satuan,
+                            ]);
+                        } else {
+                            $this->response = LinenStock::create([
+                                'jenis_sub_id'              => $request->jenis_sub_id,
+                                'jenis_id'                  => $request->jenis_id,
+                                'nama'                      => $request->nama,
+                                'ukuran'                    => $request->ukuran,
+                                'stock_blmValidasi'         => $request->qty,
+                                'golongan_id'               => $request->golongan_id,
+                                'created_by'                => Auth::user()->username,
+                                'satuan'                    => $request->satuan,
+                            ]);
+                        }
+                    } else {
+                        $stockBlm = ($cekGolongan->stock_blmValidasi + $request->qty);
+                        $this->response = LinenStock::where('golongan_id', '=', $request->golongan_id)->update([
+                            'stock_blmValidasi'       => $stockBlm,
+                            'updated_by'              => Auth::user()->username,
+                        ]);
+                    }
+                }
+        
                 $this->message = "Data berhasil disimpan";
             }
 
@@ -565,7 +624,7 @@ class LinenBeliController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-
+                
 
             //update validasi Linen  masuk
             $this->response = LinenPembelian::where('id', '=', $request->id)->update([
@@ -574,9 +633,18 @@ class LinenBeliController extends Controller
             ]);
    
                  //cek stock di tabel stock bahan
+                 if($request->golongan_id==0){
                     $datastockBlm = LinenStock::select('stock_masuk','stock_blmValidasi','stock')
-                    ->whereRaw(" jenis_sub_id  ='".$request->id2."'")
+                    ->whereRaw("jenis_sub_id  ='".$request->id2."'")
                     ->first();
+                 }
+                 else{
+                    
+                    $datastockBlm = LinenStock::select('stock_masuk','stock_blmValidasi','stock')
+                    ->whereRaw("golongan_id  ='".$request->golongan_id."'")
+                    ->first();
+                 }
+                    
                 //cek stock di bahan masuk
                     $datastockmasuk = LinenPembelian::select('qty')
                     ->whereRaw(" id  ='".$request->id."'")
@@ -585,13 +653,24 @@ class LinenBeliController extends Controller
                     $stockBlmVal = $datastockBlm->stock_blmValidasi - $datastockmasuk->qty;
                     $stockmasuk  = $datastockBlm->stock_masuk+$datastockmasuk->qty;
                     $stockbahan  = $datastockBlm->stock+$datastockmasuk->qty;
+                   // dd($stockBlmVal,$stockmasuk,$stockbahan);
         //dd($stockBlmVal,$stockmasuk);
+        if($request->golongan_id==0){
             $this->response = LinenStock::where('jenis_sub_id', '=', $request->id2)->update([
                 'stock_masuk'               => $stockmasuk,
                 'stock'                     => $stockbahan,
                 'stock_blmValidasi'         => $stockBlmVal ,
                 'updated_by'    => Auth::user()->username,
             ]);
+        }
+        else{
+            $this->response = LinenStock::where('golongan_id', '=', $request->golongan_id)->update([
+                'stock_masuk'               => $stockmasuk,
+                'stock'                     => $stockbahan,
+                'stock_blmValidasi'         => $stockBlmVal ,
+                'updated_by'    => Auth::user()->username,
+            ]);
+        }
 
             $cekstockunit  =linenStockUnit::where('jenis_sub_id', '=', $request->id2)
                                             ->where('unit_id', '=', 36)->first();
@@ -822,7 +901,7 @@ class LinenBeliController extends Controller
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->jenis_sub_id.'\',\''.$data->jenis_id.'\',\''.$data->ukuran.'\',\''.$data->qty.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
+                                '<a onclick="validasiData(\'' . $data->id . '\',\''.$data->jenis_sub_id.'\',\''.$data->jenis_id.'\',\''.$data->ukuran.'\',\''.$data->qty.'\', \'' .$data->golongan_id. '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i> Validasi</center></a>'.
 
                             '</center>';
                 return $checkbox;

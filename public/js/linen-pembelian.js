@@ -98,8 +98,8 @@ $(function () {
             {"data": "nama"}, 
             {"data": "ukuran"},
             {"data": "qty"},     
-            {"data": "stock.stock"},
-            {"data": "stock.stock_blmValidasi"},       
+            // {"data": "stock.stock"},
+            // {"data": "stock.stock_blmValidasi"},       
             {"data": "satuan"},                    
             {"data": "status"},
             {"data": "btn"}
@@ -164,7 +164,8 @@ $(function () {
         $("#tgl_beli").val(data.tgl_beli);
         $("#total_harga").val(data.total_harga);
         $("#harga").val(data.harga);
-        $("#keterangan").val(data.keterangan);
+        $("#harga").val(data.harga);
+        $("#golongan_id").val(data.golongan_id);
     });
 
 
