@@ -26,7 +26,9 @@ class ExplorerOrthancController extends Controller
 
     public function index()
     {
-        return view('k-dicom.explorer.index', []);
+        return view('k-dicom.explorer.index', [
+            'url' => url('/explorer/printData'),
+        ]);
     }
 
     public function formDetail(Request $request)
@@ -308,7 +310,23 @@ class ExplorerOrthancController extends Controller
 
                 return $btn;
             })
-            ->rawColumns(['btn'])
+
+            ->addColumn('cetak', function ($data) use ($dataexist) {
+                $study = $data['study'];
+                $series = $data['series'];
+
+                $cetak = '-';
+
+                $isRead = $dataexist->contains('idStuBaca', $study['ID']);
+
+                if ($isRead) {
+                    $readData = $dataexist->where('idStuBaca', $study['ID'])->first();
+                    $cetak = '<a onclick="printERM(\'' . $readData->idBaca . '\');" style="color:blue;" title="Print Hasil Pemeriksaan"><center><i class="icon-printer"></i></center></a>';
+                }
+
+                return $cetak;
+            })
+            ->rawColumns(['btn', 'cetak'])
             ->make(true);
     }
 
