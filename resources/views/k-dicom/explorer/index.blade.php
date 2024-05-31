@@ -15,6 +15,11 @@
                         Cetak Data
                     </button>
                     <button class="btn btn-pill btn-outline-light btn-refresh">Refresh</button>
+                    <form name="form_listpasienpasien" id="form_listpasienpasien" autocomplete="off" target="_blank" method="GET" action="{{$url}}">
+                        @csrf
+                        <input type="hidden" id="idRad" name="idRad">
+                        <button type="submit" hidden id="printqr" class="btn btn-danger btn-print">Cetak</button>
+                    </form>
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
@@ -29,6 +34,7 @@
                                 <th>Accession Number</th>
                                 <th># Series</th>
                                 <th style="width: 150px;text-align: center;">Action</th>
+                                <th style="width: 80px;text-align: center;">Cetak</th>
                             </tr>
                         </thead>
                         <tfoot>
