@@ -49,7 +49,7 @@
                                             <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
                                             <input type="hidden" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['id']) ? $data['id'] : '' }}">
                                             <input type="hidden" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
-                                            <input type="text" name="golongan_id" id="golongan_id" value="{{ isset($data['golongan_id']) ? $data['golongan_id'] : '' }}">
+                                            <input type="hidden" name="golongan_id" id="golongan_id" value="{{ isset($data['golongan_id']) ? $data['golongan_id'] : '' }}">
                                         </div>
                                     </div>
                                     <div class="col-sm-2">
@@ -109,37 +109,33 @@
                                 </div>
                             </form>
                             <div class="table-responsive">
-                            <table id="tableMain" class="display">
-                                <thead>
-                                    <tr>
+                                <table id="tableMain" class="display">
+                                    <thead>
+                                        <tr>
+                                            <th>Jenis Barang</th>
+                                            <th>Nama Barang</th>
+                                            <th>Ukuran</th>
+                                            <th>Qty</th>
+                                            <th style="width: 100px;text-align: center;">satuan</th>
+                                            <th>Status</th>
+                                            <th style="width: 150px;text-align: center;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
                                         <th>Jenis Barang</th>
-                                        <th>Nama Barang</th>
-                                        <th>Ukuran</th>
-                                        <th>Qty</th>
-                                        <th style="width: 100px;text-align: center;">stock validasi</th>
-                                        <th style="width: 100px;text-align: center;">stock blm validasi</th>
-                                        <th style="width: 100px;text-align: center;">satuan</th>
-                                        <th>Status</th>
-                                        <th style="width: 150px;text-align: center;">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tfoot>
-                                    <tr>
-                                    <th>Jenis Barang</th>
-                                        <th>Nama Barang</th>
-                                        <th>Ukuran</th>
-                                        <th>Qty</th>
-                                        <th>stock</th>
-                                        <th>stock blm validasi</th>
-                                        <th>satuan</th>
-                                        <th>status</th>
-                                        <th>ID</th>
-                                    </tr>
-                                </tfoot>
-                                <tbody>
-                                </tbody>
-                            </table>
-                    </div>
+                                            <th>Nama Barang</th>
+                                            <th>Ukuran</th>
+                                            <th>Qty</th>
+                                            <th>satuan</th>
+                                            <th>status</th>
+                                            <th>ID</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
                 </div>
                     <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
 
@@ -247,8 +243,8 @@
                                     <th>Jenis Barang</th>
                                         <th>Nama Barang</th>
                                         <th>stock</th>
-                                        <th>stock Pembelian </th>
-                                        <th>stock blm validasi</th>
+                                        <!-- <th>stock Pembelian </th>
+                                        <th>stock blm validasi</th> -->
                                         <th>satuan</th>
                                         <th>status</th>
                                         <th>ID</th>
