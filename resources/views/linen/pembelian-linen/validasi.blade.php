@@ -5,6 +5,7 @@
             <thead>
                 <tr>
                                  <th>Kode Barang</th> 
+                                 <th>Golongan Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Jenis</th>
                                 <th style="width: 100px;text-align: center;">Jumlah</th>
@@ -18,6 +19,7 @@
             <tfoot>
                 <tr>
                                  <th>Kode Barang</th>
+                                 <th>Golongan Barang</th>
                                 <th>Nama Barang</th>
                                 <th>Jenis</th>
                                 <th>Jumlah</th>

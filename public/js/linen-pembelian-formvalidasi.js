@@ -10,6 +10,7 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             { "data": "id" },
+            { "data": "golongan_id" },
             { "data": "nama" },
             { "data": "jenis.jenis_nama" },
             { "data": "qty" },
@@ -75,7 +76,7 @@ $(function () {
 });
 
 
-function validasiData(id, id2,jenis_id,ukuran,qty) {
+function validasiData(id, id2,jenis_id,ukuran,qty,golongan_id) {
 
     swal({
         title: "Konfirmasi Validasi",
@@ -90,11 +91,12 @@ function validasiData(id, id2,jenis_id,ukuran,qty) {
                 url: base_url('linen-pembelian/validasiData'),
                 data: {
 
-                    "id"        : id,
-                    "id2"       : id2,
-                    "jenis_id"  :jenis_id,
-                    "ukuran"    :ukuran,
-                    "qty"       :qty
+                    "id"            : id,
+                    "id2"           : id2,
+                    "jenis_id"      :jenis_id,
+                    "ukuran"        :ukuran,
+                    "qty"           :qty,
+                    "golongan_id"   :golongan_id
 
                     , "stat": "validate"
                     , '_token': $('meta[name="csrf-token"]').attr('content')
