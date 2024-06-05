@@ -1,0 +1,61 @@
+@extends('layouts.main')
+
+@push('style-default')
+<link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
+@endpush
+
+@section('content')
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="ml-1 mb-4">
+                <button class="btn btn-secondary-gradien" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="linen-musgan/formAddNota" data-bs-target="#form-modal">
+                        Tambah Berita pemusnahan Linen
+                    </button>
+                    <button class="btn btn-success-gradien" data-bs-toggle="modal" data-title="List Stok Keluar" data-post-id="" data-action-url="linen-musgan/listGiziStok" data-bs-target="#form-modal">
+                        List Berita
+                    </button>
+                    <button class="btn btn-light btn-refresh">Refresh</button>
+                   
+                </div>
+                <div class="table-responsive">
+                    <table id="tableMain" class="display">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>No Berita</th>
+                                <th>Koor Linen</th>
+                                <th>Pj unit</th>
+                                <th>Manager </th>
+                                <th>Aksi</th>
+                                
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                            <th>Tanggal</th>
+                                <th>No Berita</th>
+                                <th>Koor Linen</th>
+                                <th>Pj unit</th>
+                                <th>Manager</th>
+                                <th>ID</th>
+                            </tr>
+                        </tfoot>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@endsection
+
+@push('script-default')
+<script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{  asset('/js/linen-musgan.js') }}"></script>
+@endpush
