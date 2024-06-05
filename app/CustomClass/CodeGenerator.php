@@ -216,5 +216,39 @@ class CodeGenerator
         return str_pad($code, 1, "0", STR_PAD_LEFT);
     }
 
+
+    public static function generateNoBeritaLinen()
+    {
+        $kode = DB::table('LinenBeritaMusnah')->select([
+            DB::raw("MAX(id) AS kode"),
+        ])->first();
+
+        
+        if (!$kode || !$kode->kode) {
+            $numericCode = 1;
+        } else {
+            
+            $currentId = explode('/', $kode->kode)[0]; 
+            $numericCode = intval($currentId) + 1;
+        }
+
+        
+        $currentMonth = date('n'); 
+        $romawi = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
+            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
+        ];
+        $currentMonthRomawi = $romawi[$currentMonth];
+
+        // Format ID baru
+        $formattedCode = str_pad($numericCode, 2, "0", STR_PAD_LEFT);
+        $currentYear = date('Y');
+        $newId = "{$formattedCode}/KSHSemarang/Linen/{$currentMonthRomawi}/{$currentYear}";
+
+        return $newId;
+    }
+
+
+
     
 }
