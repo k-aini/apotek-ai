@@ -3624,7 +3624,8 @@ class ReferenceController extends Controller
                 'jenis_id' => $value->jenis_id,
                 'ukuran' => $value->ukuran,
                 'nama' => $value->jenis_nama_sub,
-                'qty' => $value->qty,
+                'harga'         =>$value->harga,
+                'qty' => $value->qty, 
                 'text' => $text,
             );
         }
