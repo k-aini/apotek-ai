@@ -147,12 +147,6 @@ Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
     ]);
 })->name('historymutasiaset');
 
-Route::group([
-    'prefix' => 'pesanmakanan',
-], function () {
-    Route::get('/', [PesanMakananController::class, 'index']);
-});
-
 // Route untuk tampilan antrian admisi
 Route::group([
     'prefix' => 'antrianadmisi',
@@ -1857,6 +1851,18 @@ Route::group([
             Route::middleware('can:Insert')->post('/insertDataSejam', [PpiController::class, 'insertDataSejam']);
         
         
+    });
+
+    Route::group([
+        'prefix' => 'pesanmakanan',
+    ], function () {
+        Route::get('/', [PesanMakananController::class, 'index']);
+        Route::post('/tableMain', [PesanMakananController::class, 'tableMain']);
+        Route::get('/formAdd', [PesanMakananController::class, 'formAdd']);
+        Route::post('/getList', [PesanMakananController::class, 'getList']);
+        Route::middleware('can:Insert')->post('/insertData', [PesanMakananController::class, 'insertData']);   
+        Route::middleware('can:Update')->post('/updateData', [PesanMakananController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [PesanMakananController::class, 'deleteData']);
     });
 
 });
