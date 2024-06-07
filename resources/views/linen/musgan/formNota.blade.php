@@ -20,7 +20,7 @@
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-1">
-                <label class="form-label">PJ Unit Gizi</label>
+                <label class="form-label">PJ Unit Linen</label>
                 <input type="text" class="form-control" name="pj_unit" id="pj_unit" value="{{ Auth::user()->name }}" required   />
             </div>
         </div>

@@ -3530,31 +3530,129 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    // public function getLinenJenisStock(Request $request)
+    // {
+
+    //     $d_arr = [];
+    //     $incomplete_results = false;
+    //     $q = (isset($request->q)) ? $request->q : '';
+    //     $limit =  (isset($request->limit)) ? $request->limit : '5';
+    //     $page = (isset($request->page)) ? $request->page : '1';
+
+    //     $offset = ($page - 1) * $limit;
+    //     $user = Auth::user();
+
+    //     if($user->unit== 1 ||$user->unit== 36){
+
+    //     $num_data = DB::table('vwLinenStockUnit')->select(['jenis_nama_sub'])
+    //                 ->where('unit_id',36)
+    //                 ->where('qty', '>', 0)
+    //                 ->where('status',1);
+    //     }
+    //     else{
+    //         $num_data = DB::table('vwLinenStockUnit')
+    //                         ->select(['jenis_nama_sub'])
+    //                         ->where('qty', '>', 0)
+    //                         ->where('unit_id',$user->unit)
+    //                         ->where('status',1);
+    //     }
+
+    //     if (isset($request->id) && $request->id) {
+    //         $num_data->where('id', $request->id);
+    //     } else {
+    //         $num_data->where(function ($query) use ($q) {
+    //             $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+    //                 ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+    //     $total_count = $num_data->count();
+    //     if($user->unit== 1 ||$user->unit== 36){
+    //         $row_data = DB::table('vwLinenStockUnit')->select('*')
+    //         ->where('unit_id',36)
+    //         ->where('qty', '>', 0)
+    //         ->where('status',1);
+    //     }
+    //     else{
+    //         $row_data = DB::table('vwLinenStockUnit')->select('*')
+    //                         ->where('unit_id',$user->unit)
+    //                         ->where('qty', '>', 0)
+    //                         ->where('status',1);
+    //     }
+        
+
+    //     if (isset($request->id) && $request->id) {
+    //         $row_data->where('id', $request->id)
+    //                 ->where('status',1);
+    //     } else {
+    //         $row_data->where(function ($query) use ($q) {
+    //             $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+    //                 ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+
+    //     $row_data->orderBy('jenis_nama_sub', 'ASC');
+    //     $row_data->offset($offset)->limit($limit);
+
+    //     $items = $row_data->get();
+    //     if (count($items) > 0) {
+    //         $d_arr = $this->pharseLinenJenisStock($items);
+    //         $incomplete_results = true;
+    //     }
+    //     $data = array(
+    //         'total_count'           => $total_count,
+    //         'incomplete_results'    => $incomplete_results,
+    //         'results'               => $d_arr,
+    //     );
+
+    //     return json_encode($data);
+    // }
+
+    // protected function pharseLinenJenisStock($items)
+    // {
+    //     $res_array = [];
+    //     foreach ($items as $value) {
+    //         $text = '';
+    //         if ($value->pinjam == 0) {
+    //             $text = $value->id . ' - ' . $value->jenis_nama_sub . ' - ' . $value->ukuran . ' - ' . $value->qty;
+    //         } else {
+    //             $text = $value->id . ' - ' . $value->jenis_nama_sub . ' - ' . $value->ukuran . ' - ' . $value->qty . '-' . $value->ket . '-' . $value->unit_pinjam_nama;
+    //         }
+
+    //         $res_array[] = array(
+    //             'id' => $value->id,
+    //             'jenis_sub_id' => $value->jenis_sub_id,
+    //             'jenis_id' => $value->jenis_id,
+    //             'ukuran' => $value->ukuran,
+    //             'nama' => $value->jenis_nama_sub,
+    //             'harga'         =>$value->harga,
+    //             'qty' => $value->qty, 
+    //             'text' => $text,
+    //         );
+    //     }
+    //     return $res_array;
+    // }
+
     public function getLinenJenisStock(Request $request)
     {
-
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
+        $unitId = $request->input('unit_id'); // Get unit_id from request
 
         $offset = ($page - 1) * $limit;
         $user = Auth::user();
 
-        if($user->unit== 1 ||$user->unit== 36){
-
-        $num_data = DB::table('vwLinenStockUnit')->select(['jenis_nama_sub'])
-                    ->where('unit_id',36)
+        $num_data = DB::table('vwLinenStockUnit')
+                    ->select(['jenis_nama_sub'])
                     ->where('qty', '>', 0)
-                    ->where('status',1);
-        }
-        else{
-            $num_data = DB::table('vwLinenStockUnit')
-                            ->select(['jenis_nama_sub'])
-                            ->where('qty', '>', 0)
-                            ->where('unit_id',$user->unit)
-                            ->where('status',1);
+                    ->where('status', 1);
+
+        if ($user->unit != 1 && $user->unit != 36) {
+            $num_data->where('unit_id', $user->unit);
+        } elseif ($unitId) {
+            $num_data->where('unit_id', $unitId);
         }
 
         if (isset($request->id) && $request->id) {
@@ -3565,24 +3663,22 @@ class ReferenceController extends Controller
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
             });
         }
+
         $total_count = $num_data->count();
-        if($user->unit== 1 ||$user->unit== 36){
-            $row_data = DB::table('vwLinenStockUnit')->select('*')
-            ->where('unit_id',36)
-            ->where('qty', '>', 0)
-            ->where('status',1);
+
+        $row_data = DB::table('vwLinenStockUnit')
+                    ->select('*')
+                    ->where('qty', '>', 0)
+                    ->where('status', 1);
+
+        if ($user->unit != 1 && $user->unit != 36) {
+            $row_data->where('unit_id', $user->unit);
+        } elseif ($unitId) {
+            $row_data->where('unit_id', $unitId);
         }
-        else{
-            $row_data = DB::table('vwLinenStockUnit')->select('*')
-                            ->where('unit_id',$user->unit)
-                            ->where('qty', '>', 0)
-                            ->where('status',1);
-        }
-        
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('id', $request->id)
-                    ->where('status',1);
+            $row_data->where('id', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
@@ -3598,6 +3694,7 @@ class ReferenceController extends Controller
             $d_arr = $this->pharseLinenJenisStock($items);
             $incomplete_results = true;
         }
+        
         $data = array(
             'total_count'           => $total_count,
             'incomplete_results'    => $incomplete_results,
@@ -3606,7 +3703,6 @@ class ReferenceController extends Controller
 
         return json_encode($data);
     }
-
     protected function pharseLinenJenisStock($items)
     {
         $res_array = [];
@@ -3631,6 +3727,7 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
+
 
 
     public function getLinenFormula(Request $request)

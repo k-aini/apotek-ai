@@ -13,6 +13,7 @@ class LinenBeritaMusnah extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'no_berita', 
+        'status',
         'koor_linen', 
         'manager', 
         'pj_unit', 
