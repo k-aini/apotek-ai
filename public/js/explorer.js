@@ -71,10 +71,15 @@ $(function () {
             },
             {"data": "btn"},
             {"data": "cetak"},
+            {
+                "data": "study.MainDicomTags.StudyTime",
+                "visible": false
+            }
         ],
         "rowId": "study.ID",
         order: [
             [4, "desc"],
+            [10, "desc"],
         ],
         ajax: {
             headers: {
