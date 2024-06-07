@@ -85,6 +85,7 @@ use App\Http\Controllers\LinenJenisController;
 use App\Http\Controllers\LinenBeliController;
 use App\Http\Controllers\LinenMutasiController;
 use App\Http\Controllers\LinenCuciController;
+use App\Http\Controllers\LinenMusganController;
 
 use App\Http\Controllers\SarprasMasterController;
 use App\Http\Controllers\SarprasMaintenaceController;
@@ -1660,6 +1661,31 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertKering', [LinenCuciController::class, 'insertKering']);
         Route::middleware('can:Update')->post('/updateData', [LinenCuciController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [LinenCuciController::class, 'deleteData']);
+    }); 
+
+    Route::group([
+        'prefix' => 'linen-musgan',
+    ], function () {
+        Route::get('/', [LinenMusganController::class, 'index']);
+        Route::post('/tableMain', [LinenMusganController::class, 'tableMain']);
+        Route::post('/tableValidasi', [LinenMusganController::class, 'tableValidasi']);
+        Route::post('/tableListBahanGizi', [LinenMusganController::class, 'tableListBahanGizi']);
+        Route::post('/tableDetail', [LinenMusganController::class, 'tableDetail']);
+        Route::get('/formAdd', [LinenMusganController::class, 'formAdd']);
+        Route::get('/formAddNota', [LinenMusganController::class, 'formAddNota']);
+        Route::get('/formEdit', [LinenMusganController::class, 'formEdit']);
+        Route::get('/formDetail', [LinenMusganController::class, 'formDetail']);
+        Route::get('/listGiziStok', [LinenMusganController::class, 'listGiziStok']); 
+        Route::post('/validasiData', [LinenMusganController::class, 'validasiData']);
+
+        Route::middleware('can:Insert')->post('/insertData', [LinenMusganController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertDataNota', [LinenMusganController::class, 'insertDataNota']);
+        Route::middleware('can:Update')->post('/updateData', [LinenMusganController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [LinenMusganController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSub', [LinenMusganController::class, 'deleteSub']);
+
+        Route::get('/cetakBerita/{id}', [LinenMusganController::class, 'cetakBerita']);
+     
     }); 
 
 

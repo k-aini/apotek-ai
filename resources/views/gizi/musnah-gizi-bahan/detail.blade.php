@@ -27,7 +27,6 @@
                 <th style="width: 90px;text-align: center;">Qty</th>
                 <th style="text-align: center;">Satuan</th>
                 <th style="width: 200px;text-align: center;">Harga</th>
-                <th style="text-align: center;">Aksi</th>
                 
             </tr>
         </thead>
@@ -39,7 +38,6 @@
                 <th>Qty</th>
                 <th>Satuan</th>
                 <th>Harga</th>
-                <th>Harga</th>
             </tr> 
         </tfoot>
         <tbody>
@@ -48,4 +46,4 @@
 </div>
 
 
-<script src="{{  asset('/js/gizi-musnah-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/gizi-musnah-lihat.js?v=') . rand(1,9) }}"></script>

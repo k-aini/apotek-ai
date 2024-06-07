@@ -242,12 +242,15 @@ class LinenBeliController extends Controller
                             'stock_blmValidasi'         => $request->qty,
                             'created_by'                => Auth::user()->username,
                             'satuan'                    => $request->satuan,
+                            'harga'                     =>  $request->harga
+                            
                         ]);
                     } else {
                         $stockBlm = ($cek->stock_blmValidasi + $request->qty);
                         $this->response = LinenStock::where('jenis_sub_id', '=', $request->jenis_sub_id)->update([
                             'stock_blmValidasi'       => $stockBlm,
                             'updated_by'              => Auth::user()->username,
+                            'harga'                   => $request->harga
                         ]);
                     }
                 } else {
@@ -264,6 +267,8 @@ class LinenBeliController extends Controller
                                 'golongan_id'               => $request->golongan_id,
                                 'created_by'                => Auth::user()->username,
                                 'satuan'                    => $request->satuan,
+                                'harga'                     =>  $request->harga
+
                             ]);
                         } elseif ($request->golongan_id == 2) {
                             $cekJenis = LinenJenisSub::where('jenis_nama_sub', 'like', '%BEDCOVER VVIP')->first();
@@ -276,6 +281,7 @@ class LinenBeliController extends Controller
                                 'golongan_id'               => $request->golongan_id,
                                 'created_by'                => Auth::user()->username,
                                 'satuan'                    => $request->satuan,
+                                'harga'                     =>  $request->harga
                             ]);
                         } else {
                             $this->response = LinenStock::create([
@@ -287,6 +293,7 @@ class LinenBeliController extends Controller
                                 'golongan_id'               => $request->golongan_id,
                                 'created_by'                => Auth::user()->username,
                                 'satuan'                    => $request->satuan,
+                                'harga'                     =>  $request->harga
                             ]);
                         }
                     } else {
@@ -294,6 +301,7 @@ class LinenBeliController extends Controller
                         $this->response = LinenStock::where('golongan_id', '=', $request->golongan_id)->update([
                             'stock_blmValidasi'       => $stockBlm,
                             'updated_by'              => Auth::user()->username,
+                            'harga'                   =>  $request->harga
                         ]);
                     }
                 }
