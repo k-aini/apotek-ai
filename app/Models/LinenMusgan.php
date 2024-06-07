@@ -32,6 +32,7 @@ class LinenMusgan extends Model
         'tgl_validasi',
         'validasi_by',
         'cetak_by',
+        'image',
         'created_at', 
         'updated_at',
         'created_by', 
