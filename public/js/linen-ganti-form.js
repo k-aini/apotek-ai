@@ -23,7 +23,7 @@ $(function () {
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getLinenJenisStock'), 
+            url: base_url('reference/getLinenJenisStock2'), 
             type: 'GET',
             dataType: 'json',
             delay: 500,
