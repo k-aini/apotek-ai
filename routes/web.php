@@ -277,7 +277,8 @@ Route::group([
         Route::get('/getGiziPermintaan', [ReferenceController::class, 'getGiziPermintaan']);
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
         Route::get('/getLinenJenis', [ReferenceController::class, 'getLinenJenis']);
-        Route::get('/getLinenJenisStock', [ReferenceController::class, 'getLinenJenisStock']);   
+        Route::get('/getLinenJenisStock', [ReferenceController::class, 'getLinenJenisStock']);
+        Route::get('/getLinenJenisStock2', [ReferenceController::class, 'getLinenJenisStock2']);   
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
         Route::get('/getLinenFormula', [ReferenceController::class, 'getLinenFormula']); 
         Route::get('/getLinenMesin', [ReferenceController::class, 'getLinenMesin']);
