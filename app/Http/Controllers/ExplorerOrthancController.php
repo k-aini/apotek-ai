@@ -11,6 +11,7 @@ use App\Models\RAD_HASIL;
 use Yajra\DataTables\DataTables;
 use Mpdf\Mpdf;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 class ExplorerOrthancController extends Controller
 {
@@ -26,8 +27,60 @@ class ExplorerOrthancController extends Controller
 
     public function index()
     {
+        $apiUrl = 'http://53.2.0.2:8042/studies';
+        $username = 'KSHSEMARANG';
+        $password = 'K5hT!gaSm$g';
+        $credentials = base64_encode($username . ':' . $password);
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Basic ' . $credentials,
+        ])->get($apiUrl)->body();
+        
+        // Pengecekan apakah respons adalah JSON yang valid
+        if (json_decode($response)) {
+            $res = json_decode($response, true);
+        
+            $data = [];
+            foreach ($res as $key => $r) {
+                $response1 = Http::withHeaders([
+                    'Authorization' => 'Basic ' . $credentials,
+                ])->get('http://53.2.0.2:8042/studies/' . $r)->body();
+        
+                // Pengecekan apakah respons adalah JSON yang valid
+                if (json_decode($response1)) {
+                    $res1 = json_decode($response1, true);
+        
+                    $response2 = Http::withHeaders([
+                        'Authorization' => 'Basic ' . $credentials,
+                    ])->get('http://53.2.0.2:8042/studies/' . $r . '/series')->body();
+        
+                    // Pengecekan apakah respons adalah JSON yang valid
+                    if (json_decode($response2)) {
+                        $res2 = json_decode($response2, true);
+        
+                        $data[$r] = [
+                            'study' => $res1,
+                            'series' => $res2,
+                        ];
+                    } else {
+                        // Tangani jika respons tidak dalam format JSON yang valid
+                        // Misalnya, tampilkan pesan kesalahan atau lakukan tindakan yang sesuai
+                    }
+                } else {
+                    // Tangani jika respons tidak dalam format JSON yang valid
+                    // Misalnya, tampilkan pesan kesalahan atau lakukan tindakan yang sesuai
+                }
+            }
+        } else {
+            // Tangani jika respons tidak dalam format JSON yang valid
+            // Misalnya, tampilkan pesan kesalahan atau lakukan tindakan yang sesuai
+        }
+        $dataexist = RAD_BACA::all();
+        // Kembalikan view dengan data yang diambil dari API
         return view('k-dicom.explorer.index', [
             'url' => url('/explorer/printData'),
+            'data' => $data,
+            'dataexist' => $dataexist,
         ]);
     }
 
@@ -92,7 +145,7 @@ class ExplorerOrthancController extends Controller
 
         $reader = DB::table('TTD_DRRAD')->get();
 
-        $datareader = RAD_BACA::where('idStuBaca', '=', $request->id)->first();
+        // $datareader = RAD_BACA::where('idStuBaca', '=', $request->id)->first();
 
         return view('k-dicom.explorer.form', [
             'url' => url('/explorer/insertData'),
@@ -100,10 +153,53 @@ class ExplorerOrthancController extends Controller
             'patient' => $patient,
             'studies' => $studies,
             'reader' => $reader,
-            'datareader' => $datareader,
+            // 'datareader' => $datareader,
         ]);
     }
 
+    public function getBacaan(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'idSer'    => 'required',
+                'idStud'    => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $this->response = RAD_BACA::where('idStuBaca', $request->idStud)->where('idSerBaca', $request->idSer)->first();
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+
+    }
 
     public function listPasien(Request $request)
     {
@@ -147,6 +243,7 @@ class ExplorerOrthancController extends Controller
                 $this->response = RAD_BACA::where('idStuBaca', '=', $request->idStud)->where('patIdBaca', '=', $request->idPat)->update([
                     'idStuBaca'         => $request->idStud,
                     'idStuLongBaca'     => $request->uidStud,
+                    'idSerBaca'         => $request->idSerBaca,
                     'stuNmBaca'         => $request->nmStud,
                     'stuDateBaca'       => $request->dtStud,
                     'stuInstanBaca'     => $request->inStud,
@@ -168,6 +265,7 @@ class ExplorerOrthancController extends Controller
                 $this->response = RAD_BACA::create([
                     'idStuBaca'         => $request->idStud,
                     'idStuLongBaca'     => $request->uidStud,
+                    'idSerBaca'         => $request->idSerBaca,
                     'stuNmBaca'         => $request->nmStud,
                     'stuDateBaca'       => $request->dtStud,
                     'stuInstanBaca'     => $request->inStud,
@@ -233,47 +331,121 @@ class ExplorerOrthancController extends Controller
         ], $this->code);
     }
 
+    public function saveRestSeries(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'idStud'      => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $username = 'KSHSEMARANG';
+            $password = 'K5hT!gaSm$g';
+            $credentials = base64_encode($username . ':' . $password);
+            $response = Http::withHeaders([
+                'Authorization' => 'Basic ' . $credentials,
+            ])->get('http://53.2.0.2:8042/studies/' . $request->idStud)->body();
+            
+            $res = json_decode($response, true);
+            
+            if (isset($res['Series']) && is_array($res['Series'])) {
+                foreach ($res['Series'] as $se) {
+                    if (is_string($se)) {
+                        $hasNum = RAD_BACA::where('idStuBaca', $request->idStud)->where('idSerBaca', $se)->exists();
+                        if (!$hasNum) {
+                            RAD_BACA::create([
+                                'idStuBaca'         => $request->idStud,
+                                'idStuLongBaca'     => $res['MainDicomTags']['StudyInstanceUID'],
+                                'idSerBaca'         => $se,
+                                'stuNmBaca'         => $res['MainDicomTags']['StudyDescription'] ?? '-',
+                                'stuDateBaca'       => null,
+                                'stuInstanBaca'     => $res['MainDicomTags']['InstitutionName'] ?? '-',
+                                'stuBirthDateBaca'  => null,
+                                'patIdBaca'         => $res['MainDicomTags']['PatientID'] ?? '-',
+                                'patNmBaca'         => $res['MainDicomTags']['PatientName'] ?? '-',
+                                'bilNoTrans'        => '-',
+                                'bilTglTrans'       => null,
+                                'bilUnit'           => '-',
+                                'bilKdProduk'       => '-',
+                                'bilNomor'          => '-',
+                                'tempIdBaca'        => '-',
+                                'tempBaca'          => '-',
+                                'readed_by'         => 'RADIOLOGI',
+                                'created_by'        => auth::user()->username,
+                                'last_updated'      => now(),
+                            ]);
+                        }
+                    }
+                }
+            } else {
+                Log::error('Invalid response or no Series found in the response for idStud: ' . $request->idStud);
+            }
+
+            $this->response = "OKE";
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
 
-        $apiUrl      = 'http://53.2.0.2:8042/studies';
-        $username    = 'KSHSEMARANG';
-        $password    = 'K5hT!gaSm$g';
+        $apiUrl = 'http://localhost/Orthanc/studies';
+        $username = 'KSHSEMARANG';
+        $password = 'K5hT!gaSm$g';
         $credentials = base64_encode($username . ':' . $password);
 
-        $ch = curl_init($apiUrl);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            'Authorization: Basic ' . $credentials,
-        ));
-    
-        $response = curl_exec($ch);
+        $response = Http::withHeaders([
+            'Authorization' => 'Basic ' . $credentials,
+        ])->get($apiUrl)->body();
+
         $res = json_decode($response, true);
-        curl_close($ch);
 
         $data = [];
         foreach ($res as $key => $r) {
-            $ch1 = curl_init('http://53.2.0.2:8042/studies/' . $r);
-            curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
-                'Authorization: Basic ' . $credentials,
-            ));
-            $response1 = curl_exec($ch1);
+            $response1 = Http::withHeaders([
+                'Authorization' => 'Basic ' . $credentials,
+            ])->get('http://localhost/Orthanc/studies/' . $r)->body();
+
             $res1 = json_decode($response1, true);
-            curl_close($ch1);
-        
-            $ch2 = curl_init('http://53.2.0.2:8042/studies/' . $r . '/series');
-            curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
-                'Authorization: Basic ' . $credentials,
-            ));
-            $response2 = curl_exec($ch2);
+
+            $response2 = Http::withHeaders([
+                'Authorization' => 'Basic ' . $credentials,
+            ])->get('http://localhost/Orthanc/studies/' . $r . '/series')->body();
+
             $res2 = json_decode($response2, true);
-            curl_close($ch2);
-        
+
             $data[$r] = [
                 'study' => $res1,
                 'series' => $res2,
@@ -402,6 +574,13 @@ class ExplorerOrthancController extends Controller
             });
             
         return $RadiImage;
+    }
+
+    private function convertDate($dateStr) {
+        if ($dateStr && strlen($dateStr) === 8) {
+            return substr($dateStr, 0, 4) . '-' . substr($dateStr, 4, 2) . '-' . substr($dateStr, 6, 2);
+        }
+        return null; 
     }
     
 }

@@ -15,6 +15,7 @@ class RAD_BACA extends Model
     protected $fillable = [
         'idStuBaca',
         'idStuLongBaca',
+        'idSerBaca',
         'stuNmBaca',
         'stuDateBaca',
         'stuInstanBaca',
