@@ -277,7 +277,8 @@ Route::group([
         Route::get('/getGiziPermintaan', [ReferenceController::class, 'getGiziPermintaan']);
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
         Route::get('/getLinenJenis', [ReferenceController::class, 'getLinenJenis']);
-        Route::get('/getLinenJenisStock', [ReferenceController::class, 'getLinenJenisStock']);   
+        Route::get('/getLinenJenisStock', [ReferenceController::class, 'getLinenJenisStock']);
+        Route::get('/getLinenJenisStock2', [ReferenceController::class, 'getLinenJenisStock2']);   
         Route::get('/getLinenBahan', [ReferenceController::class, 'getLinenBahan']);
         Route::get('/getLinenFormula', [ReferenceController::class, 'getLinenFormula']); 
         Route::get('/getLinenMesin', [ReferenceController::class, 'getLinenMesin']);
@@ -1670,23 +1671,31 @@ Route::group([
     ], function () {
         Route::get('/', [LinenMusganController::class, 'index']);
         Route::post('/tableMain', [LinenMusganController::class, 'tableMain']);
+        Route::post('/tablePenggantian', [LinenMusganController::class, 'tablePenggantian']);
         Route::post('/tableValidasi', [LinenMusganController::class, 'tableValidasi']);
-        Route::post('/tableListBahanGizi', [LinenMusganController::class, 'tableListBahanGizi']);
+        Route::post('/tablePenggantian', [LinenMusganController::class, 'tablePenggantian']);
         Route::post('/tableDetail', [LinenMusganController::class, 'tableDetail']);
         Route::get('/formAdd', [LinenMusganController::class, 'formAdd']);
         Route::get('/formAddNota', [LinenMusganController::class, 'formAddNota']);
+        Route::get('/formAddPenggantian', [LinenMusganController::class, 'formAddPenggantian']);
         Route::get('/formEdit', [LinenMusganController::class, 'formEdit']);
         Route::get('/formDetail', [LinenMusganController::class, 'formDetail']);
         Route::get('/listGiziStok', [LinenMusganController::class, 'listGiziStok']); 
         Route::post('/validasiData', [LinenMusganController::class, 'validasiData']);
 
         Route::middleware('can:Insert')->post('/insertData', [LinenMusganController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertDataGanti', [LinenMusganController::class, 'insertDataGanti']);
         Route::middleware('can:Insert')->post('/insertDataNota', [LinenMusganController::class, 'insertDataNota']);
         Route::middleware('can:Update')->post('/updateData', [LinenMusganController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [LinenMusganController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteSub', [LinenMusganController::class, 'deleteSub']);
+        Route::middleware('can:Insert')->post('/insertDataNotaGanti', [LinenMusganController::class, 'insertDataNotaGanti']);
+        Route::middleware('can:Update')->post('/updateDataGanti', [LinenMusganController::class, 'updateDataGanti']);
+        Route::middleware('can:Delete')->post('/deleteDataGanti', [LinenMusganController::class, 'deleteDataGanti']);
+        Route::middleware('can:Delete')->post('/deleteSubGanti', [LinenMusganController::class, 'deleteSubGanti']);
 
         Route::get('/cetakBerita/{id}', [LinenMusganController::class, 'cetakBerita']);
+        Route::get('/cetakBeritaGanti/{id}', [LinenMusganController::class, 'cetakBeritaGanti']);
      
     }); 
 
