@@ -47,11 +47,12 @@
             </div>
         </div>
     </div>
-
+    <h6><center>CHOOSE SERIES WHICH WANT TO READ</center></h6>
     <div class="table-responsive">
         <table id="tableDetail" class="table table-hover">
             <thead>
                 <tr>
+                    <th style="display: none;">Series ID</th>
                     <th>Series Number</th>
                     <th>Series Description</th>
                     <th style="width: 120px;text-align: center;">Modality</th>
@@ -61,6 +62,7 @@
             <tbody>
                 @foreach($data as $val)
                 <tr>
+                    <td style="display: none;">{{$val['ID']}}</td>
                     <td>{{$val['MainDicomTags']['SeriesNumber']}}</td>
                     @if(isset($val['MainDicomTags']['SeriesDescription']))
                         <td>{{$val['MainDicomTags']['SeriesDescription']}}</td>
@@ -76,49 +78,50 @@
     </div>
     <br>
     
-    <div class="row">
+    <div class="row" id="bacaanform" style="display: none;">
         <div class="col-sm-12">
             <div class="form-group mb-4">
                 <label class="form-label">Pilih Nomor Transaksi</label> 
-                <select name="notrans_show" id="notrans_show" class="form-select" @if(isset($datareader['idBaca'])) disabled @endif></select>
+                <select name="notrans_show" id="notrans_show" class="form-select"></select>
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-4">
                 <label class="form-label">No Transaksi Billing</label> 
-                <input type="text" class="form-control" name="transBill" id="transBill" value="{{ isset($datareader['bilNoTrans']) ? $datareader['bilNoTrans'] : '' }}" readonly  />
+                <input type="hidden" class="form-control" name="idSerBaca" id="idSerBaca" required/>
+                <input type="text" class="form-control" name="transBill" id="transBill" readonly  />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-4">
                 <label class="form-label">Tanggal Transaksi</label> 
-                <input type="text" class="form-control" name="tglBill" id="tglBill" value="{{ isset($datareader['bilTglTrans']) ? $datareader['bilTglTrans'] : '' }}" readonly  />
+                <input type="text" class="form-control" name="tglBill" id="tglBill" readonly  />
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form-group mb-4">
                 <label class="form-label">Unit</label> 
-                <input type="text" class="form-control" name="unitBill" id="unitBill" value="{{ isset($datareader['bilUnit']) ? $datareader['bilUnit'] : '' }}" readonly  />
+                <input type="text" class="form-control" name="unitBill" id="unitBill" readonly  />
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form-group mb-4">
                 <label class="form-label">Kode Produk</label> 
-                <input type="text" class="form-control" name="kdProdBill" id="kdProdBill" value="{{ isset($datareader['bilKdProduk']) ? $datareader['bilKdProduk'] : '' }}" readonly  />
+                <input type="text" class="form-control" name="kdProdBill" id="kdProdBill" readonly  />
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form-group mb-4">
                 <label class="form-label">Nomor</label> 
-                <input type="text" class="form-control" name="orderidBill" id="orderidBill" value="{{ isset($datareader['bilNomor']) ? $datareader['bilNomor'] : '' }}" readonly  />
+                <input type="text" class="form-control" name="orderidBill" id="orderidBill" readonly  />
             </div>
         </div>
 
         <div class="col-sm-6">
             <div class="form-group mb-4">
                 <label class="form-label">Pilih Template</label> 
-                <input type="hidden" id="temphidden" name="temphidden" value="{{ isset($datareader['tempBaca']) ? $datareader['tempBaca'] : '' }}">
-                <select name="tempPil" id="tempPil" class="form-select" @if(isset($datareader['idBaca'])) disabled @endif></select>
+                <input type="hidden" id="temphidden" name="temphidden">
+                <select name="tempPil" id="tempPil" class="form-select" ></select>
             </div>
         </div>
         <div class="col-sm-6">
@@ -127,7 +130,7 @@
                 <select name="dokBaca" id="dokBaca" class="form-select">
                     <option value="">-------Pilih Dokter------</option>
                     @foreach($reader as $rea)
-                        <option value="{{$rea->namaDokter}}" {{ $datareader && $rea->namaDokter == $datareader['readed_by'] ? 'selected' : '' }}>{{$rea->namaDokter}}</option>
+                        <option value="{{$rea->namaDokter}}">{{$rea->namaDokter}}</option>
                     @endforeach
                 </select>
             </div>
@@ -155,11 +158,13 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Template</label> 
-                <textarea rows="10" name="template" id="template" class="form-control" placeholder="TEMPLATE RADIOLOGI">{{ isset($datareader['tempBaca']) ? $datareader['tempBaca'] : '' }}</textarea>
+                <textarea rows="10" name="template" id="template" class="form-control" placeholder="TEMPLATE RADIOLOGI"></textarea>
             </div>
         </div>
     </div>
 
+    <a href="#" onclick="saveRest($('#idStud').val())">Want to finish rest of the series?</a>
+    <br>
     <br>
     <div class="form-group">
         <button type="submit" class="btn btn-primary btn-sm btn-submit">
