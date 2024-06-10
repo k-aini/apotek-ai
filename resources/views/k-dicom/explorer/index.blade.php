@@ -35,22 +35,100 @@
                                 <th># Series</th>
                                 <th style="width: 150px;text-align: center;">Action</th>
                                 <th style="width: 80px;text-align: center;">Cetak</th>
+                                <th style="display:none;">Series Time</th>
                             </tr>
                         </thead>
-                        <tfoot>
-                            <tr>
-                                <th>Patient Birth Date</th>
-                                <th>Patient Name</th>
-                                <th>Patient ID</th>
-                                <th>Study Description</th>
-                                <th>Study Date</th>
-                                <th>Modalities in Study</th>
-                                <th>Accession Number</th>
-                                <th># Series</th>
-                                <th>ID</th>
-                            </tr>
-                        </tfoot>
                         <tbody>
+                            @foreach($data as $study)
+                            <tr>
+                                <td>
+                                    @if($study['study']['PatientMainDicomTags']['PatientBirthDate'] === '')
+                                    -
+                                    @else
+                                    {{ \Carbon\Carbon::parse($study['study']['PatientMainDicomTags']['PatientBirthDate'])->format('Y-m-d') }}
+                                    @endif
+                                </td>
+                                <td>{{ $study['study']['PatientMainDicomTags']['PatientName'] }}</td>
+                                <td>{{ $study['study']['PatientMainDicomTags']['PatientID'] }}</td>
+                                <td>
+                                    @if(isset($study['study']['MainDicomTags']['StudyDescription']))
+                                        {{ $study['study']['MainDicomTags']['StudyDescription'] }}
+                                    @else
+                                        @if(isset($study['series'][0]['MainDicomTags']['Manufacturer']))
+                                            {{ $study['series'][0]['MainDicomTags']['Manufacturer'] }}
+                                        @else
+                                            -
+                                        @endif
+                                    @endif
+                                </td>
+                                <td>{{ \Carbon\Carbon::parse($study['study']['MainDicomTags']['StudyDate'])->format('Y-m-d') }}</td>
+                                <td>
+                                    @if(isset($study['series'][0]['MainDicomTags']['Modality']))
+                                        {{ $study['series'][0]['MainDicomTags']['Modality'] }}
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td>{{ $study['study']['MainDicomTags']['AccessionNumber'] }}</td>
+                                <td>{{ count($study['series']) }}</td>
+                                <td>
+                                    @php
+                                    $btn = '<center>' .
+                                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                        '<button class="btn btn-success btn-sm"' .
+                                        ' data-bs-toggle="modal"' .
+                                        ' data-title="BACA HASIL ALAT"' .
+                                        ' data-post-id="' . $study['study']['ID'] . '"' .
+                                        ' data-action-url="explorer/formDetail"' .
+                                        ' data-bs-target="#form-modal">' .
+                                        '<i class="icofont icofont-ui-check"></i>' .
+                                        '</button>' .
+                                        '</div>' .
+                                        '</center>';
+                        
+                                    $isRead = $dataexist->contains('idStuBaca', $study['study']['ID']);
+                                    $allSeriesRead = true;
+                        
+                                    if ($isRead) {
+                                        $readData = $dataexist->where('idStuBaca', $study['study']['ID'])->first();
+                        
+                                        // Check if all series are read
+                                        foreach ($study['series'] as $series) {
+                                            if (!$dataexist->contains('idSerBaca', $series['ID'])) {
+                                                $allSeriesRead = false;
+                                                break;
+                                            }
+                                        }
+                        
+                                        if ($allSeriesRead) {
+                                            $btn = 'All series readed. ';
+                                        } else {
+                                            $btn = 'There still another series wait to read. ';
+                                        }
+                        
+                                        $btn .= '<a href="#" data-bs-toggle="modal" data-title="BACA HASIL ALAT" data-post-id="' . $study['study']['ID'] . '" data-action-url="explorer/formDetail" data-bs-target="#form-modal">';
+                                        $btn .= 'Show</a>';
+                                    }
+                        
+                                    echo $btn;
+                                    @endphp
+                                </td>
+                                <td>
+                                    @php
+                                    $cetak = '-';
+                    
+                                    $isRead = $dataexist->contains('idStuBaca', $study['study']['ID']);
+                    
+                                    if ($isRead) {
+                                        $readData = $dataexist->where('idStuBaca', $study['study']['ID'])->first();
+                                        $cetak = '<a onclick="printERM(\'' . $readData->idBaca . '\');" style="color:blue;" title="Print Hasil Pemeriksaan"><center><i class="icon-printer"></i></center></a>';
+                                    }
+                                    echo $cetak;
+                                    @endphp
+                                </td>
+                                <td style="display:none;">{{ $study['study']['MainDicomTags']['StudyTime'] }}</td>
+                            </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
