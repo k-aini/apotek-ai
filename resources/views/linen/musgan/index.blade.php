@@ -17,7 +17,7 @@
                 <div class="tab-content" id="pills-icontabContent">
                     <div class="tab-pane fade show active" id="pills-iconhome" role="tabpanel" aria-labelledby="pills-iconhome-tab">
                         <div class="ml-1 mb-4"> 
-                            <button class="btn btn-secondary-gradien" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="linen-musgan/formAddNota" data-bs-target="#form-modal">
+                            <button class="btn btn-secondary-gradien" data-bs-toggle="modal" data-title="Tambah Data Pemusnahan" data-post-id="" data-action-url="linen-musgan/formAddNota" data-bs-target="#form-modal">
                                 Tambah Berita pemusnahan Linen
                             </button>
                             <button class="btn btn-light btn-refresh">Refresh</button>
@@ -53,7 +53,7 @@
                     </div>
                         <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
                             <div class="ml-1 mb-4"> 
-                                <button class="btn btn-secondary-gradien" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="linen-musgan/formAddPenggantian" data-bs-target="#form-modal">
+                                <button class="btn btn-secondary-gradien" data-bs-toggle="modal" data-title="Tambah Data Penggantian" data-post-id="" data-action-url="linen-musgan/formAddNotaGanti" data-bs-target="#form-modal">
                                     Tambah Berita Pergantian Linen
                                 </button>
                                 <button class="btn btn-light btn-refresh-penggantian">Refresh</button>

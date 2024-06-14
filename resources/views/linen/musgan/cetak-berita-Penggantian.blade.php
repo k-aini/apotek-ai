@@ -1,7 +1,7 @@
 
 <body>
 <hr>
-<h2 style="text-align: center;"><strong><u>Berita Acara Pemusnahan Linen</u></strong></h2>
+<h2 style="text-align: center;"><strong><u>Berita Acara Penggantian Linen</u></strong></h2>
   <p style="text-align: center;">Nomor:{{$data->first()->no_berita}} </p>
 
 <table width="100%" border="0" style="font-size: 20px;">
@@ -26,8 +26,7 @@
       <td>&nbsp;</td>
       <td>Hari</td>
       <td>:</td>
-      <td>
-      {{ \Carbon\Carbon::parse($data->first()->tgl_berita)->formatLocalized('%A') }}</td>
+      <td>{{ \Carbon\Carbon::parse($data->first()->tgl_berita)->translatedFormat('l') }}</td>
       <td></td>
       <td></td>
       <td></td>
@@ -71,38 +70,48 @@
     </tr>
     <tr>
     <td> </td>
-      <td colspan="7">Telah dilakukan pemusnahan bahan makanan basah dengan daftar sebagai berikut :</td>
+      <td colspan="7">Telah dilakukan Pengantian Linen  dengan daftar sebagai berikut :</td>
       <td> </td>
     </tr>
 	  <tr>
     <td> </td>
       <td colspan="7"><br>
         <br>
-        <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
-		    <tbody>
-		      <tr>
-		        <td style="text-align: center;">No</td>
-		        <td style="text-align: center;">Nama Bahan</td>
-		        <td style="text-align: center;">Jumlah</td>
-            <td style="text-align: center;">Ukuran</td>
-	        </tr>
-            @php
-                $no = 1;
-            @endphp
-            @foreach($tabel as $val)
-		      <tr>
-            <td style="text-align: center;">{{$no}}</td>
-            <td style="text-align: left;">{{ $val->nama }}</td>
-            <td style="text-align: center;">{{ $val->qty }}</td>
-            <td style="text-align: center;">{{ $val->ukuran }}</td>
-	        </tr>
-            @php
-                $no++;
-            @endphp
-            @endforeach
-	        </tbody>
-         
-	    </table>
+          <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
+              <tbody>
+                  <tr>
+                      <td style="text-align: center;">No</td>
+                      <td style="text-align: center;">Nama Bahan</td>
+                      <td style="text-align: center;">Jumlah</td>
+                      <td style="text-align: center;">Ukuran</td>
+                      <td style="text-align: center;">Harga</td>
+                      <td style="text-align: center;">Alasan</td>
+                  </tr>
+                  @php
+                      $no = 1;
+                      $totalHarga = 0; // Inisialisasi total harga
+                  @endphp
+                  @foreach($tabel as $val)
+                  <tr>
+                      <td style="text-align: center;">{{$no}}</td>
+                      <td style="text-align: left;">{{ $val->nama }}</td>
+                      <td style="text-align: center;">{{ $val->qty }}</td>
+                      <td style="text-align: center;">{{ $val->ukuran }}</td>
+                      <td style="text-align: center;">{{ 'Rp ' . number_format($val->total_harga, 0, ',', '.') }}</td>
+                      <td style="text-align: center;">{{ $val->keterangan }}</td>
+                    </tr>
+                  @php
+                      $no++;
+                      $totalHarga += $val->total_harga; // Menambahkan harga ke total
+                  @endphp
+                  @endforeach
+                  <tr>
+                      <td colspan="4" style="text-align: right; font-weight: bold;">Jumlah Total</td>
+                      <td colspan="2" style="text-align: center; font-weight: bold;">{{ 'Rp ' . number_format($totalHarga, 0, ',', '.') }}</td>
+                  </tr>
+              </tbody>
+          </table>
+
 		  
 	  </td>
     <td> </td>

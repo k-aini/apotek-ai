@@ -73,6 +73,7 @@ $(function () {
             {"data": "qty"},
             {"data": "ukuran"},
             {"data": "total_harga"},
+            {"data": "image"},
             {"data": "btn"}
         ],  
         order: [

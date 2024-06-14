@@ -5,6 +5,11 @@ $(function () {
         tableMain.ajax.reload();
     });
 
+    $(".btn-refresh-penggantian").click(function () {
+      
+        tablePenggantian.ajax.reload();
+    });
+
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
@@ -120,6 +125,24 @@ $(function () {
     
 });
 
+function previewImage(input) {
+    var preview = document.getElementById('image-preview1');
+    var file = input.files[0];
+    var reader = new FileReader();
+
+    reader.onload = function (e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+    };
+
+    if (file) {
+         reader.readAsDataURL(file);
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
+}
+
 
 function clickedit(event){
     var title = event.target.getAttribute('data-title');
@@ -187,6 +210,140 @@ function validasiData(id) {
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
                         $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    }); 
+
+}
+
+function validasiDataPenggantian(id) {
+    swal({
+        title: "Konfirmasi Validasi Unit",
+        text: "Data yang divalidasi, tidak dapat diedit lagi!",
+        icon: "info",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('linen-musgan/validasiDataPenggantian'),
+                data: {
+                    "id": id
+                    , "stat": "info"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh-penggantian").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    }); 
+
+}
+function validasiDataPenggantianLinen(id) {
+    swal({
+        title: "Konfirmasi Validasi Linen",
+        text: "Data yang divalidasi, tidak dapat diedit lagi!",
+        icon: "info",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('linen-musgan/validasiDataPenggantianLinen'),
+                data: {
+                    "id": id
+                    , "stat": "info"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh-penggantian").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    }); 
+
+}
+function validasiDataPenggantianSpi(id) {
+    swal({
+        title: "Konfirmasi Validasi SPI",
+        text: "Data yang divalidasi, tidak dapat diedit lagi!",
+        icon: "info",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('linen-musgan/validasiDataPenggantianSpi'),
+                data: {
+                    "id": id
+                    , "stat": "info"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh-penggantian").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    }); 
+
+}
+
+function validasiDataPenggantianKeu(id) {
+    swal({
+        title: "Konfirmasi Validasi KEUANGAN",
+        text: "Data yang divalidasi, tidak dapat diedit lagi!",
+        icon: "info",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('linen-musgan/validasiDataPenggantianKeu'),
+                data: {
+                    "id": id
+                    , "stat": "info"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh-penggantian").click();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');

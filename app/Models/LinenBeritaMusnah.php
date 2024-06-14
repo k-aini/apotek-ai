@@ -12,7 +12,8 @@ class LinenBeritaMusnah extends Model
     protected $table = 'linenBeritaMusnah'; 
     protected $primaryKey = 'id';
     protected $fillable = [
-        'no_berita', 
+        'no_berita',
+        'unit_id', 
         'status',
         'koor_linen', 
         'manager', 
@@ -23,6 +24,12 @@ class LinenBeritaMusnah extends Model
         'validasi_by', 
         'tgl_validasi', 
         'created_at', 
+        'validasiLinen_by',
+        'validasiLinen_at',
+        'validasiSpi_by',
+        'validasiSpi_at',
+        'validasiKeu_by', 
+        'validasiKeu_at',
         'updated_at', 
         'created_by', 
         'updated_by', 

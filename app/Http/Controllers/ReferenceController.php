@@ -3530,82 +3530,159 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    // public function getLinenJenisStock(Request $request)
+    // {
+
+    //     $d_arr = [];
+    //     $incomplete_results = false;
+    //     $q = (isset($request->q)) ? $request->q : '';
+    //     $limit =  (isset($request->limit)) ? $request->limit : '5';
+    //     $page = (isset($request->page)) ? $request->page : '1';
+
+    //     $offset = ($page - 1) * $limit;
+    //     $user = Auth::user();
+
+    //     if($user->unit== 1 ||$user->unit== 36){
+
+    //     $num_data = DB::table('vwLinenStockUnit')->select(['jenis_nama_sub'])
+    //                 ->where('unit_id',36)
+    //                 ->where('qty', '>', 0)
+    //                 ->where('status',1);
+    //     }
+    //     else{
+    //         $num_data = DB::table('vwLinenStockUnit')
+    //                         ->select(['jenis_nama_sub'])
+    //                         ->where('qty', '>', 0)
+    //                         ->where('unit_id',$user->unit)
+    //                         ->where('status',1);
+    //     }
+
+    //     if (isset($request->id) && $request->id) {
+    //         $num_data->where('id', $request->id);
+    //     } else {
+    //         $num_data->where(function ($query) use ($q) {
+    //             $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+    //                 ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+    //     if (isset($request->jenis_sub_id) && isset($request->unit_id)) {
+    //         $num_data->where('jenis_sub_id', $request->jenis_sub_id)
+    //                  ->where('unit_id', $request->unit_id);
+    //     } else {
+    //         if (isset($request->jenis_sub_id)) {
+    //             $num_data->where('jenis_sub_id', $request->jenis_sub_id);
+    //         }
+    //         if (isset($request->unit_id)) {
+    //             $num_data->where('unit_id', $request->unit_id);
+    //         }
+    //     }
+
+    //     $total_count = $num_data->count();
+    //     if($user->unit== 1 ||$user->unit== 36){
+    //         $row_data = DB::table('vwLinenStockUnit')->select('*')
+    //         ->where('unit_id',36)
+    //         ->where('qty', '>', 0)
+    //         ->where('status',1);
+    //     }
+    //     else{
+    //         $row_data = DB::table('vwLinenStockUnit')->select('*')
+    //                         ->where('unit_id',$user->unit)
+    //                         ->where('qty', '>', 0)
+    //                         ->where('status',1);
+    //     }
+        
+
+    //     if (isset($request->id) && $request->id) {
+    //         $row_data->where('id', $request->id)
+    //                 ->where('status',1);
+    //     } else {
+    //         $row_data->where(function ($query) use ($q) {
+    //             $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
+    //                 ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+
+    //     $row_data->orderBy('jenis_nama_sub', 'ASC');
+    //     $row_data->offset($offset)->limit($limit);
+
+    //     $items = $row_data->get();
+    //     if (count($items) > 0) {
+    //         $d_arr = $this->pharseLinenJenisStock($items);
+    //         $incomplete_results = true;
+    //     }
+    //     $data = array(
+    //         'total_count'           => $total_count,
+    //         'incomplete_results'    => $incomplete_results,
+    //         'results'               => $d_arr,
+    //     );
+
+    //     return json_encode($data);
+    // }
+
     public function getLinenJenisStock(Request $request)
     {
-
         $d_arr = [];
         $incomplete_results = false;
-        $q = (isset($request->q)) ? $request->q : '';
-        $limit =  (isset($request->limit)) ? $request->limit : '5';
-        $page = (isset($request->page)) ? $request->page : '1';
+        $q = $request->get('q', '');
+        $limit = $request->get('limit', 5);
+        $page = $request->get('page', 1);
 
         $offset = ($page - 1) * $limit;
         $user = Auth::user();
 
-        if($user->unit== 1 ||$user->unit== 36){
-
-        $num_data = DB::table('vwLinenStockUnit')->select(['jenis_nama_sub'])
-                    ->where('unit_id',36)
+        $baseQuery = DB::table('vwLinenStockUnit')
                     ->where('qty', '>', 0)
-                    ->where('status',1);
-        }
-        else{
-            $num_data = DB::table('vwLinenStockUnit')
-                            ->select(['jenis_nama_sub'])
-                            ->where('qty', '>', 0)
-                            ->where('unit_id',$user->unit)
-                            ->where('status',1);
+                    ->where('status', 1);
+
+        if ($user->unit == 1 || $user->unit == 36) {
+            $baseQuery->where('unit_id', 36);
+        } else {
+            $baseQuery->where('unit_id', $user->unit);
         }
 
-        if (isset($request->id) && $request->id) {
-            $num_data->where('id', $request->id);
+        if ($request->filled('jenis_sub_id') && $request->filled('unit_id')) {
+            $baseQuery->where('jenis_sub_id', $request->jenis_sub_id)
+                    ->where('unit_id', $request->unit_id);
         } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
-            });
+            if ($request->filled('jenis_sub_id')) {
+                $baseQuery->where('jenis_sub_id', $request->jenis_sub_id);
+            }
+            if ($request->filled('unit_id')) {
+                $baseQuery->where('unit_id', $request->unit_id);
+            }
         }
-        $total_count = $num_data->count();
-        if($user->unit== 1 ||$user->unit== 36){
-            $row_data = DB::table('vwLinenStockUnit')->select('*')
-            ->where('unit_id',36)
-            ->where('qty', '>', 0)
-            ->where('status',1);
-        }
-        else{
-            $row_data = DB::table('vwLinenStockUnit')->select('*')
-                            ->where('unit_id',$user->unit)
-                            ->where('qty', '>', 0)
-                            ->where('status',1);
-        }
-        
 
-        if (isset($request->id) && $request->id) {
-            $row_data->where('id', $request->id)
-                    ->where('status',1);
+        if ($request->filled('id')) {
+            $baseQuery->where('id', $request->id);
         } else {
-            $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(jenis_nama_sub) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            $baseQuery->where(function ($query) use ($q) {
+                $query->whereRaw("lower(jenis_nama_sub) like ?", ['%' . strtolower($q) . '%'])
+                    ->orWhereRaw("lower(id) like ?", ['%' . strtolower($q) . '%']);
             });
         }
 
-        $row_data->orderBy('jenis_nama_sub', 'ASC');
-        $row_data->offset($offset)->limit($limit);
+        $total_count = $baseQuery->count();
 
-        $items = $row_data->get();
-        if (count($items) > 0) {
+        $items = $baseQuery->select('*')
+                        ->orderBy('jenis_nama_sub', 'ASC')
+                        ->offset($offset)
+                        ->limit($limit)
+                        ->get();
+
+        if ($items->isNotEmpty()) {
             $d_arr = $this->pharseLinenJenisStock($items);
             $incomplete_results = true;
         }
-        $data = array(
+
+        $data = [
             'total_count'           => $total_count,
             'incomplete_results'    => $incomplete_results,
             'results'               => $d_arr,
-        );
+        ];
 
-        return json_encode($data);
+        return response()->json($data);
     }
+
 
     protected function pharseLinenJenisStock($items)
     {
@@ -3620,6 +3697,7 @@ class ReferenceController extends Controller
 
             $res_array[] = array(
                 'id' => $value->id,
+                'unit' => $value->unit_id,
                 'jenis_sub_id' => $value->jenis_sub_id,
                 'jenis_id' => $value->jenis_id,
                 'ukuran' => $value->ukuran,
