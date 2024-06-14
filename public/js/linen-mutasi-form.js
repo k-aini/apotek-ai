@@ -6,7 +6,7 @@ $(function () {
     });
 
     $("#jenis_sub_id").select2({
-        placeholder: 'Masukkan Nomor/Nama Barang',
+        placeholder: 'Masukkan Nomor/Nama Barang', 
         allowClear: true,
         width: 'resolve',
         dropdownParent: $('#form-modal'),
@@ -36,18 +36,17 @@ $(function () {
         },
         escapeMarkup: function (markup) {
             return markup;
-        }, 
+        },
         templateSelection: formatSelection
     });
 
     $('#jenis_sub_id').on('select2:select', function (e) {
-        $('#nama').val(e.params.data.nama );
+        $('#nama').val(e.params.data.nama);
         $('#jenis_id').val(e.params.data.jenis_id);
         $('#jenis_sub_id1').val(e.params.data.jenis_sub_id);
         $('#ukuran').val(e.params.data.ukuran);
         $('#stock').val(e.params.data.qty);
-        getJeniSubId(data.id); 
-        
+        getJeniSubId(e.params.data.id, $('#unit_asal').val());
     });
 
     $("#unit_tujuan_id").select2({
@@ -89,45 +88,69 @@ $(function () {
         $('#unit_nama').val(e.params.data.name);
     });
 
-    $('#unit_tujuan_id').on('select2:select', function (e) {
-        $('#unit_tujuan_id1').val(e.params.data.id);
-        $('#unit_nama').val(e.params.data.name);
-    });
-
-    if (jenis_sub_id) {
-        getJeniSubId(jenis_sub_id);
+    if (jenis_sub_id && unit_asal) {
+        getJeniSubId(jenis_sub_id, unit_asal);
     }
     if (unit_id) {
         getUnitId(unit_id);
     }
-
-
-        
-
 });
 
-function getJeniSubId(id) {
-    if (id) {
-        var jenis_sub_id = $('#jenis_sub_id');
+function getJeniSubId(jenis_sub_id, unit_asal) {
+    if (jenis_sub_id && unit_asal) {
+        var jenis_sub_id_el = $('#jenis_sub_id');
         $.ajax({
             url: base_url('reference/getLinenJenisStock'),
             type: 'GET',
             dataType: 'json',
             delay: 250,
             data: {
-                id: id
+                jenis_sub_id: jenis_sub_id,
+                unit_id: unit_asal
             },
             beforeSend: function () {
-
+                // Optional: Actions before sending AJAX request
             },
         }).then(function (data) {
-
             $.each(data.results, function (i, val) {
                 var option = new Option(val.text, val.id, true, true);
-                jenis_sub_id.append(option).trigger('change');
+                jenis_sub_id_el.append(option).trigger('change');
             });
 
-            jenis_sub_id.trigger({
+            jenis_sub_id_el.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+            if (data.results.length > 0) {
+                $("#stock").val(data.results[0].qty);
+            }
+        });
+    }
+}
+
+function getUnitId(unit_id) {
+    if (unit_id) {
+        var unit_tujuan_id_el = $('#unit_tujuan_id');
+        $.ajax({
+            url: base_url('reference/getUnitLinen'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: unit_id
+            },
+            beforeSend: function () {
+                // Lakukan sesuatu sebelum permintaan AJAX dikirim
+            },
+        }).then(function (data) {
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                unit_tujuan_id_el.append(option).trigger('change');
+            });
+
+            unit_tujuan_id_el.trigger({
                 type: 'change.select2',
                 params: {
                     data: data
@@ -136,6 +159,41 @@ function getJeniSubId(id) {
         });
     }
 }
+
+
+// function getJeniSubId(id,unit_asal) {
+//     if (jenis_sub_id && unit_id) {
+//         var jenis_sub_id = $('#jenis_sub_id');
+//         $.ajax({
+//             url: base_url('reference/getLinenJenisStock'),
+//             type: 'GET',
+//             dataType: 'json',
+//             delay: 250,
+//             data: {
+//                 jenis_sub_id: jenis_sub_id,
+//                 unit_id: unit_asal
+//             },
+//             beforeSend: function () {
+
+//             },
+//         }).then(function (data) {
+
+//             $.each(data.results, function (i, val) {
+//                 var option = new Option(val.text, val.id, true, true);
+//                 jenis_sub_id.append(option).trigger('change');
+//             });
+
+//             jenis_sub_id.trigger({
+//                 type: 'change.select2',
+//                 params: {
+//                     data: data
+//                 }
+//             });
+//         });
+//     }
+// }
+
+
 
 function getUnitId(id) {
     if (id) {
