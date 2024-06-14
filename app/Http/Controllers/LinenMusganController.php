@@ -97,6 +97,22 @@ class LinenMusganController extends Controller
         ]);
     }
 
+    public function formAddNotaGanti(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $noBerita = CodeGenerator::generateNoBeritaLinen();
+        return view('linen.musgan.formNota', [
+            'manager'               =>Manager::where('manager', 'Umum')
+                                                ->where('is_active', 1)
+                                                ->first(),
+            'url'                   => url('/linen-musgan/insertDataNotaGanti'),
+            'noBerita'              => $noBerita,
+            
+        ]);
+    }
+
     public function formAddPenggantian(Request $request)
     {
         if (!$request->ajax()) {
@@ -381,7 +397,78 @@ class LinenMusganController extends Controller
 
             DB::beginTransaction();
            
+        //    dd($request->status);
+                $tgl_keluar1 = $request->tgl_berita;
+                $parts = explode('-', $tgl_keluar1);
+                $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+               
+
+                $this->response = LinenBeritaMusnah::create([
+                    'no_berita'                 => $request->no_berita,                
+                    'koor_linen'                => $request->koor_linen,
+                    'manager'                   => $request->manager,
+                    'pj_unit'                   => $request->pj_unit,
+                    'tgl_berita'                => $tgl,
+                    'validasi_by'               => Auth::user()->username,
+                    'keterangan'                => $request->keterangan,
+                    'validasi'                  => 0,
+                    'status'                    => 0,
+                    'unit_id'                   =>Auth::user()->unit,
+                    'created_by'                => Auth::user()->username,
+                ]);   
+                    
+                          
+                    
+                $this->message = "Data berhasil disimpan";
+            
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+            'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function insertDataNotaGanti(Request $request)
+    { 
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'no_berita'                     => 'required',
+                'koor_linen'                    => 'required',
+                'pj_unit'                       => 'required',
+                'manager'                       => 'required',
+                'tgl_berita'                    => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
            
+        //    dd($request->status);
                 $tgl_keluar1 = $request->tgl_berita;
                 $parts = explode('-', $tgl_keluar1);
                 $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
@@ -398,6 +485,7 @@ class LinenMusganController extends Controller
                     'keterangan'                => $request->keterangan,
                     'validasi'                  => 0,
                     'status'                    => 1,
+                    'unit_id'                   => Auth::user()->unit,
                     'created_by'                => Auth::user()->username,
                 ]);   
                     
@@ -552,6 +640,231 @@ class LinenMusganController extends Controller
         ], $this->code);
     } 
 
+    public function validasiDataPenggantian(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+
+            ]);
+
+            if ($validator->fails()) { 
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+
+           
+            $this->response = LinenBeritaMusnah::where('id', '=', $request->id)->update([
+                'validasi' => 1,
+                'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+
+            $this->response = LinenMusgan::where('no_trans', '=', $request->id)->update([
+                'validasi' => 1,
+                'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+            $this->message = "Data berhasil divalidasi";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    } 
+    public function validasiDataPenggantianLinen(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+
+            ]);
+
+            if ($validator->fails()) { 
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+
+           
+            $this->response = LinenBeritaMusnah::where('id', '=', $request->id)->update([
+                'validasi' => 2,
+                'validasiLinen_at'=>date('Y-m-d H:i:s'),
+                'validasiLinen_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+
+            $this->response = LinenMusgan::where('no_trans', '=', $request->id)->update([
+                'validasi' => 2,
+                'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+            $this->message = "Data berhasil divalidasi";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+    public function validasiDataPenggantianSpi(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+
+            ]);
+
+            if ($validator->fails()) { 
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+
+           
+            $this->response = LinenBeritaMusnah::where('id', '=', $request->id)->update([
+                'validasi' => 3,
+                'validasiSpi_at'=>date('Y-m-d H:i:s'),
+                'validasiSpi_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+
+            $this->response = LinenMusgan::where('no_trans', '=', $request->id)->update([
+                'validasi' => 3,
+                'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+            $this->message = "Data berhasil divalidasi";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+    public function validasiDataPenggantianKeu(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+
+            ]);
+
+            if ($validator->fails()) { 
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+
+           
+            $this->response = LinenBeritaMusnah::where('id', '=', $request->id)->update([
+                'validasi' => 4,
+                'validasiKeu_at'=>date('Y-m-d H:i:s'),
+                'validasiKeu_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+
+            $this->response = LinenMusgan::where('no_trans', '=', $request->id)->update([
+                'validasi' => 4,
+                'tgl_validasi'=>date('Y-m-d'),
+                'validasi_by'   =>Auth::user()->username,
+                'updated_by'  => Auth::user()->username,
+            ]);
+            $this->message = "Data berhasil divalidasi";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
@@ -635,110 +948,429 @@ class LinenMusganController extends Controller
             ->make(true);
     }
 
+    // public function tablePenggantian(Request $request)
+    // {
+    //     if (!$request->ajax()) {
+    //         return redirect('');
+    //     }
+    //     if(Auth::user()->unit==1||Auth::user()->unit==36||Auth::user()->unit==59||Auth::user()->unit==24){
+    //         $data = LinenBeritaMusnah::selectRaw('*, no_berita as noberita')
+    //         ->where('status', 1)
+    //         ->get();
+    //     }
+    //     else{
+    //         $data = LinenBeritaMusnah::selectRaw('*, no_berita as noberita')
+    //                                 ->where('status', 1)
+    //                                 ->where('unit_id',Auth::user()->unit)
+    //                                 ->get();
+    //     }
+        
+              
+    //     return DataTables::of($data) 
+    //             ->addColumn('image', function ($data) {
+    //                 $url = !empty($data->image) ? asset("storage/LinenMusgan/$data->image") : asset("storage/image/image-14.png");
+    //                 $image = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' . $data->id . '" data-action-url="linen-musgan/formGambar" data-bs-target="#form-modal">';
+    //                 $image .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" />';
+    //                 $image .= '</a>';
+    //                 return $image;
+    //             })
+
+    //             ->addColumn('status', function ($data) {
+    //                 if($data->validasi == 0){
+    //                     $status = '<center>' .
+    //                                 '<td>Pengajuan</td>'. 
+    //                             '</center>';
+    //                 }
+    //                 else if($data->validasi == 1){
+    //                     $status = '<center>' .
+    //                                 '<td>Pengajuan ke Linen</td>'.
+    //                             '</center>';
+    //                 }
+    //                 else if($data->validasi == 2){
+    //                     $status = '<center>' .
+    //                                 '<td>Pengajuan ke Spi</td>'.
+    //                             '</center>';
+    //                 }
+    //                 else if($data->validasi == 3){
+    //                     $status = '<center>' .
+    //                                 '<td>Pengajuan ke Keuangan</td>'.
+    //                             '</center>';
+    //                 }
+    //                 else{
+    //                     $status = '<center>' .
+    //                                 '<td>Selesai</td>'.
+    //                             '</center>';
+    //                 }
+    //                 return $status;
+                    
+    //             })
+
+
+    //             ->addColumn('btn', function ($data) {
+    //                 $user = Auth::user();
+                    
+    //                     if ($user->unit==1){
+    //                         $btn = '<center>' .
+    //                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">'. 
+    //                                 '<button class="btn btn-info btn-sm"' .
+    //                                 ' data-bs-toggle="modal"' .
+    //                                 ' data-title="Edit Data"' .
+    //                                 ' data-post-id="' . $data->id . '"' .
+    //                                 ' data-action-url="linen-musgan/formAddPenggantian"' .
+    //                                 ' data-bs-target="#form-modal">' .
+    //                                 '<i class="icofont icofont-ui-edit"></i> Edit' .
+    //                                 '</button>' ;
+    //                                         if($data->validasi==0){
+    //                                             //user input
+    //                                             $btn.='<button class="btn btn-success btn-sm"' .
+    //                                             ' onclick="validasiDataPenggantian(\'' . $data->id . '\');">' .
+    //                                             '<i class="icofont icofont-check"></i> Validasi' .
+    //                                             '</button>';
+    //                                         }
+    //                                         else if($data->validasi==1){
+    //                                             //linen
+    //                                             $btn.='<button class="btn btn-success btn-sm"' .
+    //                                             ' onclick="validasiDataPenggantianLinen(\'' . $data->id . '\');">' .
+    //                                             '<i class="icofont icofont-check"></i> Validasi Linen' .
+    //                                             '</button>';
+    //                                         }
+    //                                         else if($data->validasi==2) {
+    //                                             //spi
+    //                                             $btn.='<button class="btn btn-success btn-sm"' .
+    //                                             ' onclick="validasiDataPenggantianSpi(\'' . $data->id . '\');">' .
+    //                                             '<i class="icofont icofont-check"></i> Validasi SPI' .
+    //                                             '</button>';
+    //                                         }
+                                            
+    //                                         else if($data->validasi==3){
+    //                                             //keuangan
+    //                                             $btn.='<button class="btn btn-success btn-sm"' .
+    //                                             ' onclick="validasiDataPenggantianKeu(\'' . $data->id . '\');">' .
+    //                                             '<i class="icofont icofont-check"></i> Validasi Keu' .
+    //                                             '</button>';
+    //                                         }
+    //                                         else{
+    //                                             $btn.= 
+    //                                             '<button class="btn btn-info active">' .
+    //                                                 '<a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank">' .
+    //                                                 '<i class="icofont icofont-print"></i> Cetak' .
+    //                                                 '</a>' .
+    //                                             '</button>';
+    //                                         }
+                                
+    //                     }
+    //                     else if($user->unit==36){
+    //                         if($data->validasi==0){
+    //                             if($data->unit_id==Auth::user()->unit){
+    //                                 $btn='<button class="btn btn-success btn-sm"' .
+    //                                 ' onclick="validasiDataPenggantian(\'' . $data->id . '\');">' .
+    //                                 '<i class="icofont icofont-check"></i> Validasi' .
+    //                                 '</button>';
+    //                             }
+    //                             //user input
+    //                             $btn='Pengajuan Unit';
+    //                         }
+    //                         else if($data->validasi==1){
+    //                             //linen
+    //                             $btn='<button class="btn btn-success btn-sm"' .
+    //                             ' onclick="validasiDataPenggantianLinen(\'' . $data->id . '\');">' .
+    //                             '<i class="icofont icofont-check"></i> Validasi Linen' .
+    //                             '</button>';
+    //                         }
+    //                         else if($data->validasi==2) {
+    //                             //spi
+    //                             $btn='Menunggu SPI';
+    //                         }
+                            
+    //                         else if($data->validasi==3){
+    //                             //keuangan
+    //                             $btn='Menunggu Keuangan';
+    //                         }
+    //                         else{
+    //                             $btn= 
+    //                             '<button class="btn btn-info active">' .
+    //                                 '<a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank">' .
+    //                                 '<i class="icofont icofont-print"></i> Cetak' .
+    //                                 '</a>' .
+    //                             '</button>';
+    //                         }
+
+    //                     }
+    //                     else if($user->unit==59){
+    //                         if($data->validasi==0){
+    //                             //user input
+    //                             $btn='Pengajuan Unit';
+    //                         }
+    //                         else if($data->validasi==1){
+    //                             //linen
+    //                             $btn='menunggu Linen';
+    //                         }
+    //                         else if($data->validasi==2) {
+    //                             //spi
+    //                             $btn='<button class="btn btn-success btn-sm"' .
+    //                             ' onclick="validasiDataPenggantianSpi(\'' . $data->id . '\');">' .
+    //                             '<i class="icofont icofont-check"></i> Validasi SPI' .
+    //                             '</button>';
+    //                         }
+                            
+    //                         else if($data->validasi==3){
+    //                             //keuangan
+    //                             $btn='Menunggu Keuangan';
+    //                         }
+    //                         else{
+    //                             $btn= 
+    //                             '<button class="btn btn-info active">' .
+    //                                 '<a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank">' .
+    //                                 '<i class="icofont icofont-print"></i> Cetak' .
+    //                                 '</a>' .
+    //                             '</button>';
+    //                         }
+
+    //                     }
+    //                     else if($user->unit==24){
+    //                         if($data->validasi==0){
+    //                             //user input
+    //                             $btn='Pengajuan Unit';
+    //                         }
+    //                         else if($data->validasi==1){
+    //                             //linen
+    //                             $btn='Menunggu Linen';
+    //                         }
+    //                         else if($data->validasi==2) {
+    //                             //spi
+    //                             $btn='Menunggu SPI';
+    //                         }
+                            
+    //                         else if($data->validasi==3){
+    //                             //keuangan
+    //                             $btn='<button class="btn btn-success btn-sm"' .
+    //                             ' onclick="validasiDataPenggantianKeu(\'' . $data->id . '\');">' .
+    //                             '<i class="icofont icofont-check"></i> Validasi Keu' .
+    //                             '</button>';
+    //                         }
+    //                         else{
+    //                             $btn= 
+    //                             '<button class="btn btn-info active">' .
+    //                                 '<a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank">' .
+    //                                 '<i class="icofont icofont-print"></i> Cetak' .
+    //                                 '</a>' .
+    //                             '</button>';
+    //                         }
+
+    //                     }
+    //                     else{
+
+                        
+    //                     $btn = '<center>' .
+    //                             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' ;
+                            
+    //                                     if($data->validasi == 1)
+    //                                 {
+    //                                     $btn.= 
+    //                                     '<button class="btn btn-info active">' .
+    //                                         '<a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank">' .
+    //                                         '<i class="icofont icofont-print"></i> Cetak' .
+    //                                         '</a>' .
+    //                                     '</button>';
+                                        
+    //                                 }
+    //                                 else{
+                                        
+    //                                 $btn.= '<button class="btn btn-info btn-sm"' .
+    //                                             ' data-bs-toggle="modal"' .
+    //                                             ' data-title="Edit Data"' .
+    //                                             ' data-post-id="' . $data->id . '"' .
+    //                                             ' data-action-url="linen-musgan/formAddPenggantian"' .
+    //                                             ' data-bs-target="#form-modal">' .
+    //                                             '<i class="icofont icofont-ui-edit"></i> Edit' .
+    //                                             '</button>' ;
+    //                                         if ($user->unit == 1 || $user->unit == 36 ) {
+    //                                             $btn .= '<button class="btn btn-success btn-sm"' .
+    //                                                 ' onclick="validasiDataPenggantian(\'' . $data->id . '\');">' .
+    //                                                 '<i class="icofont icofont-check"></i> Validasi' .
+    //                                                 '</button>';
+    //                                         } else {
+    //                                                     $btn.='';
+    //                                                 }
+                                                    
+    //                                 }
+    //                                 $btn.= 
+    //                                 '<button class="btn btn-info btn-sm"' .
+    //                                             ' data-bs-toggle="modal"' .
+    //                                             ' data-title="Detail Data"' .
+    //                                             ' data-post-id="' . $data->id . '"' .
+    //                                             ' data-action-url="linen-musgan/formDetailPenggantian"' .
+    //                                             ' data-bs-target="#form-modal">' .
+    //                                             '<i class="icofont icofont-eye-alt"></i> Detail' .
+    //                                             '</button>' .
+    //                             '</div>' .
+    //                             '</center>';
+    //                     }
+    //                     $btn.= '<button class="btn btn-info btn-sm"' .
+    //                             ' data-bs-toggle="modal"' .
+    //                             ' data-title="Detail Data"' .
+    //                             ' data-post-id="' . $data->id . '"' .
+    //                             ' data-action-url="linen-musgan/formDetail"' .
+    //                             ' data-bs-target="#form-modal">' .
+    //                             '<i class="icofont icofont-eye-alt"></i> Detail' .
+    //                             '</button>' .
+    //                             '</div>' .
+    //                             '</center>';
+    //                 return $btn;
+    //             })
+    //         ->rawColumns(['image','status','btn'])
+
+    //         ->make(true);
+    // }
+
     public function tablePenggantian(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-
-        $data = LinenBeritaMusnah::selectRaw('*, no_berita as noberita')
-                                    ->where('status', 1)
-                                    ->get();
-              
+        if(Auth::user()->unit==1 || Auth::user()->unit==36 || Auth::user()->unit==59 || Auth::user()->unit==24){
+            $data = LinenBeritaMusnah::selectRaw('*, no_berita as noberita')
+                ->where('status', 1)
+                ->get();
+        }
+        else{
+            $data = LinenBeritaMusnah::selectRaw('*, no_berita as noberita')
+                ->where('status', 1)
+                ->where('unit_id', Auth::user()->unit)
+                ->get();
+        }
+        
         return DataTables::of($data) 
-                ->addColumn('image', function ($data) {
-                    $url = !empty($data->image) ? asset("storage/LinenMusgan/$data->image") : asset("storage/image/image-14.png");
-                    $image = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' . $data->id . '" data-action-url="linen-musgan/formGambar" data-bs-target="#form-modal">';
-                    $image .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" />';
-                    $image .= '</a>';
-                    return $image;
-                })
-
-                ->addColumn('status', function ($data) {
-                    if($data->validasi == 0){
-                        $status = '<center>' .
-                                    '<td>Pengajuan</td>'. 
-                                '</center>';
+            ->addColumn('image', function ($data) {
+                $url = !empty($data->image) ? asset("storage/LinenMusgan/$data->image") : asset("storage/image/image-14.png");
+                $image = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' . $data->id . '" data-action-url="linen-musgan/formGambar" data-bs-target="#form-modal">';
+                $image .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" />';
+                $image .= '</a>';
+                return $image;
+            })
+            ->addColumn('status', function ($data) {
+                switch($data->validasi) {
+                    case 0: return '<center><td>Pengajuan</td></center>';
+                    case 1: return '<center><td>Pengajuan ke Linen</td></center>';
+                    case 2: return '<center><td>Pengajuan ke Spi</td></center>';
+                    case 3: return '<center><td>Pengajuan ke Keuangan</td></center>';
+                    default: return '<center><td>Selesai</td></center>';
+                }
+            })
+            ->addColumn('btn', function ($data) {
+                $user = Auth::user();
+                $btn = '<center><div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
+            
+                // Additional condition for disabling validation button
+                $disabledCondition = empty($data->unit_id) ? 'disabled' : '';
+            
+                if ($user->unit == 1) {
+                    $btn .= '<button class="btn btn-info btn-sm" data-bs-toggle="modal" data-title="Edit Data" data-post-id="' . $data->id . '" data-action-url="linen-musgan/formAddPenggantian" data-bs-target="#form-modal"><i class="icofont icofont-ui-edit"></i> Edit</button>';
+                    switch ($data->validasi) {
+                        case 0:
+                            $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantian(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi</button>';
+                            break;
+                        case 1:
+                            $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantianLinen(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi Linen</button>';
+                            break;
+                        case 2:
+                            $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantianSpi(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi SPI</button>';
+                            break;
+                        case 3:
+                            $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantianKeu(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi Keu</button>';
+                            break;
+                        default:
+                            $btn .= '<button class="btn btn-info active"><a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank"><i class="icofont icofont-print"></i> Cetak</a></button>';
+                            break;
                     }
-                    else if($data->validasi == 1){
-                        $status = '<center>' .
-                                    '<td>Pengajuan ke Linen</td>'.
-                                '</center>';
+                } else if ($user->unit == 36) {
+                    if ($data->unit_id == Auth::user()->unit) {
+                        switch ($data->validasi) {
+                            case 0:
+                                $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantian(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi</button>';
+                                break;
+                            case 1:
+                                $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantianLinen(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi Linen</button>';
+                                break;
+                            case 2:
+                                $btn .= 'Menunggu SPI';
+                                break;
+                            case 3:
+                                $btn .= 'Menunggu Keuangan';
+                                break;
+                            default:
+                                $btn .= '<button class="btn btn-info active"><a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank"><i class="icofont icofont-print"></i> Cetak</a></button>';
+                                break;
+                        }
+                    } else {
+                        switch ($data->validasi) {
+                            case 0:
+                                $btn .= 'Pengajuan Unit';
+                                break;
+                            case 1:
+                                $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantianLinen(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi Linen</button>';
+                                break;
+                            case 2:
+                                $btn .= 'Menunggu SPI';
+                                break;
+                            case 3:
+                                $btn .= 'Menunggu Keuangan';
+                                break;
+                            default:
+                                $btn .= '<button class="btn btn-info active"><a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank"><i class="icofont icofont-print"></i> Cetak</a></button>';
+                                break;
+                        }
                     }
-                    else if($data->validasi == 2){
-                        $status = '<center>' .
-                                    '<td>Pengajuan ke Spi</td>'.
-                                '</center>';
+                } else if ($user->unit == 59) {
+                    switch ($data->validasi) {
+                        case 0:
+                            $btn .= 'Pengajuan Unit';
+                            break;
+                        case 1:
+                            $btn .= 'Pengajuan Linen';
+                            break;
+                        case 2:
+                            $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantianSpi(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi SPI</button>';
+                            break;
+                        case 3:
+                            $btn .= 'Menunggu Keuangan';
+                            break;
+                        default:
+                            $btn .= '<button class="btn btn-info active"><a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank"><i class="icofont icofont-print"></i> Cetak</a></button>';
+                            break;
                     }
-                    else if($data->validasi == 3){
-                        $status = '<center>' .
-                                    '<td>Pengajuan ke Keuangan</td>'.
-                                '</center>';
+                } else if ($user->unit == 24) {
+                    switch ($data->validasi) {
+                        case 0:
+                            $btn .= 'Pengajuan Unit';
+                            break;
+                        case 1:
+                            $btn .= 'Pengajuan Linen';
+                            break;
+                        case 2:
+                            $btn .= 'Pengajuan SPI';
+                            break;
+                        case 3:
+                            $btn .= '<button class="btn btn-success btn-sm" onclick="validasiDataPenggantianKeu(\'' . $data->id . '\');" ' . $disabledCondition . '><i class="icofont icofont-check"></i> Validasi Keu</button>';
+                            break;
+                        default:
+                            $btn .= '<button class="btn btn-info active"><a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank"><i class="icofont icofont-print"></i> Cetak</a></button>';
+                            break;
                     }
-                    else{
-                        $status = '<center>' .
-                                    '<td>Selesai</td>'.
-                                '</center>';
-                    }
-                    return $status;
-                    
-                })
-
-
-                ->addColumn('btn', function ($data) {
-                    $user = Auth::user();
-                    $group = Groups::where('id', $user->group_id)->first();
-                    $btn = '<center>' .
-                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' ;
-                        
-                                    if($data->validasi == 1)
-                                {
-                                    $btn.= 
-                                    '<button class="btn btn-info active">' .
-                                        '<a href="' . url('linen-musgan/cetakBeritaPenggantian/' . $data->id) . '" target="_blank">' .
-                                        '<i class="icofont icofont-print"></i> Cetak' .
-                                        '</a>' .
-                                    '</button>';
-                                    
-                                }
-                                else{
-                                    
-                                $btn.= '<button class="btn btn-info btn-sm"' .
-                                            ' data-bs-toggle="modal"' .
-                                            ' data-title="Edit Data"' .
-                                            ' data-post-id="' . $data->id . '"' .
-                                            ' data-action-url="linen-musgan/formAddPenggantian"' .
-                                            ' data-bs-target="#form-modal">' .
-                                            '<i class="icofont icofont-ui-edit"></i> Edit' .
-                                            '</button>' ;
-                                        if ($user->unit == 1 || $user->unit == 36 ) {
-                                            $btn .= '<button class="btn btn-success btn-sm"' .
-                                                ' onclick="validasiDataPenggantian(\'' . $data->id . '\');">' .
-                                                '<i class="icofont icofont-check"></i> Validasi' .
-                                                '</button>';
-                                        } else {
-                                                    $btn.='';
-                                                }
-                                                
-                                }
-                                $btn.= 
-                                '<button class="btn btn-info btn-sm"' .
-                                            ' data-bs-toggle="modal"' .
-                                            ' data-title="Detail Data"' .
-                                            ' data-post-id="' . $data->id . '"' .
-                                            ' data-action-url="linen-musgan/formDetailPenggantian"' .
-                                            ' data-bs-target="#form-modal">' .
-                                            '<i class="icofont icofont-eye-alt"></i> Detail' .
-                                            '</button>' .
-                            '</div>' .
-                            '</center>';
-                        
-                    return $btn;
-                })
-            ->rawColumns(['image','status','btn'])
-
+                } else {
+                    // Adjust button logic for other units
+                }
+                
+                // Add the Detail button always
+                $btn .= '<button class="btn btn-info btn-sm" data-bs-toggle="modal" data-title="Detail Data" data-post-id="' . $data->id . '" data-action-url="linen-musgan/formDetail" data-bs-target="#form-modal"><i class="icofont icofont-eye-alt"></i> Detail</button></div></center>';
+            
+                return $btn;
+            })
+            
+            ->rawColumns(['image', 'status', 'btn'])
             ->make(true);
     }
+
 
     public function tableDetail(Request $request)
     {
@@ -750,6 +1382,13 @@ class LinenMusganController extends Controller
 
 
         return DataTables::of($table)
+            ->addColumn('image', function ($data) {
+                $url = !empty($data->image) ? asset("storage/LinenMusgan/$data->image") : asset("storage/image/image-14.png");
+                $image = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' . $data->id . '" data-action-url="linen-musgan/formGambar" data-bs-target="#form-modal2">';
+                $image .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" />';
+                $image .= '</a>';
+                return $image;
+            })
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -760,7 +1399,7 @@ class LinenMusganController extends Controller
                     '</center>';
                 return $btn;
             })
-            ->rawColumns(['btn'])
+            ->rawColumns(['image','btn'])
             ->make(true);
     }
 
@@ -914,6 +1553,52 @@ class LinenMusganController extends Controller
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->Image(public_path('storage/image/kop_atas.jpg'), 10, 0, 200, 25);
         $mpdf->WriteHTML(view('linen.musgan.cetak-berita', [
+            'data'          => $data,
+            'tabel'         =>$tabel,
+           
+        ]));
+        $mpdf->Image(public_path('storage/image/kop_bawah.jpg'), 5, 270, 200, 15);
+
+
+        $mpdf->Output();
+    }
+
+    public function cetakBeritaPenggantian ($id)
+    {
+
+        $data = DB::table('linenBeritaMusnah')
+        ->select('*'
+        )
+        ->where('id', $id)
+        // ->first();
+         ->get();
+
+         $tabel = DB::table('linenMusgan')
+        ->select('*')
+        ->where('no_trans', $id)
+         ->get();
+
+      
+
+        $title = 'Cetak Berita Penggantian';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="preview.pdf"');
+
+        $mpdf->setTitle($title);
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'A4';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->Image(public_path('storage/image/kop_atas.jpg'), 10, 0, 200, 25);
+        $mpdf->WriteHTML(view('linen.musgan.cetak-berita-Penggantian', [
             'data'          => $data,
             'tabel'         =>$tabel,
            
