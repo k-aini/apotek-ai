@@ -26,8 +26,7 @@
       <td>&nbsp;</td>
       <td>Hari</td>
       <td>:</td>
-      <td>
-      {{ \Carbon\Carbon::parse($data->first()->tgl_berita)->formatLocalized('%A') }}</td>
+      <td>{{ \Carbon\Carbon::parse($data->first()->tgl_berita)->translatedFormat('l') }}</td>
       <td></td>
       <td></td>
       <td></td>

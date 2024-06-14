@@ -107,8 +107,9 @@
                 <th style="width: 90px;text-align: center;">Kode</th>
                 <th style="text-align: center;">Nama Bahan</th>
                 <th style="width: 90px;text-align: center;">Qty</th>
-                <th style="text-align: center;">Satuan</th>
+                <th style="text-align: center;">Ukuran</th>
                 <th style="width: 200px;text-align: center;">Harga</th>
+                <th >Gambar</th>
                 <th style="text-align: center;">Aksi</th>
                 
             </tr>
@@ -119,9 +120,10 @@
                 <th>Kode</th>
                 <th>Nama</th>
                 <th>Qty</th>
-                <th>Satuan</th>
+                <th>Ukuran</th>
                 <th>Harga</th>
-                <th>Harga</th>
+                <th>Gambar</th>
+                <th>Aksi</th>
             </tr> 
         </tfoot>
         <tbody>

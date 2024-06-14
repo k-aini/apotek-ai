@@ -3,6 +3,9 @@
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <input type="hidden" name="username" id="username" value="{{ $username }}">
     <input type="hidden" name="unit_id" id="unit_id" value="{{ $unitId }}">
+    <input type="hidden" name="unit_asal" id="unit_asal" value="{{ isset($data['unit_asal_id']) ? $data['unit_asal_id'] : '' }}">
+
+
     <div class="row">
         @if($info == 1)
             <div class="alert alert-info"> 
@@ -22,13 +25,13 @@
         <div class="col-sm-6">
             <div class="form-group mb-4">
             <label class="form-label">Cari Linen</label>
-                    <select name="jenis_sub_id" id="jenis_sub_id" class="form-select ">
+                    <select name="jenis_sub_id" id="jenis_sub_id" class="form-select" {{ isset($data['id']) && $data['id'] ? 'disabled' : '' }}>
                     </select>
-                    <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
+                    <input type="hidden" name="nama" id="nama" value="{{ isset($data->jenisSub->jenis_nama_sub) ? $data->jenisSub->jenis_nama_sub : '' }}">
                     <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
-                    <input type="hidden" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                    <input type="hidden" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['jenis_sub_id']) ? $data['jenis_sub_id'] : '' }}">
                     <input type="hidden" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
-                    <input type="hidden" name="stock" id="stock" value="{{ isset($data['qty']) ? $data['qty'] : '' }}"> 
+                    <input type="hidden" name="stock" id="stock" value="{{ $stock->qty ?? '' }}">
             </div>
         </div>
         <div class="col-sm-4">
@@ -74,10 +77,11 @@
 </form>
 <script>
     var jenis_sub_id = "{{ isset($data['jenis_sub_id']) ? $data['jenis_sub_id'] : '' }}"; 
-    var unit_id = "{{ isset($data['unit_tujuan_id']) ? $data['unit_tujuan_id'] : '' }}";  
-</script>
-<script>
-    var stockInput = document.getElementById('stock');
+    var unit_id = "{{ isset($data['unit_tujuan_id']) ? $data['unit_tujuan_id'] : '' }}";
+    var unit_asal = "{{ isset($data['unit_asal_id']) ? $data['unit_asal_id'] : '' }}";  
+
+
+    var stockInput = document.getElementById('stock'); 
     var qtyInput = document.getElementById('qty');
     var qtyWarning = document.getElementById('qty_warning');
 
@@ -89,6 +93,30 @@
         } else {
             qtyWarning.style.display = 'none';  
         }
+
+        
     });
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var idInput = document.getElementById('id');
+        var jenisSubSelect = document.getElementById('jenis_sub_id');
+
+        // Set initial readonly state
+        if (idInput.value.trim() !== '') {
+            jenisSubSelect.setAttribute('readonly', 'readonly');
+        }
+
+        // Toggle readonly attribute based on id input value
+        idInput.addEventListener('input', function () {
+            if (this.value.trim() === '') {
+                jenisSubSelect.removeAttribute('readonly');
+            } else {
+                jenisSubSelect.setAttribute('readonly', 'readonly');
+            }
+        });
+    });
+
+
 </script>
 <script src="{{  asset('/js/linen-mutasi-form.js?v=') . rand(1,9) }}"></script>
