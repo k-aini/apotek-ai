@@ -284,7 +284,7 @@ Route::group([
         Route::get('/getLinenMesin', [ReferenceController::class, 'getLinenMesin']);
         Route::get('/getSarprasAsetTrouble', [ReferenceController::class, 'getSarprasAsetTrouble']);
         Route::get('/getPpiJenis', [ReferenceController::class, 'getPpiJenis']);
-        Route::get('/getPpiJenisSub', [ReferenceController::class, 'getPpiJenisSub']);
+        Route::get('/getPpiJenisSub', [ReferenceController::class, 'getPpiJenisSub']); 
         Route::get('/getPpiTindakan', [ReferenceController::class, 'getPpiTindakan']);
         Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
         Route::get('/getPpiPetugas', [ReferenceController::class, 'getPpiPetugas']);
@@ -1677,11 +1677,18 @@ Route::group([
         Route::post('/tableDetail', [LinenMusganController::class, 'tableDetail']);
         Route::get('/formAdd', [LinenMusganController::class, 'formAdd']);
         Route::get('/formAddNota', [LinenMusganController::class, 'formAddNota']);
+        Route::get('/formAddNotaGanti', [LinenMusganController::class, 'formAddNotaGanti']);
         Route::get('/formAddPenggantian', [LinenMusganController::class, 'formAddPenggantian']);
         Route::get('/formEdit', [LinenMusganController::class, 'formEdit']);
+        Route::get('/formGambar', [LinenMusganController::class, 'formGambar']);
         Route::get('/formDetail', [LinenMusganController::class, 'formDetail']);
         Route::get('/listGiziStok', [LinenMusganController::class, 'listGiziStok']); 
         Route::post('/validasiData', [LinenMusganController::class, 'validasiData']);
+        Route::post('/validasiDataPenggantian', [LinenMusganController::class, 'validasiDataPenggantian']);
+        Route::post('/validasiDataPenggantianLinen', [LinenMusganController::class, 'validasiDataPenggantianLinen']);
+        Route::post('/validasiDataPenggantianSpi', [LinenMusganController::class, 'validasiDataPenggantianSpi']);
+        Route::post('/validasiDataPenggantianKeu', [LinenMusganController::class, 'validasiDataPenggantianKeu']);
+        
 
         Route::middleware('can:Insert')->post('/insertData', [LinenMusganController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertDataGanti', [LinenMusganController::class, 'insertDataGanti']);
@@ -1695,7 +1702,7 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteSubGanti', [LinenMusganController::class, 'deleteSubGanti']);
 
         Route::get('/cetakBerita/{id}', [LinenMusganController::class, 'cetakBerita']);
-        Route::get('/cetakBeritaGanti/{id}', [LinenMusganController::class, 'cetakBeritaGanti']);
+        Route::get('/cetakBeritaPenggantian/{id}', [LinenMusganController::class, 'cetakBeritaPenggantian']);
      
     }); 
 

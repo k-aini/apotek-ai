@@ -2,13 +2,13 @@
 $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
-    });
+    }); 
 
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
-            "orderable": false,
+            "orderable": true,
             "targets": 1
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
@@ -44,7 +44,7 @@ $(function () {
             {"data": "btn"},
         ],
         order: [
-            [0, "asc"],
+            [0, "desc"],
         ],
         ajax: {
             headers: {
@@ -83,14 +83,30 @@ $(function () {
     });
 });
 
-function clickedit(event){
+// function clickedit(event){
+//     var title = event.target.getAttribute('data-title');
+//     var postId = event.target.getAttribute('data-post-id');
+//     var jenisSubId = event.target.getAttribute('data-jenis-sub-id');
+//     var unitAsalId = event.target.getAttribute('data-unit-asal-id');
+//     var actionUrl = event.target.getAttribute('data-action-url');
+//     var target = event.target.getAttribute('data-bs-target');
+//     $('#jenis_sub_id').val(jenisSubId);
+//     $('#unit_asal_id').val(unitAsalId);
+
+//     $('#form-modal').modal('show');
+// }
+
+function clickedit(event) {
     var title = event.target.getAttribute('data-title');
     var postId = event.target.getAttribute('data-post-id');
+    var jenisSubId = event.target.getAttribute('data-jenis-sub-id');
+    var unitAsalId = event.target.getAttribute('data-unit-asal-id');
     var actionUrl = event.target.getAttribute('data-action-url');
     var target = event.target.getAttribute('data-bs-target');
 
-    $('#form-modal').modal('show');
 }
+
+
 
 function deleteData(id) {
     swal({
