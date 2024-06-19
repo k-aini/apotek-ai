@@ -64,6 +64,39 @@ $(function () {
     });
 });
 
+function doneList(id) {
+    swal({
+        title: "Konfirmasi Penyelesaian Pesanan",
+        text: "Data yang diselesaikan, tidak dapat dibatalkan!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('pesanmakanan/doneList'),
+                data: {
+                    "id": id
+                    , "stat": "done"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        tableMain.ajax.reload();
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
 
 function showList(id) {
     $.ajax({
@@ -95,7 +128,11 @@ function showList(id) {
                             }
                         },
                         { "data": "quantity" },
-                        { "data": "note" },
+                        { "data": "noteCheck",
+                            "render": function (data, type, row) {
+                                return data === '' ? '-' : data;
+                            }
+                         },
                         {
                             "data": null,
                             "render": function (data, type, row) {
