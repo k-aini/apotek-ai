@@ -52,29 +52,47 @@ class LinenMutasiController extends Controller
 
     public function formEdit(Request $request)
     {
+        
+
         if (!$request->ajax()) {
             return redirect('');
         }
+
         $user = Auth::user();
-        if($user->unit == 1||$user->unit == 36){
+        if ($user->unit == 1 || $user->unit == 36) {
             $info = 0;
-        }
-        else{
+        } else {
             $info = 1;
         }
-        $data = LinenHistory::where('id', $request->id)->first();
+
+        // Fetching the data based on the received parameters
+        $data = LinenHistory::where('id', $request->id)
+                            ->with(['jenisSub'])
+                            ->first();
+
+        // Fetching stock information based on the received parameters
+        $stock = DB::table('vwLinenStockUnit')
+                    ->where('jenis_sub_id', $request->input('jenis_sub_id'))
+                    ->where('unit_id', $request->input('unit_asal_id'))
+                    ->first();
+
+        // Fetching asset information
         $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
+
+        // Returning the view with the fetched data
         return view('linen.mutasi.mutasi', [
-            'url' => url('/linenJenis/updateData'),
+            'url' => url('/linen-mutasi/updateData'),
             'data' => $data,
-            'username'          => Auth::user()->username,
-            'unitId'            => Auth::user()->unit,
-            'idLinen'           => $aset->id, 
-            'info'              =>$info,
-            'nmLinen'           => $aset->nama,
-            'jenis'             => $this->jenis,
+            'username' => Auth::user()->username,
+            'unitId' => Auth::user()->unit,
+            'idLinen' => $aset->id,
+            'info' => $info,
+            'nmLinen' => $aset->nama,
+            'jenis' => $this->jenis,
+            'stock' => $stock,
         ]);
     }
+
 
     public function formListBarang(Request $request)
     {
@@ -116,6 +134,7 @@ class LinenMutasiController extends Controller
             'url'               => url('/linen-mutasi/insertMutasi'),
             'username'          => Auth::user()->username,
             'unitId'            => Auth::user()->unit,
+           
         ]);
     }
 
@@ -151,22 +170,16 @@ class LinenMutasiController extends Controller
                 $test=36;
                 $status=2;
                 $pinjam=0;
-                $ket='-';
-                $unitPinjam=NULL;
             }
             else{ 
                 if( $request->unit_tujuan_id1==36)
                 {
                     $status=1;
                     $pinjam=0;
-                    $ket='-';
-                    $unitPinjam=NULL;
                 }
                 else{
                     $status=3;
                     $pinjam=1;
-                    $ket='Pinjam';
-                    $unitPinjam=$request->unit_id;
                 }
                 
                 $test=$request->unit_id;
@@ -186,60 +199,113 @@ class LinenMutasiController extends Controller
                         ,'pic'              => Auth::user()->name
                         ,'tgl_serah'        => $tgl
                         ,'approval'         => 0
+                        ,'pinjam'           => $pinjam
                         ,'status'           => $status
                         ,'keterangan'       => $request->keterangan
                         ,'created_by'       =>  Auth::user()->name
                         
                     ]);
-                $cekstockunit  =linenStockUnit::where('jenis_sub_id', '=', $request->jenis_sub_id1)
-                                            ->where('unit_id', '=', $request->unit_tujuan_id1)
-                                            ->where('status','=',1)
-                                            ->first();
+                
+            
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
 
-                                            
-                $cekstockasal  =linenStockUnit::where('jenis_sub_id', '=', $request->jenis_sub_id1)
-                                            ->where('unit_id', '=', $test)->first();
-              
 
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
 
-                    if(!$cekstockunit){
-                        $this->response = linenStockUnit::where('jenis_sub_id', '=', $request->jenis_sub_id1)
-                                                            ->where('unit_id', '=', $test)
-                                                            ->update([
-                                                                'qty'                       => ($cekstockasal->qty-$request->qty),
-                                                                'updated_by'                => Auth::user()->username,
-                            ]);
-                        $this->response = LinenStockUnit::create([
-                            'no_trans'          =>now()->format('Ymd-His')
-                            ,'jenis_id'         => $request->jenis_id
-                            ,'jenis_sub_id'     => $request->jenis_sub_id1
-                            ,'unit_id'          => $request->unit_tujuan_id1
-                            ,'status'           => 1
-                            ,'pinjam'           => $pinjam
-                            ,'ket'              => $ket
-                            ,'unit_pinjam'      => $unitPinjam
+    public function updateData(Request $request)  
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'unit_nama'             =>'required',
+                'unit_tujuan_id1'       => 'required',
+                'unit_tujuan_id'       => 'required',
+                'jenis_sub_id1'         => 'required',
+                'jenis'                 => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+            if($request->unit_id==36 ||$request->unit_id==1){
+                $test=36;
+                $status=2;
+                $pinjam=0;
+            }
+            else{ 
+                if( $request->unit_tujuan_id1==36)
+                {
+                    $status=1;
+                    $pinjam=0;
+                }
+                else{
+                    $status=3;
+                    $pinjam=1;
+                }
+                
+                $test=$request->unit_id;
+            }
+            $tgl_beli1 = $request->tgl_serah;
+            if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $tgl_beli1)) {
+                $parts = explode('-', $tgl_beli1);
+                $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl_beli1)) {
+                $formattedTgl = $tgl_beli1;
+            } else {
+                $formattedTgl = null;
+            }
+            if ($formattedTgl) {
+                $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+                if ($tgl === false) {
+                    $tgl = null;
+                }
+            } else {
+                $tgl = null;
+            }
+
+                $this->response = LinenHistory::where('id','=',$request->id)
+                            ->update([
+                            'unit_tujuan_id'   => $request->unit_tujuan_id1
                             ,'ukuran'           => $request->ukuran
+                            ,'unit_asal_id'     => $test
                             ,'qty'              => $request->qty
-                            ,'created_by'       => Auth::user()->name
-                        ]);
-                    }
-                    else
-                    {  
-                        $this->response = linenStockUnit::where('jenis_sub_id', '=', $request->jenis_sub_id1)
-                                        ->where('unit_id', '=', $test)
-                                        ->update([
-                                            'qty'                       => ($cekstockasal->qty-$request->qty),
-                                            'updated_by'                => Auth::user()->username,
-                                        ]);
-                        $this->response = linenStockUnit::where('jenis_sub_id', '=', $request->jenis_sub_id1)
-                                        ->where('unit_id', '=', $request->unit_tujuan_id1)
-                                        ->update([
-                                            'qty'                       => ($cekstockunit->qty+$request->qty),
-                                            'updated_by'                => Auth::user()->username,
-                            ]);
+                            ,'pic'              => Auth::user()->name
+                            ,'tgl_serah'        => $tgl
+                            ,'approval'         => 0
+                            ,'pinjam'           => $pinjam
+                            ,'status'           => $status
+                            ,'keterangan'       => $request->keterangan
+                            ,'created_by'       =>  Auth::user()->name
                             
-                    }
-                 
+                        ]);
+                            
+                    
+            
                  
             
             
@@ -267,7 +333,7 @@ class LinenMutasiController extends Controller
             return redirect('');
         }
         $user    = Auth::user();
-        if($user->unit == 36 || $user->unit == 1 ){
+        if( $user->unit == 1 ){
             $data    = LinenHistory::where('approval', '=', 0)
                                     ->with(['jenisSub','jenis','unitTujuan','unitAsal'])
                                     ->get();
@@ -306,13 +372,14 @@ class LinenMutasiController extends Controller
                 'Approval' .
                 '</button>.
                 <button class="btn btn-info btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->jenisSub->jenis_nama_sub . '"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="linen-mutasi/formEdit"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Edit' .
-                    '</button>';
+                        ' data-bs-toggle="modal"' .
+                        ' data-title="Edit Data : ' . $data->jenisSub->jenis_nama_sub . '"' .
+                        ' data-post-id="' . $data->id .'"' .
+                        ' data-action-url="linen-mutasi/formEdit"' .
+                        ' data-bs-target="#form-modal"' .
+                        ' onclick="clickedit(event)">' .
+                        'Edit' .
+                        '</button>';
             }
             else {
                 if($data->unit_tujuan_id==Auth::user()->unit)
@@ -325,7 +392,17 @@ class LinenMutasiController extends Controller
                     '</button>';
                 }
                 else{
-                    $btn ='Menunggu validasi unit tujuan';
+                    $btn = '<button class="btn btn-info btn-sm"' .
+                        ' data-bs-toggle="modal"' .
+                        ' data-title="Edit Data : ' . $data->jenisSub->jenis_nama_sub . '"' .
+                        ' data-post-id="' . $data->id .'"' .
+                        ' data-action-url="linen-mutasi/formEdit"' .
+                        ' data-bs-target="#form-modal"' .
+                        ' onclick="clickedit(event)">' .
+                        'Edit' .
+                        '</button>';
+
+
                 }
             }
             
@@ -429,6 +506,15 @@ class LinenMutasiController extends Controller
             }
             
             DB::beginTransaction();
+            $history=LinenHistory::where('id', '=', $request->id)->first();
+            if($history->pinjam==0){
+                $unitPinjam=NULL;
+                $ket='-';
+            }
+            else{
+                $unitPinjam=$history->unit_tujuan_id;
+                $ket='Pinjam';
+            }
             
             $this->response = LinenHistory::where('id', '=', $request->id)->update([
                  'approval'         =>  1
@@ -437,7 +523,57 @@ class LinenMutasiController extends Controller
                 ,'updated_by'       =>auth::user()->name
             ]);
 
-            $this->message = "Data berhasil Diaktifkan";
+
+            $cekstockunit  =linenStockUnit::where('jenis_sub_id', '=', $history->jenis_sub_id)
+                                            ->where('unit_id', '=', $history->unit_tujuan_id)
+                                            ->where('status','=',1)
+                                            ->first();
+
+                                            
+            $cekstockasal  =linenStockUnit::where('jenis_sub_id', '=', $history->jenis_sub_id)
+                                            ->where('unit_id', '=', $history->unit_asal_id)->first();
+              
+
+
+                    if(!$cekstockunit){
+                        $this->response = linenStockUnit::where('jenis_sub_id', '=', $history->jenis_sub_id)
+                                                            ->where('unit_id', '=', $history->unit_asal_id)
+                                                            ->update([
+                                                                'qty'                       => ($cekstockasal->qty-$history->qty),
+                                                                'updated_by'                => Auth::user()->username,
+                            ]);
+                        $this->response = LinenStockUnit::create([
+                            'no_trans'          =>now()->format('Ymd-His')
+                            ,'jenis_id'         => $history->jenis_id
+                            ,'jenis_sub_id'     => $history->jenis_sub_id
+                            ,'unit_id'          => $history->unit_tujuan_id
+                            ,'status'           => 1
+                            ,'pinjam'           => $history->pinjam
+                            ,'ket'              => $ket
+                            ,'unit_pinjam'      => $unitPinjam
+                            ,'ukuran'           => $history->ukuran
+                            ,'qty'              => $history->qty
+                            ,'created_by'       => Auth::user()->name
+                        ]);
+                    }
+                    else
+                    {  
+                        $this->response = linenStockUnit::where('jenis_sub_id', '=', $history->jenis_sub_id)
+                                        ->where('unit_id', '=', $history->unit_asal_id)
+                                        ->update([
+                                            'qty'                       => ($cekstockasal->qty-$history->qty),
+                                            'updated_by'                => Auth::user()->username,
+                                        ]);
+                        $this->response = linenStockUnit::where('jenis_sub_id', '=', $history->jenis_sub_id)
+                                        ->where('unit_id', '=', $history->unit_tujuan_id)
+                                        ->update([
+                                            'qty'                       => ($cekstockunit->qty+$history->qty),
+                                            'updated_by'                => Auth::user()->username,
+                            ]);
+                            
+                    }       
+
+            $this->message = "Data berhasil Divalidasi";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
