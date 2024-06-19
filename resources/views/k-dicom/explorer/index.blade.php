@@ -48,7 +48,14 @@
                                     {{ \Carbon\Carbon::parse($study['study']['PatientMainDicomTags']['PatientBirthDate'])->format('Y-m-d') }}
                                     @endif
                                 </td>
-                                <td>{{ $study['study']['PatientMainDicomTags']['PatientName'] }}</td>
+                                @php
+                                $patientName = $study['study']['PatientMainDicomTags']['PatientName'];
+                                $cleanedName = preg_replace('/[^a-zA-Z]/', ' ', $patientName);
+                                $cleanedName = preg_replace('/\s+/', ' ', $cleanedName);
+                                $cleanedName = trim($cleanedName);
+                                @endphp
+
+                                <td>{{ $cleanedName }}</td>
                                 <td>{{ $study['study']['PatientMainDicomTags']['PatientID'] }}</td>
                                 <td>
                                     @if(isset($study['study']['MainDicomTags']['StudyDescription']))
