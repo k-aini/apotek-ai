@@ -3,7 +3,13 @@
     <input type="hidden" name="idBaca" id="idBaca" value="{{ isset($datareader['idBaca']) ? $datareader['idBaca'] : '' }}">
 
     <div class="text-center profile-details">
-        <h5>{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientName'] : $patient['MainDicomTags']['PatientName'] }}</h5>
+        @php
+            $patientName = is_array($patient) ? $patient[0]['MainDicomTags']['PatientName'] : $patient['MainDicomTags']['PatientName'];
+            $cleanedName = preg_replace('/[^a-zA-Z]/', ' ', $patientName);
+            $cleanedName = preg_replace('/\s+/', ' ', $cleanedName);
+            $cleanedName = trim($cleanedName);
+        @endphp
+        <h5>{{ $cleanedName }}</h5>
         <h6>{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientID'] : $patient['MainDicomTags']['PatientID'] }}</h6>
     </div>
 
@@ -12,7 +18,7 @@
             <div class="form-group mb-3">
                 <label class="form-label">Study ID</label>
                 <input type="hidden" name="idPat" id="idPat" value="{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientID'] : $patient['MainDicomTags']['PatientID'] }}">
-                <input type="hidden" name="patNm" id="patNm" value="{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientName'] : $patient['MainDicomTags']['PatientName'] }}">
+                <input type="hidden" name="patNm" id="patNm" value="{{ $cleanedName }}">
                 <input type="text" class="form-control" name="idStud" id="idStud" value="{{ is_array($studies) ? $studies[0]['ID'] : $studies['ID'] }}" readonly />
             </div>
         </div>

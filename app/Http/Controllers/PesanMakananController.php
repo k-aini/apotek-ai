@@ -10,6 +10,7 @@ use Yajra\DataTables\DataTables;
 use App\Models\Orderpesanan;
 use Exception;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class PesanMakananController extends Controller
 {
@@ -50,7 +51,7 @@ class PesanMakananController extends Controller
          ]);
      }
 
-    public function getList(Request $request){
+     public function getList(Request $request){
         try {
             if (!$request->ajax()) {
                 return redirect('');
@@ -88,7 +89,54 @@ class PesanMakananController extends Controller
             ),
             'response' => $this->response,
         ], $this->code);
-    }
+     }
+
+     public function doneList(Request $request)
+     {
+         try {
+             if (!$request->ajax()) {
+                 return redirect('');
+             }
+             $validator = Validator::make($request->all(), [
+                 'id'      => 'required',
+             ]);
+ 
+             if ($validator->fails()) {
+                 $errors = json_decode($validator->errors(), true);
+                 $this->code = 202;
+                 return response()->json([
+                     'metadata' => array(
+                         'message' => errorValidasi($validator->errors()),
+                         'code' => $this->code,
+                     ),
+                     'response' => $errors,
+                 ], $this->code);
+             }
+             DB::beginTransaction();
+ 
+             $this->response = Orderpesanan::where('idPesan', '=', $request->id)->update([
+                 'statuspesanan'    => 1,
+                 'last_updated'     => now(),
+                 'last_by'          => auth::user()->name,
+             ]);
+ 
+             $this->message = "Data berhasil diupdate";
+             DB::commit();
+         } catch (Exception $e) {
+             DB::rollBack();
+             $this->message = errorMessage($e->getMessage());
+             $this->code = 202;
+         }
+ 
+ 
+         return response()->json([
+             'metadata' => array(
+                 'message' => $this->message,
+                 'code' => $this->code,
+             ),
+             'response' => $this->response,
+         ], $this->code);
+     }
  
      public function insertData(Request $request)
      {
@@ -233,14 +281,24 @@ class PesanMakananController extends Controller
          $data = Orderpesanan::all();
          return DataTables::of($data)
              ->addColumn('btn', function ($data) {
-                 $btn = '<center>' .
-                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                     '<button class="btn btn-success btn-sm"' .
-                     ' onclick="showList(\'' . $data->idPesan . '\');">' .
-                     'List' .
-                     '</button>' .
-                     '</div>' .
-                     '</center>';
+                if($data->statuspesanan == 0){
+                    $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-success btn-sm"' .
+                    ' onclick="showList(\'' . $data->idPesan . '\');">' .
+                    'List' .
+                    '</button>' .
+                    '<button class="btn btn-danger btn-sm"' .
+                    ' onclick="doneList(\'' . $data->idPesan . '\');">' .
+                    'Selesai' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                }
+                else{
+                    $btn = '<center>-</center>';
+                }
+                 
                  return $btn;
              })
              ->rawColumns(['btn'])
