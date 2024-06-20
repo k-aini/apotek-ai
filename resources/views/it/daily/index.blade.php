@@ -47,10 +47,10 @@
                                 <label class="form-label">Cari Perangkat</label>
                                 <select name="aset_id" id="aset_id" class="form-select">
                                 </select>
-                                <input type="text" class="form-control" name="unit_id" id="unit_id" />
-                                <input type="text" class="form-control" name="ruangan_id" id="ruangan_id" />
-                                <input type="text" class="form-control" name="barang_id" id="barang_id" />
-                                <input type="text" class="form-control" name="barang_nama" id="barang_nama" />
+                                <input type="hidden" class="form-control" name="unit_id" id="unit_id" />
+                                <input type="hidden" class="form-control" name="ruangan_id" id="ruangan_id" />
+                                <input type="hidden" class="form-control" name="barang_id" id="barang_id" />
+                                <input type="hidden" class="form-control" name="barang_nama" id="barang_nama" />
                             </div>
                         </div>
                        
