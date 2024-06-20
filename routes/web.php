@@ -1927,6 +1927,7 @@ Route::group([
         Route::post('/tableMain', [PesanMakananController::class, 'tableMain']);
         Route::get('/formAdd', [PesanMakananController::class, 'formAdd']);
         Route::post('/getList', [PesanMakananController::class, 'getList']);
+        Route::post('/doneList', [PesanMakananController::class, 'doneList']);
         Route::middleware('can:Insert')->post('/insertData', [PesanMakananController::class, 'insertData']);   
         Route::middleware('can:Update')->post('/updateData', [PesanMakananController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [PesanMakananController::class, 'deleteData']);
