@@ -4,9 +4,46 @@
         submit();
     });
 
-    $('#tableDetail').DataTable({
+    tableDetail =  $('#tableDetail').DataTable({
         "paging": true,
         lengthMenu: [[2, 3, 5], [2, 3, 5]],
+    });
+
+    $('#tableDetail tbody').on('click', 'tr', function () {
+        var data = tableDetail.row(this).data();
+        $('#idSerBaca').val(data[0]);
+        $.ajax({
+            type: "GET",
+            url: base_url('explorer/getBacaan'),
+            data: {
+                "idStud": $('#idStud').val()
+                , "idSer": data[0]
+                , "stat": "get"
+                , '_token': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (obj) {
+                if (obj.metadata.code === 200) {
+                    if(obj.response != null){
+                        $('#notrans_show').prop('disabled', true);
+                        $('#tempPil').prop('disabled', true);
+                        $('#idSerBaca').val(obj.response.idSerBaca);
+                        $('#transBill').val(obj.response.bilNoTrans);
+                        $('#tglBill').val(obj.response.bilTglTrans);
+                        $('#unitBill').val(obj.response.bilUnit);
+                        $('#kdProdBill').val(obj.response.bilKdProduk);
+                        $('#orderidBill').val(obj.response.bilNomor);
+                        $('#dokBaca').val(obj.response.readed_by).trigger('change');
+                        $('#template').val(obj.response.tempBaca);
+                    }
+                } else {
+                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                }
+            },
+            error: function (event, textStatus, errorThrown) {
+                pharseError(event, errorThrown);
+            }
+        });
+        document.getElementById('bacaanform').style.display = '';
     });
 
     $(".btn-osimis").click(function () {
@@ -18,20 +55,6 @@
     $(".btn-ohif").click(function () {
         window.open('http://53.2.0.2:8042/ohif/viewer?url=../studies/'+$('#idStud').val()+'/ohif-dicom-json', '_blank', 'width=800,height=600');
     });
-
-    // CKEDITOR.replace( 'template', {
-    //     on: {
-    //         contentDom: function( evt ) {
-    //             evt.editor.editable().on( 'contextmenu', function( contextEvent ) {
-    //                 var path = evt.editor.elementPath();
-    
-    //                 if ( !path.contains( 'table' ) ) {
-    //                     contextEvent.cancel();
-    //                 }
-    //             }, null, null, 5 );
-    //         }
-    //     }
-    // });
 
     $("#tempPil").select2({
         placeholder: 'Pilih Template',
@@ -126,6 +149,40 @@
 
 });
 
+function saveRest(idStud){
+    swal({
+        title: "Finish rest of the series",
+        text: "Sure want to finish all?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('explorer/saveRestSeries'),
+                data: {
+                    "idStud": idStud
+                    , "stat": "save"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        $('#form-modal').modal("hide");
+                        window.location.reload(); 
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
 function submit() {
     $("#form_baca").ajaxForm({
         type: "POST",
@@ -140,8 +197,9 @@ function submit() {
             enabled();
             if (obj.metadata.code === 200) {
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
-                tableMain.ajax.reload();
-                $('#form-modal').modal("hide");
+                setInterval(function() {
+                    window.location.reload(); 
+                }, 1000);  
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
