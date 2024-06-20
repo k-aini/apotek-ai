@@ -76,6 +76,8 @@ use App\Http\Controllers\IpController;
 use App\Http\Controllers\TroubleController;
 use App\Http\Controllers\TroubleDataController;
 use App\Http\Controllers\JenisAplikasiController;
+use App\Http\Controllers\ItDailyController;
+
 
 use App\Http\Controllers\SosialMasterController;
 use App\Http\Controllers\SosialDetailController;
@@ -1193,11 +1195,13 @@ Route::group([
     ], function () {
         Route::get('/', [ExplorerOrthancController::class, 'index']);
         Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
+        Route::get('/getBacaan', [ExplorerOrthancController::class, 'getBacaan']);
         Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
         Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
         Route::post('/tableMain', [ExplorerOrthancController::class, 'tableMain']);
         Route::post('/tableListPasien', [ExplorerOrthancController::class, 'tableListPasien']);
         Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/saveRestSeries', [ExplorerOrthancController::class, 'saveRestSeries']);
     });
 
     // Route untuk Templateradiology 
@@ -1436,18 +1440,40 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [TroubleDataController::class, 'deleteData']);
     });
 
+
+    Route::group([
+        'prefix' => 'itdaily',
+    ], function () {
+        Route::get('/', [ItDailyController::class, 'index']);
+        Route::post('/tableMain', [ItDailyController::class, 'tableMain']);
+        Route::post('/tableDetail', [ItDailyController::class, 'tableDetail']);
+        Route::get('/formAdd', [ItDailyController::class, 'formAdd']);
+        Route::get('/formEdit', [ItDailyController::class, 'formEdit']);
+        Route::get('/formTrouble', [ItDailyController::class, 'formTrouble']);
+        Route::get('/formGambar', [ItDailyController::class, 'formGambar']);
+       
+        Route::middleware('can:Update')->post('/approvedata', [ItDailyController::class, 'approvedata']);
+        Route::middleware('can:Update')->post('/batalApprove', [ItDailyController::class, 'batalApprove']);
+        Route::middleware('can:Insert')->post('/insertData', [ItDailyController::class, 'insertData']);   
+        Route::middleware('can:Update')->post('/updateData', [ItDailyController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [ItDailyController::class, 'deleteData']);
+    });
+
     Route::group([
         'prefix' => 'RptIT',
     ], function () {
         Route::get('/', [RptItController::class, 'index']);
         Route::get('/maintenance', [RptItController::class, 'maintenance']);
         Route::get('/troubleData', [RptItController::class, 'troubleData']);
+        Route::get('/daily', [RptItController::class, 'daily']);
         Route::get('/previewDataTrouble', [RptItController::class, 'previewDataTrouble']);
         Route::get('/printDataTrouble', [RptItController::class, 'printDataTrouble']);
         Route::get('/previewDataTroubleData', [RptItController::class, 'previewDataTroubleData']);
         Route::get('/printDataTroubleData', [RptItController::class, 'printDataTroubleData']);
         Route::get('/previewDataMaintenance', [RptItController::class, 'previewDataMaintenance']);
         Route::get('/printDataMaintenance', [RptItController::class, 'printDataMaintenance']);
+        Route::get('/previewDataDaily', [RptItController::class, 'previewDataDaily']);
+        Route::get('/printDataDaily', [RptItController::class, 'printDataDaily']);
     });
 
     Route::group([
@@ -1887,7 +1913,6 @@ Route::group([
         Route::post('/tableDetail', [PpiController::class, 'tableDetail']);
         Route::post('/tableNilai', [PpiController::class, 'tableNilai']);
             Route::post('/tableSejam', [PpiController::class, 'tableSejam']);
-        
         Route::middleware('can:Insert')->post('/insertData', [PpiController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertTindakanUnit', [PpiController::class, 'insertTindakanUnit']);
             Route::middleware('can:Insert')->post('/insertDataSejam', [PpiController::class, 'insertDataSejam']);

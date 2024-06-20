@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ItDailyActivity;
 use App\Models\ItTrouble;
 use App\Models\ItMaintenace;
 use App\Models\ItTroubleJenisAplikasi;
@@ -40,6 +41,10 @@ class RptItController extends Controller
         ]);
     }
    
+    public function daily(){
+        return view('laporan.it.daily', [         
+        ]);
+    }
 
     public function previewDataTrouble(Request $request){
         $data = $this->getData($request);
@@ -81,6 +86,15 @@ class RptItController extends Controller
 
 
         return view('laporan.it.pdf-maintenance', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+
+    public function previewDataDaily(Request $request){
+        $data = $this->getDataDaily($request); 
+        return view('laporan.it.pdf-daily', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -162,6 +176,45 @@ class RptItController extends Controller
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.it.pdf-maintenance', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
+    public function printDataDaily(Request $request){
+        $data = $this->getDataDaily($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.it.pdf-daily', [
             'data' => $data,
         ]));
 
@@ -265,6 +318,41 @@ class RptItController extends Controller
                 $data = ItMaintenace::with(['detail','unit'])
                 ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
                 ->where('nama', 'like', '%' . trim($request->jenis) . '%')
+                ->where('unit_id', '=', $request->unit) 
+                ->get();
+            }
+           
+        }
+        
+        return $data;
+    }
+
+    private function getDataDaily($request){
+        if($request->jenis=='ALL'){
+            if($request->unit == ''){
+                $data = ItDailyActivity::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->get();
+            }
+            else{
+                $data = ItDailyActivity::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->where('unit_id', '=', $request->unit)
+                ->get();
+            }
+           
+        }
+        else{
+            if($request->unit == ''){
+                $data = ItDailyActivity::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('jenis', '=', $request->jenis )
+                ->get();
+            }
+            else {
+                $data = ItDailyActivity::with(['DetailBarang','unit','ruangan'])
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('jenis', '=', $request->jenis )
                 ->where('unit_id', '=', $request->unit) 
                 ->get();
             }
