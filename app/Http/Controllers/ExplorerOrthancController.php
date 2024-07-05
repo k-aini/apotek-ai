@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Exception;
 use App\Models\RAD_BACA;
 use App\Models\RAD_HASIL;
+use App\Models\vwRAD_HASIL;
 use Yajra\DataTables\DataTables;
 use Mpdf\Mpdf;
 use Illuminate\Support\Facades\Auth;
@@ -208,6 +209,16 @@ class ExplorerOrthancController extends Controller
         }
         return view('k-dicom.explorer.listpasien', [
             'url' => url('/explorer/printData'),
+        ]);
+    }
+
+    public function cetakBill(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('k-dicom.explorer.cetakbill', [
+            'urlbill' => url('/explorer/cetakDataBilling'),
         ]);
     }
 
@@ -521,6 +532,34 @@ class ExplorerOrthancController extends Controller
             ->make(true);
     }
 
+    public function tableCetakBill(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = vwRAD_HASIL::all();
+        $dataexist = RAD_HASIL::all();
+        return DataTables::of($data)
+        ->addColumn('btnbill', function ($data) use ($dataexist) {
+
+            $isRead = $dataexist->contains('MRHNO_TRANSAKSI', $data['FTNO_TRANSAKSI']); 
+
+            if ($isRead) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<a onclick="printBill(\'' . $data->FTNO_TRANSAKSI . '\');" style="color:blue;" title="Print Hasil Pemeriksaan Billing"><center><i class="icon-printer"></i></center></a>' .
+                    '</div>' .
+                    '</center>';
+            } else {
+                $btn = '<center>-</center>';
+            }
+    
+            return $btn;
+        })
+        ->rawColumns(['btnbill'])
+        ->make(true);
+    }
+
     public function printData(Request $request)
     {
         $data = $this->getData($request);
@@ -555,6 +594,50 @@ class ExplorerOrthancController extends Controller
         $mpdf->Output();
     }
 
+    public function cetakDataBilling(Request $request)
+    {
+        $data = $this->getDataBill($request);
+
+        if (!$data) {
+            return response()->json([
+                'metadata' => [
+                    'code' => 404,
+                    'message' => 'Data not found'
+                ]
+            ]);
+        }
+
+        $title = 'CETAK-' . $data[0]->FTNO_TRANSAKSI;
+        $mpdf = new Mpdf([
+            'tempDir' => storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $mpdf->setTitle($title);
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 5;
+        $margin_bottom = 5;
+        $paper_type = 'A4';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->Image(public_path("storage/image/kop_atas_bintang1.jpg"), 30, 0);
+
+        $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data[0]->additional_data->FMDDOKTERN)->first();
+
+        $html = view('k-dicom.explorer.pdfbill', [
+            'bacaan' => nl2br($data[0]->MRHHASIL),
+            'data' => $data,
+            'ttd' => public_path($ttd->sourceTTD),
+        ])->render();
+
+        $mpdf->WriteHTML($html);
+        $pdfContent = $mpdf->Output('', 'S'); // Output as a string for AJAX response
+
+        return response($pdfContent)->header('Content-Type', 'application/pdf');
+    }
+
     private function getData($request)
     {
         $RadiImage = RAD_BACA::where('idBaca', '=', $request->idRad)
@@ -569,6 +652,30 @@ class ExplorerOrthancController extends Controller
 
             $RadiImage->map(function ($item) use ($additionalData) {
                 $additionalDatum = $additionalData->where('KPNO_TRANSAKSI', $item->bilNoTrans)->first();
+                $item->additional_data = $additionalDatum;
+                return $item;
+            });
+            
+        return $RadiImage;
+    }
+
+    private function getDataBill($requestbill)
+    {
+        $RadiImage = DB::connection('sqlsrv_bill')
+            ->table('TRANSAKSIPASIEN')
+            ->join('RAD_HASIL', 'MRHNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
+            ->where('FTNO_TRANSAKSI', '=', $requestbill->idRad)
+            ->get();
+
+            $additionalData = DB::connection('sqlsrv_bill')
+            ->table('KUNJUNGANPASIEN')
+            ->join('PASIEN', 'KUNJUNGANPASIEN.KPKD_PASIEN', '=', 'PASIEN.KD_PASIEN')
+            ->join('DOKTER', 'KUNJUNGANPASIEN.KPKD_DOKTER', '=', 'DOKTER.FMDDOKTER_ID')
+            ->where('KUNJUNGANPASIEN.KPNO_TRANSAKSI', '=', $RadiImage[0]->FTNO_TRANSAKSI)
+            ->get();
+
+            $RadiImage->map(function ($item) use ($additionalData) {
+                $additionalDatum = $additionalData->where('KPNO_TRANSAKSI', $item->FTNO_TRANSAKSI)->first();
                 $item->additional_data = $additionalDatum;
                 return $item;
             });
