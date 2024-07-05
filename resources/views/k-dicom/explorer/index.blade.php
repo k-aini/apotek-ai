@@ -15,6 +15,9 @@
                         Cetak Data
                     </button>
                     <button class="btn btn-pill btn-outline-light btn-refresh">Refresh</button>
+                    <button class="btn btn-pill btn-outline-success" data-bs-toggle="modal" data-title="Cetak Data Billing" data-post-id="" data-action-url="explorer/cetakBill" data-bs-target="#form-modal">
+                        Cetak Data Billing
+                    </button>
                     <form name="form_listpasienpasien" id="form_listpasienpasien" autocomplete="off" target="_blank" method="GET" action="{{$url}}">
                         @csrf
                         <input type="hidden" id="idRad" name="idRad">
