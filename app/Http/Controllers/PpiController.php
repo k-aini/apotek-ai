@@ -14,14 +14,14 @@ use App\Models\PPiUnitTindakan;
 use App\Models\PpiTindakanSub;
 use App\Models\PpiJenisSub;
 use App\Models\PpiJenis;
-use App\Models\LinenStockBahan;
-use App\Models\linenStockUnit;
+use App\Models\LinenStockBahan; 
+use App\Models\PpiIdoKontrol;
 use App\Models\LinenPembelian;
-use App\Models\LinenPembelianBahan;
 use App\Models\BarangUnit;
-
+use App\Models\GiziBahanSub;
 use Carbon\Carbon;
 use App\Models\Groups;
+use App\Models\PpiIdo;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
@@ -166,6 +166,33 @@ class PpiController extends Controller
             'stat'                  => $this->stat,
         ]);
     }
+    public function formExIdo(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $user = Auth::user();
+        return view('mutu-ppi.ppi.formExIdo', [
+            // 'url'                   => url('/ppi/insertExIdo'),
+            'stat'                  => $this->stat,
+        ]);
+    }
+    
+
+    public function formIdo(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data=PpiIdo::where('id_trans', '=', $request->id)->first();
+        return view('mutu-ppi.ppi.formIdo', [
+            'url'                   => url('/ppi/insertIdo'),
+            'stat'                  => $this->stat,
+            'data'                  => $data,
+            'id'                    => $request->id
+        ]);
+    }
+ 
 
     public function listLinenStokBahan(Request $request)
     {
@@ -324,6 +351,86 @@ class PpiController extends Controller
             'response' => $this->response,
         ], 200);
     }
+
+    public function insertIdo(Request $request)
+    {
+        try {
+            if (!$request->ajax()) { 
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'no_trans'      => 'required', 
+                'no_rm'         => 'required',
+                'sumber'        => 'required',
+                'tgl'           => 'required',
+                'keterangan'    => 'required',  
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            $tgl1 = $request->tgl;
+            $tgl = $tgl1;
+            $parts = explode('-', $tgl1);
+            if (count($parts) == 3) {
+                try {
+                    $date = Carbon::createFromFormat('d-m-Y', $tgl1);
+                    $tgl = $date->format('Y-m-d');
+                } catch (\Exception $e) {
+                    $tgl = $tgl1;
+                }
+            }
+            
+            DB::beginTransaction();
+            $exist = PpiIdoKontrol::where('id', $request->idedit)->first();
+            //dd($exist);
+            if($exist){
+               // dd($tgl);
+                $this->response = PpiIdoKontrol::where('id', $request->idedit)
+                    ->update([ 
+                        'tanggal'      => $tgl, 
+                        'keterangan'   => $request->keterangan,  
+                        'updated_by'   => Auth::user()->username, 
+                    ]);
+                $this->message = "Data berhasil diupdate";
+            } else {
+               // dd(CodeGenerator::generateKontrolIdo($request->id));
+                $this->response = PpiIdoKontrol::create([
+                    'id_ido'      => $request->id,
+                    'kontrol'     => CodeGenerator::generateKontrolIdo($request->id),
+                    'asal_data'   => $request->sumber, 
+                    'id_trans'    => $request->no_trans, 
+                    'tanggal'     => $tgl, 
+                    'keterangan'  => $request->keterangan,  
+                    'created_by'  => Auth::user()->username, 
+                ]);
+                $this->message = "Data berhasil ditambahkan";
+            }
+            $this->code = 200;
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
 
 
     public function insertDataSejam(Request $request)
@@ -565,6 +672,365 @@ class PpiController extends Controller
         ], 200);
     }
 
+    public function export(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+    
+            $validator = Validator::make($request->all(), [
+                'bulan_tahun_ido_ex' => 'required|date_format:m-Y',
+                'jenis_ok_ex' => 'required|string',
+            ]);
+    
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+    
+            DB::beginTransaction();
+    
+            $ppiIdo = PpiIdo::all()->pluck('id_trans')->toArray();
+            $bulanTahun = explode('-', $request->bulan_tahun_ido_ex);
+            $bulan = $bulanTahun[0];
+            $tahun = $bulanTahun[1];
+    
+            if ($request->jenis_ok_ex == 'OK') {
+                $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
+            } else if ($request->jenis_ok_ex == 'VK') {
+                $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOVK WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
+            } else {
+                $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOPOLI WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
+            }
+    
+            foreach ($data as $record) {
+                if (!in_array($record->id_trans, $ppiIdo)) {
+                    if ($request->jenis_ok_ex == 'VK' || $request->jenis_ok_ex == 'POLI') {
+                        $jam_mulai                          = $record->jam_mulai;
+                        $jam_akhir                          = $record->jam_akhir;
+                        list($jam_mulai_h, $jam_mulai_m)    = explode(":", $jam_mulai);
+                        $detik_mulai                        = $jam_mulai_h * 3600 + $jam_mulai_m * 60;
+                        list($jam_akhir_h, $jam_akhir_m)    = explode(":", $jam_akhir);
+                        $detik_akhir                        = $jam_akhir_h * 3600 + $jam_akhir_m * 60;
+                        $durasi_detik                       = $detik_akhir - $detik_mulai;
+                        $durasi_jam                         = sprintf('%02d:%02d', ($durasi_detik / 3600), ($durasi_detik / 60 % 60));
+                    } else {
+                        $durasi_jam = $record->durasi;
+                    }
+    
+                    PpiIdo::create([
+                        'asal_data'                     => $request->jenis_ok_ex,
+                        'id_trans'                      => $record->id_trans,
+                        'nama_pasien'                   => $record->nama_pasien,
+                        'kd_pasien'                     => $record->kd_pasien,
+                        'nama_dokter'                   => $record->nama_dokter,
+                        'kd_dokter'                     => $record->kd_dokter,
+                        'tanggal'                       => $record->tanggal,
+                        'jam_mulai'                     => $record->jam_mulai,
+                        'diagnosa'                      => $record->diagnosa,
+                        'tindakan'                      => $record->tindakan,
+                        'durasi'                        => $durasi_jam,
+                        'jam_akhir'                     => $record->jam_akhir,
+                        'antibiotik'                    => $record->antibiotik,
+                        'KLASIFIKASILUKA'               => $record->KLASIFIKASILUKA ?? '-',
+                        'created_by'                    => Auth::user()->username,
+                    ]);
+                }
+            }
+    
+            $this->message = "Data berhasil export";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+    
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+    
+
+    public function insertExOk(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ],
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+
+            $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans='".$request->id."'"));
+
+            // Assuming $data is an array of objects, and using the first element for simplicity
+            $record = $data[0];
+
+            $this->response = PpiIdo::create([
+                'asal_data'                 =>'OK',
+                'id_trans'                  => $record->id_trans,
+                'nama_pasien'               => $record->nama_pasien,
+                'kd_pasien'                 => $record->kd_pasien,
+                'nama_dokter'               => $record->nama_dokter,
+                'kd_dokter'                 => $record->kd_dokter,
+                'tanggal'                   => $record->tanggal,
+                'jam_mulai'                 => $record->jam_mulai,
+                'diagnosa'                  => $record->diagnosa,
+                'tindakan'                  => $record->tindakan,
+                'durasi'                    => $record->durasi,
+                'jam_akhir'                 => $record->jam_akhir,
+                'antibiotik'                => $record->antibiotik,
+                'KLASIFIKASILUKA'           => $record->KLASIFIKASILUKA,
+                'created_by'                => Auth::user()->username,
+            ]);
+
+            $this->message = "Data berhasil export";
+            DB::commit();
+            $this->code = 200;
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function insertExVk(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ],
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+           
+
+            $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOVK WHERE id_trans='".$request->id."'"));
+
+            $record         = $data[0];
+            $jam_mulai      = $record->jam_mulai;
+            $jam_akhir      = $record->jam_akhir;
+            list($jam_mulai_h, $jam_mulai_m) = explode(":", $jam_mulai);
+            $detik_mulai    = $jam_mulai_h * 3600 + $jam_mulai_m * 60;
+            list($jam_akhir_h, $jam_akhir_m) = explode(":", $jam_akhir);
+            $detik_akhir    = $jam_akhir_h * 3600 + $jam_akhir_m * 60;
+            $durasi_detik   = $detik_akhir - $detik_mulai;
+            $durasi_jam     = sprintf('%02d:%02d', ($durasi_detik / 3600), ($durasi_detik / 60 % 60));
+        // dd($durasi_jam);
+            $this->response = PpiIdo::createS([
+                'asal_data'             =>'VK',
+                'id_trans'              => $record->id_trans,
+                'nama_pasien'           => $record->nama_pasien,
+                'kd_pasien'             => $record->kd_pasien,
+                'nama_dokter'           => $record->nama_dokter,
+                'kd_dokter'             => $record->kd_dokter,
+                'tanggal'               => $record->tanggal,
+                'jam_mulai'             => $record->jam_mulai,
+                'diagnosa'              => $record->diagnosa,
+                'tindakan'              => $record->tindakan,
+                'durasi'                => $durasi_jam,
+                'jam_akhir'             => $record->jam_akhir,
+                'antibiotik'            => $record->antibiotik,
+                'KLASIFIKASILUKA'       => '-',
+                'created_by'            => Auth::user()->username,
+            ]);
+
+            $this->message = "Data berhasil export";
+            DB::commit();
+            $this->code = 200;
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function insertExRj(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ],
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+
+            $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOPOLI WHERE id_trans='".$request->id."'"));
+
+            // Assuming $data is an array of objects, and using the first element for simplicity
+            $record         = $data[0];
+            $jam_mulai      = $record->jam_mulai;
+            $jam_akhir = $record->jam_akhir;
+            list($jam_mulai_h, $jam_mulai_m) = explode(":", $jam_mulai);
+            $detik_mulai = $jam_mulai_h * 3600 + $jam_mulai_m * 60;
+            list($jam_akhir_h, $jam_akhir_m) = explode(":", $jam_akhir);
+            $detik_akhir = $jam_akhir_h * 3600 + $jam_akhir_m * 60;
+            $durasi_detik = $detik_akhir - $detik_mulai;
+            $durasi_jam = sprintf('%02d:%02d', ($durasi_detik / 3600), ($durasi_detik / 60 % 60));
+
+            $this->response = PpiIdo::create([
+                'asal_data'                 =>'POLI',
+                'id_trans'                  => $record->id_trans,
+                'nama_pasien'               => $record->nama_pasien,
+                'kd_pasien'                 => $record->kd_pasien,
+                'nama_dokter'               => $record->nama_dokter,
+                'kd_dokter'                 => $record->kd_dokter,
+                'tanggal'                   => $record->tanggal,
+                'jam_mulai'                 => $record->jam_mulai,
+                'diagnosa'                  => $record->diagnosa,
+                'tindakan'                  => $record->tindakan,
+                'durasi'                    => $durasi_jam,
+                'jam_akhir'                 => $record->jam_akhir,
+                'antibiotik'                => $record->antibiotik,
+                'KLASIFIKASILUKA'           => '-',
+                'created_by' => Auth::user()->username,
+            ]);
+
+            $this->message = "Data berhasil export";
+            DB::commit();
+            $this->code = 200;
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function updateIdoStatus(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id_trans' => 'required|string',
+            'ido' => 'required|in:1,0',
+        ]);
+    
+        if ($validator->fails()) {
+            return response()->json([
+                'metadata' => array(
+                    'message' => errorValidasi($validator->errors()),
+                    'code' => 202,
+                ),
+                'response' => $validator->errors(),
+            ], 202);
+        }
+    
+        try {
+            $ppiIdo = PpiIdo::where('id_trans', $request->id_trans)->first();
+            if ($ppiIdo) {
+                $ppiIdo->ido = $request->ido;
+                $ppiIdo->save();
+    
+                return response()->json([
+                    'metadata' => array(
+                        'message' => 'Status IDO berhasil diperbarui',
+                        'code' => 200,
+                    ),
+                    'response' => $ppiIdo,
+                ], 200);
+            } else {
+                return response()->json([
+                    'metadata' => array(
+                        'message' => 'Data tidak ditemukan',
+                        'code' => 404,
+                    ),
+                    'response' => null,
+                ], 404);
+            }
+        } catch (Exception $e) {
+            return response()->json([
+                'metadata' => array(
+                    'message' => errorMessage($e->getMessage()),
+                    'code' => 500,
+                ),
+                'response' => null,
+            ], 500);
+        }
+    }
+    
 
 
     public function deleteData(Request $request)
@@ -742,6 +1208,172 @@ class PpiController extends Controller
             ->make(true);
     }
 
+    public function tableIdo(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+       
+        $data = [];
+        $data = PpiIdo::all();
+
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data)use ($request) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Pengisian IDO Pasien : ' . $data->nama_pasien . '"' .
+                    ' data-post-id="' . $data->id_trans . '"' .
+                    ' data-action-url="ppi/formIdo"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Isi Control' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function tableExIdo(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $date = Carbon::createFromFormat('m-Y', $request->tgl);
+        $month = $date->month;
+        $year = $date->year;
+        $data = [];
+        $ppiIdo = PpiIdo::all()->pluck('id_trans')->toArray();
+
+        if($request->jenis_ok=='OK')
+        {
+            $data = DB::connection('sqlsrv_bill')->select(DB::raw("
+                        WITH CTE AS (
+                            SELECT 
+                                g.PRWIKD_PASIEN, 
+                                k.FTNO_TRANSAKSI, 
+                                m.FDFJBRGN,
+                                l.FDTTGL_TRANSAKSI, 
+                                l.UPDATERS, 
+                                l.FDTNOMER,
+                                ROW_NUMBER() OVER (PARTITION BY g.PRWIKD_PASIEN ORDER BY l.FDTTGL_TRANSAKSI) AS RowNum
+                            FROM dbo.PASIENRAWATINAP AS g WITH (NOLOCK)
+                            LEFT OUTER JOIN dbo.TRANSAKSIPASIENINAP AS k WITH (NOLOCK) 
+                                ON g.PRWINO_TRANSAKSI = k.FTNO_TRANSAKSI
+                            LEFT OUTER JOIN dbo.TRANSAKSIPASIENINAPD AS l WITH (NOLOCK) 
+                                ON k.FTNO_TRANSAKSI = l.FDTNO_TRANSAKSI
+                            LEFT OUTER JOIN dbo.FJINKOTAD AS m 
+                                ON l.FDTNO_FAKTUR = m.FDFJBUKTI_ID
+                            LEFT OUTER JOIN dbo.BARANG AS n 
+                                ON m.FDFJBRG_ID = n.BARANGC
+                            WHERE n.TTYPEC = 'SG036' AND MONTH(l.FDTTGL_TRANSAKSI) = ? AND YEAR(l.FDTTGL_TRANSAKSI) = ?
+                        ), 
+                        Aggregated AS (
+                            SELECT 
+                                PRWIKD_PASIEN, 
+                                FTNO_TRANSAKSI,
+                                FDTTGL_TRANSAKSI, 
+                                UPDATERS, 
+                                FDTNOMER,
+                                STUFF(
+                                    (SELECT ',' + CTE2.FDFJBRGN
+                                    FROM CTE AS CTE2
+                                    WHERE CTE2.PRWIKD_PASIEN = CTE1.PRWIKD_PASIEN
+                                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS FDFJBRGN
+                            FROM CTE AS CTE1
+                            WHERE RowNum = 1
+                            GROUP BY PRWIKD_PASIEN, FTNO_TRANSAKSI, FDTTGL_TRANSAKSI, UPDATERS, FDTNOMER
+                        )
+                        SELECT
+                            A.no_transaksi AS id_trans,
+                            A.nama_pasien AS nama_pasien,
+                            A.kd_pasien AS kd_pasien,
+                            A.nama_dokter AS nama_dokter,
+                            A.tanggal AS tanggal,
+                            A.jam_mulai AS jam_mulai,
+                            A.diagnosa AS diagnosa,
+                            A.tindakan AS tindakan,
+                            A.durasi AS durasi,
+                            A.jam_akhir AS jam_akhir,
+                            B.FTNO_TRANSAKSI AS FTNO_TRANSAKSI,
+                            B.FDTTGL_TRANSAKSI AS FDTTGL_TRANSAKSI,
+                            B.UPDATERS AS UPDATERS,
+                            B.FDTNOMER AS FDTNOMER,
+                            B.FDFJBRGN AS antibiotik
+                        FROM (
+                            SELECT 
+                                dbo.OK_HASIL_OPERASI.OKHNo_Transaksi AS no_transaksi, 
+                                dbo.PASIEN.NAMAPASIEN AS nama_pasien, 
+                                dbo.PASIEN.KD_PASIEN AS kd_pasien, 
+                                dbo.DOKTER.FMDDOKTERN AS nama_dokter, 
+                                CONVERT(VARCHAR, dbo.OK_HASIL_OPERASI.OKHTgl_OP, 23) AS tanggal, 
+                                CONVERT(VARCHAR, dbo.OK_HASIL_OPERASI.OKHTgl_OP, 8) AS jam_mulai, 
+                                dbo.OK_HASIL_OPERASI.OKHDiagnosaPost AS diagnosa, 
+                                dbo.OK_TINDAKAN_MEDIS.FMTOKTINDAKAN AS tindakan, 
+                                dbo.OK_HASIL_OPERASI.OKHDurasi AS durasi, 
+                                CONVERT(VARCHAR, DATEADD(minute, CAST(SUBSTRING(dbo.OK_HASIL_OPERASI.OKHDurasi, 1, 2) AS INT) * 60 + CAST(SUBSTRING(dbo.OK_HASIL_OPERASI.OKHDurasi, 4, 2) AS INT), dbo.OK_HASIL_OPERASI.OKHTgl_OP), 8) AS jam_akhir
+                            FROM dbo.OK_HASIL_OPERASI 
+                            INNER JOIN dbo.OK_JADWAL 
+                                ON dbo.OK_HASIL_OPERASI.OKHNo_Transaksi = dbo.OK_JADWAL.FJOKNO_TRANSAKSI 
+                            INNER JOIN dbo.PASIEN 
+                                ON dbo.OK_JADWAL.FJOKKD_PASIEN = dbo.PASIEN.KD_PASIEN 
+                            INNER JOIN dbo.DOKTER 
+                                ON dbo.OK_HASIL_OPERASI.OKHDRBedahId = dbo.DOKTER.FMDDOKTER_ID 
+                            INNER JOIN dbo.OK_TINDAKAN_MEDIS 
+                                ON dbo.OK_JADWAL.FJOKKD_TINDAKAN = dbo.OK_TINDAKAN_MEDIS.FMTOKKD_TINDAKAN
+                        ) AS A
+                        INNER JOIN Aggregated AS B 
+                            ON A.kd_pasien = B.PRWIKD_PASIEN
+                    "), [$month, $year]);
+        }
+        else if($request->jenis_ok=='RJ'){
+                    $data = DB::connection('sqlsrv_bill')->select(DB::raw("
+                        SELECT *
+                        FROM VW_IDOPOLI
+                        WHERE MONTH(tanggal) = ? AND YEAR(tanggal) = ?
+                    "), [$month, $year]);
+                    
+        }
+        else if($request->jenis_ok=='VK'){
+            $data = DB::connection('sqlsrv_bill')->select(DB::raw("
+            SELECT *
+            FROM VW_IDOVK
+            WHERE MONTH(tanggal) = ? AND YEAR(tanggal) = ?
+        "), [$month, $year]);
+        }
+
+       // return response()->json(['data' => $data]);
+
+        return DataTables::of($data)
+        ->addColumn('btn', function ($data) use ($request, $ppiIdo) {
+                    $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
+                    
+                        if (!in_array($data->id_trans, $ppiIdo)) {
+                            if ($request->jenis_ok == 'OK') {
+                                $btn .= '<a onclick="insertExOk(\'' . $data->id_trans . '\')" class="btn btn-sm btn-success" title="Klik untuk Export"><center><i class="icofont icofont-exit"></i> Transfer</center></a>';
+                            } else if ($request->jenis_ok == 'RJ') {
+                                $btn .= '<a onclick="insertExRj(\'' . $data->id_trans . '\')" class="btn btn-sm btn-success" title="Klik untuk Export"><center><i class="icofont icofont-exit"></i> Transfer</center></a>';
+                            } else if ($request->jenis_ok == 'VK') {
+                                $btn .= '<a onclick="insertExVk(\'' . $data->id_trans . '\')" class="btn btn-sm btn-success" title="Klik untuk Export"><center><i class="icofont icofont-exit"></i> Transfer</center></a>';
+                            }
+                        }
+                    
+                    $btn .= '</div></center>';
+                    return $btn;
+                })
+                ->rawColumns(['btn'])
+                ->make(true);
+    }
+
+
+    
+
     public function tableDetail(Request $request)
     {
         if (!$request->ajax()) {
@@ -800,6 +1432,33 @@ class PpiController extends Controller
             ->rawColumns(['btn'])
             ->make(true);
     }
+
+    public function tableDetailKontrol(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        
+        $table = PpiIdoKontrol::where('id_ido', $request->id)
+                                ->with(['PpiIdo'])
+            ->select([
+                '*'
+            ]);
+            
+        return DataTables::of($table)
+            ->addColumn('btn', function ($data) {
+                return '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm btn-edit-detail">Edit</button>' .
+                    // '<button class="btn btn-danger btn-sm btn-delete-detail">Hapus</button>' .
+                    '</div>' .
+                    '</center>';
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    
 
     
 

@@ -364,8 +364,3 @@ function hitung_umur($param, $param2 = null, $format = 'Ymd')
     }
 }
 
-/* 
- * Created by Pudyasto Adi Wibowo
- * Email : pawdev.id@gmail.com
- * pudyasto.wibowo@gmail.com
- */
