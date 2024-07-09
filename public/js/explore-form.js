@@ -196,10 +196,17 @@ function submit() {
         success: function (obj) {
             enabled();
             if (obj.metadata.code === 200) {
-                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                setInterval(function() {
-                    window.location.reload(); 
-                }, 1000);  
+                Swal.fire({
+                    position: "top-end",
+                    icon: "success",
+                    title: obj.metadata.message,
+                    showConfirmButton: false,
+                    timer: 1500
+                  }).then(function() {
+                    $('#form-modal').modal("hide");
+                    window.location.reload();
+                });
+                
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }

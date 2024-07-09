@@ -1198,9 +1198,12 @@ Route::group([
         Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
         Route::get('/getBacaan', [ExplorerOrthancController::class, 'getBacaan']);
         Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
+        Route::get('/cetakBill', [ExplorerOrthancController::class, 'cetakBill']);
         Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
+        Route::post('/cetakDataBilling', [ExplorerOrthancController::class, 'cetakDataBilling']);
         Route::post('/tableMain', [ExplorerOrthancController::class, 'tableMain']);
         Route::post('/tableListPasien', [ExplorerOrthancController::class, 'tableListPasien']);
+        Route::post('/tableCetakBill', [ExplorerOrthancController::class, 'tableCetakBill']);
         Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/saveRestSeries', [ExplorerOrthancController::class, 'saveRestSeries']);
     });
