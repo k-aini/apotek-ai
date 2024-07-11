@@ -11,6 +11,7 @@
             <h4>Laporan Comstock</h4>
             <div class="ml-1 mb-4"> 
                     <button class="btn btn-light btn-refresh">Refresh</button>
+                    <button class="btn btn-info btn-stock" data-title="Stock Gizi"  data-action-url="{{ url('RptGizi/stock') }}" > Laporan Stock </button>
                     <button class="btn btn-primary btn-mutasi-inout" data-title="Laporan Gizi"  data-action-url="{{ url('RptGizi') }}" > Laporan Gizi Masuk Dan Keluar </button>
                     <button class="btn btn-secondary btn-ksmart" data-title="Laporan Ks-Mart"  data-action-url="{{ url('RptGizi/ksmart') }}" > Laporan Ks-Mart </button>
                 </div>

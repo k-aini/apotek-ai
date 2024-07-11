@@ -32,11 +32,11 @@
                             <button class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Tindakan Unit" data-post-id="" data-action-url="ppi/formAdd" data-bs-target="#form-modal">
                                 Tambah
                             </button>
-                            @if($validasi == 1)
+                            <!-- @if($validasi == 1)
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasi" data-bs-target="#form-modal">
                                 Validasi PPI
                             </button>
-                            @endif
+                            @endif -->
                         </div>
 
                         <div class="row">
@@ -91,11 +91,11 @@
                             <button id="btnTambah" class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Audit Senjata tajam" data-post-id="" data-action-url="ppi/formAddSejam" data-bs-target="#form-modal">
                                 Tambah
                             </button>
-                            @if($validasi == 1)
+                            <!-- @if($validasi == 1)
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasi" data-bs-target="#form-modal">
                                 Validasi PPI
                             </button>
-                            @endif
+                            @endif -->
                         </div>
 
                         <div class="row">
@@ -161,7 +161,7 @@
 
                         <div class="ml-1 mb-4">
                             <button class="btn btn-light btn-refresh-ido">Refresh</button>
-                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
+                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="Export Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
                         </div>
 
                         <div class="row">
