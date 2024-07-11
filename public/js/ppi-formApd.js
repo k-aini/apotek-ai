@@ -1,6 +1,10 @@
 
-var chartColors = ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0'];
+var chartColors = ['#008FFB', '#00E396'];
+var chartColorsApd = ['#FEB019', '#FF4560', '#775DD0','#008FFB', '#00E396'];
+var chartColorsApd = ['#FEB019', '#FF4560', '#775DD0','#008FFB', '#00E396'];
+
 var chartBarPpiCuci;
+var chartBarPpiApd;
 
 $(function () {
     //barPpiCuci();
@@ -58,7 +62,8 @@ $(function () {
             $('#bulan_tahun').val(formattedDate);
             selectedDate = formattedDate;
             tableDetail.ajax.reload(); 
-            barPpiCuci(); 
+            barPpiCuci();
+            barPpiApd();  
         }
     });
     var defaultDate = new Date();
@@ -67,6 +72,7 @@ $(function () {
 
     initializeTableDetail();
     barPpiCuci();
+    barPpiApd();
     
 
     
@@ -116,7 +122,10 @@ function submit() {
                 $("#petugas").val('');
                 $("#jabatan").val('');
                 $("#jabatan_id").val('');
+                tableDetail.destroy();
                 initializeTableDetail();
+                barPpiCuci();
+                barPpiApd();
                 $("#line-penilaian-unit").html(obj.response);
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -128,6 +137,8 @@ function submit() {
         }
     });
 }
+
+
 
 
 function barPpiCuci() {
@@ -148,8 +159,252 @@ function barPpiCuci() {
             $('#line-penilaian-unit').html('');
         },
         success: function(data) {
-            console.log('Received response:', data);
+           // console.log('Received response:', data);
+        
+            if (data) {
+                var seriesData = {};
+                var categories = [];
+        
+                for (var i = 1; i <= 31; i++) {
+                    categories.push(i.toString());
+                }
+        
+                data.forEach(function(item) {
+                    if (!seriesData[item.tindakan_nama]) {
+                        seriesData[item.tindakan_nama] = {
+                            name: item.tindakan_nama,
+                            data: new Array(31).fill(0), // Menggunakan fill(0) untuk inisialisasi dengan nilai 0
+                            color: chartColors[Object.keys(seriesData).length % chartColors.length] // Warna berdasarkan urutan series
+                        };
+                    }
+                    var tanggal = parseInt(item.hari);
+                    var index = tanggal - 1;
+                    seriesData[item.tindakan_nama].data[index] += parseFloat(item.rata_rata); // Mengakumulasi nilai rata-rata
+                });
+        
+                var seriesArray = Object.values(seriesData);
+        
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val, opt) {
+                            return val !== 0 ? val.toFixed(2) : ''; // Menggunakan toFixed(2) untuk membatasi desimal
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
+                    },
+                    xaxis: {
+                        categories: categories
+                    },
+                    series: seriesArray,
+                    colors: chartColors,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function(val, opt) {
+                                return val.toFixed(2); 
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val, opt) {
+                                return val.toFixed(2); 
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Hasil PPI',
+                        align: 'center',
+                    }
+                };
+        
+                var lineChart = new ApexCharts(document.querySelector("#line-penilaian-unit"), options);
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
+}
 
+// function barPpiApd() {
+//     var unitId = $('#unit_id').val();
+//     var bulanTahun = $('#bulan_tahun').val();
+
+//     console.log('Sending request with:', { unit_id: unitId, bulan_tahun: bulanTahun });
+
+//     $.ajax({
+//         type: "GET",
+//         url: base_url('ppi/barPpiApd'),
+//         data: {
+//             '_token': $('meta[name="csrf-token"]').attr('content'),
+//             'unit_id': unitId,
+//             'bulan_tahun': bulanTahun
+//         },
+//         beforeSend: function() {
+//             $('#line-penilaian-apd').html('');
+//         },
+//         success: function(data) {
+//             if (data) {
+//                 var seriesData = {};
+//                 var categories = [];
+
+//                 for (var i = 1; i <= 31; i++) {
+//                     categories.push(i.toString());
+//                 }
+
+//                 data.forEach(function(item) {
+//                     if (!seriesData[item.penanggung_jawab_nama]) {
+//                         seriesData[item.penanggung_jawab_nama] = {
+//                             name: item.penanggung_jawab_nama,
+//                             data: new Array(31).fill(0), // Initialize with 0
+//                             color: chartColorsApd[Object.keys(seriesData).length % chartColorsApd.length] // Color based on order of series
+//                         };
+//                     }
+//                     var tanggal = parseInt(item.hari);
+//                     var index = tanggal - 1;
+//                     seriesData[item.penanggung_jawab_nama].data[index] += parseFloat(item.rata_rata); // Accumulate average values
+//                 });
+
+//                 var seriesArray = Object.values(seriesData);
+
+//                 var options = {
+//                     chart: {
+//                         height: 350,
+//                         type: 'line',
+//                         toolbar: {
+//                             show: true,
+//                             tools: {
+//                                 download: true,
+//                                 selection: false,
+//                                 zoom: true,
+//                                 zoomin: true,
+//                                 zoomout: true,
+//                                 pan: false,
+//                                 reset: false
+//                             },
+//                         }
+//                     },
+//                     markers: {
+//                         size: 5,
+//                     },
+//                     legend: {
+//                         show: true,
+//                         position: 'top',
+//                     },
+//                     dataLabels: {
+//                         enabled: true,
+//                         formatter: function(val, opt) {
+//                             return val !== 0 ? val.toFixed(2) : ''; // Limit to 2 decimal places
+//                         },
+//                         background: {
+//                             enabled: true,
+//                             foreColor: '#000',
+//                             borderColor: '#ff0000',
+//                         },
+//                     },
+//                     xaxis: {
+//                         categories: categories
+//                     },
+//                     series: seriesArray,
+//                     colors: chartColorsApd,
+//                     grid: {
+//                         show: true,
+//                     },
+//                     yaxis: {
+//                         show: true,
+//                         labels: {
+//                             formatter: function(val, opt) {
+//                                 return val.toFixed(2); 
+//                             },
+//                         },
+//                     },
+//                     tooltip: {
+//                         enabled: true,
+//                         y: {
+//                             formatter: function(val, opt) {
+//                                 return val.toFixed(2); 
+//                             },
+//                             title: {
+//                                 formatter: (seriesName) => seriesName,
+//                             },
+//                         },
+//                     },
+//                     stroke: {
+//                         curve: 'smooth',
+//                     },
+//                     title: {
+//                         text: 'Grafik Hasil PPI APD',
+//                         align: 'center',
+//                     }
+//                 };
+
+//                 var lineChart = new ApexCharts(document.querySelector("#line-penilaian-apd"), options);
+//                 lineChart.render();
+//             }
+//         },
+//         error: function(event, textStatus, errorThrown) {
+//             console.error("Error: ", textStatus, errorThrown);
+//         }
+//     });
+// }
+
+function barPpiApd() {
+    var unitId = $('#unit_id').val();
+    var bulanTahun = $('#bulan_tahun').val();
+
+    console.log('Sending request with:', { unit_id: unitId, bulan_tahun: bulanTahun });
+
+    $.ajax({
+        type: "GET",
+        url: base_url('ppi/barPpiApd'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'unit_id': unitId,
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function() {
+            $('#line-penilaian-apd').html('');
+        },
+        success: function(data) {
             if (data) {
                 var seriesData = {};
                 var categories = [];
@@ -159,21 +414,20 @@ function barPpiCuci() {
                 }
 
                 data.forEach(function(item) {
-                    if (!seriesData[item.nama]) {
-                        seriesData[item.nama] = {
-                            name: item.nama,
-                            data: new Array(31).fill(null),
-                            color: chartColors[categories.indexOf(item.hari.toString()) % chartColors.length]
+                    if (!seriesData[item.penanggung_jawab_nama]) {
+                        seriesData[item.penanggung_jawab_nama] = {
+                            name: item.penanggung_jawab_nama,
+                            data: [],
+                            color: chartColorsApd[Object.keys(seriesData).length % chartColorsApd.length]
                         };
                     }
                     var tanggal = parseInt(item.hari);
                     var index = tanggal - 1;
-                    seriesData[item.nama].data[index] = parseFloat(item.rata_rata);
+                    while (seriesData[item.penanggung_jawab_nama].data.length < index) {
+                        seriesData[item.penanggung_jawab_nama].data.push(null); // Fill with null for missing dates
+                    }
+                    seriesData[item.penanggung_jawab_nama].data.push(parseFloat(item.rata_rata));
                 });
-
-                for (var key in seriesData) {
-                    seriesData[key].data = seriesData[key].data.map(value => value !== null ? value : 0);
-                }
 
                 var seriesArray = Object.values(seriesData);
 
@@ -204,7 +458,7 @@ function barPpiCuci() {
                     dataLabels: {
                         enabled: true,
                         formatter: function(val, opt) {
-                            return val !== 0 ? val : '';
+                            return val !== null ? val.toFixed(2) : ''; 
                         },
                         background: {
                             enabled: true,
@@ -216,7 +470,7 @@ function barPpiCuci() {
                         categories: categories
                     },
                     series: seriesArray,
-                    colors: chartColors,
+                    colors: chartColorsApd,
                     grid: {
                         show: true,
                     },
@@ -224,7 +478,7 @@ function barPpiCuci() {
                         show: true,
                         labels: {
                             formatter: function(val, opt) {
-                                return val;
+                                return val.toFixed(2); 
                             },
                         },
                     },
@@ -232,7 +486,7 @@ function barPpiCuci() {
                         enabled: true,
                         y: {
                             formatter: function(val, opt) {
-                                return val !== 0 ? val : '';
+                                return val.toFixed(2); 
                             },
                             title: {
                                 formatter: (seriesName) => seriesName,
@@ -243,12 +497,12 @@ function barPpiCuci() {
                         curve: 'smooth',
                     },
                     title: {
-                        text: 'Grafik Hasil PPI',
+                        text: 'Grafik Hasil PPI APD',
                         align: 'center',
                     }
                 };
 
-                var lineChart = new ApexCharts(document.querySelector("#line-penilaian-unit"), options);
+                var lineChart = new ApexCharts(document.querySelector("#line-penilaian-apd"), options);
                 lineChart.render();
             }
         },
@@ -257,6 +511,11 @@ function barPpiCuci() {
         }
     });
 }
+
+
+
+
+
 
 
 
@@ -272,6 +531,7 @@ function initializeTableDetail() {
         lengthMenu: [[7, 25, 50, 100, 250], [7, 25, 50, 100, 250]],
         columns: [
             {"data": "tanggal"},
+            {"data": "penanggung_jawab_nama"},
             {"data": "tindakan_nama"},
             {"data": "nilai"},
             {"data": "btn"}

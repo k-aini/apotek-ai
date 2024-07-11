@@ -3,7 +3,12 @@
 @push('style-default')
 <link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
 @endpush
-
+<style>
+.highlight-red {
+    background-color: red !important;
+    color: white;
+}
+</style>
 @section('content')
 
 <div class="row">
@@ -13,7 +18,7 @@
             <div class="card-header">
                 <ul class="nav nav-pills" id="pills-icontab" role="tablist">
                     <li class="nav-item"><a class="nav-link active" id="pills-iconhome-tab" data-bs-toggle="pill" href="#pills-iconhome" role="tab" aria-controls="pills-iconhome" aria-selected="true"><i class="icofont icofont-stethoscope-alt"></i>APD & Cuci Tangan</a></li>
-                    <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-injection-syringe"></i>Senjata Tajam</a></li> 
+                    <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-injection-syringe"></i>Benda Tajam</a></li> 
                     <li class="nav-item"><a class="nav-link" id="pills-ido-tab" data-bs-toggle="pill" href="#pills-ido" role="tab" aria-controls="pills-ido" aria-selected="false"><i class="icofont icofont-heartbeat"></i>IDO</a></li>       
                 </ul>
             </div>
@@ -27,11 +32,11 @@
                             <button class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Tindakan Unit" data-post-id="" data-action-url="ppi/formAdd" data-bs-target="#form-modal">
                                 Tambah
                             </button>
-                            @if($validasi == 1)
+                            <!-- @if($validasi == 1)
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasi" data-bs-target="#form-modal">
                                 Validasi PPI
                             </button>
-                            @endif
+                            @endif -->
                         </div>
 
                         <div class="row">
@@ -86,11 +91,11 @@
                             <button id="btnTambah" class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Audit Senjata tajam" data-post-id="" data-action-url="ppi/formAddSejam" data-bs-target="#form-modal">
                                 Tambah
                             </button>
-                            @if($validasi == 1)
+                            <!-- @if($validasi == 1)
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasi" data-bs-target="#form-modal">
                                 Validasi PPI
                             </button>
-                            @endif
+                            @endif -->
                         </div>
 
                         <div class="row">
@@ -154,121 +159,53 @@
                     </div>
                 <div class="tab-pane fade" id="pills-ido" role="tabpanel" aria-labelledby="pills-ido-tab">
 
-                    <div class="ml-1 mb-4">
-                            <button class="btn btn-light btn-refresh-bahan">Refresh</button>
-                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="List Stok Bahan" data-post-id="" data-action-url="ppi/listLinenStokBahan" data-bs-target="#form-modal">
-                                List Stock Bahan
-                            </button>
-                            @if($validasi == 1)
-                            <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formValidasiBahan" data-bs-target="#form-modal">
-                                Validasi Bahan
-                            </button>
-                            @endif
-                    </div>
-                    <div class="alert alert-info"> 
-                                <strong>Informasi</strong>
-                                Tolong memasukkan satuan terkecil pada aplikasi .
+                        <div class="ml-1 mb-4">
+                            <button class="btn btn-light btn-refresh-ido">Refresh</button>
+                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="Export Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
                         </div>
-                            <form name="form_bahan" id="form_bahan" autocomplete="off" method="POST" action="{{$url2}}">
-                                @csrf
-                                <input type="hidden" name="id2" id="id2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
-                                <div class="row">
-                                    <div class="col-sm-12">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Cari Linen</label>
-                                            <select name="bahan_sub_id" id="bahan_sub_id" class="form-select ">
-                                            </select>
-                                            <input type="hidden" name="nama_bahan" id="nama_bahan" value="{{ isset($data2['nama']) ? $data2['nama'] : '' }}">
-                                            <input type="hidden" name="bahan_id" id="bahan_id" value="{{ isset($data2['bahan_id']) ? $data2['bahan_id'] : '' }}">
-                                            <input type="hidden" name="bahan_sub_id1" id="bahan_sub_id1" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="form-group mb-2">
-                                            <label class="form-label">Satuan</label>
-                                            <select class="form-control" name="satuan_bahan" id="satuan_bahan">
-                                                
-                                                <option value="{{$val}}" {{ isset($data2['satuan']) && $data2['satuan']==$val ? 'selected' : '' }}>{{$val}}</option>
-                                                
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Qty</label> 
-                                            <input type="text" class="form-control" name="qty_bahan" id="qty_bahan" value="0" required />
-                                            <input type="hidden" class="form-control" name="qtylama_bahan" id="qtylama_bahan" value="0" />
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Harga</label><small>*satuan</small>
-                                            <input type="text" class="form-control money" name="harga_bahan" id="harga_bahan" value="{{ isset($data2['harga']) ? $data2['harga'] : '' }}" required />
-                                            <label class="form-label">Total Harga</label>
-                                            <input type="text" class="form-control money" name="total_harga_bahan" id="total_harga_bahan" value="" required />
-                                        </div>
-                                    </div>
 
-                                    <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Supplier</label>
-                                            <select name="supplier_id_bahan" id="supplier_id_bahan" class="form-select"></select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Tanggal terima</label>
-                                            <input type="text" class="form-control calendar" name="tgl_beli_bahan" id="tgl_beli_bahan" value="{{ isset($data2['tgl_beli']) ? $data2['tgl_beli'] : date('d-m-Y') }}" required />
-                                        </div>
-                                    </div>          
-                                    <div class="col-sm-12">
-                                        <div class="form-group mb-3">
-                                            <label class="form-label">Keterangan</label>
-                                            <textarea rows="3" class="form-control" name="keterangan_bahan" id="keterangan_bahan">{{ isset($data2['keterangan']) ? $data2['keterangan'] : '' }}</textarea>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="form-group right">
-                                    <button type="submit" class="btn btn-primary btn-sm btn-submit-input-bahan">
-                                        Simpan
-                                    </button>
-                                    <a href="{{url('linen-pembelian')}}" class="btn btn-light btn-sm">
-                                        Reset
-                                    </a>
-                                </div>
-                            </form>
+                        <div class="row">
+                            
                             <div class="table-responsive">
-                            <table id="tableMain_bahan" class="display">
-                                <thead>
-                                    <tr>
-                                        <th>Jenis Barang</th>
-                                        <th>Nama Barang</th>
-                                        <th style="width: 100px;text-align: center;">stock</th>
-                                        <th style="width: 100px;text-align: center;">stock Pembelian</th>
-                                        <th style="width: 100px;text-align: center;">stock blm validasi</th>
-                                        <th style="width: 100px;text-align: center;">satuan</th>
-                                        <th>Status</th>
-                                        <th style="width: 150px;text-align: center;">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tfoot>
-                                    <tr>
-                                    <th>Jenis Barang</th>
-                                        <th>Nama Barang</th>
-                                        <th>stock</th>
-                                        <th>stock Pembelian </th>
-                                        <th>stock blm validasi</th>
-                                        <th>satuan</th>
-                                        <th>status</th>
-                                        <th>ID</th>
-                                    </tr>
-                                </tfoot>
-                                <tbody>
-                                </tbody>
-                            </table>
-                    </div>
+                                <table id="tableIdo" class="display">
+                                    <thead>
+                                        <tr>
+                                            <th>Nama Pasien</th>
+                                            <th>RM</th>
+                                            <th>Dokter</th>
+                                            <th>Tanggal</th>
+                                            <th>Diagnosa</th>
+                                            <th>Tidakan</th>
+                                            <th>Jam Mulai</th>
+                                            <th>Jam Selesai</th>
+                                            <th>ANTIBIOTIK</th>
+                                            <th>Keterangan</th>
+                                            <th>Status</th>
+                                            <th>Aksi</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>Nama Pasien</th>
+                                            <th>RM</th>
+                                            <th>Dokter</th>
+                                            <th>Tanggal</th>
+                                            <th>Diagnosa</th>
+                                            <th>Tidakan</th>
+                                            <th>Jam Mulai</th>
+                                            <th>Jam Selesai</th>
+                                            <th>ANTIBIOTIK</th>
+                                            <th>Keterangan</th> 
+                                            <th>Status</th>
+                                            <th>Aksi</th> 
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                 </div>
             </div>
         </div>           

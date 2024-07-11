@@ -9,6 +9,7 @@ use App\Models\GiziBahanRetur;
 use App\Models\GiziComstock;
 use App\Models\GiziBahanMusnah;
 use App\Models\GiziPermintaanKs;
+use App\Models\GiziStock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -39,6 +40,12 @@ class RptGiziController extends Controller
 
     public function ksmart(){
         return view('laporan.gizi.ks-mart', [
+            
+        ]);
+    }
+
+    public function stock(){
+        return view('laporan.gizi.stock', [
             
         ]);
     }
@@ -133,6 +140,13 @@ class RptGiziController extends Controller
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
             'waktu_makan'   =>$waktu_makan,
+        ]);
+    }
+
+    public function previewDataStock(Request $request){
+        $data = $this->getDataStock($request);
+        return view('laporan.gizi.pdf-stock', [
+            'data'          => $data
         ]);
     }
 
@@ -358,6 +372,47 @@ class RptGiziController extends Controller
         $mpdf->Output();
     }
 
+    public function printDataStock(Request $request){
+        $data = $this->getDataStock($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+
+        $mpdf->WriteHTML(view('laporan.gizi.pdf-comstock', [
+            'data'          => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
 
     private function getDataInOut($request){ 
         if ($request->jenis == 2) {
@@ -459,6 +514,16 @@ class RptGiziController extends Controller
                 ->orderBy('tanggal', 'asc')
                 ->get(); 
             return $gizi;
+    }
+
+    private function getDataStock(){
+        
+        
+        $gizi = GiziStock::select('*' )
+            ->orderBy('nama', 'asc')
+            ->get(); 
+            
+        return $gizi;
     }
 
     
