@@ -21,6 +21,7 @@
                                 <th>Nomor Telepon</th>
                                 <th>Nama Pasien</th>
                                 <th>Ruangan</th>
+                                <th>Bukti Bayar</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -62,6 +63,23 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="form-modal-bukti-bayar" tabindex="-1" aria-labelledby="form-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="form-modal-title">Bukti Pembayaran</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center"> 
+            <img id="modal-image" src="" style="max-width: 100%; max-height: 80vh; display: inline-block;" />
+          </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @push('script-default')

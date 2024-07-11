@@ -22,6 +22,12 @@ $(function () {
             {"data": "nomortelp"},
             {"data": "namapasien"},
             {"data": "nomorruang"},
+            {
+                "data": "buktiupload",
+                render: function (data, type, row) {
+                    return '<img class="preview-image" src="data:image/png;base64,' + data + '" height="20"/>';
+                }
+            },    
             {"data": "btn"}
         ],
         order: [
@@ -61,6 +67,12 @@ $(function () {
                 .draw();
             //}
         });
+    });
+
+    $('#tableMain').on('click', 'img.preview-image', function () {
+        var imageUrl = $(this).attr('src');
+        $('#modal-image').attr('src', imageUrl);
+        $('#form-modal-bukti-bayar').modal('show');
     });
 });
 
