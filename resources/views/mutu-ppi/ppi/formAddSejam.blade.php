@@ -8,7 +8,7 @@
         <div class="card">
                 <div class="tab-content" id="pills-icontabContent">                      
                     <div class="row">
-                            <input type="text" name="tindakan_nama" id="tindakan_nama" value="{{$nama}}">
+                            <input type="hidden" name="tindakan_nama" id="tindakan_nama" value="{{$nama}}">
                                 <div class="col-sm-12">
                                     <form name="form_add_apd" id="form_add_apd" autocomplete="off" method="POST" action="{{$url}}">
                                         <div class="card">
@@ -126,7 +126,7 @@
      </div>
 
 
-    <script>
+    <!-- <script>
         function updateTime() {
             var now = new Date();
             var hours = now.getHours();
@@ -137,7 +137,7 @@
         }
         setInterval(updateTime, 60000);
         updateTime();
-    </script>
+    </script> -->
 
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
