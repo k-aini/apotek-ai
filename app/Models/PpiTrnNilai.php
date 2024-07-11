@@ -46,5 +46,9 @@ class PpiTrnNilai extends Model
     {
         return $this->hasOne('App\Models\PpiJenis', 'id', 'jenis_id');
     }
+    public function pegawai()
+    {
+        return $this->hasOne('App\Models\Pegawai', 'id', 'penanggung_jawab');
+    }
 
 }

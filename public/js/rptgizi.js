@@ -3,6 +3,7 @@ $(function () {
         previewDataInOut();
         previewDataComstock();
         previewDataKsmart();
+        previewDataStock();
     });
     $(".btn-preview").click(function () {
         previewData();
@@ -17,6 +18,9 @@ $(function () {
     $(".btn-preview-ksmart").click(function () {
         previewDataKsmart();
     });
+    $(".btn-preview-stock").click(function () {
+        previewDataStock();
+    });
    
 
     $(".btn-print").click(function () {
@@ -30,6 +34,9 @@ $(function () {
         
     });
     $(".btn-print-ksmart").click(function () {
+        
+    });
+    $(".btn-print-stock").click(function () {
         
     });
 
@@ -60,6 +67,11 @@ $(function () {
     });
 
     $('.btn-ksmart').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+
+    $('.btn-stock').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
@@ -176,6 +188,23 @@ function previewDataKsmart(){
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
+               
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataStock(){
+    $.ajax({
+        type: "GET",
+        url: base_url('RptGizi/previewDataStock'),  
+        data: {
                
         },
         success: function (obj) {

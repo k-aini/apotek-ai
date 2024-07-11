@@ -1384,12 +1384,13 @@ class PpiController extends Controller
         $year = $date->year;
 
         $table = PpiTrnNilai::where('tindakan_id', $request->id)
-                            ->where('unit_id', $request->unit)
-                            ->whereMonth('tanggal', $month)
-                            ->whereYear('tanggal', $year)
-                            ->selectRaw('tanggal, tindakan_nama, SUM(nilai) as nilai')
-                            ->groupBy('tanggal', 'tindakan_nama')
-                            ->get();
+                    ->where('unit_id', $request->unit)
+                    ->whereMonth('tanggal', $month)
+                    ->whereYear('tanggal', $year)
+                    ->join('pegawai', 'ppiTrnNilai.penanggung_jawab', '=', 'pegawai.id')
+                    ->selectRaw('ppiTrnNilai.tanggal, ppiTrnNilai.tindakan_nama, pegawai.nama as penanggung_jawab_nama, SUM(ppiTrnNilai.nilai) as nilai')
+                    ->groupBy('ppiTrnNilai.tanggal', 'ppiTrnNilai.tindakan_nama', 'pegawai.nama')
+                    ->get();
      
 
 
@@ -1550,42 +1551,6 @@ class PpiController extends Controller
     }
 
 
-    public function barPpiCuci(Request $request)
-    {
-        try {
-            $unitId = $request->input('unit_id');
-            $bulanTahun = $request->input('bulan_tahun'); 
-            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
-                throw new \Exception('Invalid date format.');
-            }
-    
-            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-    
-            $data = DB::select("SELECT
-                dbo.ppiTrnNilai.id,
-                DAY(dbo.ppiTrnNilai.tanggal) AS hari,
-                MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
-                YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
-                dbo.ppiJenis.nama,
-                dbo.ppiTrnNilai.unit_id,
-                dbo.ppiTrnNilai.rata_rata
-            FROM
-                dbo.ppiTrnNilai
-            INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
-            INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
-            INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
-            WHERE
-                dbo.ppiTrnNilai.unit_id = ? AND
-                MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
-                YEAR(dbo.ppiTrnNilai.tanggal) = ?", [$unitId, $date->month, $date->year]);
-    
-            return response()->json($data);
-    
-        } catch (\Exception $e) {
-           
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
-    }
 
 
     public function barPpiSejam(Request $request)
@@ -1624,6 +1589,91 @@ class PpiController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+    
+
+    public function barPpiCuci(Request $request)
+    {
+        try {
+            $unitId = $request->input('unit_id');
+            $bulanTahun = $request->input('bulan_tahun'); 
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+    
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+    
+            $data = DB::select("
+                SELECT
+                    DAY(dbo.ppiTrnNilai.tanggal) AS hari,
+                    dbo.ppiJenis.nama AS tindakan_nama,
+                    AVG(dbo.ppiTrnNilai.rata_rata) AS rata_rata
+                FROM
+                    dbo.ppiTrnNilai
+                INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
+                INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
+                INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
+                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id
+                WHERE
+                    dbo.ppiTrnNilai.unit_id = ? AND
+                    MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
+                    YEAR(dbo.ppiTrnNilai.tanggal) = ?
+                GROUP BY
+                    DAY(dbo.ppiTrnNilai.tanggal), dbo.ppiJenis.nama
+                ORDER BY
+                    DAY(dbo.ppiTrnNilai.tanggal)
+            ", [$unitId, $date->month, $date->year]);
+    
+            return response()->json($data);
+    
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function barPpiApd(Request $request)
+{
+    try {
+        $unitId = $request->input('unit_id');
+        $bulanTahun = $request->input('bulan_tahun'); 
+        if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+            throw new \Exception('Invalid date format.');
+        }
+
+        $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+
+        $data = DB::select("
+            SELECT
+                DAY(dbo.ppiTrnNilai.tanggal) AS hari,
+                MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
+                YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
+                dbo.ppiJenis.nama AS tindakan_nama,
+                dbo.ppiTrnNilai.rata_rata,
+                dbo.pegawai.nama AS penanggung_jawab_nama
+            FROM
+                dbo.ppiTrnNilai
+            INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
+            INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
+            INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
+            INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id 
+            WHERE
+                dbo.ppiTrnNilai.unit_id = ? AND
+                MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
+                YEAR(dbo.ppiTrnNilai.tanggal) = ? AND
+                dbo.ppiJenis.id = 2
+            ORDER BY
+                DAY(dbo.ppiTrnNilai.tanggal)
+        ", [$unitId, $date->month, $date->year]);
+
+        return response()->json($data);
+
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
+
+    
+
+
     
 }
 

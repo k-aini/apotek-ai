@@ -1255,6 +1255,7 @@ Route::group([
         Route::get('/', [RptGiziController::class, 'index']);
         Route::get('/comstock', [RptGiziController::class, 'comstock']);
         Route::get('/ksmart', [RptGiziController::class, 'ksmart']);
+        Route::get('/stock', [RptGiziController::class, 'stock']);
 
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
         Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
@@ -1262,6 +1263,8 @@ Route::group([
         Route::get('/printDataComstock', [RptGiziController::class, 'printDataComstock']);
         Route::get('/previewDataKsmart', [RptGiziController::class, 'previewDataKsmart']);
         Route::get('/printDataKsmart', [RptGiziController::class, 'printDataKsmart']);
+        Route::get('/previewDataStock', [RptGiziController::class, 'previewDataStock']);
+        Route::get('/printDataStock', [RptGiziController::class, 'printDataStock']);
     });
 
     Route::group([
@@ -1909,6 +1912,8 @@ Route::group([
 
         Route::get('/', [PpiController::class, 'index'])->name('linenJenis.index');
         Route::get('/barPpiCuci', [PpiController::class, 'barPpiCuci']);
+        Route::get('/barPpiApd', [PpiController::class, 'barPpiApd']);
+        Route::get('/barPpiCuciTangan', [PpiController::class, 'barPpiCuciTangan']);
             Route::get('/barPpiSejam', [PpiController::class, 'barPpiSejam']);
         Route::get('/formAdd', [PpiController::class, 'formAdd']);
         Route::get('/formApd', [PpiController::class, 'formApd']);
