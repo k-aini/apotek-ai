@@ -1,4 +1,4 @@
-<h1 style="text-align: center;">Laporan Stock Bahan Gizi</h1> 
+<h1 style="text-align: center;">Laporan Stock Bahan Gizi {{$jenis}}</h1> 
 
 <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
     <tr bgcolor='#808080'>

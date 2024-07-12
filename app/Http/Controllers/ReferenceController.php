@@ -2241,6 +2241,82 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    // public function getBahanStok(Request $request)
+    // {
+    //     $d_arr = [];
+    //     $incomplete_results = false;
+    //     $q = (isset($request->q)) ? $request->q : '';
+    //     $limit =  (isset($request->limit)) ? $request->limit : '5';
+    //     $page = (isset($request->page)) ? $request->page : '1';
+
+    //     $offset = ($page - 1) * $limit;
+    //     $user = Auth::user();
+    //     $group = Groups::where('id', $user->group_id)
+    //                 ->first();       
+    //         $num_data = DB::table('VwGiziStock')
+    //                     ->select('gizibahan_sub_id')
+    //                     ->where('qty_sisa', '>', 0)
+    //                     ->where('validasi','=',1 );       
+
+    //     if (isset($request->id) && $request->id) {
+    //         $num_data->where('gizibahan_sub_id', $request->id);
+    //     } else {
+    //         $num_data->where(function ($query) use ($q) {
+    //             $query->WhereRaw("LOWER(CAST(nama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+    //     $total_count = $num_data->count();
+
+       
+    //     $row_data = DB::table('VwGiziStock')->select('*')
+    //                 ->where('qty_sisa', '>', 0)
+    //                 ->where('validasi','=',1 );
+
+    //     if (isset($request->id) && $request->id) {
+    //         $row_data->where('validasi', $request->id);
+    //     } else {
+    //         $row_data->where(function ($query) use ($q) {
+    //             $query->WhereRaw("LOWER(CAST(nama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+
+    //     $row_data->orderBy('gizibahan_sub_id', 'ASC');
+    //     $row_data->offset($offset)->limit($limit);
+
+    //     $items = $row_data->get();
+    //     if (count($items) > 0) {
+    //         $d_arr = $this->pharseBahanStok($items);
+    //         $incomplete_results = true;
+    //     }
+    //     $data = array(
+    //         'total_count' => $total_count,
+    //         'incomplete_results' => $incomplete_results,
+    //         'results' => $d_arr,
+    //     );
+
+    //     return json_encode($data);
+    // }
+    // protected function pharseBahanStok($items)
+    // {
+    //     $res_array = [];
+    //     foreach ($items as $value) {
+    //         $res_array[] = array(
+    //             'id' => $value->gizibahan_sub_id,
+    //             'gizibahan_id' => $value->gizibahan_id,
+    //             'input_id' => $value->id,
+    //             'text' => $value->nama . ' , Stock=' . $value->qty_sisa . ' , Harga=' . $value->harga,
+    //             'nama' => $value->nama,
+    //             'satuan'=>$value->satuan,
+    //             'stock' => $value->stock,
+    //             'stock_masuk' => $value->stock,
+    //             'jenis'=>$value->jenis,
+    //             'harga' => $value->harga,
+    //         );
+    //     }
+    //     return $res_array;
+    // }
+
+
     public function getBahanStok(Request $request)
     {
         $d_arr = [];
@@ -2253,13 +2329,12 @@ class ReferenceController extends Controller
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)
                     ->first();       
-            $num_data = DB::table('VwGiziStock')
-                        ->select('gizibahan_sub_id')
-                        ->where('qty_sisa', '>', 0)
-                        ->where('validasi','=',1 );       
+            $num_data = DB::table('gizi_stock')
+                        ->select('id')
+                        ->where('stock', '>', 0);       
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('gizibahan_sub_id', $request->id);
+            $num_data->where('id', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
                 $query->WhereRaw("LOWER(CAST(nama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
@@ -2268,9 +2343,8 @@ class ReferenceController extends Controller
         $total_count = $num_data->count();
 
        
-        $row_data = DB::table('VwGiziStock')->select('*')
-                    ->where('qty_sisa', '>', 0)
-                    ->where('validasi','=',1 );
+        $row_data = DB::table('gizi_stock')->select('*')
+                    ->where('stock', '>', 0);
 
         if (isset($request->id) && $request->id) {
             $row_data->where('validasi', $request->id);
@@ -2280,7 +2354,7 @@ class ReferenceController extends Controller
             });
         }
 
-        $row_data->orderBy('gizibahan_sub_id', 'ASC');
+        $row_data->orderBy('nama', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -2301,16 +2375,14 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id' => $value->gizibahan_sub_id,
+                'id' => $value->id,
                 'gizibahan_id' => $value->gizibahan_id,
+                'gizibahan_sub_id'  =>$value->gizibahan_sub_id,
                 'input_id' => $value->id,
-                'text' => $value->nama . ' , Stock=' . $value->qty_sisa . ' , Harga=' . $value->harga,
+                'text' => $value->nama . ' - Stock=' . $value->stock ,
                 'nama' => $value->nama,
-                'satuan'=>$value->satuan,
+                'satuan'=>$value->satuan_id,
                 'stock' => $value->stock,
-                'stock_masuk' => $value->stock,
-                'jenis'=>$value->jenis,
-                'harga' => $value->harga,
             );
         }
         return $res_array;

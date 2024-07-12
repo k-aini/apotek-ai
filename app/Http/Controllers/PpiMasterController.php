@@ -814,7 +814,7 @@ class PpiMasterController extends Controller
                     'required',
                     'string',
                     function ($attribute, $value, $fail) use ($request) {  
-                        $exists = PpiTindakanSub::where('jenis_id', $request->jenis_id)
+                        $exists = PpiTindakanSub::where('jenis_id_sub', $request->jenis_id_sub)
                                                 ->where('tindakan_id', $request->tindakan_id) 
                                                 ->exists();
                         if ($exists) {
@@ -823,34 +823,6 @@ class PpiMasterController extends Controller
                     },
                 ],
             ]);
-            
-           
-            
-            // Lanjutkan dengan proses penyimpanan atau logika lainnya jika validasi berhasil
-            
-            
-            // $validator = Validator::make($request->all(), [
-            //     'tindakan_nama_sub' => [
-            //         'required',
-            //         'string',
-            //         function ($attribute, $value, $fail) use ($request) {
-            //             // Lakukan pengecekan apakah ada kombinasi jenis_id dan jenis_sub_id yang sama
-            //             $exists = PpiTindakanSub::where('jenis_id', $request->jenis_id)
-            //                                ->where('jenis_id_sub', $request->jenis_sub_id)
-            //                                ->exists();
-                        
-            //             // Jika kombinasi jenis_id dan jenis_sub_id sudah ada, validasi gagal
-            //             if ($exists) {
-            //                 $fail('sudah ada jenis dan tindakan yang di input');
-            //             }
-            //         },
-            //     ],
-            // ]);
-
-            // $validator = Validator::make($request->all(), [
-            //     'tindakan_nama_sub' => 'required|string|unique:ppiTindakanSub,tindakan_nama_sub,NULL,id,jenis_id,' . $request->jenis_id . ',jenis_id_sub,' . $request->jenis_sub_id,
-               
-            // ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);

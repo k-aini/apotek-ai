@@ -77,7 +77,7 @@ class RptGiziController extends Controller
             'data' => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
-            'status' => $statusText,
+            'status'        => $statusText,
             'Jenis'         =>$jenis,
         ]);
     }
@@ -145,20 +145,41 @@ class RptGiziController extends Controller
 
     public function previewDataStock(Request $request){
         $data = $this->getDataStock($request);
+        $jenis='';
+        if ($request->jenis == 2) {
+            $jenis = 'Basah-Buah-Frozen';
+        } else if ($request->jenis == 3) {
+            $jenis = 'Kering';
+        }
+        else{
+            $jenis = 'Basah-Kering';
+        }
         return view('laporan.gizi.pdf-stock', [
-            'data'          => $data
+            'data'          => $data,
+            'jenis'         =>$jenis,
         ]);
     }
 
     public function previewDataKsmart(Request $request){
         $data = $this->getDataKsmart($request);
+        $jenis='';
+        if ($request->jenis == 2) {
+            $jenis = 'Basah';
+        } else if ($request->jenis == 3) {
+            $jenis = 'Kering';
+        }
+        else{
+            $jenis = 'Basah-Kering';
+        }
       return view('laporan.gizi.pdf-ksmart', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
+            'Jenis'         =>$jenis,
         ]);
     }
   
+    
 
     public function printData(Request $request){
         $data = $this->getData($request);
@@ -200,12 +221,6 @@ class RptGiziController extends Controller
     }
 
 
-    private function getData($request){
-        $gizi = RptGizi::with(['jenis','supplier'])
-            ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
-            ->get();
-        return $gizi;
-    }
 
     public function printDataInOut(Request $request){
         $data = $this->getDataInOut($request);
@@ -405,14 +420,28 @@ class RptGiziController extends Controller
         $paper_type = 'Legal';
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-
-        $mpdf->WriteHTML(view('laporan.gizi.pdf-comstock', [
+        if ($request->jenis == 2) {
+            $jenis = 'Basah-Buah-Frozen';
+        } else if ($request->jenis == 3) {
+            $jenis = 'Kering';
+        }
+        else{
+            $jenis = 'Semua';
+        }
+        $mpdf->WriteHTML(view('laporan.gizi.pdf-stock', [
             'data'          => $data,
+            'jenis'         =>$jenis,
         ]));
 
         $mpdf->Output();
     }
 
+    private function getData($request){
+        $gizi = RptGizi::with(['jenis','supplier'])
+            ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
+            ->get();
+        return $gizi;
+    }
 
     private function getDataInOut($request){ 
         if ($request->jenis == 2) {
@@ -516,10 +545,18 @@ class RptGiziController extends Controller
             return $gizi;
     }
 
-    private function getDataStock(){
-        
+    private function getDataStock($request){
+        if ($request->jenis == 2) {
+            $jenis = '2,4,5';
+        } else if($request->jenis == 3) {
+            $jenis = '3,6';
+        }
+        else{
+            $jenis = '2,3,4,5,6';
+        }
         
         $gizi = GiziStock::select('*' )
+            ->whereRaw("gizibahan_id IN ($jenis)") 
             ->orderBy('nama', 'asc')
             ->get(); 
             
