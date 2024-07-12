@@ -201,11 +201,12 @@ function previewDataKsmart(){
 }
 
 function previewDataStock(){
+    var jenis      =$('#jenis').val();
     $.ajax({
         type: "GET",
         url: base_url('RptGizi/previewDataStock'),  
         data: {
-               
+            "jenis"       : jenis 
         },
         success: function (obj) {
             console.log(obj);

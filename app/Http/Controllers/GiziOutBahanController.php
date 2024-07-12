@@ -110,14 +110,22 @@ class GiziOutBahanController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
+            
             $validator = Validator::make($request->all(), [
-                'NmBahan'                    => 'required',
-                'qty'                        => 'required',
-                'satuan'                     => 'required',
-                'totalHrg'                   => 'required',
+                'NmBahan'     => 'required',
+                'qty'         => [
+                    'required',
+                    function ($attribute, $value, $fail) use ($request) {
+                        $stock = GiziStock::where('id', $request->id_in)->value('stock');
+                        if ($value > $stock) {
+                            $fail('Barang keluar tidak boleh melebihi stock.');
+                        }
+                    },
+                ],
+                'satuan'      => 'required',
                 'unit_tujuan' => $request->tujuan == 'UNIT' ? 'required' : '',
             ]);
-
+        
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 $this->code = 201;
@@ -142,43 +150,53 @@ class GiziOutBahanController extends Controller
                 $parts = explode('-', $tgl_keluar1);
                 $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
                 $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-               
 
-                $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
-                $cekInput  =GiziBahanInput::where('id', '=', $request->input_id)->first();
-                    
-                $this->response = GiziBahanOut::create([
-                    'no_trans'                  => CodeGenerator::generateKodeGiziOut(),                   
-                    'no_trans_in'               =>$request->input_id, 
-                    'gizibahan_sub_id'          => $request->gizibahan_sub_id,               
-                    'gizibahan_id'              => $request->gizibahan_id,
-                    'nama'                      => $request->nama,
-                    'qty'                       => $request->qty,
-                    'satuan'                    => $request->satuan,
-                    'total_harga'               => $request->totalHrg,
-                    'tgl_keluar'                => $tgl,
-                    'tujuan'                    => $request->tujuan,
-                    'unit_id'                   => $request->unit_tujuan,
-                    'diterima'                  => $diterima,
-                    'keterangan'                => $request->keterangan,
-                    'validasi'                  => 0,
-                    'created_by'                => Auth::user()->username,
-                ]);   
-                    
-                            $stocksisa = ($cek->stock - $request->qty);
-                            $stockkeluar=($cek->stock_keluar + $request->qty);
-                            $qty_sisa=($cekInput->qty_sisa - $request->qty );
-                            
-                        
-                        $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
-                            'stock'                    => $stocksisa,
-                            'stock_keluar'             => $stockkeluar,
-                            'updated_by'               => Auth::user()->username,
-                        ]);
-                        $this->response = GiziBahanInput::where('id', '=', $request->input_id)->update([
-                            'qty_sisa'                 => $qty_sisa,
-                            'updated_by'               => Auth::user()->username,
-                        ]);
+
+                $sisa_takaran = $request->qty;
+                                $cekStock = GiziStock::where('id', '=', $request->id_in)->first();
+                                    GiziStock::where('id', '=', $request->id_in)
+                                    ->update([
+                                            'stock'                     => $cekStock->stock-$request->qty,
+                                            'stock_keluar'              => $cekStock->stock_keluar+$request->qty,
+                                            'updated_by'                => $request->username
+                                            ]);
+                                
+                                foreach (GiziBahanInput::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)
+                                                              ->where('qty_sisa', '>', 0)
+                                                              ->orderBy('tgl_beli', 'asc')
+                                                              ->get() as $pembelian) {
+
+                                
+                                  
+                                    $jumlah_pemakaian = min($sisa_takaran, $pembelian->qty_sisa);
+                                    $harga_total = $jumlah_pemakaian * $pembelian->harga;
+
+                                    $this->response = GiziBahanOut::create([
+                                        'no_trans'                  => CodeGenerator::generateKodeGiziOut(),                   
+                                        'no_trans_in'               => $pembelian->id, 
+                                        'gizibahan_sub_id'          => $request->gizibahan_sub_id,               
+                                        'gizibahan_id'              => $request->gizibahan_id,
+                                        'nama'                      => $request->nama,
+                                        'qty'                       => $jumlah_pemakaian,
+                                        'satuan'                    => $request->satuan,
+                                        'total_harga'               => $harga_total,
+                                        'tgl_keluar'                => $tgl,
+                                        'tujuan'                    => $request->tujuan,
+                                        'unit_id'                   => $request->unit_tujuan, 
+                                        'diterima'                  => $diterima,
+                                        'keterangan'                => $request->keterangan,
+                                        'validasi'                  => 0,
+                                        'created_by'                => Auth::user()->name,
+                                        
+                                    
+                                    ]);
+                                    $pembelian->update(['qty_sisa' => $pembelian->qty_sisa - $jumlah_pemakaian]);
+                                    $cekStock->update(['stock' => $cekStock->stock - $jumlah_pemakaian]);
+                                    $sisa_takaran -= $jumlah_pemakaian;
+                                    if ($sisa_takaran <= 0) {
+                                        break;
+                                    }
+                                }
                     
                 $this->message = "Data berhasil disimpan";
             
