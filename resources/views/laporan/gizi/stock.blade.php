@@ -18,6 +18,22 @@
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataStock')}}">
                 <div class="row">
+                                         
+                    <div class="form-group">                                         
+                        <div class="col-sm-12">  
+                            <div class="form-group">                           
+                                <label>Jenis</label>
+                                    <div class="input-group mb-3">
+                                        <select name="jenis" id="jenis" class="form-select " required>
+                                            <option value="2">Basah-Buah-Frozen</option>
+                                            <option value="3">Kering</option>  
+                                            <option value="1">Semua</option>                                       
+                                        </select>
+                                    </div>
+                            </div>
+                        </div>
+                    </div>  
+                <div class="row">
                     <div class="col-sm-4">
                     </div>
                     <div class="col-sm-4">                        
