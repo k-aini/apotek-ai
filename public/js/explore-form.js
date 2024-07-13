@@ -196,7 +196,7 @@ function submit() {
         success: function (obj) {
             enabled();
             if (obj.metadata.code === 200) {
-                Swal.fire({
+                swal({
                     position: "top-end",
                     icon: "success",
                     title: obj.metadata.message,
