@@ -97,12 +97,10 @@ $(document).ready(function () {
 $('#NmBahan').on('select2:select', function (e) {
     $('#nama').val(e.params.data.nama);
     $('#satuan').val(e.params.data.satuan);
-    $('#harga').val(e.params.data.harga);
     $('#stock').val(e.params.data.stock);
-    $('#jenis').val(e.params.data.jenis);
-    $('#gizibahan_sub_id').val(e.params.data.id);
+    $('#gizibahan_sub_id').val(e.params.data.gizibahan_sub_id);
     $('#gizibahan_id').val(e.params.data.gizibahan_id);
-    $('#input_id').val(e.params.data.input_id);
+    $('#id_in').val(e.params.data.id);
    
     
 });
@@ -170,10 +168,5 @@ function submit() {
     });
 }
 
-function total(val){ 
-    var qty          = document.getElementById('qty').value;
-    var harga        = document.getElementById('harga').value;
 
-    document.getElementById('totalHrg').value = (qty*harga);
-}
 

@@ -98,6 +98,7 @@ use App\Http\Controllers\MutuMasterController;
 
 use App\Http\Controllers\PpiMasterController;
 use App\Http\Controllers\PpiController;
+use App\Http\Controllers\RptPpiController;
 
 use Illuminate\Support\Facades\Auth;
 
@@ -1254,6 +1255,7 @@ Route::group([
         Route::get('/', [RptGiziController::class, 'index']);
         Route::get('/comstock', [RptGiziController::class, 'comstock']);
         Route::get('/ksmart', [RptGiziController::class, 'ksmart']);
+        Route::get('/stock', [RptGiziController::class, 'stock']);
 
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
         Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
@@ -1261,6 +1263,8 @@ Route::group([
         Route::get('/printDataComstock', [RptGiziController::class, 'printDataComstock']);
         Route::get('/previewDataKsmart', [RptGiziController::class, 'previewDataKsmart']);
         Route::get('/printDataKsmart', [RptGiziController::class, 'printDataKsmart']);
+        Route::get('/previewDataStock', [RptGiziController::class, 'previewDataStock']);
+        Route::get('/printDataStock', [RptGiziController::class, 'printDataStock']);
     });
 
     Route::group([
@@ -1908,17 +1912,31 @@ Route::group([
 
         Route::get('/', [PpiController::class, 'index'])->name('linenJenis.index');
         Route::get('/barPpiCuci', [PpiController::class, 'barPpiCuci']);
+        Route::get('/barPpiApd', [PpiController::class, 'barPpiApd']);
+        Route::get('/barPpiCuciTangan', [PpiController::class, 'barPpiCuciTangan']);
             Route::get('/barPpiSejam', [PpiController::class, 'barPpiSejam']);
         Route::get('/formAdd', [PpiController::class, 'formAdd']);
         Route::get('/formApd', [PpiController::class, 'formApd']);
+        Route::get('/formExIdo', [PpiController::class, 'formExIdo']);
             Route::get('/formAddSejam', [PpiController::class, 'formAddSejam']);
+            Route::get('/formIdo', [PpiController::class, 'formIdo']); 
         Route::post('/tableMain', [PpiController::class, 'tableMain']);
         Route::post('/tableDetail', [PpiController::class, 'tableDetail']);
+        Route::post('/tableDetailKontrol', [PpiController::class, 'tableDetailKontrol']);
         Route::post('/tableNilai', [PpiController::class, 'tableNilai']);
             Route::post('/tableSejam', [PpiController::class, 'tableSejam']);
+            Route::post('/tableExIdo', [PpiController::class, 'tableExIdo']);
+            Route::post('/tableIdo', [PpiController::class, 'tableIdo']); 
         Route::middleware('can:Insert')->post('/insertData', [PpiController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/export', [PpiController::class, 'export']);
+        Route::middleware('can:Insert')->post('/insertExOk', [PpiController::class, 'insertExOk']);
+        Route::middleware('can:Insert')->post('/insertExVk', [PpiController::class, 'insertExVk']);
+        Route::middleware('can:Insert')->post('/insertExRj', [PpiController::class, 'insertExRj']);
         Route::middleware('can:Insert')->post('/insertTindakanUnit', [PpiController::class, 'insertTindakanUnit']);
-            Route::middleware('can:Insert')->post('/insertDataSejam', [PpiController::class, 'insertDataSejam']);
+        Route::middleware('can:Insert')->post('/insertDataSejam', [PpiController::class, 'insertDataSejam']);
+        Route::middleware('can:Insert')->post('/insertIdo', [PpiController::class, 'insertIdo']);
+        Route::middleware('can:Update')->post('/updateIdoStatus', [PpiController::class, 'updateIdoStatus']);
+        
         
         
     });
@@ -1934,6 +1952,19 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [PesanMakananController::class, 'insertData']);   
         Route::middleware('can:Update')->post('/updateData', [PesanMakananController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [PesanMakananController::class, 'deleteData']);
+    });
+
+
+    Route::group([
+        'prefix' => 'rptppi',
+    ], function () {
+        Route::get('/', [RptPpiController::class, 'index']);
+        Route::get('/maintenance', [RptPpiController::class, 'maintenance']);
+        Route::get('/troubleData', [RptPpiController::class, 'troubleData']);
+        Route::get('/previewDataApdCuci', [RptPpiController::class, 'previewDataApdCuci']);
+        Route::get('/printDataApdCuci', [RptPpiController::class, 'printDataApdCuci']);
+        Route::get('/previewDataSejam', [RptPpiController::class, 'previewDataSejam']);
+        Route::get('/printDataSejam', [RptPpiController::class, 'printDataSejam']);
     });
 
 });
