@@ -114,7 +114,7 @@
 
 <table width="100%" border="0"> 
     <tr>
-        <td colspan="2" style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data[0]->FTTGL_TRANSAKSI))}}</td>
+        <td colspan="2" style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data[0]->FTTGL_TRANSAKSI))}}</td
     </tr>
     <tr>
         <td colspan="2" style="text-align:right;"><img src={{$ttd}} alt="ttddr" style="width:8%;height:8%;"><td>
