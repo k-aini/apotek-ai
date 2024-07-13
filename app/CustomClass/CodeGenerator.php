@@ -247,6 +247,25 @@ class CodeGenerator
 
         return $newId;
     }
+    public static function generateKontrolIdo($id_ido)
+    {
+        $kode = DB::table('ppiIdoKontrol')->select([
+            DB::raw("MAX(CAST(RIGHT(kontrol, LEN(kontrol) - CHARINDEX('-', kontrol)) AS INT)) AS kode"),
+        ])
+        ->where('id_ido', $id_ido)
+        ->first();
+
+        if (!$kode || $kode->kode === null) {
+            $code = 1;
+        } else {
+            $code = intval($kode->kode) + 1;
+        }
+
+        return 'kontrol ke-' . $code;
+    }
+
+
+
 
 
 

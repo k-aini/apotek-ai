@@ -116,16 +116,20 @@
                                                     <thead>
                                                         <tr>
                                                             <th>Tgl Penilaian</th>
+                                                            <th>Petugas</th>
                                                             <th>Keterangan</th>
                                                             <th>Nilai</th>
+                                                            
                                                             <th>Aksi</th>
                                                         </tr>
                                                     </thead>
                                                     <tfoot>
                                                         <tr>
                                                             <th>Tgl Penilaian</th>
+                                                            <th>Petugas</th>
                                                             <th>Keterangan</th>
                                                             <th>Nilai</th>
+                                                            
                                                             <th>ID</th>  
                                                         </tr>
                                                     </tfoot>
@@ -143,25 +147,36 @@
                                             
                                         </div>
                                     </div>
-                                </div>        
+                                </div>  
+                                
+                                <div class="col-md-12">
+                                    <div style="height: 350px">
+                                    
+                                        <div id="line-penilaian-apd" class="apex-charts">
+                                            
+                                        </div>
+                                    </div>
+                                </div>   
                     </div> 
                 </div>  
         </div>           
      </div>
 
 
-<script>
-    function updateTime() {
-        var now = new Date();
-        var hours = now.getHours();
-        var minutes = now.getMinutes();
-        minutes = minutes < 10 ? '0' + minutes : minutes;
-        document.getElementById('waktu').value = hours + ':' + minutes ;
-    }
-    setInterval(updateTime, 60000);
-    updateTime();
+     <script>
+        // Function to add a leading zero if needed
+        function addLeadingZero(num) {
+            return (num < 10 ? '0' : '') + num;
+        }
 
- </script>
+        // Get the current time
+        var now = new Date();
+        var hours = addLeadingZero(now.getHours());
+        var minutes = addLeadingZero(now.getMinutes());
+
+        // Set the value of the input field
+        document.getElementById('waktu').value = hours + ':' + minutes;
+    </script>
 
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
