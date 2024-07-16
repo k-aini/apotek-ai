@@ -301,6 +301,8 @@ class LinenMutasiController extends Controller
                             ,'status'           => $status
                             ,'keterangan'       => $request->keterangan
                             ,'created_by'       =>  Auth::user()->name
+                            ,'jenis_id'         => $request->jenis_id
+                            ,'jenis_sub_id'     => $request->jenis_sub_id1
                             
                         ]);
                             
