@@ -78,7 +78,7 @@
                                                         @endphp
                                                         @if(count($data) > 0)
                                                             @foreach($data as $key => $val)
-                                                                @if($val->jenis) <!-- Check if jenis relationship is loaded -->
+                                                                @if($val->jenis) 
                                                                     <tr>
                                                                         <td style="text-align: center;">{{$no}}</td>
                                                                         <td style="text-align: center;">{{ $val->jenis->nama }}</td>
@@ -126,18 +126,6 @@
      </div>
 
 
-    <!-- <script>
-        function updateTime() {
-            var now = new Date();
-            var hours = now.getHours();
-            var minutes = now.getMinutes();
-            hours = hours < 10 ? '0' + hours : hours;
-            minutes = minutes < 10 ? '0' + minutes : minutes;
-            document.getElementById('waktu').value = hours + ':' + minutes;
-        }
-        setInterval(updateTime, 60000);
-        updateTime();
-    </script> -->
 
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>

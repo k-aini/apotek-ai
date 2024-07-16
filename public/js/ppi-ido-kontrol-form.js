@@ -25,6 +25,7 @@ $(function () {
                     }
                 },
                 {"data": "kontrol"},
+                {"data": "ket"},
                 {"data": "keterangan"},
                 {"data": "btn"}
             ],

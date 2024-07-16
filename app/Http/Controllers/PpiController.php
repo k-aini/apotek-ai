@@ -46,7 +46,7 @@ class PpiController extends Controller
         ];
        
        
-    }
+    } 
 
     public function index()
     {
@@ -210,11 +210,38 @@ class PpiController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
+
+            $tgl1 = $request->tgl;
+            $tgl = $tgl1;
+        
+            // Memisahkan tanggal dan memformatnya
+            $parts = explode('-', $tgl1);
+            if (count($parts) == 3) {
+                try {
+                    $date = Carbon::createFromFormat('d-m-Y', $tgl1);
+                    $tgl = $date->format('Y-m-d');
+                } catch (\Exception $e) {
+                    $tgl = $tgl1;
+                }
+            }
+
             $validator = Validator::make($request->all(), [
-                'tindakan_id'                      => 'required',
-                'petugas'                   => 'required',
+                'tindakan_id'               => 'required',
+                'petugas'     => [
+                'required',
+                function ($attribute, $value, $fail) use ($tgl) {
+                            $exists = DB::table('ppiTrnNilai')
+                                ->where('penanggung_jawab', $value)
+                                ->where('tanggal', $tgl)
+                                ->exists();
+
+                            if ($exists) {
+                                $fail('Petugas yang sama pada tanggal yang sama sudah ada.');
+                            }
+                        },
+                    ],
                 'tgl'                       => 'required',
-                'jabatan'                     => 'required'
+                'jabatan'                   => 'required'
             ]);
 
             if ($validator->fails()) {
@@ -231,30 +258,15 @@ class PpiController extends Controller
 
             DB::beginTransaction();
        
-            $tgl1 = $request->tgl;
-            $tgl = $tgl1;
-        
-            // Memisahkan tanggal dan memformatnya
-            $parts = explode('-', $tgl1);
-            if (count($parts) == 3) {
-                try {
-                    $date = Carbon::createFromFormat('d-m-Y', $tgl1);
-                    $tgl = $date->format('Y-m-d');
-                } catch (\Exception $e) {
-                    // Jika terjadi kesalahan saat parsing tanggal, gunakan tanggal asli
-                    $tgl = $tgl1;
-                }
-            }
+            
         
             if ($request->idedit) 
             {
                 
                     $this->response = PpiTrnNilai::where('id', '=', $request->id)->update([
-                        //'kode'                  =>now()->format('Ymd-His')
                         'tindakan_id'          =>$request->tindakan_id
                         ,'unit_id'              =>$request->unit_id
                         ,'tindakan_nama'        =>$request->nama
-                       // ,'jenis_id'             =>$request->jenis_id
                         ,'penanggung_jawab'     =>$request->petugas
                         ,'jenis_pegawai_id'     =>$request->jabatan_id
                         ,'tanggal'              =>$tgl
@@ -362,8 +374,7 @@ class PpiController extends Controller
                 'no_trans'      => 'required', 
                 'no_rm'         => 'required',
                 'sumber'        => 'required',
-                'tgl'           => 'required',
-                'keterangan'    => 'required',  
+                'tgl'           => 'required',  
             ]);
 
             if ($validator->fails()) {
@@ -404,12 +415,19 @@ class PpiController extends Controller
             } else {
                // dd(CodeGenerator::generateKontrolIdo($request->id));
                 $this->response = PpiIdoKontrol::create([
-                    'id_ido'      => $request->id,
-                    'kontrol'     => CodeGenerator::generateKontrolIdo($request->id),
-                    'asal_data'   => $request->sumber, 
-                    'id_trans'    => $request->no_trans, 
-                    'tanggal'     => $tgl, 
-                    'keterangan'  => $request->keterangan,  
+                    'id_ido'        => $request->id,
+                    'kontrol'       => CodeGenerator::generateKontrolIdo($request->id),
+                    'asal_data'     => $request->sumber, 
+                    'id_trans'      => $request->no_trans, 
+                    'tanggal'       => $tgl, 
+                    'keterangan'    => $request->keterangan,
+                    'demam'         => $request->demam,   
+                    'luka'          => $request->luka,
+                    'pus'           => $request->pus,
+                    'darah'         => $request->darah,
+                    'bengkak'       => $request->bengkak,
+                    'kemerahan'    => $request->kemerahan,
+                    'jahitan'      => $request->jahitan,
                     'created_by'  => Auth::user()->username, 
                 ]);
                 $this->message = "Data berhasil ditambahkan";
@@ -439,8 +457,31 @@ class PpiController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
+            $tgl1 = $request->tanggal;
+            $tgl = $tgl1;
+            $parts = explode('-', $tgl1);
+            if (count($parts) == 3) {
+                try {
+                    $date = Carbon::createFromFormat('d-m-Y', $tgl1);
+                    $tgl = $date->format('Y-m-d');
+                } catch (\Exception $e) {
+                    $tgl = $tgl1;
+                }
+            }
             $validator = Validator::make($request->all(), [
-                'petugas'                   => 'required',
+                'petugas'     => [
+                'required',
+                function ($attribute, $value, $fail) use ($tgl) {
+                            $exists = DB::table('ppiTrnNilai')
+                                ->where('penanggung_jawab', $value)
+                                ->where('tanggal', $tgl)
+                                ->exists();
+
+                            if ($exists) {
+                                $fail('Petugas yang sama pada tanggal yang sama sudah ada.');
+                            }
+                        },
+                    ],
                 'tanggal'                   => 'required',
                 'jabatan'                   => 'required',
                 'unit'                      => 'required',
@@ -460,35 +501,25 @@ class PpiController extends Controller
                 ], 200);
             }
 
-            $tgl1 = $request->tanggal;
-            $tgl = $tgl1;
-            $parts = explode('-', $tgl1);
-            if (count($parts) == 3) {
-                try {
-                    $date = Carbon::createFromFormat('d-m-Y', $tgl1);
-                    $tgl = $date->format('Y-m-d');
-                } catch (\Exception $e) {
-                    $tgl = $tgl1;
-                }
-            }
-            $existingEntry = DB::table('ppiTrnNilai')
-            ->where('tanggal', $tgl)
-            ->where('tindakan_nama', $request->tindakan_nama)
-            ->where('unit_id', $request->unit)
-            ->first();
+           
+        //     $existingEntry = DB::table('ppiTrnNilai')
+        //     ->where('tanggal', $tgl)
+        //     ->where('tindakan_nama', $request->tindakan_nama)
+        //     ->where('unit_id', $request->unit)
+        //     ->first();
 
-        if ($existingEntry) {
-            return response()->json([
-                'metadata' => [
-                    'message' => 'Tanggal tersebut sudah di isi.',
-                    'code' => 201,
-                ],
-                'response' => [
-                    'tanggal' => ['Kombinasi tanggal dan tindakan_nama sudah ada.'],
-                    'tindakan_nama' => ['Kombinasi tanggal dan tindakan_nama sudah ada.']
-                ],
-            ], 200);
-        }
+        // if ($existingEntry) {
+        //     return response()->json([
+        //         'metadata' => [
+        //             'message' => 'Tanggal tersebut sudah di isi.',
+        //             'code' => 201,
+        //         ],
+        //         'response' => [
+        //             'tanggal' => ['Kombinasi tanggal dan tindakan_nama sudah ada.'],
+        //             'tindakan_nama' => ['Kombinasi tanggal dan tindakan_nama sudah ada.']
+        //         ],
+        //     ], 200);
+        // }
 
             DB::beginTransaction();
        
@@ -1434,30 +1465,71 @@ class PpiController extends Controller
             ->make(true);
     }
 
-    public function tableDetailKontrol(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
+    // public function tableDetailKontrol(Request $request)
+    // {
+    //     if (!$request->ajax()) {
+    //         return redirect('');
+    //     }
         
-        $table = PpiIdoKontrol::where('id_ido', $request->id)
-                                ->with(['PpiIdo'])
-            ->select([
-                '*'
-            ]);
+    //     $table = PpiIdoKontrol::where('id_ido', $request->id)
+    //                             ->with(['PpiIdo'])
+    //         ->select([
+    //             '*'
+    //         ]);
             
-        return DataTables::of($table)
-            ->addColumn('btn', function ($data) {
-                return '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-info btn-sm btn-edit-detail">Edit</button>' .
-                    // '<button class="btn btn-danger btn-sm btn-delete-detail">Hapus</button>' .
-                    '</div>' .
-                    '</center>';
-            })
-            ->rawColumns(['btn'])
-            ->make(true);
+    //     return DataTables::of($table)
+    //         ->addColumn('btn', function ($data) {
+    //             return '<center>' .
+    //                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+    //                 '<button class="btn btn-info btn-sm btn-edit-detail">Edit</button>' .
+    //                 '</div>' .
+    //                 '</center>';
+    //         })
+    //         ->rawColumns(['btn'])
+    //         ->make(true);
+    // }
+
+    public function tableDetailKontrol(Request $request)
+{
+    if (!$request->ajax()) {
+        return redirect('');
     }
+    
+    $table = PpiIdoKontrol::where('id_ido', $request->id)
+        ->with(['PpiIdo'])
+        ->select('*');
+    
+    return DataTables::of($table)
+        ->addColumn('ket', function ($data) {
+            $conditions = [
+                'demam' => $data->demam == 1 ? 'iya' : 'tidak',
+                'luka' => $data->luka == 1 ? 'tidak' : 'baik',
+                'pus' => $data->pus == 1 ? 'iya' : 'tidak',
+                'darah' => $data->darah == 1 ? 'iya' : 'tidak',
+                'bengkak' => $data->bengkak == 1 ? 'iya' : 'tidak',
+                'kemerahan' => $data->kemerahan == 1 ? 'iya' : 'tidak',
+                'jahitan' => $data->jahitan == 1 ? 'basah' : 'kering',
+            ];
+            
+            $ket = implode(', ', array_map(
+                fn($key, $value) => "$key=$value",
+                array_keys($conditions),
+                $conditions
+            ));
+            
+            return $ket;
+        })
+        ->addColumn('btn', function ($data) {
+            return '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                '<button class="btn btn-info btn-sm btn-edit-detail">Edit</button>' .
+                '</div>' .
+                '</center>';
+        })
+        ->rawColumns(['btn'])
+        ->make(true);
+}
+
 
     
 
@@ -1553,6 +1625,43 @@ class PpiController extends Controller
 
 
 
+    // public function barPpiSejam(Request $request)
+    // {
+    //     try {
+    //         $unitId = $request->input('unit_id');
+    //         $bulanTahun = $request->input('bulan_tahun'); 
+    //         if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+    //             throw new \Exception('Invalid date format.');
+    //         }
+    
+    //         $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+    
+    //         $data = DB::select("SELECT
+    //             dbo.ppiTrnNilai.id,
+    //             DAY(dbo.ppiTrnNilai.tanggal) AS hari,
+    //             MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
+    //             YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
+    //             dbo.ppiJenis.nama,
+    //             dbo.ppiTrnNilai.unit_id,
+    //             dbo.ppiTrnNilai.rata_rata
+    //         FROM
+    //             dbo.ppiTrnNilai
+    //         INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
+    //         INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
+    //         WHERE
+    //             dbo.ppiTrnNilai.tindakan_nama like '%tajam%'and 
+    //             dbo.ppiTrnNilai.unit_id = ? AND
+    //             MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
+    //             YEAR(dbo.ppiTrnNilai.tanggal) = ?", [$unitId, $date->month, $date->year]);
+    
+    //         return response()->json($data);
+    
+    //     } catch (\Exception $e) {
+           
+    //         return response()->json(['error' => $e->getMessage()], 500);
+    //     }
+    // }
+
     public function barPpiSejam(Request $request)
     {
         try {
@@ -1561,34 +1670,41 @@ class PpiController extends Controller
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
                 throw new \Exception('Invalid date format.');
             }
-    
+
             $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-    
-            $data = DB::select("SELECT
-                dbo.ppiTrnNilai.id,
-                DAY(dbo.ppiTrnNilai.tanggal) AS hari,
-                MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
-                YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
-                dbo.ppiJenis.nama,
-                dbo.ppiTrnNilai.unit_id,
-                dbo.ppiTrnNilai.rata_rata
-            FROM
-                dbo.ppiTrnNilai
-            INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
-            INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
-            WHERE
-                dbo.ppiTrnNilai.tindakan_nama like '%tajam%'and 
-                dbo.ppiTrnNilai.unit_id = ? AND
-                MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
-                YEAR(dbo.ppiTrnNilai.tanggal) = ?", [$unitId, $date->month, $date->year]);
-    
+
+            $data = DB::select("
+                SELECT
+                    DAY(dbo.ppiTrnNilai.tanggal) AS hari,
+                    MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
+                    YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
+                    dbo.ppiJenis.nama,
+                    dbo.ppiTrnNilai.unit_id,
+                    SUM(dbo.ppiTrnNilai.rata_rata) / COUNT(dbo.ppiTrnNilai.id) AS rata_rata
+                FROM
+                    dbo.ppiTrnNilai
+                INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
+                INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
+                WHERE
+                    dbo.ppiTrnNilai.tindakan_nama LIKE '%tajam%'
+                    AND dbo.ppiTrnNilai.unit_id = ?
+                    AND MONTH(dbo.ppiTrnNilai.tanggal) = ?
+                    AND YEAR(dbo.ppiTrnNilai.tanggal) = ?
+                GROUP BY
+                    DAY(dbo.ppiTrnNilai.tanggal),
+                    MONTH(dbo.ppiTrnNilai.tanggal),
+                    YEAR(dbo.ppiTrnNilai.tanggal),
+                    dbo.ppiJenis.nama,
+                    dbo.ppiTrnNilai.unit_id
+            ", [$unitId, $date->month, $date->year]);
+
             return response()->json($data);
-    
+
         } catch (\Exception $e) {
-           
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
     
 
     public function barPpiCuci(Request $request)
@@ -1631,45 +1747,86 @@ class PpiController extends Controller
     }
 
     public function barPpiApd(Request $request)
-{
-    try {
-        $unitId = $request->input('unit_id');
-        $bulanTahun = $request->input('bulan_tahun'); 
-        if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
-            throw new \Exception('Invalid date format.');
+    {
+        try {
+            $unitId = $request->input('unit_id');
+            $bulanTahun = $request->input('bulan_tahun'); 
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+
+            $data = DB::select("
+                SELECT
+                    DAY(dbo.ppiTrnNilai.tanggal) AS hari,
+                    MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
+                    YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
+                    dbo.ppiJenis.nama AS tindakan_nama,
+                    dbo.ppiTrnNilai.rata_rata,
+                    dbo.pegawai.nama AS penanggung_jawab_nama
+                FROM
+                    dbo.ppiTrnNilai
+                INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
+                INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
+                INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
+                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id 
+                WHERE
+                    dbo.ppiTrnNilai.unit_id = ? AND
+                    MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
+                    YEAR(dbo.ppiTrnNilai.tanggal) = ? AND
+                    dbo.ppiJenis.id = 2
+                ORDER BY
+                    DAY(dbo.ppiTrnNilai.tanggal)
+            ", [$unitId, $date->month, $date->year]);
+
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
-
-        $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-
-        $data = DB::select("
-            SELECT
-                DAY(dbo.ppiTrnNilai.tanggal) AS hari,
-                MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
-                YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
-                dbo.ppiJenis.nama AS tindakan_nama,
-                dbo.ppiTrnNilai.rata_rata,
-                dbo.pegawai.nama AS penanggung_jawab_nama
-            FROM
-                dbo.ppiTrnNilai
-            INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
-            INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
-            INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
-            INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id 
-            WHERE
-                dbo.ppiTrnNilai.unit_id = ? AND
-                MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
-                YEAR(dbo.ppiTrnNilai.tanggal) = ? AND
-                dbo.ppiJenis.id = 2
-            ORDER BY
-                DAY(dbo.ppiTrnNilai.tanggal)
-        ", [$unitId, $date->month, $date->year]);
-
-        return response()->json($data);
-
-    } catch (\Exception $e) {
-        return response()->json(['error' => $e->getMessage()], 500);
     }
-}
+
+    public function barPpiTangan(Request $request)
+    {
+        try {
+            $unitId = $request->input('unit_id');
+            $bulanTahun = $request->input('bulan_tahun'); 
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+
+            $data = DB::select("
+                SELECT
+                    DAY(dbo.ppiTrnNilai.tanggal) AS hari,
+                    MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
+                    YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
+                    dbo.ppiJenis.nama AS tindakan_nama,
+                    dbo.ppiTrnNilai.rata_rata,
+                    dbo.pegawai.nama AS penanggung_jawab_nama
+                FROM
+                    dbo.ppiTrnNilai
+                INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
+                INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
+                INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
+                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id 
+                WHERE
+                    dbo.ppiTrnNilai.unit_id = ? AND
+                    MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
+                    YEAR(dbo.ppiTrnNilai.tanggal) = ? AND
+                    dbo.ppiJenis.id = 1
+                ORDER BY
+                    DAY(dbo.ppiTrnNilai.tanggal)
+            ", [$unitId, $date->month, $date->year]);
+
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 
     
 
