@@ -104,7 +104,7 @@
                                     </form>
                                 </div>
                                 <div class="col-sm-6">
-                                    <div class="card">
+                                    <div class="card"> 
                                         <div class="mb-3 row g-3">
                                             <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
                                             <div class="col-xl-5 col-sm-9">
@@ -153,6 +153,14 @@
                                     <div style="height: 350px">
                                     
                                         <div id="line-penilaian-apd" class="apex-charts">
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div style="height: 350px">
+                                    
+                                        <div id="line-penilaian-tangan" class="apex-charts">
                                             
                                         </div>
                                     </div>

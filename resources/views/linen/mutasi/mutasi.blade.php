@@ -25,13 +25,13 @@
         <div class="col-sm-6">
             <div class="form-group mb-4">
             <label class="form-label">Cari Linen</label>
-                    <select name="jenis_sub_id" id="jenis_sub_id" class="form-select" {{ isset($data['id']) && $data['id'] ? 'disabled' : '' }}>
+                    <select name="jenis_sub_id" id="jenis_sub_id" class="form-select" {{ isset($data['id']) && $data['id'] ?  : '' }}>
                     </select>
-                    <input type="hidden" name="nama" id="nama" value="{{ isset($data->jenisSub->jenis_nama_sub) ? $data->jenisSub->jenis_nama_sub : '' }}">
-                    <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
-                    <input type="hidden" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['jenis_sub_id']) ? $data['jenis_sub_id'] : '' }}">
-                    <input type="hidden" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
-                    <input type="hidden" name="stock" id="stock" value="{{ $stock->qty ?? '' }}">
+                    <input type="text" name="nama" id="nama" value="{{ isset($data->jenisSub->jenis_nama_sub) ? $data->jenisSub->jenis_nama_sub : '' }}">
+                    <input type="text" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
+                    <input type="text" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['jenis_sub_id']) ? $data['jenis_sub_id'] : '' }}">
+                    <input type="text" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
+                    <input type="text" name="stock" id="stock" value="{{ $stock->qty ?? '' }}">
             </div>
         </div>
         <div class="col-sm-4">
