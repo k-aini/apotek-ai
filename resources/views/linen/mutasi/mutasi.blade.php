@@ -27,11 +27,11 @@
             <label class="form-label">Cari Linen</label>
                     <select name="jenis_sub_id" id="jenis_sub_id" class="form-select" {{ isset($data['id']) && $data['id'] ?  : '' }}>
                     </select>
-                    <input type="text" name="nama" id="nama" value="{{ isset($data->jenisSub->jenis_nama_sub) ? $data->jenisSub->jenis_nama_sub : '' }}">
-                    <input type="text" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
-                    <input type="text" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['jenis_sub_id']) ? $data['jenis_sub_id'] : '' }}">
-                    <input type="text" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
-                    <input type="text" name="stock" id="stock" value="{{ $stock->qty ?? '' }}">
+                    <input type="hidden" name="nama" id="nama" value="{{ isset($data->jenisSub->jenis_nama_sub) ? $data->jenisSub->jenis_nama_sub : '' }}">
+                    <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
+                    <input type="hidden" name="jenis_sub_id1" id="jenis_sub_id1" value="{{ isset($data['jenis_sub_id']) ? $data['jenis_sub_id'] : '' }}">
+                    <input type="hidden" name="ukuran" id="ukuran" value="{{ isset($data['ukuran']) ? $data['ukuran'] : '' }}">
+                    <input type="hidden" name="stock" id="stock" value="{{ $stock->qty ?? '' }}">
             </div>
         </div>
         <div class="col-sm-4">
@@ -39,9 +39,12 @@
                 <label class="form-label">Jenis Linen</label>
                 <select class="form-control" name="jenis" id="jenis">
                     @foreach($jenis as $val)
-                        <option value="{{$val}}" {{ isset($data['satuan']) && $data['satuan']==$val ? 'selected' : '' }}>{{$val}}</option>
+                        <option value="{{ $val }}" {{ isset($selectedJenis) && $selectedJenis == $val ? 'selected' : '' }}>
+                            {{ $val }}
+                        </option>
                     @endforeach
                 </select>
+
             </div>
         </div>
         <div class="col-sm-4">

@@ -122,7 +122,7 @@ function previewDataApd(){
     var tindakan_apd        =$('#tindakan_apd').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewDataApd'), 
+        url: base_url('rptppi/previewDataApd'), 
         data: {
             "tgl_mulai"             : tgl_mulai
             , "tgl_selesai"         : tgl_selesai
@@ -144,7 +144,7 @@ function previewDataCuci(){
     var tindakan_apd        =$('#tindakan_apd').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewDataCuci'), 
+        url: base_url('rptppi/previewDataCuci'), 
         data: {
              "tgl_mulai"             : tgl_mulai
             , "tgl_selesai"         : tgl_selesai
@@ -166,7 +166,7 @@ function previewDataBenjam(){
     var unit        = $('#unit').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewDataBenjam'), 
+        url: base_url('rptppi/previewDataBenjam'), 
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
@@ -187,7 +187,7 @@ function previewBeliIdo(){
     var jenis_ido       =$('#jenis_ido').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewDataIdo'), 
+        url: base_url('rptppi/previewDataIdo'), 
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
