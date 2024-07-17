@@ -6,6 +6,7 @@ use App\Models\PpiTrnNilai;
 use App\Models\PpiIdoKontrol;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Mpdf\Mpdf;
 
 class RptPpiController extends Controller
@@ -32,11 +33,11 @@ class RptPpiController extends Controller
     }
 
     public function previewDataApd(Request $request){
-        $data = $this->getData($request);
+        $data = $this->getDataApd($request);
         
 
         
-        return view('laporan.ppi.pdf-linen', [
+        return view('laporan.ppi.pdf-apd', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -44,11 +45,11 @@ class RptPpiController extends Controller
     }
 
     public function previewDataCuci(Request $request){
-        $data = $this->getDatastock($request);
+        $data = $this->getDataCuci($request);
        
 
         
-        return view('laporan.ppi.pdf-stock', [
+        return view('laporan.ppi.pdf-cuci', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -56,11 +57,11 @@ class RptPpiController extends Controller
     }
 
     public function previewDataBenjam(Request $request){
-        $data = $this->getDataMutasi($request);
+        $data = $this->getDataBenjam($request);
 
 
 
-        return view('laporan.ppi.pdf-mutasi', [
+        return view('laporan.ppi.pdf-benjam', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -68,11 +69,11 @@ class RptPpiController extends Controller
     }
 
     public function previewDataIdo(Request $request){
-        $data = $this->getDataBeliBahan($request);
+        $data = $this->getDataIdo($request);
 
 
 
-        return view('laporan.ppi.pdf-beli-bhp', [
+        return view('laporan.ppi.pdf-ido', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -241,24 +242,71 @@ class RptPpiController extends Controller
 
 
 
-    private function getDataApd($request){
-        if($request->Jenis_linen==''){
+    // private function getDataApd($request){
+    //     if($request->tindakan_apd==''){
             
-                $data = PpiTrnNilai::with(['jenisSub','jenis','stock'])
-                ->whereBetween('tgl_beli', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])  
-                ->get();
+    //             $data = PpiTrnNilai::with(['detail','unit','jenis','pegawai',])
+    //             ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])  
+    //             ->get();
             
            
-        }
-        else{
-                $data = PpiTrnNilai::with(['jenisSub','jenis','stock'])
-                ->whereBetween('tgl_beli', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
-                ->where('jenis_sub_id', '=', $request->Jenis_linen)
-                ->get();
-        }
+    //     }
+    //     else{
+    //             $data = PpiTrnNilai::with(['jenisSub','jenis','stock'])
+    //             ->whereBetween('tgl_beli', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+    //             ->where('jenis_sub_id', '=', $request->Jenis_linen)
+    //             ->get();
+    //     }
         
+    //     return $data;
+    // }
+
+    private function getDataApd($request) {
+        // Mengonversi format bulan-tahun menjadi tanggal lengkap
+        $startDate = date("Y-m-01", strtotime($request->tgl_mulai . '-01'));
+        $endDate = date("Y-m-t", strtotime($request->tgl_selesai . '-01'));
+    
+        // Jika tindakan_apd tidak diset atau kosong
+        if (empty($request->tindakan_apd)) {
+            $data = DB::select("
+                SELECT 
+                    dbo.pegawai.nama AS petugas, 
+                    dbo.ppiTrnNilai.tanggal, 
+                    dbo.ppiJenisSub.jenis_nama_sub AS cuci_tangan, 
+                    dbo.ppiTrnNilaiDetail.nilai, 
+                    dbo.ppiTrnNilai.jenis_id, 
+                    dbo.ppiTrnNilai.tindakan_nama
+                FROM dbo.ppiTrnNilai
+                INNER JOIN dbo.ppiTrnNilaiDetail ON dbo.ppiTrnNilai.id = dbo.ppiTrnNilaiDetail.kode_id
+                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.jenis_pegawai_id = dbo.pegawai.id
+                INNER JOIN dbo.ppiJenisSub ON dbo.ppiTrnNilaiDetail.jenis_sub_id = dbo.ppiJenisSub.id
+                WHERE dbo.ppiTrnNilai.jenis_id = 2
+                  AND dbo.ppiTrnNilai.tanggal BETWEEN ? AND ?
+            ", [$startDate, $endDate]);
+        } else {
+            // Jika tindakan_apd diset
+            $data = DB::select("
+                SELECT 
+                    dbo.pegawai.nama AS petugas, 
+                    dbo.ppiTrnNilai.tanggal, 
+                    dbo.ppiJenisSub.jenis_nama_sub AS cuci_tangan, 
+                    dbo.ppiTrnNilaiDetail.nilai, 
+                    dbo.ppiTrnNilai.jenis_id, 
+                    dbo.ppiTrnNilai.tindakan_nama
+                FROM dbo.ppiTrnNilai
+                INNER JOIN dbo.ppiTrnNilaiDetail ON dbo.ppiTrnNilai.id = dbo.ppiTrnNilaiDetail.kode_id
+                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.jenis_pegawai_id = dbo.pegawai.id
+                INNER JOIN dbo.ppiJenisSub ON dbo.ppiTrnNilaiDetail.jenis_sub_id = dbo.ppiJenisSub.id
+                WHERE dbo.ppiTrnNilai.jenis_id = 2
+                  AND dbo.ppiTrnNilai.tanggal BETWEEN ? AND ?
+                  AND dbo.ppiTrnNilaiDetail.jenis_sub_id = ?
+            ", [$startDate, $endDate, $request->tindakan_apd]);
+        }
+    
         return $data;
     }
+    
+    
 
     private function getDataCuci($request){
         
