@@ -14,6 +14,7 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             {"data": "no_history"},
+            {"data": "jenis_cuci"},
             { 
                 "data": "jenis_sub.jenis_nama_sub",
                 "render": function(data, type, row) {

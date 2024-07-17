@@ -11,6 +11,7 @@ use App\Models\LinenStockUnit;
 use App\Models\LinenStock;
 use App\Models\BarangUnit;
 use App\Models\Groups;
+use App\Models\JenisCek;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
@@ -81,15 +82,16 @@ class LinenMutasiController extends Controller
 
         // Returning the view with the fetched data
         return view('linen.mutasi.mutasi', [
-            'url' => url('/linen-mutasi/updateData'),
-            'data' => $data,
-            'username' => Auth::user()->username,
-            'unitId' => Auth::user()->unit,
-            'idLinen' => $aset->id,
-            'info' => $info,
-            'nmLinen' => $aset->nama,
-            'jenis' => $this->jenis,
-            'stock' => $stock,
+            'url'               => url('/linen-mutasi/updateData'),
+            'data'              => $data,
+            'username'          => Auth::user()->username,
+            'unitId'            => Auth::user()->unit,
+            'idLinen'           => $aset->id,
+            'info'              => $info,
+            'nmLinen'           => $aset->nama,
+            'jenis'             => $this->jenis,
+            'selectedJenis'     => $data->jenis_cuci,
+            'stock'             => $stock,
         ]);
     }
 
@@ -203,6 +205,7 @@ class LinenMutasiController extends Controller
                         ,'status'           => $status
                         ,'keterangan'       => $request->keterangan
                         ,'created_by'       =>  Auth::user()->name
+                        ,'jenis_cuci'            => $request->jenis
                         
                     ]);
                 
@@ -218,7 +221,7 @@ class LinenMutasiController extends Controller
 
         return response()->json([
             'metadata' => array(
-                'message' => $this->message,
+                'message' => $this->message, 
                 'code' => $this->code,
             ),
             'response' => $this->response,
@@ -303,6 +306,7 @@ class LinenMutasiController extends Controller
                             ,'created_by'       =>  Auth::user()->name
                             ,'jenis_id'         => $request->jenis_id
                             ,'jenis_sub_id'     => $request->jenis_sub_id1
+                            ,'jenis_cuci'            => $request->jenis
                             
                         ]);
                             
