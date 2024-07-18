@@ -48,7 +48,7 @@ $(function () {
 
     
     $("#tindakan_apd").select2({
-        placeholder: 'Pilih Unit',
+        placeholder: 'Pilih tindakan',
         allowClear: true,
         width: '100%',
         ajax: {
@@ -80,12 +80,111 @@ $(function () {
         }
     });
 
-    $("#tindakan_apd").select2({
-        placeholder: 'Pilih Unit',
+    $("#tindakan_cuci").select2({
+        placeholder: 'Pilih Tindakan',
         allowClear: true,
         width: '100%',
         ajax: {
             url: base_url('reference/getPpiTindakan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#unit_apd").select2({
+        placeholder: 'Pilih Unit',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#unit_cuci").select2({
+        placeholder: 'Pilih Unit',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#unit_benjam").select2({
+        placeholder: 'Pilih Unit',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -117,48 +216,64 @@ $(function () {
 });
 
 function previewDataApd(){ 
-    var tgl_mulai           = $('#bulan_mulai_apd').val();
-    var tgl_selesai         = $('#bulan_selesai_apd').val();
-    var tindakan_apd        =$('#tindakan_apd').val();
+    // var tgl_mulai       = $('#bln_mulai_apd').val();
+    // var tgl_selesai     = $('#bln_selesai_apd').val();
+    // var tindakan_apd    = $('#tindakan_apd').val();
+    var bln_mulai = $('#bln_mulai_apd').val();
+    var bln_selesai = $('#bln_selesai_apd').val();
+    var tindakan_apd = $('#tindakan_apd').val();
+    var unit_apd = $('#unit_apd').val();
+
+
+    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
+    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').format('YYYY-MM-DD');
     $.ajax({
         type: "GET",
         url: base_url('rptppi/previewDataApd'), 
         data: {
-            "tgl_mulai"             : tgl_mulai
-            , "tgl_selesai"         : tgl_selesai
-            ,"tindakan_apd"         : tindakan_apd  
+            "tgl_mulai"     : tgl_mulai,
+            "tgl_selesai"   : tgl_selesai,
+            "tindakan_apd"  : tindakan_apd, 
+            "unit_apd"      : unit_apd 
         },
         success: function (obj) {
             console.log(obj);
             $('.preview-data').html(obj);
         },
         error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
+            console.error('Error: ', errorThrown);
         }
     });
 }
 
-function previewDataCuci(){ 
-    var tgl_mulai           = $('#bulan_mulai_cuci').val();
-    var tgl_selesai         = $('#bulan_selesai_cuci').val();
-    var tindakan_apd        =$('#tindakan_apd').val();
+function previewDataCuci() { 
+    var bln_mulai = $('#bln_mulai_cuci').val();
+    var bln_selesai = $('#bln_selesai_cuci').val();
+    var tindakan_apd = $('#tindakan_cuci').val();
+    var unit_cuci = $('#unit_cuci').val();
+
+    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
+    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').format('YYYY-MM-DD');
+
     $.ajax({
         type: "GET",
-        url: base_url('rptppi/previewDataCuci'), 
+        url: base_url('rptppi/previewDataCuci'),  
         data: {
-             "tgl_mulai"             : tgl_mulai
-            , "tgl_selesai"         : tgl_selesai
-            ,"tindakan_apd"         : tindakan_apd      
+            "tgl_mulai": tgl_mulai,
+            "tgl_selesai": tgl_selesai,
+            "tindakan_apd": tindakan_apd,
+            "unit_cuci": unit_cuci      
         },
-        success: function (obj) {
-            console.log(obj);
-            $('.preview-data').html(obj);
+        success: function (response) {
+            console.log(response);
+            $('.preview-data-cuci').html(response);
         },
         error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
+            console.log('Error:', errorThrown);
         }
     });
 }
+
 
 function previewDataBenjam(){ 
     var tgl_mulai   = $('#bulan_mulai_benjam').val();

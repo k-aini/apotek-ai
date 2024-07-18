@@ -2553,6 +2553,7 @@ class ReferenceController extends Controller
                         ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
                         ->orWhere('lbBrgNama', 'like', '%SWITCH%')
                         ->orWhere('lbBrgNama', 'like', '%SCANNER%')
+                        ->orWhere('lbBrgNama', 'like', '%Laptop%')
                         ->orWhere('lbBrgNama', 'like', '%SERVER%');
                 })
                 ->select('lbId');
@@ -2570,6 +2571,7 @@ class ReferenceController extends Controller
                         ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
                         ->orWhere('lbBrgNama', 'like', '%SWITCH%')
                         ->orWhere('lbBrgNama', 'like', '%SCANNER%')
+                        ->orWhere('lbBrgNama', 'like', '%Laptop%')
                         ->orWhere('lbBrgNama', 'like', '%SERVER%');
                 })
                 ->select('lbId');
@@ -2602,6 +2604,7 @@ class ReferenceController extends Controller
                         ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
                         ->orWhere('lbBrgNama', 'like', '%SWITCH%')
                         ->orWhere('lbBrgNama', 'like', '%SCANNER%')
+                        ->orWhere('lbBrgNama', 'like', '%Laptop%')
                         ->orWhere('lbBrgNama', 'like', '%SERVER%');
                 });
         }
@@ -2618,6 +2621,7 @@ class ReferenceController extends Controller
                         ->orWhere('lbBrgNama', 'like', '%router%')
                         ->orWhere('lbBrgNama', 'like', '%FINGERSPOT%')
                         ->orWhere('lbBrgNama', 'like', '%SWITCH%')
+                        ->orWhere('lbBrgNama', 'like', '%Laptop%')
                         ->orWhere('lbBrgNama', 'like', '%SCANNER%')
                         ->orWhere('lbBrgNama', 'like', '%SERVER%');
                 });
