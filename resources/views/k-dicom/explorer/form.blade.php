@@ -85,6 +85,7 @@
     <br>
     
     <div class="row" id="bacaanform" style="display: none;">
+        <h5><center>SERIES : <span id="nmseries">-</span></center></h5>
         <div class="col-sm-12">
             <div class="form-group mb-4">
                 <label class="form-label">Pilih Nomor Transaksi</label> 
@@ -98,13 +99,13 @@
                 <input type="text" class="form-control" name="transBill" id="transBill" readonly  />
             </div>
         </div>
-        <div class="col-sm-3">
+        <div class="col-sm-2">
             <div class="form-group mb-4">
                 <label class="form-label">Tanggal Transaksi</label> 
                 <input type="text" class="form-control" name="tglBill" id="tglBill" readonly  />
             </div>
         </div>
-        <div class="col-sm-2">
+        <div class="col-sm-1">
             <div class="form-group mb-4">
                 <label class="form-label">Unit</label> 
                 <input type="text" class="form-control" name="unitBill" id="unitBill" readonly  />
@@ -116,7 +117,13 @@
                 <input type="text" class="form-control" name="kdProdBill" id="kdProdBill" readonly  />
             </div>
         </div>
-        <div class="col-sm-2">
+        <div class="col-sm-3">
+            <div class="form-group mb-4">
+                <label class="form-label">Nama Produk</label> 
+                <input type="text" class="form-control" name="namaprod" id="namaprod" readonly  />
+            </div>
+        </div>
+        <div class="col-sm-1">
             <div class="form-group mb-4">
                 <label class="form-label">Nomor</label> 
                 <input type="text" class="form-control" name="orderidBill" id="orderidBill" readonly  />
