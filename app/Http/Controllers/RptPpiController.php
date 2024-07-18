@@ -2,15 +2,11 @@
 
 namespace App\Http\Controllers;
 use Carbon\Carbon;
-use App\Models\LinenPembelian;
-use App\Models\LinenHistory;
-use App\Models\LinenStockUnit;
-use App\Models\LinenPembelianBahan;
-use App\Models\LinenCuci;
-use App\models\LinenCuciDetail;
-use App\Models\LinenKering;
+use App\Models\PpiTrnNilai;
+use App\Models\PpiIdoKontrol;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Mpdf\Mpdf;
 
 class RptPpiController extends Controller
@@ -30,149 +26,29 @@ class RptPpiController extends Controller
 
     public function index() {
     $user = Auth::user();
-    $validasi = ($user->unit == 1 || $user->unit == 36 || $user->unit == 59) ? 1 : 0;
 
-    if ($validasi) {
         return view('laporan.ppi.index', [
-            'validasi' => $validasi,
-        ]);
-    } else {
-        return view('laporan.ppi.mutasi', [
-            'validasi' => $validasi,
-        ]);
-    }
-}
-
-
-
-    public function mutasi(){
-        $user = Auth::user();
-        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
-        return view('laporan.ppi.mutasi', [ 
-            'validasi' => $validasi,
+           
         ]);
     }
 
-    public function linenStock(){
-        $user = Auth::user();
-        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
-        return view('laporan.ppi.stock', [ 
-            'validasi' => $validasi,          
-        ]);
-    }
-    public function linenBeliBahan(){
-        $user = Auth::user();
-        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
-        return view('laporan.ppi.beli-bhp', [    
-            'validasi' => $validasi,       
-        ]);
-    }
-    public function linenCuci(){
-        $user = Auth::user();
-        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
-        return view('laporan.ppi.cuci', [   
-            'validasi' => $validasi,        
-        ]);
-    }
-    public function linenKering(){
-        $user = Auth::user();
-        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
-        return view('laporan.ppi.kering', [ 
-            'validasi' => $validasi,          
-        ]);
-    }
-    public function linenHabisBahan(){
-        $user = Auth::user();
-        if($user->unit == 1  || $user->unit == 36|| $user->unit == 59){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
-        return view('laporan.ppi.bhp', [  
-            'validasi' => $validasi,         
-        ]);
-    }
-   
-
-    public function previewDataLinen(Request $request){
-        $data = $this->getData($request);
+    public function previewDataApd(Request $request){
+        $data = $this->getDataApd($request);
         
 
         
-        return view('laporan.ppi.pdf-linen', [
+        return view('laporan.ppi.pdf-apd', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
         ]);
     }
 
-    public function previewLinenStock(Request $request){
-        $data = $this->getDatastock($request);
+    public function previewDataCuci(Request $request){
+        $data = $this->getDataCuci($request);
        
 
         
-        return view('laporan.ppi.pdf-stock', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-        ]);
-    }
-
-    public function previewDataMutasi(Request $request){
-        $data = $this->getDataMutasi($request);
-
-
-
-        return view('laporan.ppi.pdf-mutasi', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-        ]);
-    }
-
-    public function previewBeliBahan(Request $request){
-        $data = $this->getDataBeliBahan($request);
-
-
-
-        return view('laporan.ppi.pdf-beli-bhp', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-        ]);
-    }
-
-    public function previewCuci(Request $request){
-        $data = $this->getDataCuci($request);
-
-
-
         return view('laporan.ppi.pdf-cuci', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
@@ -180,35 +56,37 @@ class RptPpiController extends Controller
         ]);
     }
 
-    public function previewKering(Request $request){
-        $data = $this->getDataKering($request);
+    public function previewDataBenjam(Request $request){
+        $data = $this->getDataBenjam($request);
 
 
 
-        return view('laporan.ppi.pdf-kering', [
+        return view('laporan.ppi.pdf-benjam', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
         ]);
     }
 
-    public function previewHabisBahan(Request $request){
-        $data = $this->getDataHabisBahan($request);
+    public function previewDataIdo(Request $request){
+        $data = $this->getDataIdo($request);
 
 
 
-        return view('laporan.ppi.pdf-bhp', [
+        return view('laporan.ppi.pdf-ido', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
         ]);
     }
+
+
 
    
   
 
-    public function printDataTrouble(Request $request){
-        $data = $this->getData($request);
+    public function printDataApd(Request $request){
+        $data = $this->getDataApd($request);
         if (!$data) {
             return redirect('');
         }
@@ -246,8 +124,8 @@ class RptPpiController extends Controller
         $mpdf->Output();
     }
 
-    public function printDataMutasi(Request $request){
-        $data = $this->getDataMutasi($request);
+    public function printDataCuci(Request $request){
+        $data = $this->getDataCuci($request);
         if (!$data) {
             return redirect('');
         }
@@ -285,8 +163,8 @@ class RptPpiController extends Controller
         $mpdf->Output();
     }
 
-    public function printLinenStock(Request $request){
-        $data = $this->getDatastock($request);
+    public function printDataBenjam(Request $request){
+        $data = $this->getDataBenjam($request);
         if (!$data) {
             return redirect('');
         }
@@ -323,8 +201,8 @@ class RptPpiController extends Controller
 
         $mpdf->Output();
     }
-    public function printBeliBahan(Request $request){
-        $data = $this->getDataBeliBahan($request);
+    public function printDataIdo(Request $request){
+        $data = $this->getDataIdo($request);
         if (!$data) {
             return redirect('');
         }
@@ -361,150 +239,84 @@ class RptPpiController extends Controller
 
         $mpdf->Output();
     }
-    public function printCuci(Request $request){
-        $data = $this->getDataCuci($request);
-        if (!$data) {
-            return redirect('');
-        }
-        $title = 'Invoice';
-        $mpdf = new Mpdf([
-            'tempDir' =>  storage_path('framework'),
-            'default_font' => 'Arial',
-        ]);
-
-        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-        $mpdf->setTitle($title);
-        $mpdf->SetHTMLHeader($header);
-
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
-
-        $margin_left = 5;
-        $margin_right = 5;
-        $margin_top = 25;
-        $margin_bottom = 5;
-        $paper_type = 'Legal'; 
-
-        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->WriteHTML(view('laporan.ppi.pdf-cuci', [
-            'data' => $data,
-        ]));
-
-        $mpdf->Output();
-    }
-    public function printKering(Request $request){
-        $data = $this->getDataKering($request);
-        if (!$data) {
-            return redirect('');
-        }
-        $title = 'Invoice';
-        $mpdf = new Mpdf([
-            'tempDir' =>  storage_path('framework'),
-            'default_font' => 'Arial',
-        ]);
-
-        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-        $mpdf->setTitle($title);
-        $mpdf->SetHTMLHeader($header);
-
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
-
-        $margin_left = 5;
-        $margin_right = 5;
-        $margin_top = 25;
-        $margin_bottom = 5;
-        $paper_type = 'Legal'; 
-
-        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->WriteHTML(view('laporan.ppi.pdf-kering', [
-            'data' => $data,
-        ]));
-
-        $mpdf->Output();
-    }
-    public function printHabisBahan(Request $request){
-        $data = $this->getDataHabisBahan($request);
-        if (!$data) {
-            return redirect('');
-        }
-        $title = 'Invoice';
-        $mpdf = new Mpdf([
-            'tempDir' =>  storage_path('framework'),
-            'default_font' => 'Arial',
-        ]);
-
-        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-        $mpdf->setTitle($title);
-        $mpdf->SetHTMLHeader($header);
-
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
-
-        $margin_left = 5;
-        $margin_right = 5;
-        $margin_top = 25;
-        $margin_bottom = 5;
-        $paper_type = 'Legal'; 
-
-        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->WriteHTML(view('laporan.ppi.pdf-bhp', [
-            'data' => $data,
-        ]));
-
-        $mpdf->Output();
-    }
 
 
-    private function getData($request){
-        if($request->Jenis_linen==''){
+
+    // private function getDataApd($request){
+    //     if($request->tindakan_apd==''){
             
-                $data = LinenPembelian::with(['jenisSub','jenis','stock'])
-                ->whereBetween('tgl_beli', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])  
-                ->get();
+    //             $data = PpiTrnNilai::with(['detail','unit','jenis','pegawai',])
+    //             ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])  
+    //             ->get();
             
            
-        }
-        else{
-                $data = LinenPembelian::with(['jenisSub','jenis','stock'])
-                ->whereBetween('tgl_beli', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
-                ->where('jenis_sub_id', '=', $request->Jenis_linen)
-                ->get();
-        }
+    //     }
+    //     else{
+    //             $data = PpiTrnNilai::with(['jenisSub','jenis','stock'])
+    //             ->whereBetween('tgl_beli', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+    //             ->where('jenis_sub_id', '=', $request->Jenis_linen)
+    //             ->get();
+    //     }
         
+    //     return $data;
+    // }
+
+    private function getDataApd($request) {
+        // Mengonversi format bulan-tahun menjadi tanggal lengkap
+        $startDate = date("Y-m-01", strtotime($request->tgl_mulai . '-01'));
+        $endDate = date("Y-m-t", strtotime($request->tgl_selesai . '-01'));
+    
+        // Jika tindakan_apd tidak diset atau kosong
+        if (empty($request->tindakan_apd)) {
+            $data = DB::select("
+                SELECT 
+                    dbo.pegawai.nama AS petugas, 
+                    dbo.ppiTrnNilai.tanggal, 
+                    dbo.ppiJenisSub.jenis_nama_sub AS cuci_tangan, 
+                    dbo.ppiTrnNilaiDetail.nilai, 
+                    dbo.ppiTrnNilai.jenis_id, 
+                    dbo.ppiTrnNilai.tindakan_nama
+                FROM dbo.ppiTrnNilai
+                INNER JOIN dbo.ppiTrnNilaiDetail ON dbo.ppiTrnNilai.id = dbo.ppiTrnNilaiDetail.kode_id
+                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.jenis_pegawai_id = dbo.pegawai.id
+                INNER JOIN dbo.ppiJenisSub ON dbo.ppiTrnNilaiDetail.jenis_sub_id = dbo.ppiJenisSub.id
+                WHERE dbo.ppiTrnNilai.jenis_id = 2
+                  AND dbo.ppiTrnNilai.tanggal BETWEEN ? AND ?
+            ", [$startDate, $endDate]);
+        } else {
+            // Jika tindakan_apd diset
+            $data = DB::select("
+                SELECT 
+                    dbo.pegawai.nama AS petugas, 
+                    dbo.ppiTrnNilai.tanggal, 
+                    dbo.ppiJenisSub.jenis_nama_sub AS cuci_tangan, 
+                    dbo.ppiTrnNilaiDetail.nilai, 
+                    dbo.ppiTrnNilai.jenis_id, 
+                    dbo.ppiTrnNilai.tindakan_nama
+                FROM dbo.ppiTrnNilai
+                INNER JOIN dbo.ppiTrnNilaiDetail ON dbo.ppiTrnNilai.id = dbo.ppiTrnNilaiDetail.kode_id
+                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.jenis_pegawai_id = dbo.pegawai.id
+                INNER JOIN dbo.ppiJenisSub ON dbo.ppiTrnNilaiDetail.jenis_sub_id = dbo.ppiJenisSub.id
+                WHERE dbo.ppiTrnNilai.jenis_id = 2
+                  AND dbo.ppiTrnNilai.tanggal BETWEEN ? AND ?
+                  AND dbo.ppiTrnNilaiDetail.jenis_sub_id = ?
+            ", [$startDate, $endDate, $request->tindakan_apd]);
+        }
+    
         return $data;
     }
+    
+    
 
-    private function getDatastock($request){
+    private function getDataCuci($request){
         
             if($request->unit == ''){
-                $data = LinenStockUnit::with(['jenisSub','jenis','unit'])   
+                $data = PpiTrnNilai::with(['jenisSub','jenis','unit'])   
                 ->where('qty','>',0)
                 ->get();
             }
             else{
-                $data = LinenStockUnit::with(['jenisSub','jenis','unit'])  
+                $data = PpiTrnNilai::with(['jenisSub','jenis','unit'])  
                 ->where('qty','>',0)  
                 ->where('unit_id', '=', $request->unit)
                 ->get();
@@ -513,15 +325,15 @@ class RptPpiController extends Controller
         return $data;
     }
     
-    private function getDataMutasi($request){
+    private function getDataBenjam($request){
         if($request->Jenis_linen==''){
             if($request->unit == ''){
-                $data = LinenHistory::with(['jenisSub','jenis','unitTujuan','unitAsal'])
+                $data = PpiTrnNilai::with(['jenisSub','jenis','unitTujuan','unitAsal'])
                 ->whereBetween('tgl_serah', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
                 ->get();
             }
             else{
-                $data = LinenHistory::with(['jenisSub','jenis','unitTujuan','unitAsal'])
+                $data = PpiTrnNilai::with(['jenisSub','jenis','unitTujuan','unitAsal'])
                 ->whereBetween('tgl_serah', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
                 ->where('unit_tujuan_id', '=', $request->unit)
                 ->get();
@@ -530,13 +342,13 @@ class RptPpiController extends Controller
         }
         else{
             if($request->unit == ''){
-                $data = LinenHistory::with(['jenisSub','jenis','unitTujuan','unitAsal'])
+                $data = PpiTrnNilai::with(['jenisSub','jenis','unitTujuan','unitAsal'])
                 ->whereBetween('tgl_serah', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
                 ->where('jenis_sub_id', '=', $request->Jenis_linen)
                 ->get();
             }
             else {
-                $data = LinenHistory::with(['jenisSub','jenis','unitTujuan','unitAsal'])
+                $data = PpiTrnNilai::with(['jenisSub','jenis','unitTujuan','unitAsal'])
                 ->whereBetween('tgl_serah', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
                 ->where('jenis_sub_id', '=', $request->Jenis_linen)
                 ->where('unit_tujuan_id', '=', $request->unit) 
@@ -548,7 +360,7 @@ class RptPpiController extends Controller
         return $data;
     }
 
-    private function getDataBeliBahan($request){
+    private function getDataIdo($request){
 
         $tgl_selesai = dateconvert($request->tgl_selesai);
             $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
@@ -556,13 +368,13 @@ class RptPpiController extends Controller
             $tgl_mulai = dateconvert($request->tgl_mulai);
             $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
         if($request->Jenis_bhp==''){
-                $data = LinenPembelianBahan::with(['bahanSub','bahan','stock'])
+                $data = PpiIdoKontrol::with(['bahanSub','bahan','stock'])
                 ->whereRaw(" tgl_beli BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")     
                 ->get();
             
             }
             else {
-                $data = LinenPembelianBahan::with(['bahanSub','bahan','stock'])
+                $data = PpiIdoKontrol::with(['bahanSub','bahan','stock'])
                 ->whereRaw(" tgl_beli BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")
                 ->where('bahan_sub_id', '=', $request->Jenis_bhp) 
                 ->get();
@@ -573,75 +385,6 @@ class RptPpiController extends Controller
         return $data;
     }
 
-    private function getDataCuci($request){
-            $tgl_selesai = dateconvert($request->tgl_selesai);
-            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
-
-            $tgl_mulai = dateconvert($request->tgl_mulai);
-            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
-
-        if($request->jenis_mesin_cuci==''){
-                $data = LinenCuci::with(['mesin','formula'])
-                ->whereRaw(" tgl_cuci BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
-                ->get();
-        }
-        else{
-                $data = LinenCuci::with(['mesin','formula'])
-                ->whereRaw(" tgl_cuci BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
-                ->where('mesin_id', '=', $request->jenis_mesin_cuci)
-                ->get();
-           
-        }
-        
-        return $data;
-    }
-
-    private function getDataKering($request){
-        $tgl_selesai = dateconvert($request->tgl_selesai);
-            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
-
-            $tgl_mulai = dateconvert($request->tgl_mulai);
-            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
-
-        if($request->jenis_mesin_kering==''){
-                $data = LinenKering::with(['mesin'])
-                ->whereRaw(" tgl_kering BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
-                ->get();
-        }
-        else{
-                $data = LinenKering::with(['mesin'])
-                ->whereRaw(" tgl_kering BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
-                ->where('mesin_id', '=', $request->jenis_mesin_kering)
-                ->get();
-           
-        }
-        
-        return $data;
-    }
-
-    private function getDataHabisBahan($request){
-            $tgl_selesai = dateconvert($request->tgl_selesai);
-            $tgl_selesai = Carbon::parse($tgl_selesai)->addDay()->format('Y-m-d');
-
-            $tgl_mulai = dateconvert($request->tgl_mulai);
-            $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
-
-        if($request->Jenis_bhp==''){
-                $data = LinenCuciDetail::with(['cuci','formula','formulaSub','beli'])
-                ->whereRaw(" created_at BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
-                ->get();
-        }
-        else{
-                $data = LinenCuciDetail::with(['cuci','formula','formulaSub','beli'])
-                ->whereRaw(" created_at BETWEEN '".$tgl_mulai."' AND '". $tgl_selesai ."'")    
-                ->where('kode_sub', '=', $request->Jenis_bhp)
-                ->get();
-           
-        }
-        
-        return $data;
-        
-    }
 
 
 

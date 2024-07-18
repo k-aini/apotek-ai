@@ -165,7 +165,7 @@ $(function () {
                 .draw();
             //}
         });
-    });  
+    });   
     
   
                 tableSejam = $('#tableSejam').DataTable({
@@ -334,107 +334,206 @@ $(function () {
                 
                 
 
+        // function barPpiSejam() {
+        //             var unitId = $('#unit_id_sejam').val();
+        //             var bulanTahun = $('#bulan_tahun_sejam').val();
+                
+        //             $.ajax({
+        //                 type: "GET",
+        //                 url: base_url('ppi/barPpiSejam'),
+        //                 data: {
+        //                     '_token': $('meta[name="csrf-token"]').attr('content'),
+        //                     'unit_id': unitId,
+        //                     'bulan_tahun': bulanTahun
+        //                 },
+        //                 beforeSend: function() {
+        //                     $('#lineSejam').html('');
+        //                 },
+        //                 success: function(data) {
+        //                     console.log('Data received for chart:', data);  // Log data received
+                
+        //                     if (data) {
+        //                         var seriesData = {};
+        //                         var categories = Array.from({length: 31}, (_, i) => (i + 1).toString());
+                
+        //                         data.forEach(function(item) {
+        //                             if (!seriesData[item.nama]) {
+        //                                 seriesData[item.nama] = {
+        //                                     name: item.nama,
+        //                                     data: new Array(31).fill(0)
+        //                                 };
+        //                             }
+        //                             var tanggal = parseInt(item.hari);
+        //                             var index = tanggal - 1;
+        //                             seriesData[item.nama].data[index] = parseFloat(item.rata_rata);
+        //                         });
+                
+        //                         var seriesArray = Object.values(seriesData);
+        //                         console.log('Series Data:', seriesArray); // Log series data
+                
+        //                         var options = {
+        //                             chart: {
+        //                                 height: 350,
+        //                                 type: 'line',
+        //                                 toolbar: {
+        //                                     show: true,
+        //                                     tools: {
+        //                                         download: true,
+        //                                         selection: false,
+        //                                         zoom: true,
+        //                                         zoomin: true,
+        //                                         zoomout: true,
+        //                                         pan: false,
+        //                                         reset: false
+        //                                     }
+        //                                 }
+        //                             },
+        //                             markers: { size: 5 },
+        //                             legend: { show: true, position: 'top' },
+        //                             dataLabels: {
+        //                                 enabled: true,
+        //                                 formatter: function(val) { return val !== 0 ? val : ''; },
+        //                                 background: {
+        //                                     enabled: true,
+        //                                     foreColor: '#000',
+        //                                     borderColor: '#ff0000'
+        //                                 }
+        //                             },
+        //                             xaxis: { categories: categories },
+        //                             series: seriesArray,
+        //                             grid: { show: true },
+        //                             yaxis: {
+        //                                 show: true,
+        //                                 labels: { formatter: function(val) { return val; } }
+        //                             },
+        //                             tooltip: {
+        //                                 enabled: true,
+        //                                 y: {
+        //                                     formatter: function(val) { return val !== 0 ? val : ''; },
+        //                                     title: { formatter: (seriesName) => seriesName }
+        //                                 }
+        //                             },
+        //                             stroke: { curve: 'smooth' },
+        //                             title: { text: 'Grafik Hasil PPI', align: 'center' }
+        //                         };
+                
+        //                         var lineChart = new ApexCharts(document.querySelector("#lineSejam"), options);
+        //                         lineChart.render().then(() => {
+        //                             console.log('Chart rendered successfully');  // Log success rendering
+        //                         }).catch(error => {
+        //                             console.error('Error rendering chart:', error);  // Log rendering error
+        //                         });
+        //                     }
+        //                 },
+        //                 error: function(event, textStatus, errorThrown) {
+        //                     console.error("Error: ", textStatus, errorThrown);
+        //                 }
+        //             });
+        //         }
+                
+        //         $('#unit_id_sejam, #bulan_tahun_sejam').change(barPpiSejam);
+        //         barPpiSejam();
+                
         function barPpiSejam() {
-                    var unitId = $('#unit_id_sejam').val();
-                    var bulanTahun = $('#bulan_tahun_sejam').val();
-                
-                    $.ajax({
-                        type: "GET",
-                        url: base_url('ppi/barPpiSejam'),
-                        data: {
-                            '_token': $('meta[name="csrf-token"]').attr('content'),
-                            'unit_id': unitId,
-                            'bulan_tahun': bulanTahun
-                        },
-                        beforeSend: function() {
-                            $('#lineSejam').html('');
-                        },
-                        success: function(data) {
-                            console.log('Data received for chart:', data);  // Log data received
-                
-                            if (data) {
-                                var seriesData = {};
-                                var categories = Array.from({length: 31}, (_, i) => (i + 1).toString());
-                
-                                data.forEach(function(item) {
-                                    if (!seriesData[item.nama]) {
-                                        seriesData[item.nama] = {
-                                            name: item.nama,
-                                            data: new Array(31).fill(0)
-                                        };
-                                    }
-                                    var tanggal = parseInt(item.hari);
-                                    var index = tanggal - 1;
-                                    seriesData[item.nama].data[index] = parseFloat(item.rata_rata);
-                                });
-                
-                                var seriesArray = Object.values(seriesData);
-                                console.log('Series Data:', seriesArray); // Log series data
-                
-                                var options = {
-                                    chart: {
-                                        height: 350,
-                                        type: 'line',
-                                        toolbar: {
-                                            show: true,
-                                            tools: {
-                                                download: true,
-                                                selection: false,
-                                                zoom: true,
-                                                zoomin: true,
-                                                zoomout: true,
-                                                pan: false,
-                                                reset: false
-                                            }
-                                        }
-                                    },
-                                    markers: { size: 5 },
-                                    legend: { show: true, position: 'top' },
-                                    dataLabels: {
-                                        enabled: true,
-                                        formatter: function(val) { return val !== 0 ? val : ''; },
-                                        background: {
-                                            enabled: true,
-                                            foreColor: '#000',
-                                            borderColor: '#ff0000'
-                                        }
-                                    },
-                                    xaxis: { categories: categories },
-                                    series: seriesArray,
-                                    grid: { show: true },
-                                    yaxis: {
-                                        show: true,
-                                        labels: { formatter: function(val) { return val; } }
-                                    },
-                                    tooltip: {
-                                        enabled: true,
-                                        y: {
-                                            formatter: function(val) { return val !== 0 ? val : ''; },
-                                            title: { formatter: (seriesName) => seriesName }
-                                        }
-                                    },
-                                    stroke: { curve: 'smooth' },
-                                    title: { text: 'Grafik Hasil PPI', align: 'center' }
+            var unitId = $('#unit_id_sejam').val();
+            var bulanTahun = $('#bulan_tahun_sejam').val();
+        
+            $.ajax({
+                type: "GET",
+                url: base_url('ppi/barPpiSejam'),
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content'),
+                    'unit_id': unitId,
+                    'bulan_tahun': bulanTahun
+                },
+                beforeSend: function() {
+                    $('#lineSejam').html('');
+                },
+                success: function(data) {
+                    console.log('Data received for chart:', data);  // Log data received
+        
+                    if (data) {
+                        var seriesData = {};
+                        var categories = Array.from({length: 31}, (_, i) => (i + 1).toString());
+        
+                        data.forEach(function(item) {
+                            if (!seriesData[item.nama]) {
+                                seriesData[item.nama] = {
+                                    name: item.nama,
+                                    data: new Array(31).fill(0)
                                 };
-                
-                                var lineChart = new ApexCharts(document.querySelector("#lineSejam"), options);
-                                lineChart.render().then(() => {
-                                    console.log('Chart rendered successfully');  // Log success rendering
-                                }).catch(error => {
-                                    console.error('Error rendering chart:', error);  // Log rendering error
-                                });
                             }
-                        },
-                        error: function(event, textStatus, errorThrown) {
-                            console.error("Error: ", textStatus, errorThrown);
-                        }
-                    });
+                            var tanggal = parseInt(item.hari);
+                            var index = tanggal - 1;
+                            seriesData[item.nama].data[index] = parseFloat(item.rata_rata);
+                        });
+        
+                        var seriesArray = Object.values(seriesData);
+                        console.log('Series Data:', seriesArray); // Log series data
+        
+                        var options = {
+                            chart: {
+                                height: 350,
+                                type: 'line',
+                                toolbar: {
+                                    show: true,
+                                    tools: {
+                                        download: true,
+                                        selection: false,
+                                        zoom: true,
+                                        zoomin: true,
+                                        zoomout: true,
+                                        pan: false,
+                                        reset: false
+                                    }
+                                }
+                            },
+                            markers: { size: 5 },
+                            legend: { show: true, position: 'top' },
+                            dataLabels: {
+                                enabled: true,
+                                formatter: function(val) { return val !== 0 ? val : ''; },
+                                background: {
+                                    enabled: true,
+                                    foreColor: '#000',
+                                    borderColor: '#ff0000'
+                                }
+                            },
+                            xaxis: { categories: categories },
+                            series: seriesArray,
+                            grid: { show: true },
+                            yaxis: {
+                                show: true,
+                                labels: { formatter: function(val) { return val; } }
+                            },
+                            tooltip: {
+                                enabled: true,
+                                y: {
+                                    formatter: function(val) { return val !== 0 ? val : ''; },
+                                    title: { formatter: (seriesName) => seriesName }
+                                }
+                            },
+                            stroke: { curve: 'smooth' },
+                            title: { text: 'Grafik Hasil PPI', align: 'center' }
+                        };
+        
+                        var lineChart = new ApexCharts(document.querySelector("#lineSejam"), options);
+                        lineChart.render().then(() => {
+                            console.log('Chart rendered successfully');  // Log success rendering
+                        }).catch(error => {
+                            console.error('Error rendering chart:', error);  // Log rendering error
+                        });
+                    }
+                },
+                error: function(event, textStatus, errorThrown) {
+                    console.error("Error: ", textStatus, errorThrown);
                 }
-                
-                $('#unit_id_sejam, #bulan_tahun_sejam').change(barPpiSejam);
-                barPpiSejam();
-                
-
+            });
+        }
+        
+        $('#unit_id_sejam, #bulan_tahun_sejam').change(barPpiSejam);
+        barPpiSejam();
+        
 });
 
 

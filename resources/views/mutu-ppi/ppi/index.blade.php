@@ -167,7 +167,7 @@
                         <div class="row">
                             
                             <div class="table-responsive">
-                                <table id="tableIdo" class="display">
+                                <table id="tableIdo" class="display"> 
                                     <thead>
                                         <tr>
                                             <th>Nama Pasien</th>
