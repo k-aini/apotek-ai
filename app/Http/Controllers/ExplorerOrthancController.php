@@ -158,6 +158,15 @@ class ExplorerOrthancController extends Controller
         ]);
     }
 
+    public function cetakPerSeries(Request $request)
+    {
+        return view('k-dicom.explorer.cetakseries', [
+            'url' => url('/explorer/cetakSeries'),
+            'id' => $request->id,
+        ]);
+
+    }
+
     public function getBacaan(Request $request)
     {
         try {
@@ -181,7 +190,8 @@ class ExplorerOrthancController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = RAD_BACA::where('idStuBaca', $request->idStud)->where('idSerBaca', $request->idSer)->first();
+            // $this->response = RAD_BACA::where('idStuBaca', $request->idStud)->where('idSerBaca', $request->idSer)->first();
+            $this->response = RAD_BACA::where('idSerBaca', $request->idSer)->first();
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -230,10 +240,12 @@ class ExplorerOrthancController extends Controller
             }
             $validator = Validator::make($request->all(), [
                 'idStud'      => 'required',
+                'idSerBaca'   => 'required',
                 'idPat'       => 'required',
                 'uidStud'     => 'required',
                 'dokBaca'     => 'required',
                 'transBill'   => 'required',
+                'namaprod'    => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -248,10 +260,10 @@ class ExplorerOrthancController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $hasNum = RAD_BACA::where('idStuBaca', $request->idStud)->where('patIdBaca', $request->idPat)->exists();
+            $hasNum = RAD_BACA::where('idStuBaca', $request->idStud)->where('idSerBaca', $request->idSerBaca)->where('patIdBaca', $request->idPat)->exists();
 
             if($hasNum){
-                $this->response = RAD_BACA::where('idStuBaca', '=', $request->idStud)->where('patIdBaca', '=', $request->idPat)->update([
+                $this->response = RAD_BACA::where('idStuBaca', '=', $request->idStud)->where('idSerBaca', $request->idSerBaca)->where('patIdBaca', '=', $request->idPat)->update([
                     'idStuBaca'         => $request->idStud,
                     'idStuLongBaca'     => $request->uidStud,
                     'idSerBaca'         => $request->idSerBaca,
@@ -265,6 +277,7 @@ class ExplorerOrthancController extends Controller
                     'bilTglTrans'       => $request->tglBill,
                     'bilUnit'           => $request->unitBill,
                     'bilKdProduk'       => $request->kdProdBill,
+                    'bilKdProdukN'      => $request->namaprod,
                     'bilNomor'          => $request->orderidBill,
                     'tempIdBaca'        => $request->tempPil,
                     'tempBaca'          => $request->template,
@@ -287,6 +300,7 @@ class ExplorerOrthancController extends Controller
                     'bilTglTrans'       => $request->tglBill,
                     'bilUnit'           => $request->unitBill,
                     'bilKdProduk'       => $request->kdProdBill,
+                    'bilKdProdukN'      => $request->namaprod,
                     'bilNomor'          => $request->orderidBill,
                     'tempIdBaca'        => $request->tempPil,
                     'tempBaca'          => $request->template,
@@ -297,32 +311,32 @@ class ExplorerOrthancController extends Controller
                 ]);
             }
 
-            $hasNumBill = RAD_HASIL::where('MRHNO_TRANSAKSI', $request->transBill)->where('MRHNOMER', $request->orderidBill)->exists();
+            // $hasNumBill = RAD_HASIL::where('MRHNO_TRANSAKSI', $request->transBill)->where('MRHNOMER', $request->orderidBill)->exists();
 
-            if($hasNumBill){
-                RAD_HASIL::where('MRHNO_TRANSAKSI', '=', $request->transBill)->where('MRHNOMER', '=', $request->orderidBill)->where('MRHKD_PASIEN', '=', $request->idPat)->update([
-                    'MRHNO_TRANSAKSI'       => $request->transBill,
-                    'MRHNOMER'              => $request->orderidBill,
-                    'MRHKD_PASIEN'          => $request->idPat,
-                    'MRHKD_UNIT'            => $request->unitBill,
-                    'MRHTGL_MASUK'          => $request->tglBill,
-                    'MRHKD_PRODUK'          => $request->kdProdBill,
-                    'MRHHASIL'              => $request->template,
-                    'MRHKLINIS'             => '',
-                ]);
-            }
-            else{
-                RAD_HASIL::create([
-                    'MRHNO_TRANSAKSI'       => $request->transBill,
-                    'MRHNOMER'              => $request->orderidBill,
-                    'MRHKD_PASIEN'          => $request->idPat,
-                    'MRHKD_UNIT'            => $request->unitBill,
-                    'MRHTGL_MASUK'          => $request->tglBill,
-                    'MRHKD_PRODUK'          => $request->kdProdBill,
-                    'MRHHASIL'              => $request->template,
-                    'MRHKLINIS'             => '',
-                ]);
-            }
+            // if($hasNumBill){
+            //     RAD_HASIL::where('MRHNO_TRANSAKSI', '=', $request->transBill)->where('MRHNOMER', '=', $request->orderidBill)->where('MRHKD_PASIEN', '=', $request->idPat)->update([
+            //         'MRHNO_TRANSAKSI'       => $request->transBill,
+            //         'MRHNOMER'              => $request->orderidBill,
+            //         'MRHKD_PASIEN'          => $request->idPat,
+            //         'MRHKD_UNIT'            => $request->unitBill,
+            //         'MRHTGL_MASUK'          => $request->tglBill,
+            //         'MRHKD_PRODUK'          => $request->kdProdBill,
+            //         'MRHHASIL'              => $request->template,
+            //         'MRHKLINIS'             => '',
+            //     ]);
+            // }
+            // else{
+            //     RAD_HASIL::create([
+            //         'MRHNO_TRANSAKSI'       => $request->transBill,
+            //         'MRHNOMER'              => $request->orderidBill,
+            //         'MRHKD_PASIEN'          => $request->idPat,
+            //         'MRHKD_UNIT'            => $request->unitBill,
+            //         'MRHTGL_MASUK'          => $request->tglBill,
+            //         'MRHKD_PRODUK'          => $request->kdProdBill,
+            //         'MRHHASIL'              => $request->template,
+            //         'MRHKLINIS'             => '',
+            //     ]);
+            // }
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
@@ -532,6 +546,26 @@ class ExplorerOrthancController extends Controller
             ->make(true);
     }
 
+    public function tablePerSeries(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = RAD_BACA::where('idStuBaca', '=', $request->idstud)->get();
+        return DataTables::of($data)
+        ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<a onclick="printPerSeries(\'' . $data->idSerBaca . '\');" style="color:blue;" title="Print Hasil Bacaan Per Series"><center><i class="icon-printer"></i></center></a>' .
+                    '</div>' .
+                    '</center>';
+    
+            return $btn;
+        })
+        ->rawColumns(['btn'])
+        ->make(true);
+    }
+
     public function tableCetakBill(Request $request)
     {
         if (!$request->ajax()) {
@@ -563,6 +597,40 @@ class ExplorerOrthancController extends Controller
     public function printData(Request $request)
     {
         $data = $this->getData($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'CETAK-'.$data[0]->patIdBaca;
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $mpdf->setTitle($title);
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 5;
+        $margin_bottom = 5;
+        $paper_type = 'A4';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->Image(public_path("storage/image/kop_atas_bintang1.jpg"), 30, 0);
+
+        $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data[0]->additional_data->FMDDOKTERN)->first();
+
+        $mpdf->WriteHTML(view('k-dicom.explorer.pdf', [
+            'bacaan' => nl2br($data[0]->tempBaca),
+            'data' => $data,
+            'ttd'  => public_path($ttd->sourceTTD),
+        ]));
+
+        $mpdf->Output();
+    }
+
+    public function cetakSeries(Request $request)
+    {
+        $data = $this->getDataSeries($request);
         if (!$data) {
             return redirect('');
         }
@@ -641,6 +709,27 @@ class ExplorerOrthancController extends Controller
     private function getData($request)
     {
         $RadiImage = RAD_BACA::where('idBaca', '=', $request->idRad)
+            ->get();
+
+            $additionalData = DB::connection('sqlsrv_bill')
+            ->table('KUNJUNGANPASIEN')
+            ->join('PASIEN', 'KUNJUNGANPASIEN.KPKD_PASIEN', '=', 'PASIEN.KD_PASIEN')
+            ->join('DOKTER', 'KUNJUNGANPASIEN.KPKD_DOKTER', '=', 'DOKTER.FMDDOKTER_ID')
+            ->where('KUNJUNGANPASIEN.KPNO_TRANSAKSI', '=', $RadiImage[0]->bilNoTrans)
+            ->get();
+
+            $RadiImage->map(function ($item) use ($additionalData) {
+                $additionalDatum = $additionalData->where('KPNO_TRANSAKSI', $item->bilNoTrans)->first();
+                $item->additional_data = $additionalDatum;
+                return $item;
+            });
+            
+        return $RadiImage;
+    }
+
+    private function getDataSeries($request)
+    {
+        $RadiImage = RAD_BACA::where('idSerBaca', '=', $request->idSerBaca)
             ->get();
 
             $additionalData = DB::connection('sqlsrv_bill')

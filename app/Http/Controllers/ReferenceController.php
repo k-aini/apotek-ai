@@ -3208,12 +3208,13 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id'            => $value->FDTNO_TRANSAKSI,
+                'id'            => $value->FDTNO_TRANSAKSI . ' - ' . $value->FDTNOMER,
                 'no'            => $value->FDTNOMER,
                 'nama'          => $value->NAMAPASIEN,
                 'notrans'       => $value->FDTNO_TRANSAKSI,
                 'tglmasuk'      => $value->FDTTGL_TRANSAKSI,
                 'kdbilling'     => $value->FDTKD_PRODUK,
+                'kdbillingn'    => $value->FDTKDPRODUKN,
                 'unit'          => $value->FDTKD_UNIT,
                 'text'          => $value->FDTNO_TRANSAKSI . ' - ' . $value->KD_PASIEN . ' - ' . date('Y-m-d', strtotime($value->FDTTGL_TRANSAKSI)) . ' - ' . $value->NAMAPASIEN. ' - ' . $value->FDTKDPRODUKN,
             );
