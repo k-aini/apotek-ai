@@ -28,9 +28,8 @@
                 <div class="tab-content" id="pills-icontabContent">
 
                     <div class="tab-pane fade show active" id="pills-iconhome" role="tabpanel" aria-labelledby="pills-iconhome-tab">
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPpi/printDataApd')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataApd')}}">
                             <div class="row">
-                                                
                                 <div class="form-group">                           
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
@@ -38,25 +37,26 @@
                                         <span class="input-group-text">S/D</span>
                                         <input type="text" id="bln_selesai_apd" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_apd" value="{{ date('m-Y') }}" required>
                                     </div>
-                                
-                            
                                     <div class="col-sm-12">
                                         <div class="form-group">                           
                                             <label>Tindakan</label>
                                             <div class="input-group mb-3">
-                                                <select name="tindakan_apd" id="tindakan_apd" class="form-select " ></select> 
+                                                <select name="tindakan_apd" id="tindakan_apd" class="form-select"></select> 
                                             </div>
                                         </div>
                                     </div>
-
-                                        
-
+                                    <div class="col-sm-12">                        
+                                        <div class="form-group">                            
+                                            <label>Unit</label>
+                                            <div class="input-group mb-3">
+                                                <select name="unit_apd" id="unit_apd" class="form-select " ></select>                    
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>  
                             </div>
-
                             <div class="row">
-                                <div class="col-sm-4">
-                                </div>
+                                <div class="col-sm-4"></div>
                                 <div class="col-sm-6">                        
                                     <div class="form-group"> 
                                         <div class="input-group mb-6">
@@ -65,17 +65,14 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-sm-4">
-                                </div>
-                                <div class="col-sm-12 mt-5 preview-data table-responsive">
-                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data table-responsive"></div>
                             </div>
                         </form>
                     </div>
                     <div class="tab-pane fade" id="pills-iconprocuci" role="tabpanel" aria-labelledby="pills-iconprocuci-tab">
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPpi/printDataCuci')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataCuci')}}">
                             <div class="row">
-                                                
                                 <div class="form-group">                           
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
@@ -83,25 +80,26 @@
                                         <span class="input-group-text">S/D</span>
                                         <input type="text" id="bln_selesai_cuci" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_apd" value="{{ date('m-Y') }}" required>
                                     </div>
-                                
-                            
                                     <div class="col-sm-12">
                                         <div class="form-group">                           
                                             <label>Tindakan</label>
                                             <div class="input-group mb-3">
-                                                <select name="tindakan_cuci" id="tindakan_cuci" class="form-select " ></select> 
+                                                <select name="tindakan_cuci" id="tindakan_cuci" class="form-select"></select> 
                                             </div>
                                         </div>
                                     </div>
-
-                                        
-
+                                    <div class="col-sm-12">                        
+                                        <div class="form-group">                            
+                                            <label>Unit</label>
+                                            <div class="input-group mb-3">
+                                                <select name="unit_cuci" id="unit_cuci" class="form-select"></select>                    
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>  
                             </div>
-
                             <div class="row">
-                                <div class="col-sm-4">
-                                </div>
+                                <div class="col-sm-4"></div>
                                 <div class="col-sm-6">                        
                                     <div class="form-group"> 
                                         <div class="input-group mb-6">
@@ -110,16 +108,14 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-sm-4">
-                                </div>
-                                <div class="col-sm-12 mt-5 preview-data table-responsive">
-                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-cuci table-responsive"></div>
                             </div>
                         </form>
                     </div>
                 <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
 
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPpi/printDataBenjam')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataBenjam')}}">
                             <div class="row">
                                                 
                                 <div class="form-group">                           
@@ -134,6 +130,14 @@
                                             <label>Jenis</label>
                                             <div class="input-group mb-3">
                                                 <select name="Jenis_sejam" id="Jenis_sejam" class="form-select " ></select> 
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">                        
+                                        <div class="form-group">                            
+                                            <label>Unit</label>
+                                            <div class="input-group mb-3">
+                                                <select name="unit_benjam" id="unit_benjam" class="form-select " ></select>                    
                                             </div>
                                         </div>
                                     </div>
@@ -165,7 +169,7 @@
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
                         </div>
 
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPpi/printDataIdo')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataIdo')}}">
                             <div class="row">
                                                 
                                 <div class="form-group">                           
