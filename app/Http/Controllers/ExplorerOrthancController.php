@@ -311,32 +311,32 @@ class ExplorerOrthancController extends Controller
                 ]);
             }
 
-            // $hasNumBill = RAD_HASIL::where('MRHNO_TRANSAKSI', $request->transBill)->where('MRHNOMER', $request->orderidBill)->exists();
+            $hasNumBill = RAD_HASIL::where('MRHNO_TRANSAKSI', $request->transBill)->where('MRHNOMER', $request->orderidBill)->exists();
 
-            // if($hasNumBill){
-            //     RAD_HASIL::where('MRHNO_TRANSAKSI', '=', $request->transBill)->where('MRHNOMER', '=', $request->orderidBill)->where('MRHKD_PASIEN', '=', $request->idPat)->update([
-            //         'MRHNO_TRANSAKSI'       => $request->transBill,
-            //         'MRHNOMER'              => $request->orderidBill,
-            //         'MRHKD_PASIEN'          => $request->idPat,
-            //         'MRHKD_UNIT'            => $request->unitBill,
-            //         'MRHTGL_MASUK'          => $request->tglBill,
-            //         'MRHKD_PRODUK'          => $request->kdProdBill,
-            //         'MRHHASIL'              => $request->template,
-            //         'MRHKLINIS'             => '',
-            //     ]);
-            // }
-            // else{
-            //     RAD_HASIL::create([
-            //         'MRHNO_TRANSAKSI'       => $request->transBill,
-            //         'MRHNOMER'              => $request->orderidBill,
-            //         'MRHKD_PASIEN'          => $request->idPat,
-            //         'MRHKD_UNIT'            => $request->unitBill,
-            //         'MRHTGL_MASUK'          => $request->tglBill,
-            //         'MRHKD_PRODUK'          => $request->kdProdBill,
-            //         'MRHHASIL'              => $request->template,
-            //         'MRHKLINIS'             => '',
-            //     ]);
-            // }
+            if($hasNumBill){
+                RAD_HASIL::where('MRHNO_TRANSAKSI', '=', $request->transBill)->where('MRHNOMER', '=', $request->orderidBill)->where('MRHKD_PASIEN', '=', $request->idPat)->update([
+                    'MRHNO_TRANSAKSI'       => $request->transBill,
+                    'MRHNOMER'              => $request->orderidBill,
+                    'MRHKD_PASIEN'          => $request->idPat,
+                    'MRHKD_UNIT'            => $request->unitBill,
+                    'MRHTGL_MASUK'          => $request->tglBill,
+                    'MRHKD_PRODUK'          => $request->kdProdBill,
+                    'MRHHASIL'              => $request->template,
+                    'MRHKLINIS'             => '',
+                ]);
+            }
+            else{
+                RAD_HASIL::create([
+                    'MRHNO_TRANSAKSI'       => $request->transBill,
+                    'MRHNOMER'              => $request->orderidBill,
+                    'MRHKD_PASIEN'          => $request->idPat,
+                    'MRHKD_UNIT'            => $request->unitBill,
+                    'MRHTGL_MASUK'          => $request->tglBill,
+                    'MRHKD_PRODUK'          => $request->kdProdBill,
+                    'MRHHASIL'              => $request->template,
+                    'MRHKLINIS'             => '',
+                ]);
+            }
 
             $this->message = "Data berhasil disimpan";
             DB::commit();
