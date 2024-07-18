@@ -20,117 +20,163 @@
         }
     </style>
 </head>
+<h3><center>KEPATUHAN PENGGUNAAN APD</center></h3>
 <body>
     <table class="table table-bordered">
         <tr>
-          <th rowspan="2">Tanggal</th>
-          <th rowspan="2">Nama Petugas</th>
-          <th rowspan="2">Kegiatan</th>
-          <th colspan="2">Masker</th>
-          <th colspan="2">Sarung Tangan </th>
-          <th colspan="2">Nurse Cap </th>
-          <th colspan="2">Apron/Gown </th>
-          <th colspan="2">Google/Face </th>
-          <th colspan="2">Jumpsuit/Hazmat </th>
-          <th colspan="2">Sepatu Pelindung</th>
+            <th rowspan="2">Tanggal</th>
+            <th rowspan="2">Nama Petugas</th>
+            <th rowspan="2">Kegiatan</th>
+            <th colspan="2">Masker</th>
+            <th colspan="2">Sarung Tangan</th>
+            <th colspan="2">Nurse Cap</th>
+            <th colspan="2">Apron/Gown</th>
+            <th colspan="2">Google/Face</th>
+            <th colspan="2">Jumpsuit/Hazmat</th>
+            <th colspan="2">Sepatu Pelindung</th>
+            <th colspan="2">Total</th>
         </tr>
         <tr>
-            <th> (Ya)</th>
-            <th>(Tidak)</th>
-            <th> (Ya)</th>
-            <th> (Tidak)</th>
-            <th>(Ya)</th>
-            <th>(Tidak)</th>
-            <th> (Ya)</th>
-            <th>(Tidak)</th>
-            <th>Shield (Ya)</th>
-            <th>Shield (Tidak)</th>
-            <th> (Ya)</th>
-            <th> (Tidak)</th>
-            <th> (Ya)</th>
-            <th> (Tidak)</th>
+            <th>Ya</th>
+            <th>Tidak</th>
+            <th>Ya</th>
+            <th>Tidak</th>
+            <th>Ya</th>
+            <th>Tidak</th>
+            <th>Ya</th>
+            <th>Tidak</th>
+            <th>Ya</th>
+            <th>Tidak</th>
+            <th>Ya</th>
+            <th>Tidak</th>
+            <th>Ya</th>
+            <th>Tidak</th>
+            <th>Sesuai</th>
+            <th>Tidak</th>
         </tr>
+        @php
+            $totalSesuai = array(
+                'masker' => 0,
+                'sarung_tangan' => 0,
+                'nurse_cap' => 0,
+                'apron' => 0,
+                'google_face' => 0,
+                'jumpsuit_hazmat' => 0,
+                'sepatu_pelindung' => 0,
+            );
+            $totalTidak = array(
+                'masker' => 0,
+                'sarung_tangan' => 0,
+                'nurse_cap' => 0,
+                'apron' => 0,
+                'google_face' => 0,
+                'jumpsuit_hazmat' => 0,
+                'sepatu_pelindung' => 0,
+            );
+            $totalSesuaiAll = 0;
+            $totalTidakAll = 0;
+        @endphp
         @foreach($data as $val)
             @php
-                // Inisialisasi nilai perlindungan diri
-                $maskerYa = $maskerTidak = $sarungTanganYa = $sarungTanganTidak = 0;
-                $nurseCapYa = $nurseCapTidak = $apronYa = $apronTidak = 0;
-                $googleYa = $googleTidak = $jumpsuitYa = $jumpsuitTidak = 0;
-                $sepatuYa = $sepatuTidak = 0;
+                // Determine if "Sesuai" or "Tidak" for each category
+                $masker_sesuai = ($val->masker_tidak == 0) ? 1 : 0;
+                $sarung_tangan_sesuai = ($val->sarung_tangan_tidak == 0) ? 1 : 0;
+                $nurse_cap_sesuai = ($val->nurse_cap_tidak == 0) ? 1 : 0;
+                $apron_sesuai = ($val->apron_tidak == 0) ? 1 : 0;
+                $google_face_sesuai = ($val->kacamata_tidak == 0) ? 1 : 0;
+                $jumpsuit_hazmat_sesuai = ($val->jumpsuit_tidak == 0) ? 1 : 0;
+                $sepatu_pelindung_sesuai = ($val->sepatu_tidak == 0) ? 1 : 0;
 
-                // Memeriksa nilai dan jenis perlindungan diri
-                switch ($val->cuci_tangan) {
-                    case 'MASKER':
-                        if ($val->nilai == 100) {
-                            $maskerYa = 1;
-                        } else if ($val->nilai == 0) {
-                            $maskerTidak = 1;
-                        }
-                        break;
-                    case 'SARUNG TANGAN':
-                        if ($val->nilai == 100) {
-                            $sarungTanganYa = 1;
-                        } else if ($val->nilai == 0) {
-                            $sarungTanganTidak = 1;
-                        }
-                        break;
-                    case 'NURSE CAP/PELINDUNG KEPALA':
-                        if ($val->nilai == 100) {
-                            $nurseCapYa = 1;
-                        } else if ($val->nilai == 0) {
-                            $nurseCapTidak = 1;
-                        }
-                        break;
-                    case 'APRON':
-                        if ($val->nilai == 100) {
-                            $apronYa = 1;
-                        } else if ($val->nilai == 0) {
-                            $apronTidak = 1;
-                        }
-                        break;
-                    case 'KACAMATA/GOOGLE':
-                        if ($val->nilai == 100) {
-                            $googleYa = 1;
-                        } else if ($val->nilai == 0) {
-                            $googleTidak = 1;
-                        }
-                        break;
-                    case 'Jumpsuit/Hazmat':
-                        if ($val->nilai == 100) {
-                            $jumpsuitYa = 1;
-                        } else if ($val->nilai == 0) {
-                            $jumpsuitTidak = 1;
-                        }
-                        break;
-                    case 'SEPATU':
-                        if ($val->nilai == 100) {
-                            $sepatuYa = 1;
-                        } else if ($val->nilai == 0) {
-                            $sepatuTidak = 1;
-                        }
-                        break;
-                }
+                // Calculate the total "Tidak" for the current row
+                $total_tidak = (
+                    $val->masker_tidak || $val->sarung_tangan_tidak || 
+                    $val->nurse_cap_tidak || $val->apron_tidak || 
+                    $val->kacamata_tidak || $val->jumpsuit_tidak || 
+                    $val->sepatu_tidak
+                ) ? 1 : 0;
+
+                // Calculate the total "Sesuai" for the current row
+                $total_sesuai = $total_tidak ? 0 : 1;
+
+                // Update totals
+                $totalSesuai['masker'] += $masker_sesuai;
+                $totalSesuai['sarung_tangan'] += $sarung_tangan_sesuai;
+                $totalSesuai['nurse_cap'] += $nurse_cap_sesuai;
+                $totalSesuai['apron'] += $apron_sesuai;
+                $totalSesuai['google_face'] += $google_face_sesuai;
+                $totalSesuai['jumpsuit_hazmat'] += $jumpsuit_hazmat_sesuai;
+                $totalSesuai['sepatu_pelindung'] += $sepatu_pelindung_sesuai;
+
+                $totalTidak['masker'] += $val->masker_tidak;
+                $totalTidak['sarung_tangan'] += $val->sarung_tangan_tidak;
+                $totalTidak['nurse_cap'] += $val->nurse_cap_tidak;
+                $totalTidak['apron'] += $val->apron_tidak;
+                $totalTidak['google_face'] += $val->kacamata_tidak;
+                $totalTidak['jumpsuit_hazmat'] += $val->jumpsuit_tidak;
+                $totalTidak['sepatu_pelindung'] += $val->sepatu_tidak;
+
+                $totalSesuaiAll += $total_sesuai;
+                $totalTidakAll += $total_tidak;
             @endphp
             <tr>
                 <td>{{ $val->tanggal }}</td>
                 <td>{{ $val->petugas }}</td>
                 <td>{{ $val->tindakan_nama }}</td>
-                <td>{{ $maskerYa }}</td>
-                <td>{{ $maskerTidak }}</td>
-                <td>{{ $sarungTanganYa }}</td>
-                <td>{{ $sarungTanganTidak }}</td>
-                <td>{{ $nurseCapYa }}</td>
-                <td>{{ $nurseCapTidak }}</td>
-                <td>{{ $apronYa }}</td>
-                <td>{{ $apronTidak }}</td>
-                <td>{{ $googleYa }}</td>
-                <td>{{ $googleTidak }}</td>
-                <td>{{ $jumpsuitYa }}</td>
-                <td>{{ $jumpsuitTidak }}</td>
-                <td>{{ $sepatuYa }}</td>
-                <td>{{ $sepatuTidak }}</td>
+                <td>{{ $val->masker_ya }}</td>
+                <td>{{ $val->masker_tidak }}</td>
+                <td>{{ $val->sarung_tangan_ya }}</td>
+                <td>{{ $val->sarung_tangan_tidak }}</td>
+                <td>{{ $val->nurse_cap_ya }}</td>
+                <td>{{ $val->nurse_cap_tidak }}</td>
+                <td>{{ $val->apron_ya }}</td>
+                <td>{{ $val->apron_tidak }}</td>
+                <td>{{ $val->kacamata_ya }}</td>
+                <td>{{ $val->kacamata_tidak }}</td>
+                <td>{{ $val->jumpsuit_ya }}</td>
+                <td>{{ $val->jumpsuit_tidak }}</td>
+                <td>{{ $val->sepatu_ya }}</td>
+                <td>{{ $val->sepatu_tidak }}</td>
+                <td>{{ $total_sesuai }}</td>
+                <td>{{ $total_tidak }}</td>
             </tr>
         @endforeach
+        <tr>
+            <td colspan="3">Total</td>
+            <td>{{ $totalSesuai['masker'] }}</td>
+            <td>{{ $totalTidak['masker'] }}</td>
+            <td>{{ $totalSesuai['sarung_tangan'] }}</td>
+            <td>{{ $totalTidak['sarung_tangan'] }}</td>
+            <td>{{ $totalSesuai['nurse_cap'] }}</td>
+            <td>{{ $totalTidak['nurse_cap'] }}</td>
+            <td>{{ $totalSesuai['apron'] }}</td>
+            <td>{{ $totalTidak['apron'] }}</td>
+            <td>{{ $totalSesuai['google_face'] }}</td>
+            <td>{{ $totalTidak['google_face'] }}</td>
+            <td>{{ $totalSesuai['jumpsuit_hazmat'] }}</td>
+            <td>{{ $totalTidak['jumpsuit_hazmat'] }}</td>
+            <td>{{ $totalSesuai['sepatu_pelindung'] }}</td>
+            <td>{{ $totalTidak['sepatu_pelindung'] }}</td>
+            <td>{{ $totalSesuaiAll }}</td>
+            <td>{{ $totalTidakAll }}</td>
+        </tr>
+    </table>
+
+    <table class="table table-bordered">
+        <tr>
+            <th colspan="2">KEPATUHAN PENGGUNAAN APD</th>
+        </tr>
+        <tr>
+            <td>Jumlah pegawai yang memakai APD sesuai indikasi</td>
+            <td>{{ $totalSesuaiAll }}</td>
+        </tr>
+        <tr>
+            <td>Jumlah pegawai yang diamati</td>
+            <td>{{ count($data) }}</td>
+        </tr>
+        <tr>
+            <td>Persentase Kepatuhan</td>
+            <td>{{ number_format(($totalSesuaiAll / count($data)) * 100, 2) }}%</td>
+        </tr>
     </table>
 </body>
 </html>
