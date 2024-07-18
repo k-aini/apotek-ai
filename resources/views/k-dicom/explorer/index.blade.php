@@ -131,7 +131,9 @@
                     
                                     if ($isRead) {
                                         $readData = $dataexist->where('idStuBaca', $study['study']['ID'])->first();
-                                        $cetak = '<a onclick="printERM(\'' . $readData->idBaca . '\');" style="color:blue;" title="Print Hasil Pemeriksaan"><center><i class="icon-printer"></i></center></a>';
+                                        $cetak = '<button class="btn btn-pill btn-secondary" data-bs-toggle="modal" data-title="Cetak Per Series" data-post-id="'.$study['study']['ID'].'" data-action-url="explorer/cetakPerSeries" data-bs-target="#form-modal">
+                                                        <i class="icon-printer">CETAK</i>
+                                                   </button>';
                                     }
                                     echo $cetak;
                                     @endphp

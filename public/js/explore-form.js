@@ -12,6 +12,8 @@
     $('#tableDetail tbody').on('click', 'tr', function () {
         var data = tableDetail.row(this).data();
         $('#idSerBaca').val(data[0]);
+        $('#nmseries').text(data[2]);
+
         $.ajax({
             type: "GET",
             url: base_url('explorer/getBacaan'),
@@ -34,6 +36,17 @@
                         $('#orderidBill').val(obj.response.bilNomor);
                         $('#dokBaca').val(obj.response.readed_by).trigger('change');
                         $('#template').val(obj.response.tempBaca);
+                    }
+                    else{
+                        $('#notrans_show').prop('disabled', false);
+                        $('#tempPil').prop('disabled', false);
+                        $('#transBill').val('');
+                        $('#tglBill').val('');
+                        $('#unitBill').val('');
+                        $('#kdProdBill').val('');
+                        $('#orderidBill').val('');
+                        $('#dokBaca').val('').trigger('change');
+                        $('#template').val('');
                     }
                 } else {
                     toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -142,9 +155,11 @@
         // console.log(e.params.data);
         $('#tglBill').val(moment(e.params.data.tglmasuk).format('YYYY-MM-DD'));
         $('#kdProdBill').val(e.params.data.kdbilling);
+        $('#namaprod').val(e.params.data.kdbillingn);
         $('#unitBill').val(e.params.data.unit);
         $('#orderidBill').val(e.params.data.no);
         $('#transBill').val(e.params.data.notrans);
+        
     });
 
 });

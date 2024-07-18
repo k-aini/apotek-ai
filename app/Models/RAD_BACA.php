@@ -26,6 +26,7 @@ class RAD_BACA extends Model
         'bilTglTrans',
         'bilUnit',
         'bilKdProduk',
+        'bilKdProdukN',
         'bilNomor',
         'tempIdBaca',
         'tempBaca',
