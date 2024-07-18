@@ -29,6 +29,7 @@
                         <thead>
                             <tr>
                                 <th style="width: 150px;text-align: center;">Nomor Mutasi</th>
+                                <th style="width: 150px;text-align: center;">Status Cucian</th>
                                 <th style="width: 150px;text-align: center;">Nama Barang</th>
                                 <th style="width: 150px;text-align: center;">Ukuran</th>
                                 <th style="width: 150px;text-align: center;">Qty</th>
@@ -44,6 +45,7 @@
                         <tfoot>
                             <tr>
                                 <th>Nomor Mutasi</th>
+                                <th>Status Cucian</th>
                                 <th>Nama Barang</th>
                                 <th>Ukuran</th>
                                 <th>Qty</th>

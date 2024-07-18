@@ -25,7 +25,7 @@
         <div class="col-sm-6">
             <div class="form-group mb-4">
             <label class="form-label">Cari Linen</label>
-                    <select name="jenis_sub_id" id="jenis_sub_id" class="form-select" {{ isset($data['id']) && $data['id'] ? 'disabled' : '' }}>
+                    <select name="jenis_sub_id" id="jenis_sub_id" class="form-select" {{ isset($data['id']) && $data['id'] ?  : '' }}>
                     </select>
                     <input type="hidden" name="nama" id="nama" value="{{ isset($data->jenisSub->jenis_nama_sub) ? $data->jenisSub->jenis_nama_sub : '' }}">
                     <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
@@ -39,9 +39,12 @@
                 <label class="form-label">Jenis Linen</label>
                 <select class="form-control" name="jenis" id="jenis">
                     @foreach($jenis as $val)
-                        <option value="{{$val}}" {{ isset($data['satuan']) && $data['satuan']==$val ? 'selected' : '' }}>{{$val}}</option>
+                        <option value="{{ $val }}" {{ isset($selectedJenis) && $selectedJenis == $val ? 'selected' : '' }}>
+                            {{ $val }}
+                        </option>
                     @endforeach
                 </select>
+
             </div>
         </div>
         <div class="col-sm-4">

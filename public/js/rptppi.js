@@ -1,85 +1,58 @@
 $(function () {
     $(".btn-refresh").click(function () {  
-        previewDataMutasi();
-        previewDataLinen();
-        previewDataStock();
-        previewBeliBahan();
-        previewCuci();
-        previewKering();
-        previewHabisBahan();
+        previewDataApd();
+        previewDataCuci();
+        previewDataBenjam();
+        previewBeliIdo();
+
     });
-    $(".btn-preview-mutasi").click(function () {
-        previewDataMutasi();
-    });
-    $(".btn-preview-linen").click(function () {
-        previewDataLinen();
-    });
-    $(".btn-preview-stock").click(function () {
-        previewDataStock();
-    });
-    $(".btn-preview-beli-bhp").click(function () {
-        previewBeliBahan();
+    $(".btn-preview-apd").click(function () {
+        previewDataApd();
     });
     $(".btn-preview-cuci").click(function () {
-        previewCuci();
+        previewDataCuci();
     });
-    $(".btn-preview-kering").click(function () {
-        previewKering();
+    $(".btn-preview-benjam").click(function () {
+        previewDataBenjam();
     });
-    $(".btn-preview-bhp").click(function () {
-        previewHabisBahan();
+    $(".btn-preview-ido").click(function () {
+        previewBeliIdo();
     });
 
-    $(".btn-print-mutasi").click(function () {});
-    $(".btn-print-trouble").click(function () {});
-    $(".btn-print-stock").click(function () {});
-    $(".btn-print-beli-bhp").click(function () {});
+
+    $(".btn-print-apd").click(function () {});
     $(".btn-print-cuci").click(function () {});
-    $(".btn-print-kering").click(function () {});
-    $(".btn-print-bhp").click(function () {});
+    $(".btn-print-benjam").click(function () {});
+    $(".btn-print-ido").click(function () {});
+    //apd
+        $('#bulan_mulai_apd').on("selectDate", function (e) {
+        });
+        $('#bulan_selesai_apd').on("selectDate", function (e) {
+        });
+    //cuci
+        $('#bulan_mulai_cuci').on("selectDate", function (e) {
+        });
+        $('#bulan_selesai_cuci').on("selectDate", function (e) {
+        });
+    //benjam
+        $('#bulan_mulai_benjam').on("selectDate", function (e) {
+        });
+        $('#bulan_selesai_benjam').on("selectDate", function (e) {
+        });
+    //ido
+        $('#bulan_mulai_ido').on("selectDate", function (e) {
+        });
+        $('#bulan_selesai_ido').on("selectDate", function (e) {
+        });
 
-    $('#tgl_mulai').on("selectDate", function (e) {
-        // $(".btn-preview").click();
-    });
 
-    $('#tgl_selesai').on("selectDate", function (e) {
-        // $(".btn-preview").click();
-    });
-    $('.btn-mutasi').click(function() {
-        var url = $(this).data('action-url');
-        window.location.href = url;
-    });
-    $('.btn-linen').click(function() {
-        var url = $(this).data('action-url');
-        window.location.href = url;
-    });
-    $('.btn-stock-data').click(function() {
-        var url = $(this).data('action-url');
-        window.location.href = url;
-    });
-    $('.btn-beli-bhp').click(function() {
-        var url = $(this).data('action-url');
-        window.location.href = url;
-    });
-    $('.btn-cuci').click(function() {
-        var url = $(this).data('action-url');
-        window.location.href = url;
-    });
-    $('.btn-kering').click(function() {
-        var url = $(this).data('action-url');
-        window.location.href = url;
-    });
-    $('.btn-bhp').click(function() {
-        var url = $(this).data('action-url');
-        window.location.href = url;
-    });
-
-    $("#unit").select2({
+    
+    $("#tindakan_apd").select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getUnit'),
+            url: base_url('reference/getPpiTindakan'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -107,13 +80,12 @@ $(function () {
         }
     });
 
-
-    $("#Jenis_linen").select2({
-        placeholder: 'Pilih Jenis Linen',
+    $("#tindakan_apd").select2({
+        placeholder: 'Pilih Unit',
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getLinenJenis'),
+            url: base_url('reference/getPpiTindakan'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -122,107 +94,6 @@ $(function () {
                     q: params.term,
                     page: params.page || 1,
                     limit: 10
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
-
-    $("#Jenis_bhp").select2({
-        placeholder: 'Pilih Bahan BHP',
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getLinenBahan'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    page: params.page || 1,
-                    limit: 10
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
-
-    $("#jenis_mesin_cuci").select2({
-        placeholder: 'Pilih Mesin Cuci',
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getLinenMesin'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    page: params.page || 1,
-                    limit: 10,
-                    jenis: 'cuci'
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
-
-    $("#jenis_mesin_kering").select2({
-        placeholder: 'Pilih Mesin Cuci',
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getLinenMesin'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    page: params.page || 1,
-                    limit: 10,
-                    jenis: 'kering'
                 };
                 return query;
             },
@@ -245,17 +116,17 @@ $(function () {
 
 });
 
-function previewDataLinen(){ 
-    var tgl_mulai   = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
-    var Jenis_linen       =$('#Jenis_linen').val();
+function previewDataApd(){ 
+    var tgl_mulai           = $('#bulan_mulai_apd').val();
+    var tgl_selesai         = $('#bulan_selesai_apd').val();
+    var tindakan_apd        =$('#tindakan_apd').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewDataLinen'), 
+        url: base_url('rptppi/previewDataApd'), 
         data: {
-            "tgl_mulai"     : tgl_mulai
-            , "tgl_selesai" : tgl_selesai
-            ,"Jenis_linen"        : Jenis_linen  
+            "tgl_mulai"             : tgl_mulai
+            , "tgl_selesai"         : tgl_selesai
+            ,"tindakan_apd"         : tindakan_apd  
         },
         success: function (obj) {
             console.log(obj);
@@ -267,13 +138,17 @@ function previewDataLinen(){
     });
 }
 
-function previewDataStock(){ 
-    var unit        = $('#unit').val(); 
+function previewDataCuci(){ 
+    var tgl_mulai           = $('#bulan_mulai_cuci').val();
+    var tgl_selesai         = $('#bulan_selesai_cuci').val();
+    var tindakan_apd        =$('#tindakan_apd').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewLinenStock'), 
+        url: base_url('rptppi/previewDataCuci'), 
         data: {
-             "unit"        : unit    
+             "tgl_mulai"             : tgl_mulai
+            , "tgl_selesai"         : tgl_selesai
+            ,"tindakan_apd"         : tindakan_apd      
         },
         success: function (obj) {
             console.log(obj);
@@ -285,18 +160,16 @@ function previewDataStock(){
     });
 }
 
-function previewDataMutasi(){ 
-    var tgl_mulai   = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
-    var Jenis_linen       =$('#Jenis_linen').val();
+function previewDataBenjam(){ 
+    var tgl_mulai   = $('#bulan_mulai_benjam').val();
+    var tgl_selesai = $('#bulan_selesai_benjam').val();
     var unit        = $('#unit').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewDataMutasi'), 
+        url: base_url('rptppi/previewDataBenjam'), 
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
-            ,"Jenis_linen"        : Jenis_linen
             , "unit"        : unit    
         },
         success: function (obj) {
@@ -308,17 +181,17 @@ function previewDataMutasi(){
         }
     });
 }
-function previewBeliBahan(){ 
-    var tgl_mulai   = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
-    var Jenis_bhp       =$('#Jenis_bhp').val();
+function previewBeliIdo(){ 
+    var tgl_mulai   = $('#bulan_mulai_ido').val();
+    var tgl_selesai = $('#bulan_selesai_ido').val();
+    var jenis_ido       =$('#jenis_ido').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptLinen/previewBeliBahan'), 
+        url: base_url('rptppi/previewDataIdo'), 
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
-            ,"Jenis_bhp"    : Jenis_bhp   
+            ,"jenis_ido"    : jenis_ido   
         },
         success: function (obj) {
             console.log(obj);
@@ -329,69 +202,7 @@ function previewBeliBahan(){
         }
     });
 }
-function previewCuci(){ 
-    var tgl_mulai               = $('#tgl_mulai').val();
-    var tgl_selesai             = $('#tgl_selesai').val();
-    var jenis_mesin_cuci        =$('#jenis_mesin_cuci').val();
-    $.ajax({
-        type: "GET",
-        url: base_url('RptLinen/previewCuci'), 
-        data: {
-            "tgl_mulai"             : tgl_mulai
-            , "tgl_selesai"         : tgl_selesai
-            ,"jenis_mesin_cuci"     : jenis_mesin_cuci    
-        },
-        success: function (obj) {
-            console.log(obj);
-            $('.preview-data').html(obj);
-        },
-        error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
-        }
-    });
-}
-function previewKering(){ 
-    var tgl_mulai   = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
-    var jenis_mesin_kering       =$('#jenis_mesin_kering').val();
-    $.ajax({
-        type: "GET",
-        url: base_url('RptLinen/previewKering'), 
-        data: {
-            "tgl_mulai"                 : tgl_mulai
-            , "tgl_selesai"             : tgl_selesai
-            ,"jenis_mesin_kering"         : jenis_mesin_kering  
-        },
-        success: function (obj) {
-            console.log(obj);
-            $('.preview-data').html(obj);
-        },
-        error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
-        }
-    });
-}
-function previewHabisBahan(){ 
-    var tgl_mulai       = $('#tgl_mulai').val();
-    var tgl_selesai     = $('#tgl_selesai').val();
-    var Jenis_bhp       =$('#Jenis_bhp').val();
-    $.ajax({
-        type: "GET",
-        url: base_url('RptLinen/previewHabisBahan'), 
-        data: {
-            "tgl_mulai"         : tgl_mulai
-            , "tgl_selesai"     : tgl_selesai
-            ,"Jenis_bhp"        : Jenis_bhp   
-        },
-        success: function (obj) {
-            console.log(obj);
-            $('.preview-data').html(obj);
-        },
-        error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
-        }
-    });
-}
+
 
 
 

@@ -16,7 +16,14 @@ class PpiIdoKontrol extends Model
         'asal_data', 
         'id_trans', 
         'tanggal', 
-        'keterangan', 
+        'keterangan',
+        'demam'
+        ,'luka'
+        ,'pus'
+        ,'darah'
+        ,'bengkak'
+        ,'kemerahan'
+        ,'jahitan',
         'created_at', 
         'created_by', 
         'updated_at', 

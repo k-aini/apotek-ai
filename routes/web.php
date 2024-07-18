@@ -1916,6 +1916,7 @@ Route::group([
         Route::get('/', [PpiController::class, 'index'])->name('linenJenis.index');
         Route::get('/barPpiCuci', [PpiController::class, 'barPpiCuci']);
         Route::get('/barPpiApd', [PpiController::class, 'barPpiApd']);
+        Route::get('/barPpiTangan', [PpiController::class, 'barPpiTangan']);
         Route::get('/barPpiCuciTangan', [PpiController::class, 'barPpiCuciTangan']);
             Route::get('/barPpiSejam', [PpiController::class, 'barPpiSejam']);
         Route::get('/formAdd', [PpiController::class, 'formAdd']);
@@ -1962,12 +1963,17 @@ Route::group([
         'prefix' => 'rptppi',
     ], function () {
         Route::get('/', [RptPpiController::class, 'index']);
-        Route::get('/maintenance', [RptPpiController::class, 'maintenance']);
-        Route::get('/troubleData', [RptPpiController::class, 'troubleData']);
-        Route::get('/previewDataApdCuci', [RptPpiController::class, 'previewDataApdCuci']);
-        Route::get('/printDataApdCuci', [RptPpiController::class, 'printDataApdCuci']);
-        Route::get('/previewDataSejam', [RptPpiController::class, 'previewDataSejam']);
-        Route::get('/printDataSejam', [RptPpiController::class, 'printDataSejam']);
+        Route::get('/previewDataApd', [RptPpiController::class, 'previewDataApd']);
+        Route::get('/printDataApd', [RptPpiController::class, 'printDataApd']);
+
+        Route::get('/previewDataCuci', [RptPpiController::class, 'previewDataCuci']);
+        Route::get('/printDataCuci', [RptPpiController::class, 'printDataCuci']);
+
+        Route::get('/previewDataBenjam', [RptPpiController::class, 'previewDataBenjam']);
+        Route::get('/printDataBenjam', [RptPpiController::class, 'printDataBenjam']);
+        
+        Route::get('/previewDataIdo', [RptPpiController::class, 'previewDataIdo']);
+        Route::get('/printDataIdo', [RptPpiController::class, 'printDataIdo']);
     });
 
 });

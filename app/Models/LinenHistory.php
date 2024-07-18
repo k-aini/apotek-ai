@@ -30,6 +30,7 @@ class LinenHistory extends Model
       ,'updated_at'
       ,'created_by'
       ,'updated_by'
+      ,'jenis_cuci'
     ];
 
     protected $hidden = [];
