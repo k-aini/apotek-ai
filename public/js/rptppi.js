@@ -3,7 +3,7 @@ $(function () {
         previewDataApd();
         previewDataCuci();
         previewDataBenjam();
-        previewBeliIdo();
+        previewDataIdo();
 
     });
     $(".btn-preview-apd").click(function () {
@@ -16,7 +16,7 @@ $(function () {
         previewDataBenjam();
     });
     $(".btn-preview-ido").click(function () {
-        previewBeliIdo();
+        previewDataIdo();
     });
 
 
@@ -216,9 +216,6 @@ $(function () {
 });
 
 function previewDataApd(){ 
-    // var tgl_mulai       = $('#bln_mulai_apd').val();
-    // var tgl_selesai     = $('#bln_selesai_apd').val();
-    // var tindakan_apd    = $('#tindakan_apd').val();
     var bln_mulai = $('#bln_mulai_apd').val();
     var bln_selesai = $('#bln_selesai_apd').val();
     var tindakan_apd = $('#tindakan_apd').val();
@@ -253,7 +250,7 @@ function previewDataCuci() {
     var unit_cuci = $('#unit_cuci').val();
 
     var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
-    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').format('YYYY-MM-DD');
+    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
 
     $.ajax({
         type: "GET",
@@ -275,45 +272,55 @@ function previewDataCuci() {
 }
 
 
-function previewDataBenjam(){ 
-    var tgl_mulai   = $('#bulan_mulai_benjam').val();
-    var tgl_selesai = $('#bulan_selesai_benjam').val();
-    var unit        = $('#unit').val();
+
+function previewDataBenjam() {
+    var bln_mulai = $('#bln_mulai_benjam').val();
+    var bln_selesai = $('#bln_selesai_benjam').val();
+    var unit_benjam = $('#unit_benjam').val();
+
+    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').startOf('month').format('YYYY-MM-DD');
+    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+
     $.ajax({
         type: "GET",
-        url: base_url('rptppi/previewDataBenjam'), 
+        url: base_url('rptppi/previewDataBenjam'),
         data: {
-            "tgl_mulai"     : tgl_mulai
-            , "tgl_selesai" : tgl_selesai
-            , "unit"        : unit    
+            "tgl_mulai": tgl_mulai,
+            "tgl_selesai": tgl_selesai,
+            "unit_benjam": unit_benjam
         },
-        success: function (obj) {
-            console.log(obj);
-            $('.preview-data').html(obj);
+        success: function (response) {
+            console.log(response);
+            $('.preview-data-benjam').html(response);
         },
         error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
+            console.log('Error:', errorThrown);
         }
     });
 }
-function previewBeliIdo(){ 
-    var tgl_mulai   = $('#bulan_mulai_ido').val();
-    var tgl_selesai = $('#bulan_selesai_ido').val();
-    var jenis_ido       =$('#jenis_ido').val();
+
+
+
+function previewDataIdo() {
+    var bln_mulai = $('#bln_mulai_ido').val();
+    var bln_selesai = $('#bln_selesai_ido').val();
+
+    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').startOf('month').format('YYYY-MM-DD');
+    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+
     $.ajax({
         type: "GET",
-        url: base_url('rptppi/previewDataIdo'), 
+        url: base_url('rptppi/previewDataIdo'),
         data: {
-            "tgl_mulai"     : tgl_mulai
-            , "tgl_selesai" : tgl_selesai
-            ,"jenis_ido"    : jenis_ido   
+            "tgl_mulai": tgl_mulai,
+            "tgl_selesai": tgl_selesai,
         },
-        success: function (obj) {
-            console.log(obj);
-            $('.preview-data').html(obj);
+        success: function (response) {
+            console.log(response);
+            $('.preview-data-ido').html(response);
         },
         error: function (event, textStatus, errorThrown) {
-            pharseError(event, errorThrown);
+            console.log('Error:', errorThrown);
         }
     });
 }
