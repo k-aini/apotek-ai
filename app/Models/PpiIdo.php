@@ -34,10 +34,10 @@ class PpiIdo extends Model
 
     protected $hidden = [];
 
-    // public function jenis()
-    // {
-    //     return $this->hasOne('App\Models\BarangJenis', 'id', 'barang_jenis_id');
-    // }
+    public function kontrol()
+    {
+        return $this->hasMany('App\Models\PpiIdoKontrol', 'id_ido', 'id');
+    }
     
     // public function kategori()
     // {
