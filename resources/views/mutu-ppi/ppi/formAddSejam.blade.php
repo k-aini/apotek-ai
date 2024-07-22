@@ -34,7 +34,8 @@
                                             <div class="col-sm-12">
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Tanggal </label>
-                                                        <input type="text" class="form-control calendar" name="tanggal" id="tanggal" value="{{ date('d-m-Y') }}" required />
+                                                        <input type="text" class="form-control" name="tanggal" id="tanggal" value="{{ date('d-m-Y') }}" readonly required />
+                                                        <!-- <input type="text" class="form-control calendar" name="tanggal" id="tanggal" value="{{ date('d-m-Y') }}" required /> -->
                                                     </div> 
                                                 </div>     
                                                 <div class="col-sm-12">
