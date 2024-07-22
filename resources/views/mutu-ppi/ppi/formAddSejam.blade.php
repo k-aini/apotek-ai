@@ -8,7 +8,7 @@
         <div class="card">
                 <div class="tab-content" id="pills-icontabContent">                      
                     <div class="row">
-                            <input type="hidden" name="tindakan_nama" id="tindakan_nama" value="{{$nama}}">
+                            <input type="hidden" name="tindakan_nama" id="tindakan_nama" value="{{$nama}}"> 
                                 <div class="col-sm-12">
                                     <form name="form_add_apd" id="form_add_apd" autocomplete="off" method="POST" action="{{$url}}">
                                         <div class="card">
