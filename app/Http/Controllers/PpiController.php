@@ -58,7 +58,9 @@ class PpiController extends Controller
         else{
             $validasi = 0;
         }
-        $unit = $user->unit == 1 ? BarangUnit::all() : $user->unit;
+        $unit = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
+
+        //$unit = $user->unit == 1 ? BarangUnit::all() : $user->unit;
 
         return view('mutu-ppi.ppi.index', [
             'validasi'              => $validasi,
@@ -110,7 +112,7 @@ class PpiController extends Controller
         else{
             $validasi = 0;
         }
-        $unit = $user->unit == 1 ? BarangUnit::all() : $user->unit;
+        $unit = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
       
 
             $data = PpiJenisSub::with(['jenis' => function($query) {
@@ -159,7 +161,9 @@ class PpiController extends Controller
             return redirect('');
         }
         $user = Auth::user();
-        $unit = $user->unit == 1 ? BarangUnit::all() : $user->unit;
+        $unit = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
+
+        //$unit = $user->unit == 1 ? BarangUnit::all() : $user->unit;
         return view('mutu-ppi.ppi.form', [
             'url'                   => url('/ppi/insertTindakanUnit'),
             'unit'                  => $unit,
