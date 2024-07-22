@@ -21,7 +21,8 @@
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Tanggal </label>
-                                                        <input type="text" class="form-control calendar" name="tgl" id="tgl" value="{{ date('d-m-Y') }}" required />
+                                                        <input type="text" class="form-control" name="tgl" id="tgl" value="{{ date('d-m-Y') }}" readonly required />
+                                                        <!-- <input type="text" class="form-control calendar" name="tgl" id="tgl" value="{{ date('d-m-Y') }}" readonly required /> -->
                                                     </div> 
                                                 </div>     
                                                 <div class="col-sm-12">
@@ -184,6 +185,9 @@
 
         // Set the value of the input field
         document.getElementById('waktu').value = hours + ':' + minutes;
+
+
+
     </script>
 
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>

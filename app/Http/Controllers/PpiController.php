@@ -1465,29 +1465,7 @@ class PpiController extends Controller
             ->make(true);
     }
 
-    // public function tableDetailKontrol(Request $request)
-    // {
-    //     if (!$request->ajax()) {
-    //         return redirect('');
-    //     }
-        
-    //     $table = PpiIdoKontrol::where('id_ido', $request->id)
-    //                             ->with(['PpiIdo'])
-    //         ->select([
-    //             '*'
-    //         ]);
-            
-    //     return DataTables::of($table)
-    //         ->addColumn('btn', function ($data) {
-    //             return '<center>' .
-    //                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-    //                 '<button class="btn btn-info btn-sm btn-edit-detail">Edit</button>' .
-    //                 '</div>' .
-    //                 '</center>';
-    //         })
-    //         ->rawColumns(['btn'])
-    //         ->make(true);
-    // }
+ 
 
     public function tableDetailKontrol(Request $request)
 {
@@ -1499,26 +1477,26 @@ class PpiController extends Controller
         ->with(['PpiIdo'])
         ->select('*');
     
-    return DataTables::of($table)
-        ->addColumn('ket', function ($data) {
-            $conditions = [
-                'demam' => $data->demam == 1 ? 'iya' : 'tidak',
-                'luka' => $data->luka == 1 ? 'tidak' : 'baik',
-                'pus' => $data->pus == 1 ? 'iya' : 'tidak',
-                'darah' => $data->darah == 1 ? 'iya' : 'tidak',
-                'bengkak' => $data->bengkak == 1 ? 'iya' : 'tidak',
-                'kemerahan' => $data->kemerahan == 1 ? 'iya' : 'tidak',
-                'jahitan' => $data->jahitan == 1 ? 'basah' : 'kering',
-            ];
-            
-            $ket = implode(', ', array_map(
-                fn($key, $value) => "$key=$value",
-                array_keys($conditions),
-                $conditions
-            ));
-            
-            return $ket;
-        })
+        return DataTables::of($table)
+            ->addColumn('ket', function ($data) {
+                $conditions = [
+                    'demam' => $data->demam == 1 ? 'iya' : 'tidak',
+                    'luka' => $data->luka == 1 ? 'tidak' : 'baik',
+                    'pus' => $data->pus == 1 ? 'iya' : 'tidak',
+                    'darah' => $data->darah == 1 ? 'iya' : 'tidak',
+                    'bengkak' => $data->bengkak == 1 ? 'iya' : 'tidak',
+                    'kemerahan' => $data->kemerahan == 1 ? 'iya' : 'tidak',
+                    'jahitan' => $data->jahitan == 1 ? 'basah' : 'kering',
+                ];
+                
+                $ket = implode(', ', array_map(
+                    fn($key, $value) => "$key=$value",
+                    array_keys($conditions),
+                    $conditions
+                ));
+                
+                return $ket;
+            })
         ->addColumn('btn', function ($data) {
             return '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .

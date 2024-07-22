@@ -115,52 +115,40 @@
                     </div>
                 <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
 
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataBenjam')}}">
-                            <div class="row">
-                                                
-                                <div class="form-group">                           
-                                    <label>Filter Tanggal</label>
+                    <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataBenjam')}}">
+                        <div class="row">
+                            <div class="form-group">
+                                <label>Filter Tanggal</label>
+                                <div class="input-group mb-3">
+                                    <input type="text" id="bln_mulai_benjam" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_benjam" value="{{ date('m-Y') }}" required>
+                                    <span class="input-group-text">S/D</span>
+                                    <input type="text" id="bln_selesai_benjam" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_benjam" value="{{ date('m-Y') }}" required>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label>Unit</label>
                                     <div class="input-group mb-3">
-                                        <input type="text" id="bln_mulai_benjam" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_benjam" value="{{ date('m-Y') }}" required>
-                                        <span class="input-group-text">S/D</span>
-                                        <input type="text" id="bln_selesai_benjam" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_benjam" value="{{ date('m-Y') }}" required>
+                                        <select name="unit_benjam" id="unit_benjam" class="form-select"></select>
                                     </div>
-                                   <div class="col-sm-12">
-                                        <div class="form-group">                           
-                                            <label>Jenis</label>
-                                            <div class="input-group mb-3">
-                                                <select name="Jenis_sejam" id="Jenis_sejam" class="form-select " ></select> 
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-12">                        
-                                        <div class="form-group">                            
-                                            <label>Unit</label>
-                                            <div class="input-group mb-3">
-                                                <select name="unit_benjam" id="unit_benjam" class="form-select " ></select>                    
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>  
+                                </div>
                             </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"></div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <div class="input-group mb-6">
+                                        <button type="button" class="btn btn-light btn-preview-benjam">Preview</button>
+                                        <button type="submit" class="btn btn-danger btn-print-benjam">Cetak</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4"></div>
+                            <div class="col-sm-12 mt-5 preview-data-benjam table-responsive"></div>
+                        </div>
+                    </form>
 
-                            <div class="row">
-                                <div class="col-sm-4">
-                                </div>
-                                <div class="col-sm-6">                        
-                                    <div class="form-group"> 
-                                        <div class="input-group mb-6">
-                                            <button type="button" class="btn btn-light btn-preview-benjam">Preview</button>
-                                            <button type="submit" class="btn btn-danger btn-print-benjam">Cetak</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                </div>
-                                <div class="col-sm-12 mt-5 preview-data table-responsive">
-                                </div>
-                            </div>
-                        </form>
                     </div>
                 <div class="tab-pane fade" id="pills-ido" role="tabpanel" aria-labelledby="pills-ido-tab">
 
@@ -169,44 +157,33 @@
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
                         </div>
 
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataIdo')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{ url('rptppi/printDataIdo') }}">
                             <div class="row">
-                                                
-                                <div class="form-group">                           
+                                <div class="form-group">
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
-                                    <input type="text" id="bln_mulai_ido" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_ido" value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="bln_mulai_ido" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_ido" value="{{ date('m-Y') }}" required>
                                         <span class="input-group-text">S/D</span>
                                         <input type="text" id="bln_selesai_ido" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_ido" value="{{ date('m-Y') }}" required>
-                                    </div>
-                                   <div class="col-sm-12">
-                                        <div class="form-group">                           
-                                            <label>Jenis</label>
-                                            <div class="input-group mb-3">
-                                                <select name="Jenis_sejam" id="Jenis_sejam" class="form-select " ></select> 
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>  
                             </div>
 
                             <div class="row">
-                                <div class="col-sm-4">
-                                </div>
+                                <div class="col-sm-4"></div>
                                 <div class="col-sm-6">                        
-                                    <div class="form-group"> 
+                                    <div class="form-group">
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-ido">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print-ido">Cetak</button>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-sm-4">
-                                </div>
-                                <div class="col-sm-12 mt-5 preview-data table-responsive">
-                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-ido table-responsive"></div>
                             </div>
                         </form>
+
                 </div>
             </div>
         </div>           
