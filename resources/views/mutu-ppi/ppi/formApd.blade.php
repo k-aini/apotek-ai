@@ -4,7 +4,7 @@
 
 
     
-	<div class="col-sm-12 col-xxl-6 box-col-12">
+	
         <div class="card">
                 <div class="tab-content" id="pills-icontabContent">                      
                     <div class="row">
@@ -169,7 +169,7 @@
                     </div> 
                 </div>  
         </div>           
-     </div>
+     
 
 
      <script>

@@ -5,7 +5,7 @@
         <div class="col-sm-12">
             <div class="mb-3">
                     <label class="form-label">Unit<small>(wajib)</small></label>
-                        @if (Auth::user()->unit == 1)
+                        @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
                     <select class="form-control" name="unit_id" id="unit_id">
                         <option value="">-- Pilih Unit --</option>
                     @foreach($unit as $val)
@@ -13,7 +13,7 @@
                     @endforeach
                 </select>
                 @else
-                    <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_name }}" readonly required />
+                    <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_id }}" readonly required />
                 @endif
             </div>
         </div>

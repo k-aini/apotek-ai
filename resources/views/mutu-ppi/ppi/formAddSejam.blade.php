@@ -1,18 +1,18 @@
 
 <link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
-	<div class="col-sm-12 col-xxl-6 box-col-12">
-        <div class="card">
+	
+        
                 <div class="tab-content" id="pills-icontabContent">                       
                     <div class="row">
                             <input type="hidden" name="tindakan_nama" id="tindakan_nama" value="{{$nama}}"> 
-                                <div class="col-sm-12">
-                                <form name="form_add_apd" enctype="multipart/form-data" id="form_add_apd" autocomplete="off" method="POST" action="{{$url}}">                                      
+                                
+                                    <form name="form_add_apd" enctype="multipart/form-data" id="form_add_apd" autocomplete="off" method="POST" action="{{$url}}">                                      
                                             @csrf
                                         <div class="card">
                                             <div class="col-sm-12">
                                                 <div class="mb-3">
                                                     <label class="form-label">Unit<small>(wajib)</small></label>
-                                                    @if (Auth::user()->unit == 1)
+                                                    @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
                                                         <select class="form-control" name="unit" id="unit">
                                                             <option value="">-- Pilih Unit --</option>
                                                             @foreach($unit as $val)
@@ -128,12 +128,12 @@
                                                 </div>
                                         </div>
                                     </form>
-                                </div>
+                                
                             </div>     
                     </div> 
                 </div>  
-        </div>           
-     </div>
+                   
+     
 
 
 
