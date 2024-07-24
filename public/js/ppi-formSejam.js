@@ -52,7 +52,11 @@ $(function () {
         $('#unit_id').val($(this).val());
     });
 
+    
+
 });
+
+
 
 
 
@@ -71,38 +75,42 @@ function submit() {
 
     var jsonData = JSON.stringify(tableData);
 
-    var formData = {
-        '_token': csrfToken,
-        'unit': $('#unit').val(),
-        'tindakan_nama': $('#tindakan_nama').val(),
-        'petugas': $('#petugas').val(),
-        'jabatan': $('#jabatan').val(),
-        'jabatan_id': $('#jabatan_id').val(),
-        'tanggal': $('#tanggal').val(),
-        'waktu': $('#waktu').val(),
-        'keterangan': $('#keterangan').val(),
-        'items': jsonData
-    };
+    var formData = new FormData();
+    formData.append('_token', csrfToken);
+    formData.append('unit', $('#unit').val());
+    formData.append('tindakan_nama', $('#tindakan_nama').val());
+    formData.append('petugas', $('#petugas').val());
+    formData.append('jabatan', $('#jabatan').val());
+    formData.append('jabatan_id', $('#jabatan_id').val());
+    formData.append('tanggal', $('#tanggal').val());
+    formData.append('waktu', $('#waktu').val());
+    formData.append('keterangan', $('#keterangan').val());
+    formData.append('items', jsonData);
+
+    var imageFile = $('#image')[0].files[0];
+    if (imageFile) {
+        formData.append('image', imageFile);
+    }
 
     $.ajax({
         type: "POST",
         url: $("#form_add_apd").attr('action'),
         data: formData,
+        processData: false,
+        contentType: false,
         beforeSend: function(result) {
             disabled();
         },
         success: function(obj) {
             enabled();
             if (obj.metadata.code === 200) {
-                
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
                 tableSejam.ajax.reload();
-                barPpiSejam();
+                //barPpiSejam();
                 $("#petugas").val('');
                 $("#jabatan").val('');
                 $("#jabatan_id").val('');
                 $('#form-modal').modal("hide");
-                
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
@@ -112,6 +120,24 @@ function submit() {
             pharseError(event, errorThrown);
         }
     });
+}
+
+function previewImage(input) {
+    var preview = document.getElementById('image-preview2');
+    var file = input.files[0];
+    var reader = new FileReader();
+
+    reader.onload = function (e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+    };
+
+    if (file) {
+         reader.readAsDataURL(file);
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
 }
 
 

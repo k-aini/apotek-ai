@@ -4392,9 +4392,9 @@ class ReferenceController extends Controller
                     }
                     $total_count = $num_data->count();
                     $row_data = Pegawai::with(['pegawaijenis'])
-                                                ->where(function($query) {
-                                                        $query->whereIn('jenis_pegawai_id', [1, 2, 5]);
-                                                })
+                                                // ->where(function($query) {
+                                                //         $query->whereIn('jenis_pegawai_id', [1, 2, 5]);
+                                                // })
                                                 ->select('*');
             
                     if (isset($request->id) && $request->id) {
