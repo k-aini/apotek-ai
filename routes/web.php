@@ -1940,6 +1940,7 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertDataSejam', [PpiController::class, 'insertDataSejam']);
         Route::middleware('can:Insert')->post('/insertIdo', [PpiController::class, 'insertIdo']);
         Route::middleware('can:Update')->post('/updateIdoStatus', [PpiController::class, 'updateIdoStatus']);
+        Route::middleware('can:Update')->post('/updateAntibiotik', [PpiController::class, 'updateAntibiotik']);
         
         
         

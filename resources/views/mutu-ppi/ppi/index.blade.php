@@ -8,6 +8,13 @@
     background-color: red !important;
     color: white;
 }
+
+
+    .edit-antibiotik {
+        width: 100%;
+        height: 100px; /* Adjust the height as needed */
+    }
+
 </style>
 @section('content')
 
@@ -45,7 +52,7 @@
                                     <div class="mb-3">
                                         <label class="form-label">Unit<small>(wajib)</small></label>
 
-                                        @if (Auth::user()->unit == 1)
+                                        @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
                                             <select class="form-control" name="unit_id" id="unit_id">
                                                 <option value="">-- Pilih Unit --</option>
                                                 @foreach($unit as $val)
@@ -53,7 +60,7 @@
                                                 @endforeach
                                             </select>
                                         @else
-                                            <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_name }}" readonly required />
+                                            <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_id }}" readonly required />
                                         @endif
                                     </div>
                                 </div>
@@ -88,7 +95,7 @@
 
                         <div class="ml-1 mb-4">
                             <button class="btn btn-light btn-refresh-sejam">Refresh</button>
-                            <button id="btnTambah" class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Audit Senjata tajam" data-post-id="" data-action-url="ppi/formAddSejam" data-bs-target="#form-modal">
+                            <button id="btnTambah" class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Audit Benda tajam" data-post-id="" data-action-url="ppi/formAddSejam" data-bs-target="#form-modal">
                                 Tambah
                             </button>
                             <!-- @if($validasi == 1)
@@ -104,7 +111,7 @@
                                     <div class="col-sm-4">
                                         <div class="mb-3">
                                             <label class="form-label">Unit<small>(wajib)</small></label>
-                                            @if (Auth::user()->unit == 1)
+                                            @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
                                                 <select class="form-control" name="unit_id_sejam" id="unit_id_sejam">
                                                     <option value="">-- Pilih Unit --</option>
                                                     @foreach($unit as $val)
@@ -112,7 +119,7 @@
                                                     @endforeach
                                                 </select>
                                             @else
-                                                <input type="text" class="form-control" name="unit_id_sejam" id="unit_id_sejam" value="{{ Auth::user()->unit_name }}" readonly required />
+                                                <input type="text" class="form-control" name="unit_id_sejam" id="unit_id_sejam" value="{{ Auth::user()->unit_id }}" readonly required />
                                             @endif
                                         </div>
                                     </div>
@@ -178,7 +185,7 @@
                                             <th>Tidakan</th>
                                             <th>Jam Mulai</th>
                                             <th>Jam Selesai</th>
-                                            <th>ANTIBIOTIK</th>
+                                            <th style="width: 550px;text-align: center;">ANTIBIOTIK</th>
                                             <th>Keterangan</th>
                                             <th>Status</th>
                                             <th>Aksi</th>
