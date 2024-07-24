@@ -1,18 +1,14 @@
 
 <link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
-
-
-
-    
 	<div class="col-sm-12 col-xxl-6 box-col-12">
         <div class="card">
-                <div class="tab-content" id="pills-icontabContent">                      
+                <div class="tab-content" id="pills-icontabContent">                       
                     <div class="row">
                             <input type="hidden" name="tindakan_nama" id="tindakan_nama" value="{{$nama}}"> 
                                 <div class="col-sm-12">
-                                    <form name="form_add_apd" id="form_add_apd" autocomplete="off" method="POST" action="{{$url}}">
-                                        <div class="card">
+                                <form name="form_add_apd" enctype="multipart/form-data" id="form_add_apd" autocomplete="off" method="POST" action="{{$url}}">                                      
                                             @csrf
+                                        <div class="card">
                                             <div class="col-sm-12">
                                                 <div class="mb-3">
                                                     <label class="form-label">Unit<small>(wajib)</small></label>
@@ -35,7 +31,7 @@
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Tanggal </label>
                                                         <input type="text" class="form-control" name="tanggal" id="tanggal" value="{{ date('d-m-Y') }}" readonly required />
-                                                        <!-- <input type="text" class="form-control calendar" name="tanggal" id="tanggal" value="{{ date('d-m-Y') }}" required /> -->
+                                                        
                                                     </div> 
                                                 </div>     
                                                 <div class="col-sm-12">
@@ -56,7 +52,20 @@
                                                         <input  class="form-control" type="text" name="jabatan" id="jabatan" value="{{ isset($data['jabatan']) ? $data['jabatan'] : '' }}" readonly required>
                                                         <input  class="form-control" type="hidden" name="jabatan_id" id="jabatan_id" value="{{ isset($data['jabatan_id']) ? $data['jabatan_id'] : '' }}" readonly>
                                                     </div>
-                                                </div>    
+                                                </div>  
+                                                <div class="mb-12">
+                                                    <label for="image" class="form-label">Foto <small style="color: red;">*jika ada</small></label>
+                                                    <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image" onchange="previewImage(this)">
+                                                    @error('image')
+                                                    <div class="invalid-feedback">
+                                                        {{ $message }}
+                                                    </div>
+                                                    @enderror
+                                                </div>
+
+                                                <div class="col-sm-12">
+                                                    <img id="image-preview2" src="" alt="Preview Image" style="height: 5cm; width: 5cm; display: none;">
+                                                </div> 
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Keterangan</label>

@@ -489,7 +489,8 @@ class PpiController extends Controller
                 'tanggal'                   => 'required',
                 'jabatan'                   => 'required',
                 'unit'                      => 'required',
-                'tindakan_nama'             => 'required'
+                'tindakan_nama'             => 'required',
+                'waktu'                     => 'required'
                 
             ]);
 
@@ -505,48 +506,27 @@ class PpiController extends Controller
                 ], 200);
             }
 
-           
-        //     $existingEntry = DB::table('ppiTrnNilai')
-        //     ->where('tanggal', $tgl)
-        //     ->where('tindakan_nama', $request->tindakan_nama)
-        //     ->where('unit_id', $request->unit)
-        //     ->first();
-
-        // if ($existingEntry) {
-        //     return response()->json([
-        //         'metadata' => [
-        //             'message' => 'Tanggal tersebut sudah di isi.',
-        //             'code' => 201,
-        //         ],
-        //         'response' => [
-        //             'tanggal' => ['Kombinasi tanggal dan tindakan_nama sudah ada.'],
-        //             'tindakan_nama' => ['Kombinasi tanggal dan tindakan_nama sudah ada.']
-        //         ],
-        //     ], 200);
-        // }
-
             DB::beginTransaction();
        
             
         
             if ($request->idedit) 
             {
-                
+                $exist = PpiTrnNilai::where('id', $request->id)->first();
                     $this->response = PpiTrnNilai::where('id', '=', $request->id)->update([
                         'tindakan_id'           =>0
                         ,'unit_id'              =>$request->unit
                         ,'tindakan_nama'        =>$request-> tindakan_nama
-                       // ,'jenis_id'             =>$request->jenis_id
                         ,'penanggung_jawab'     =>$request->petugas
                         ,'jenis_pegawai_id'     =>$request->jabatan_id
                         ,'tanggal'              =>$tgl
                         ,'waktu'                =>$request->waktu
                         ,'update_by'           =>Auth::user()->username
                     ]);
+                    $this->uploadImage($exist->id, $request);
 
             } 
                     else {
-                        //dd($request->all());
                         if (!empty($request->items)) {
                             $items = json_decode($request->items, true);
                             if (!is_null($items) && is_array($items)) {
@@ -580,6 +560,8 @@ class PpiController extends Controller
                                         'created_by'            => Auth::user()->username,
                                         'keterangan'            => $request->keterangan
                                     ]);
+                                   
+                                    
                         
                                     foreach ($group as $item) {
                                         PpiTrnNilaiDetail::create([
@@ -593,6 +575,7 @@ class PpiController extends Controller
                                             'created_by'   => Auth::user()->username
                                         ]);
                                     }
+                                    
                                         $totalNilai = PpiTrnNilaiDetail::where('kode_id', $ppiTrnNilai->id)->sum('nilai');
                                         $jumlahDetail = PpiTrnNilaiDetail::where('kode_id', $ppiTrnNilai->id)->count();
 
@@ -605,6 +588,7 @@ class PpiController extends Controller
                                             'nilai' => $totalNilai,
                                             'rata_rata' => $rata_rata
                                         ]);
+                                        $this->uploadImage($ppiTrnNilai->id, $request);
                                 }
                             }
                         }
@@ -1138,19 +1122,27 @@ class PpiController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        if($request->unit_id==''){
-            $data = PPiUnitTindakan::selectRaw('*') 
-            ->with(['unit','tindakan'])
-            ->where('aktif', 1)
-            ->where('unit_id', '');
-
+        $user = Auth::user();
+        if($user->unit == 1 || $user->unit == 70){
+            if($request->unit_id==''){
+                $data = '';
+    
+            }
+            else{
+                $data = PPiUnitTindakan::selectRaw('*') 
+                ->with(['unit','tindakan'])
+                ->where('aktif', 1)
+                ->where('unit_id', $request->unit_id)
+                ;
+            }
         }
-        else{
+        else {
             $data = PPiUnitTindakan::selectRaw('*') 
-            ->with(['unit','tindakan'])
-            ->where('aktif', 1)
-            ->where('unit_id', $request->unit_id);
+                ->with(['unit','tindakan'])
+                ->where('aktif', 1)
+                ->where('unit_id', $user->unit);
         }
+        
        
                     
                 return DataTables::of($data) 
@@ -1196,28 +1188,41 @@ class PpiController extends Controller
         $date = Carbon::createFromFormat('m-Y', $request->tgl);
         $month = $date->month;
         $year = $date->year;
-        if($request->unit_id==''){
-            $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
-                    ->whereMonth('tanggal', $month)
-                    ->whereYear('tanggal', $year)
-                    ->selectRaw('tanggal, tindakan_nama, SUM(nilai) as total_nilai,rata_rata, unit_id')
-                    ->groupBy('tanggal', 'tindakan_nama', 'unit_id','rata_rata')
-                    ->with('unit:id,nama')
-                    ->get();
-
+        if( Auth::user()->unit==1||Auth::user()->unit=70){
+            if($request->unit_id==''){
+                $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
+                        ->whereMonth('tanggal', $month)
+                        ->whereYear('tanggal', $year)
+                        ->selectRaw('tanggal, tindakan_nama, SUM(nilai) as total_nilai,rata_rata, unit_id')
+                        ->groupBy('tanggal', 'tindakan_nama', 'unit_id','rata_rata')
+                        ->with('unit:id,nama')
+                        ->get();
+    
+            }
+            else{
+    
+                $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
+                        //->where('unit_id', $request->unit_id)
+                        ->whereMonth('tanggal', $month)
+                        ->whereYear('tanggal', $year)
+                        ->selectRaw('tanggal, tindakan_nama, SUM(nilai) as total_nilai,rata_rata, unit_id')
+                        ->groupBy('tanggal', 'tindakan_nama', 'unit_id','rata_rata')
+                        ->with('unit:id,nama')
+                        ->get();
+    
+            }
         }
         else{
-
             $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
-                    ->where('unit_id', $request->unit_id)
-                    ->whereMonth('tanggal', $month)
-                    ->whereYear('tanggal', $year)
-                    ->selectRaw('tanggal, tindakan_nama, SUM(nilai) as total_nilai,rata_rata, unit_id')
-                    ->groupBy('tanggal', 'tindakan_nama', 'unit_id','rata_rata')
-                    ->with('unit:id,nama')
-                    ->get();
-
+                        ->where('unit_id', Auth::user()->unit)
+                        ->whereMonth('tanggal', $month)
+                        ->whereYear('tanggal', $year)
+                        ->selectRaw('tanggal, tindakan_nama, SUM(nilai) as total_nilai,rata_rata, unit_id')
+                        ->groupBy('tanggal', 'tindakan_nama', 'unit_id','rata_rata')
+                        ->with('unit:id,nama')
+                        ->get();
         }
+        
 
           
                     
@@ -1606,44 +1611,6 @@ class PpiController extends Controller
 
 
 
-
-    // public function barPpiSejam(Request $request)
-    // {
-    //     try {
-    //         $unitId = $request->input('unit_id');
-    //         $bulanTahun = $request->input('bulan_tahun'); 
-    //         if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
-    //             throw new \Exception('Invalid date format.');
-    //         }
-    
-    //         $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-    
-    //         $data = DB::select("SELECT
-    //             dbo.ppiTrnNilai.id,
-    //             DAY(dbo.ppiTrnNilai.tanggal) AS hari,
-    //             MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
-    //             YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
-    //             dbo.ppiJenis.nama,
-    //             dbo.ppiTrnNilai.unit_id,
-    //             dbo.ppiTrnNilai.rata_rata
-    //         FROM
-    //             dbo.ppiTrnNilai
-    //         INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
-    //         INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
-    //         WHERE
-    //             dbo.ppiTrnNilai.tindakan_nama like '%tajam%'and 
-    //             dbo.ppiTrnNilai.unit_id = ? AND
-    //             MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
-    //             YEAR(dbo.ppiTrnNilai.tanggal) = ?", [$unitId, $date->month, $date->year]);
-    
-    //         return response()->json($data);
-    
-    //     } catch (\Exception $e) {
-           
-    //         return response()->json(['error' => $e->getMessage()], 500);
-    //     }
-    // }
-
     public function barPpiSejam(Request $request)
     {
         try {
@@ -1809,6 +1776,52 @@ class PpiController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    public function updateAntibiotik(Request $request)
+    {
+        $id_trans = $request->input('id_trans');
+        $antibiotik = $request->input('antibiotik');
+
+        // Perbaiki query untuk menggunakan id_trans
+        $record = PpiIdo::where('id_trans', $id_trans)->first();
+        if ($record) {
+            $record->antibiotik = $antibiotik;
+            $record->save();
+
+            return response()->json(['success' => true]);
+        }
+
+        return response()->json(['success' => false]);
+    }
+
+    protected function uploadImage($id, $request)
+    {
+    //    dd($request->file('image'));
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            if ($file->isValid()) {
+                $filename = 'Benjam-' . $id . '.' . $file->getClientOriginalExtension();
+                $path = public_path('storage/bendaTajam');
+                $file->move($path, $filename);
+                if (file_exists($path . '/' . $filename)) {
+                    PpiTrnNilai::where('id', $id)->update([
+                        'image' => $filename,
+                    ]);
+                } else {
+                    Log::error("Gagal memindahkan file ke path: $path/$filename");
+                }
+            } else {
+                Log::error("File yang diunggah tidak valid.");
+            }
+        } else {
+            Log::error("Tidak ada file gambar yang diunggah.");
+        }
+    }
+
+   
+
+    
+
 
     
 
