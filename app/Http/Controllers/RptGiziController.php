@@ -148,7 +148,7 @@ class RptGiziController extends Controller
         $jenis='';
         if ($request->jenis == 2) {
             $jenis = 'Basah-Buah-Frozen';
-        } else if ($request->jenis == 3) {
+        } else if ($request->jenis == 3) { 
             $jenis = 'Kering';
         }
         else{
@@ -557,6 +557,7 @@ class RptGiziController extends Controller
         
         $gizi = GiziStock::select('*' )
             ->whereRaw("gizibahan_id IN ($jenis)") 
+            ->with('GiziDetail')
             ->orderBy('nama', 'asc')
             ->get(); 
             
