@@ -245,7 +245,7 @@ class ExplorerOrthancController extends Controller
                 'uidStud'     => 'required',
                 'dokBaca'     => 'required',
                 'transBill'   => 'required',
-                'namaprod'    => 'required',
+                // 'namaprod'    => 'required',
             ]);
 
             if ($validator->fails()) {
