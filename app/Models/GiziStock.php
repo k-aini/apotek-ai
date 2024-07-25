@@ -34,7 +34,7 @@ class GiziStock extends Model
 
     public function GiziDetail()
     {
-        return $this->hasOne('App\Models\GiziBahanInput', 'gizibahan_sub_id', 'gizibahan_sub_id');
+        return $this->hasMany('App\Models\GiziBahanInput', 'gizibahan_sub_id', 'gizibahan_sub_id');
     }
     public function jenis()
     {

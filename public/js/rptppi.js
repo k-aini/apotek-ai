@@ -20,9 +20,59 @@ $(function () {
     });
 
 
-    $(".btn-print-apd").click(function () {});
-    $(".btn-print-cuci").click(function () {});
-    $(".btn-print-benjam").click(function () {});
+    $(".btn-print-apd").click(function () {}); 
+    $(".btn-print-cuci").click(function () {
+        var bln_mulai = $('#bln_mulai_cuci').val();
+        var bln_selesai = $('#bln_selesai_cuci').val();
+        var tindakan_cuci = $('#tindakan_cuci').val();
+        var unit_cuci = $('#unit_cuci').val();
+    
+        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
+        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+    
+        var form = $('#form_print');
+        form.attr('action', base_url('rptppi/printDataCuci'));
+    
+        // Clear any previously appended hidden inputs
+        form.find('input[type="hidden"]').remove();
+    
+        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
+        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
+        
+        if (tindakan_cuci) {
+            form.append('<input type="hidden" name="tindakan_cuci" value="' + tindakan_cuci + '">');
+        }
+        if (unit_cuci) {
+            form.append('<input type="hidden" name="unit_cuci" value="' + unit_cuci + '">');
+        }
+    
+        form.submit();
+    });
+
+    $(".btn-print-benjam").click(function () {
+        var bln_mulai = $('#bln_mulai_benjam').val();
+        var bln_selesai = $('#bln_selesai_benjam').val();
+        var unit_benjam = $('#unit_benjam').val();
+    
+        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
+        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+    
+        var form = $('#form_print');
+        form.attr('action', base_url('rptppi/printDataBenjam'));
+    
+        // Clear any previously appended hidden inputs
+        form.find('input[type="hidden"]').remove();
+    
+        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
+        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
+       
+        if (unit_benjam) {
+            form.append('<input type="hidden" name="unit_benjam" value="' + unit_benjam + '">');
+        }
+    
+        form.submit();
+    });
+
     $(".btn-print-ido").click(function () {});
     //apd
         $('#bulan_mulai_apd').on("selectDate", function (e) {
