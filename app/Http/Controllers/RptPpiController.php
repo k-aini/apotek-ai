@@ -21,7 +21,7 @@ class RptPpiController extends Controller
 
 
 
-    public function __construct()
+    public function __construct() 
     {
         $this->middleware('auth');
     }
@@ -136,6 +136,60 @@ class RptPpiController extends Controller
         $mpdf->Output();
     }
 
+    // public function printDataCuci(Request $request) {
+    //     $data = $this->getDataCuci($request);
+    //     if (!$data) {
+    //         return redirect('');
+    //     }
+    
+    //     // Group the data by month
+    //     $groupedData = [];
+    //     foreach ($data as $record) {
+    //         $month = date('Y-m', strtotime($record->tanggal));
+    //         if (!isset($groupedData[$month])) {
+    //             $groupedData[$month] = [];
+    //         }
+    //         $groupedData[$month][] = $record;
+    //     }
+    
+    //     $title = 'Invoice';
+    //     $mpdf = new \Mpdf\Mpdf([
+    //         'tempDir' => storage_path('framework'),
+    //         'default_font' => 'Arial',
+    //     ]);
+    
+    //     $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+    //     $mpdf->setTitle($title);
+    //     $mpdf->SetHTMLHeader($header);
+    
+    //     $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1);
+    //     $mpdf->showWatermarkImage = true;
+    //     $mpdf->SetHTMLFooter('
+    //     <table width="100%">
+    //         <tr>
+    //             <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+    //             <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+    //         </tr>
+    //     </table>');
+    
+    //     $margin_left = 5;
+    //     $margin_right = 5;
+    //     $margin_top = 25;
+    //     $margin_bottom = 5;
+    //     $paper_type = 'Legal'; 
+    
+    //     $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        
+        
+    //     $mpdf->WriteHTML(view('laporan.ppi.pdf-cuci', [
+    //         'groupedData' => $groupedData,
+    //         'tgl_mulai' => $request->tgl_mulai,
+    //         'tgl_selesai' => $request->tgl_selesai,
+    //     ]));
+    
+    //     $mpdf->Output();
+    // }
+
     public function printDataCuci(Request $request) {
         $data = $this->getDataCuci($request);
         if (!$data) {
@@ -179,14 +233,19 @@ class RptPpiController extends Controller
         $paper_type = 'Legal'; 
     
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->WriteHTML(view('laporan.ppi.pdf-cuci', [
+        
+        $html = view('laporan.ppi.pdf-cuci', [
             'groupedData' => $groupedData,
             'tgl_mulai' => $request->tgl_mulai,
             'tgl_selesai' => $request->tgl_selesai,
-        ]));
+        ])->render();
     
+        $mpdf->WriteHTML($html);
         $mpdf->Output();
     }
+    
+   
+    
     
 
     public function printDataBenjam(Request $request) {
