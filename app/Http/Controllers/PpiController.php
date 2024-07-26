@@ -1500,26 +1500,26 @@ class PpiController extends Controller
             ->with(['PpiIdo'])
             ->select('*');
         
-            return DataTables::of($table)
-                ->addColumn('ket', function ($data) {
-                    $conditions = [
-                        'demam' => $data->demam == 1 ? 'iya' : 'tidak',
-                        'luka' => $data->luka == 1 ? 'tidak' : 'baik',
-                        'pus' => $data->pus == 1 ? 'iya' : 'tidak',
-                        'darah' => $data->darah == 1 ? 'iya' : 'tidak',
-                        'bengkak' => $data->bengkak == 1 ? 'iya' : 'tidak',
-                        'kemerahan' => $data->kemerahan == 1 ? 'iya' : 'tidak',
-                        'jahitan' => $data->jahitan == 1 ? 'basah' : 'kering',
-                    ];
-                    
-                    $ket = implode(', ', array_map(
-                        fn($key, $value) => "$key=$value",
-                        array_keys($conditions),
-                        $conditions
-                    ));
-                    
-                    return $ket;
-                })
+        return DataTables::of($table)
+            ->addColumn('ket', function ($data) {
+                $conditions = [
+                    'demam' => $data->demam == 1 ? 'iya' : 'tidak',
+                    'luka' => $data->luka == 1 ? 'tidak' : 'baik',
+                    'pus' => $data->pus == 1 ? 'iya' : 'tidak',
+                    'darah' => $data->darah == 1 ? 'iya' : 'tidak',
+                    'bengkak' => $data->bengkak == 1 ? 'iya' : 'tidak',
+                    'kemerahan' => $data->kemerahan == 1 ? 'iya' : 'tidak',
+                    'jahitan' => $data->jahitan == 1 ? 'basah' : 'kering',
+                ];
+                
+                $ket = implode(', ', array_map(
+                    fn($key, $value) => "$key=$value",
+                    array_keys($conditions),
+                    $conditions
+                ));
+                
+                return $ket;
+            })
             ->addColumn('btn', function ($data) {
                 return '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -1527,7 +1527,7 @@ class PpiController extends Controller
                     '</div>' .
                     '</center>';
             })
-            ->addColumn('image', function ($data) {
+            ->addColumn('image', function ($data) { 
                 if (!empty($data->image)) {
                     $images = json_decode($data->image, true);
                     $imageHtml = '';
@@ -1545,9 +1545,10 @@ class PpiController extends Controller
                         '</a>';
                 }
             })
-            ->rawColumns(['btn','image'])
+            ->rawColumns(['btn', 'image'])
             ->make(true);
     }
+    
    
 
     public function tableNilai(Request $request)
