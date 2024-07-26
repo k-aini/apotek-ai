@@ -1,4 +1,4 @@
-<form name="form_add_kontrol" id="form_add_kontrol" autocomplete="off" method="POST" action="{{ $url }}">
+<form name="form_add_kontrol" enctype="multipart/form-data" id="form_add_kontrol" autocomplete="off" method="POST" action="{{ $url }}">
     @csrf
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <input type="hidden" name="idedit" id="idedit">
@@ -32,13 +32,24 @@
                 <label class="form-label">Tanggal Kontrol</label>
                 <input type="text" class="form-control calendar" name="tgl" id="tgl" value="{{ isset($data['tanggal']) ? $data['tanggal'] : date('d-m-Y') }}" required />
             </div>
-        </div> 
+        </div>
+
+        <div class="mb-12">
+            <label for="image" class="form-label">Foto <small style="color: red;">*jika ada</small></label>
+            <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image[]" multiple onchange="previewImages(this)">
+            @error('image')
+                <div class="invalid-feedback"></div>
+            @enderror
+        </div>
+        <div class="col-sm-12">
+            <div id="image-preview" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+        </div>
         <div class="col-sm-12">
             <div class="form-group mb-12">
                 <label class="form-label">Kondisi Pasien</label>
                 <table class="table table-bordered">
                     <thead>
-                        <tr>
+                        <tr> 
                             <th>Parameter</th>
                             <th>Jawaban</th>
                             <th>Parameter</th>
@@ -203,6 +214,7 @@
                 <th style="text-align: center;">Kontrol ke </th>
                 <th>kondisi</th>
                 <th style="width: 90px;text-align: center;">Keterangan</th>
+                <th >Gambar</th>
                 <th style="width: 200px;text-align: center;">Aksi</th>
             </tr>
         </thead>
@@ -213,6 +225,7 @@
                 <th>Nama Sub </th>
                 <th>kondisi</th>
                 <th>Status</th>
+                <th >Gambar</th>
                 <th>ID</th>
             </tr> 
         </tfoot>
