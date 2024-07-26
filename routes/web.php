@@ -1930,7 +1930,10 @@ Route::group([
         Route::post('/tableNilai', [PpiController::class, 'tableNilai']);
             Route::post('/tableSejam', [PpiController::class, 'tableSejam']);
             Route::post('/tableExIdo', [PpiController::class, 'tableExIdo']);
-            Route::post('/tableIdo', [PpiController::class, 'tableIdo']); 
+            Route::post('/tableIdo', [PpiController::class, 'tableIdo']);
+
+        Route::get('/formGambarIdo', [PpiController::class, 'formGambarIdo']);
+        
         Route::middleware('can:Insert')->post('/insertData', [PpiController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/export', [PpiController::class, 'export']);
         Route::middleware('can:Insert')->post('/insertExOk', [PpiController::class, 'insertExOk']);
