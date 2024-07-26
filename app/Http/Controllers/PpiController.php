@@ -196,6 +196,19 @@ class PpiController extends Controller
             'id'                    => $request->id
         ]);
     }
+
+    public function formGambarIdo(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = PpiIdoKontrol::where('id', $request->id)->first();
+        $images = !empty($data->image) ? json_decode($data->image, true) : [];
+
+        return view('mutu-ppi.ppi.formGambarIdo', [
+            'images' => $images,
+        ]);
+    }
  
 
     public function listLinenStokBahan(Request $request)
@@ -434,6 +447,7 @@ class PpiController extends Controller
                     'jahitan'      => $request->jahitan,
                     'created_by'  => Auth::user()->username, 
                 ]);
+                $this->uploadImageido($this->response->id, $request);
                 $this->message = "Data berhasil ditambahkan";
             }
             $this->code = 200;
@@ -1477,50 +1491,64 @@ class PpiController extends Controller
  
 
     public function tableDetailKontrol(Request $request)
-{
-    if (!$request->ajax()) {
-        return redirect('');
-    }
-    
-    $table = PpiIdoKontrol::where('id_ido', $request->id)
-        ->with(['PpiIdo'])
-        ->select('*');
-    
-        return DataTables::of($table)
-            ->addColumn('ket', function ($data) {
-                $conditions = [
-                    'demam' => $data->demam == 1 ? 'iya' : 'tidak',
-                    'luka' => $data->luka == 1 ? 'tidak' : 'baik',
-                    'pus' => $data->pus == 1 ? 'iya' : 'tidak',
-                    'darah' => $data->darah == 1 ? 'iya' : 'tidak',
-                    'bengkak' => $data->bengkak == 1 ? 'iya' : 'tidak',
-                    'kemerahan' => $data->kemerahan == 1 ? 'iya' : 'tidak',
-                    'jahitan' => $data->jahitan == 1 ? 'basah' : 'kering',
-                ];
-                
-                $ket = implode(', ', array_map(
-                    fn($key, $value) => "$key=$value",
-                    array_keys($conditions),
-                    $conditions
-                ));
-                
-                return $ket;
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        
+        $table = PpiIdoKontrol::where('id_ido', $request->id)
+            ->with(['PpiIdo'])
+            ->select('*');
+        
+            return DataTables::of($table)
+                ->addColumn('ket', function ($data) {
+                    $conditions = [
+                        'demam' => $data->demam == 1 ? 'iya' : 'tidak',
+                        'luka' => $data->luka == 1 ? 'tidak' : 'baik',
+                        'pus' => $data->pus == 1 ? 'iya' : 'tidak',
+                        'darah' => $data->darah == 1 ? 'iya' : 'tidak',
+                        'bengkak' => $data->bengkak == 1 ? 'iya' : 'tidak',
+                        'kemerahan' => $data->kemerahan == 1 ? 'iya' : 'tidak',
+                        'jahitan' => $data->jahitan == 1 ? 'basah' : 'kering',
+                    ];
+                    
+                    $ket = implode(', ', array_map(
+                        fn($key, $value) => "$key=$value",
+                        array_keys($conditions),
+                        $conditions
+                    ));
+                    
+                    return $ket;
+                })
+            ->addColumn('btn', function ($data) {
+                return '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm btn-edit-detail">Edit</button>' .
+                    '</div>' .
+                    '</center>';
             })
-        ->addColumn('btn', function ($data) {
-            return '<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-info btn-sm btn-edit-detail">Edit</button>' .
-                '</div>' .
-                '</center>';
-        })
-        ->rawColumns(['btn'])
-        ->make(true);
-}
-
-
-    
-
-    
+            ->addColumn('image', function ($data) {
+                if (!empty($data->image)) {
+                    $images = json_decode($data->image, true);
+                    $imageHtml = '';
+                    foreach ($images as $image) {
+                        $url = asset("storage/ido/$image");
+                        $imageHtml .= '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' . $data->id . '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">';
+                        $imageHtml .= '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />';
+                        $imageHtml .= '</a>';
+                    }
+                    return $imageHtml;
+                } else {
+                    $url = asset("storage/image/image-14.png");
+                    return '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' . $data->id . '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">' .
+                        '<img src="' . $url . '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />' .
+                        '</a>';
+                }
+            })
+            ->rawColumns(['btn','image'])
+            ->make(true);
+    }
+   
 
     public function tableNilai(Request $request)
     {
@@ -1818,7 +1846,31 @@ class PpiController extends Controller
         }
     }
 
-   
+    protected function uploadImageIdo($id, $request)
+    {
+        if ($request->hasFile('image')) {
+            $filePaths = [];
+            foreach ($request->file('image') as $index => $file) {
+                if ($file->isValid()) {
+                    $filename = 'ido-' . $id . '-' . ($index + 1) . '.' . $file->getClientOriginalExtension();
+                    $path = public_path('storage/ido');
+                    $file->move($path, $filename);
+                    $filePaths[] = $filename;
+                }
+            }
+            if (!empty($filePaths)) {
+                PpiIdoKontrol::where('id', $id)->update([
+                    'image' => json_encode($filePaths),
+                ]);
+            } else {
+                Log::error("Tidak ada file gambar yang valid.");
+            }
+        } else {
+            Log::error("Tidak ada file gambar yang diunggah.");
+        }
+    }
+
+    
 
     
 
