@@ -27,27 +27,28 @@ $(function () {
                 {"data": "kontrol"},
                 {"data": "ket"},
                 {"data": "keterangan"},
-                {
-                    "data": "image",
-                    render: function (data, type, row) {
-                        var imageHtml = '';
-                        if (data) {
-                            var images = JSON.parse(data);
-                            images.forEach(function (image) {
-                                var url = asset("storage/ido/" + image);
-                                imageHtml += '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' + row.id + '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">';
-                                imageHtml += '<img src="' + url + '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />';
-                                imageHtml += '</a>';
-                            });
-                        } else {
-                            var url = asset("storage/image/image-14.png");
-                            imageHtml = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' + row.id + '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">';
-                            imageHtml += '<img src="' + url + '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />';
-                            imageHtml += '</a>';
-                        }
-                        return imageHtml;
-                    }
-                },
+                {"data": "image"},
+                // {
+                //     "data": "image",
+                //     render: function (data, type, row) {
+                //         var imageHtml = '';
+                //         if (data) {
+                //             var images = JSON.parse(data);
+                //             images.forEach(function (image) {
+                //                 var url = asset("storage/ido/" + image);
+                //                 imageHtml += '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' + row.id + '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">';
+                //                 imageHtml += '<img src="' + url + '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />';
+                //                 imageHtml += '</a>';
+                //             });
+                //         } else {
+                //             var url = asset("storage/image/image-14.png");
+                //             imageHtml = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' + row.id + '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">';
+                //             imageHtml += '<img src="' + url + '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />';
+                //             imageHtml += '</a>';
+                //         }
+                //         return imageHtml;
+                //     }
+                // },
                 {"data": "btn"}
             ],
             order: [
