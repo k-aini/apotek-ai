@@ -24,6 +24,7 @@ class PpiIdoKontrol extends Model
         ,'bengkak'
         ,'kemerahan'
         ,'jahitan',
+        'image',
         'created_at', 
         'created_by', 
         'updated_at', 

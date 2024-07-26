@@ -15,7 +15,7 @@ $(function () {
                 "orderable": false,
                 "targets": 4
             }],
-            lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+            lengthMenu: [[3,10, 25, 50, 100, 250], [3,10, 25, 50, 100, 250]],
             columns: [
                 {"data": "id"},
                 {
@@ -27,6 +27,27 @@ $(function () {
                 {"data": "kontrol"},
                 {"data": "ket"},
                 {"data": "keterangan"},
+                {
+                    "data": "image",
+                    render: function (data, type, row) {
+                        var imageHtml = '';
+                        if (data) {
+                            var images = JSON.parse(data);
+                            images.forEach(function (image) {
+                                var url = asset("storage/ido/" + image);
+                                imageHtml += '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' + row.id + '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">';
+                                imageHtml += '<img src="' + url + '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />';
+                                imageHtml += '</a>';
+                            });
+                        } else {
+                            var url = asset("storage/image/image-14.png");
+                            imageHtml = '<a href="#" data-bs-toggle="modal" data-title="View Gambar" data-post-id="' + row.id + '" data-action-url="ppi/formGambarIdo" data-bs-target="#form-modal2">';
+                            imageHtml += '<img src="' + url + '" border="0" width="40" class="img-rounded" align="center" style="margin: 2px;" />';
+                            imageHtml += '</a>';
+                        }
+                        return imageHtml;
+                    }
+                },
                 {"data": "btn"}
             ],
             order: [
@@ -110,6 +131,31 @@ function submit() {
         }
     });
 }
+
+function previewImages(input) {
+    var previewContainer = document.getElementById('image-preview');
+    previewContainer.innerHTML = ""; 
+
+    if (input.files) {
+        var files = input.files;
+        for (var i = 0; i < files.length; i++) {
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                var img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.width = "100px";
+                img.style.height = "100px";
+                img.style.margin = "5px";
+                previewContainer.appendChild(img);
+            }
+
+            reader.readAsDataURL(files[i]);
+        }
+    }
+}
+
+
 
 function deleteDetail(id) {
     swal({
