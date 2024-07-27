@@ -175,7 +175,13 @@
         </tr>
         <tr>
             <td>Persentase Kepatuhan</td>
-            <td>{{ number_format(($totalSesuaiAll / count($data)) * 100, 2) }}%</td>
+            <td>
+                @if(count($data) > 0)
+                    {{ number_format(($totalSesuaiAll / count($data)) * 100, 2) }}%
+                @else
+                    0.00%
+                @endif
+            </td>
         </tr>
     </table>
 </body>
