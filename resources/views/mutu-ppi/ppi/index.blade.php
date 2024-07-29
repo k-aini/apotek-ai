@@ -60,7 +60,8 @@
                                                 @endforeach
                                             </select>
                                         @else
-                                            <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_id }}" readonly required />
+                                            <input type="hidden" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit }}" readonly  />
+                                            <input type="text" class="form-control" name="unit_nama" id="unit_nama" value="{{ Auth::user()->unit_name}}" readonly  />
                                         @endif
                                     </div>
                                 </div>
@@ -119,13 +120,16 @@
                                                     @endforeach
                                                 </select>
                                             @else
-                                                <input type="text" class="form-control" name="unit_id_sejam" id="unit_id_sejam" value="{{ Auth::user()->unit_id }}" readonly required />
+                                                <input type="text" class="form-control" name="unit_id_sejam" id="unit_id_sejam" value="{{ Auth::user()->unit }}" readonly required />
+                                            <input type="text" class="form-control" name="unit_nama_sejam" id="unit_nama_sejam" value="{{ Auth::user()->unit_name}}" readonly  />
                                             @endif
                                         </div>
                                     </div>
                                     <div class="col-sm-4">
                                         <div class="mb-3">
                                             <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
+                                            <!-- <input type="text" id="bulan_tahun_sejam" class="form-control" name="bulan_tahun_sejam" value="{{ date('m-Y') }}" required> -->
+
                                             <input type="text" id="bulan_tahun_sejam" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_tahun_sejam" value="{{ date('m-Y') }}" required>
                                         </div>
                                     </div>
@@ -172,6 +176,8 @@
                         </div>
 
                         <div class="row">
+                        <input type="hidden" class="form-control" name="unit_ido" id="unit_ido" value="{{ Auth::user()->unit}}" readonly  />
+                        <input type="hidden" class="form-control" name="unit_ido_nama" id="unit_ido_nama" value="{{ Auth::user()->unit_name}}" readonly  />
                             
                             <div class="table-responsive">
                                 <table id="tableIdo" class="display"> 
@@ -186,7 +192,6 @@
                                             <th>Jam Mulai</th>
                                             <th>Jam Selesai</th>
                                             <th style="width: 550px;text-align: center;">ANTIBIOTIK</th>
-                                            <th>Keterangan</th>
                                             <th>Status</th>
                                             <th>Aksi</th>
 
@@ -202,8 +207,7 @@
                                             <th>Tidakan</th>
                                             <th>Jam Mulai</th>
                                             <th>Jam Selesai</th>
-                                            <th>ANTIBIOTIK</th>
-                                            <th>Keterangan</th> 
+                                            <th>ANTIBIOTIK</th> 
                                             <th>Status</th>
                                             <th>Aksi</th> 
                                         </tr>
@@ -222,6 +226,7 @@
 @endsection
 
 @push('script-default')
+
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{  asset('/js/ppi.js?v='.rand(1,9)) }}"></script>

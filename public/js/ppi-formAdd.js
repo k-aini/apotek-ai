@@ -10,7 +10,7 @@ $(function () {
         width: 'resolve',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getPpiTindakan'),
+            url: base_url('reference/getPpiTindakan'), 
             type: 'GET',
             dataType: 'json',
             delay: 500,

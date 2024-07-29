@@ -13,7 +13,8 @@
                     @endforeach
                 </select>
                 @else
-                    <input type="text" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit_id }}" readonly required />
+                    <input type="hidden" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit }}" readonly required />
+                    <input type="text" class="form-control" name="unit_nama" id="unit_nama" value="{{ Auth::user()->unit_name }}" readonly required />
                 @endif
             </div>
         </div>
