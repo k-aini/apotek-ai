@@ -1944,6 +1944,7 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertIdo', [PpiController::class, 'insertIdo']);
         Route::middleware('can:Update')->post('/updateIdoStatus', [PpiController::class, 'updateIdoStatus']);
         Route::middleware('can:Update')->post('/updateAntibiotik', [PpiController::class, 'updateAntibiotik']);
+        Route::middleware('can:Delete')->post('/deleteData', [PpiController::class, 'deleteData']);
         
         
         
