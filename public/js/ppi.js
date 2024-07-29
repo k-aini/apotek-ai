@@ -1,6 +1,10 @@
 
 $(function () {
 
+
+    var unitIdo = parseInt($('#unit_ido').val());
+    var isReadOnly = (unitIdo !== 1 && unitIdo !== 70);
+
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
@@ -103,6 +107,23 @@ $(function () {
         
     });
 
+    $('#bulan_tahun_sejam').datepicker({
+        language: 'en',
+        minView: 'months',
+        view: 'months',
+        dateFormat: 'mm-yyyy',
+        onSelect: function(formattedDate, date, inst) {
+            $('#bulan_tahun_sejam').val(formattedDate);
+            selectedDate = formattedDate;
+            tableSejam.ajax.reload(); 
+            barPpiSejam();
+        }
+    });
+    var defaultDate = new Date();
+    var formattedDefaultDate = ("0" + (defaultDate.getMonth() + 1)).slice(-2) + "-" + defaultDate.getFullYear();
+    $('#bulan_tahun_sejam').val(formattedDefaultDate);
+
+ 
 
 
 
@@ -255,19 +276,42 @@ $(function () {
                         {"data": "jam_akhir", "render": function(data, type, row) {
                             return data ? data.substring(0, 5) : '';
                         }},
-                        {"data": "antibiotik", "render": function(data, type, row) {
-                            return `<textarea class="form-control edit-antibiotik" data-id="${row.id_trans}">${data}</textarea>`;
-                        }},
-                       // {"data": "antibiotik"},
-                        {"data": "diagnosa"}, 
-                        {"data": "ido", "render": function(data, type, row) {
-                            return `
-                                <select class="form-control select-ido" data-id="${row.id_trans}">
-                                    <option value="">-- Pilih Status --</option>
-                                    <option value="1" ${data === "1" ? "selected" : ""}>IDO</option>
-                                    <option value="0" ${data === "0" ? "selected" : ""}>TIDAK</option>
-                                </select>`;
-                        }},   
+                        // {"data": "antibiotik", "render": function(data, type, row) {
+                        //     return `<textarea class="form-control edit-antibiotik" data-id="${row.id_trans}">${data}</textarea>`;
+                        // }}, 
+                        // {"data": "ido", "render": function(data, type, row) {
+                        //     return `
+                        //         <select class="form-control select-ido" data-id="${row.id_trans}">
+                        //             <option value="">-- Pilih Status --</option>
+                        //             <option value="1" ${data === "1" ? "selected" : ""}>IDO</option>
+                        //             <option value="0" ${data === "0" ? "selected" : ""}>TIDAK</option>
+                        //         </select>`;
+                        // }},   
+                        {
+                            "data": "antibiotik",
+                            "render": function(data, type, row) {
+                                if (isReadOnly) {
+                                    return `<input type="text" class="form-control" value="${data}" readonly>`;
+                                } else {
+                                    return `<textarea class="form-control edit-antibiotik" data-id="${row.id_trans}">${data}</textarea>`;
+                                }
+                            }
+                        },
+                        {
+                            "data": "ido",
+                            "render": function(data, type, row) {
+                                if (isReadOnly) {
+                                    return `<input type="text" class="form-control" value="${data === "1" ? "IDO" : "TIDAK"}" readonly>`;
+                                } else {
+                                    return `
+                                        <select class="form-control select-ido" data-id="${row.id_trans}">
+                                            <option value="">-- Pilih Status --</option>
+                                            <option value="1" ${data === "1" ? "selected" : ""}>IDO</option>
+                                            <option value="0" ${data === "0" ? "selected" : ""}>TIDAK</option>
+                                        </select>`;
+                                }
+                            }
+                        },
                         {"data": "btn"}
                     ],
                     order: [
@@ -363,7 +407,7 @@ $(function () {
                     $('#lineSejam').html('');
                 },
                 success: function(data) {
-                    console.log('Data received for chart:', data);  // Log data received
+                   // console.log('Data received for chart:', data);  // Log data received
         
                     if (data) {
                         var seriesData = {};
@@ -444,7 +488,16 @@ $(function () {
             });
         }
         
-        $('#unit_id_sejam, #bulan_tahun_sejam').change(barPpiSejam);
+        // $('#unit_id_sejam, #bulan_tahun_sejam').change(function() {
+        //     barPpiSejam();
+        //     tableSejam.ajax.reload(null, true);
+        // });
+        $('#bulan_tahun_sejam').change(function() {
+            tableSejam.ajax.reload(); 
+            barPpiSejam();
+        });
+    
+        // Initial load
         barPpiSejam();
         
 
@@ -472,6 +525,43 @@ $(function () {
         
         
 });
+
+
+function deleteData(id, unit_id) {
+    swal({
+        title: "Konfirmasi Hapus",
+        text: "Data yang dihapus, tidak dapat dikembalikan!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('ppi/deleteData'),
+                data: {
+                    id: id,
+                    unit_id: unit_id,
+                    stat: "delete",
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
+
 
 
 

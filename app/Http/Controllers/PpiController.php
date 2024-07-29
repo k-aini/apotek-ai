@@ -632,13 +632,25 @@ class PpiController extends Controller
     public function insertTindakanUnit(Request $request)
     {
         try {
-            if (!$request->ajax()) {
+            if (!$request->ajax()) { 
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
                 'nama'                      => 'required',
                 'unit_id'                   => 'required',
                 'tindakan_id'               => 'required',
+                'tindakan_id' => [
+                    'required',
+                    'string',
+                    function ($attribute, $value, $fail) use ($request) {  
+                        $exists = PPiUnitTindakan::where('tindakan_id', $request->tindakan_id)
+                                                ->where('unit_id', $request->unit_id) 
+                                                ->exists();
+                        if ($exists) {
+                            $fail('Tindakan yang diinput sudah ada.');
+                        }
+                    },
+                ],
             ]);
 
             if ($validator->fails()) {
@@ -1072,62 +1084,54 @@ class PpiController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
+    
             $validator = Validator::make($request->all(), [
                 'id' => 'required',
             ]);
-
+    
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
+                $this->code = 400; 
                 return response()->json([
-                    'metadata' => array(
+                    'metadata' => [
                         'message' => errorValidasi($validator->errors()),
                         'code' => $this->code,
-                    ),
+                    ],
                     'response' => $errors,
                 ], $this->code);
             }
+    
             DB::beginTransaction();
-           
-       
-
-            $cek = LinenStock::where('jenis_sub_id', '=', $request->id2)
-                            ->first();
-
-           if($cek->stock_masuk=0){
-            $this->response = LinenPembelian::where('id', '=', $request->id)->delete();
-            $this->response = LinenStock::where('jenis_sub_id', '=', $request->id2)->delete();
-           }
-           else{
-           
-            $stockBlm = ($cek->stock_blmValidasi - $request->qty);
-           
-                    $this->response = LinenStock::where('jenis_sub_id', '=', $request->id2)->update([
-                        'stock_blmValidasi'        => $stockBlm,
-                        'updated_by'               => Auth::user()->username,
-                    ]);
-
-           }
-          
-            $this->response = LinenPembelian::where('id', '=', $request->id)->delete();
-            
-            $this->message = "Data berhasil dihapus";
-            DB::commit();
+    
+            $cek = PpiTrnNilaiDetail::where('tindakan_id', '=', $request->id)
+                                    ->where('unit_id', '=', $request->unit_id)
+                                    ->first();
+    
+            if ($cek) {
+                DB::rollBack();
+                $this->code = 409; 
+                $this->message = "Data Tidak dapat dihapus karena sudah ada transaksi";
+            } else {
+                PpiTrnNilaiDetail::where('id', '=', $request->id)->delete();
+                $this->code = 200; 
+                $this->message = "Data berhasil dihapus";
+                DB::commit();
+            }
         } catch (Exception $e) {
             DB::rollBack();
+            $this->code = 500; 
             $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
         }
-
-
+    
         return response()->json([
-            'metadata' => array(
+            'metadata' => [
                 'message' => $this->message,
                 'code' => $this->code,
-            ),
-            'response' => $this->response,
+            ],
+            'response' => isset($this->response) ? $this->response : null,
         ], $this->code);
     }
+    
 
 
 
@@ -1161,15 +1165,21 @@ class PpiController extends Controller
                     
                 return DataTables::of($data) 
 
-            ->addColumn('btn', function ($data) {
+            ->addColumn('btn', function ($data) use ($request) {
+                if(Auth::user()->unit == 1){
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                 '<button class="btn btn-info btn-sm btn-edit">' .
                 '<i class="icofont icofont-ui-edit"></i>Edit' .
                 '</button>' .
-                '<a onclick="deleteData(\'' .$data->id. '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
+                '<a onclick="deleteData(\'' . $data->id . '\',\'' . $request->unit_id . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
                 '</div>';
                     '</center>';
+                }
+                else{
+                    $btn = '';
+                }
+
                  return $btn;
             })
 
@@ -1216,7 +1226,7 @@ class PpiController extends Controller
             else{
     
                 $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
-                        //->where('unit_id', $request->unit_id)
+                        ->where('unit_id', $request->unit_id)
                         ->whereMonth('tanggal', $month)
                         ->whereYear('tanggal', $year)
                         ->selectRaw('tanggal, tindakan_nama, SUM(nilai) as total_nilai,rata_rata, unit_id')
@@ -1245,15 +1255,21 @@ class PpiController extends Controller
                     return $data->unit ? $data->unit->nama : '';
                 })
 
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-info btn-sm btn-edit">' .
-                '<i class="icofont icofont-ui-edit"></i>Edit' .
-                '</button>' .
-                '<a onclick="deleteData(\'' .$data->id. '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
-                '</div>';
-                    '</center>';
+            ->addColumn('btn', function ($data) use ($request) {
+                if(Auth::user()->unit == 1){
+                    $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm btn-edit">' .
+                    '<i class="icofont icofont-ui-edit"></i>Edit' .
+                    '</button>' .
+                    '<a onclick="deleteData(\'' .$data->id. '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
+                    '</div>';
+                        '</center>';
+                }
+                else{
+                    $btn = '';
+                }
+
                  return $btn;
             })
 
