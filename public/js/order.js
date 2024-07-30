@@ -22,6 +22,7 @@ $(function () {
             {"data": "nomortelp"},
             {"data": "namapasien"},
             {"data": "nomorruang"},
+            {"data": "metodbayar"},
             {
                 "data": "buktiupload",
                 render: function (data, type, row) {

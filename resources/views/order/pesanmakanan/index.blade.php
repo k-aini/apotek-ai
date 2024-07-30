@@ -21,6 +21,7 @@
                                 <th>Nomor Telepon</th>
                                 <th>Nama Pasien</th>
                                 <th>Ruangan</th>
+                                <th>Metode Bayar</th>
                                 <th>Bukti Bayar</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
@@ -31,6 +32,7 @@
                                 <th>Nomor Telepon</th>
                                 <th>Nama Pasien</th>
                                 <th>Ruangan</th>
+                                <th>Metode Bayar</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>
