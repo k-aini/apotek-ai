@@ -7,8 +7,8 @@ $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
-    $(".btn-refresh-bahan").click(function () {
-        tableMainBahan.ajax.reload();
+    $(".btn-refresh-tipe").click(function () {
+        tableMainTipe.ajax.reload();
     });
     $(".btn-refresh-formula").click(function () {
         tableMainFormula.ajax.reload();
@@ -68,8 +68,8 @@ $(function () {
             //}
         });
     });
-//tabel Bahan
-        tableMainBahan = $('#tableMainBahan').DataTable({ 
+//tabel Tipe
+        tableMainTipe = $('#tableMainTipe').DataTable({ 
             bProcessing: true,
             bServerSide: true,
             columnDefs: [{
@@ -78,8 +78,8 @@ $(function () {
             }],
             lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
             columns: [
-                {"data": "kode"},
-                {"data": "bahan_nama"},
+                {"data": "id"},
+                {"data": "nama"},
                 {"data": "status"}, 
                 {"data": "btn"}
             ],
@@ -91,26 +91,26 @@ $(function () {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 },
                 beforeSend: function () {
-                    if (tableMainBahan.hasOwnProperty('settings')) {
-                        tableMainBahan.settings()[0].jqXHR.abort();
+                    if (tableMainTipe.hasOwnProperty('settings')) {
+                        tableMainTipe.settings()[0].jqXHR.abort();
                     }
                 },
-                url: base_url('mutu_master/tableMainBahan'),
+                url: base_url('mutu_master/tableMainTipe'),
                 method: 'POST'
             },
             sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
             oLanguage: datatableLang
         });
 
-        $('#tableMainBahan tfoot th').each(function () {
-            var title = $('#tableMainBahan tfoot th').eq($(this).index()).text();
+        $('#tableMainTipe tfoot th').each(function () {
+            var title = $('#tableMainTipe tfoot th').eq($(this).index()).text();
             if (title !== "ID") {
                 $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
             } else {
                 $(this).html('');
             }
         });
-        tableMainBahan.columns().every(function () {
+        tableMainTipe.columns().every(function () {
             var that = this;
             $('input', this.footer()).on('keyup change', function (ev) {
                 //if (ev.keyCode == 13) { //only on enter keypress (code 13)
@@ -190,7 +190,7 @@ function aktifkanData(id) {
     });
 }
 
-function nonaktifDataBahan(id) {
+function nonaktifDataTipe(id) {
     swal({
         title: "Konfirmasi Non Aktif",
         text: "Data yang dinonaktifkan, tidak dapat melakukan Transaksi!",
@@ -201,7 +201,7 @@ function nonaktifDataBahan(id) {
         if (result) {
             $.ajax({
                 type: "POST",
-                url: base_url('mutu_master/nonaktifDataBahan'),
+                url: base_url('mutu_master/nonaktifDataTipe'),
                 data: {
                     "id": id
                     , "stat": "delete"
@@ -209,7 +209,7 @@ function nonaktifDataBahan(id) {
                 },
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
+                        $(".btn-refresh-tipe").click();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -223,7 +223,7 @@ function nonaktifDataBahan(id) {
     });
 }
 
-function aktifkanDataBahan(id) {
+function aktifkanDataTipe(id) {
     swal({
         title: "Konfirmasi Aktif",
         text: "Data Akan Di aktifkan!",
@@ -234,7 +234,7 @@ function aktifkanDataBahan(id) {
         if (result) {
             $.ajax({
                 type: "POST",
-                url: base_url('mutu_master/aktifkanDataBahan'),
+                url: base_url('mutu_master/aktifkanDataTipe'),
                 data: {
                     "id": id
                     , "stat": "delete"
@@ -242,7 +242,7 @@ function aktifkanDataBahan(id) {
                 },
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
-                        $(".btn-refresh").click();
+                        $(".btn-refresh-tipe").click();
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');

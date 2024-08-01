@@ -16,6 +16,8 @@
                     <button class="btn btn-primary btn-mutasi-inout" data-title="Mutasi IN/OUT"  data-action-url="{{ url('Rptlogistik/mutasi_inout') }}" >
                       Mutasi In/Out
                     </button>
+                    <button class="btn btn-info btn-stock" data-title="Stock Gizi"  data-action-url="{{ url('Rptlogistik/stock') }}" > 
+                      Laporan Stock </button>
                     
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
