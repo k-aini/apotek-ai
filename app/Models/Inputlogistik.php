@@ -9,28 +9,25 @@ class Inputlogistik extends Model
 {
     use HasFactory;
 
-    protected $table = 'Baranglogistik';
+    protected $table = 'baranglogistik';
     protected $primaryKey = 'brgId';
     protected $fillable = [
-        'brgId'
-      ,'brgJenis'
-      ,'brgUnit'
-      ,'brgKode'
-      ,'brgNama'
-      ,'brgSN'
-      ,'brgTipe'
-      ,'brgStok'
-      ,'qty'
-      ,'qtyKeluar'
-      ,'brgSatuan'
-      ,'brgMerk'
-      ,'brgValidasi'
-      ,'created_at'
-      ,'created_by'
-        
+        'brgId',
+        'brgJenis',
+        'brgUnit',
+        'brgKode',
+        'brgNama',
+        'brgSN',
+        'brgTipe',
+        'brgStok',
+        'qty',
+        'qtyKeluar',
+        'brgSatuan',
+        'brgMerk',
+        'brgValidasi',
+        'created_at',
+        'created_by'
     ];
-
-    protected $hidden = [];
 
     public function jenis()
     {
@@ -52,4 +49,8 @@ class Inputlogistik extends Model
         return $this->hasOne('App\Models\logistik_masuk', 'brgkode', 'brgkode');
     }
 
+    public function harga()
+    {
+        return $this->hasMany('App\Models\Logistik_masuk', 'brgkode', 'brgkode');
+    }
 }

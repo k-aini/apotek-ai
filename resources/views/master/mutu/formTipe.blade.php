@@ -1,4 +1,4 @@
-<form name="form_bahan" id="form_bahan" autocomplete="off" method="POST" action="{{$url}}">
+<form name="form_tipe" id="form_tipe" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <div class="row">
@@ -6,7 +6,7 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Tipe MUTU </label>
-                <input type="text" class="form-control" name="bahan_nama" id="bahan_nama" value="{{ isset($data['bahan_nama']) ? $data['bahan_nama'] : '' }}" required />
+                <input type="text" class="form-control" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
             </div>
         </div>
         <div class="col-sm-12">
@@ -22,7 +22,7 @@
     </div>
 
     <div class="form-group">
-        <button type="submit" class="btn btn-primary btn-sm btn-submit-bahan">
+        <button type="submit" class="btn btn-primary btn-sm btn-submit-tipe">
             Simpan
         </button>
         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
@@ -30,4 +30,4 @@
         </button>
     </div>
 </form>
-<script src="{{  asset('/js/linen-jenis-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/mutu-tipe-form.js?v=') . rand(1,9) }}"></script>

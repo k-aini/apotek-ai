@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BarangJenis;
+use App\Models\Inputlogistik;
 use App\Models\Rptlogistik;
 use App\Models\Rptlogistik_mutasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
 use App\Models\Unit;
+use Illuminate\Support\Facades\DB;
 
 class RptLogistikController extends Controller
 {
@@ -31,6 +34,13 @@ class RptLogistikController extends Controller
             'unit_tujuan'  => Unit::all(),
         ]);
     }
+
+    public function stock(){
+        $jenis = BarangJenis::where('created_unit', 6)->get();
+        return view('laporan.rptlogistik.stock', [
+            'jenis'      => $jenis,
+        ]);
+    }
    
 
     public function previewData(Request $request){
@@ -44,6 +54,14 @@ class RptLogistikController extends Controller
         return view('laporan.rptlogistik.pdf-inout', [
             'data'  => $data,
             
+        ]);
+    }
+
+    public function previewDataStock(Request $request){
+        $data = $this->getDataStock($request);
+
+        return view('laporan.rptlogistik.pdf-stock', [
+            'data'          => $data,
         ]);
     }
   
@@ -154,5 +172,87 @@ class RptLogistikController extends Controller
         return $logistik; 
     }
 
-    
+    public function printDataStock(Request $request){
+        $data = $this->getDataStock($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        if ($request->jenis == 2) {
+            $jenis = 'Basah-Buah-Frozen';
+        } else if ($request->jenis == 3) {
+            $jenis = 'Kering';
+        }
+        else{
+            $jenis = 'Semua';
+        }
+        $mpdf->WriteHTML(view('laporan.rptlogistik.pdf-stock', [
+            'data'          => $data,
+            'jenis'         =>$jenis,
+        ]));
+
+        $mpdf->Output();
+    }
+
+    private function getDataStock($request){
+
+        if ($request->jenis == "ALL") {
+            $stock = DB::select(DB::raw("
+                SELECT bl.brgNama, lm.brgHarga, bl.brgStok,bl.qtyKeluar,bl.qty, bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
+                FROM baranglogistik AS bl
+                INNER JOIN (
+                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
+                    FROM logistik_masuk
+                    GROUP BY brgKode
+                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
+                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
+                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
+                ORDER BY bl.brgNama ASC
+            "));
+        } else {
+            $stock = DB::select(DB::raw("
+                SELECT bl.brgNama, lm.brgHarga, bl.brgStok, bl.qty,bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
+                FROM baranglogistik AS bl
+                INNER JOIN (
+                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
+                    FROM logistik_masuk
+                    GROUP BY brgKode
+                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
+                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
+                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
+                WHERE bj.id = :jenis
+                ORDER BY bl.brgNama ASC
+            "), ['jenis' => $request->jenis]);
+        }
+
+    return $stock;
+    }
+
 }

@@ -22,10 +22,7 @@ class Logistik_masuk extends Model
         'created_by',
         'updated_by',
         'id_masuk'
-        
     ];
-
-    protected $hidden = [];
 
     public function jenis()
     {
@@ -41,8 +38,9 @@ class Logistik_masuk extends Model
     {
         return $this->hasOne('App\Models\Supplier', 'id', 'brgSupp');
     }
+
     public function inputlogistik()
     {
-        return $this->hasOne('App\Models\inputlogistik', 'brgkode', 'brgkode');
+        return $this->hasOne('App\Models\Inputlogistik', 'brgkode', 'brgkode');
     }
 }

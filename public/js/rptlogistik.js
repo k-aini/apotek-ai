@@ -9,11 +9,17 @@ $(function () {
     $(".btn-preview-inout").click(function () {
         previewDataInOut();
     });
+    $(".btn-preview-stock").click(function () {
+        previewDataStock();
+    });
     
     $(".btn-print").click(function () {
         
     });
     $(".btn-print-inOut").click(function () {
+        
+    });
+    $(".btn-print-stock").click(function () {
         
     });
 
@@ -37,6 +43,10 @@ $(function () {
         var url = $(this).data('action-url');
         window.location.href = url;
       });
+      $('.btn-stock').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
     $("#previewunit").select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
@@ -111,6 +121,24 @@ function previewDataInOut(){
         success: function (obj) {
             $('.preview-data').html(obj);
            
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataStock(){
+    var jenis      =$('#jenis').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('Rptlogistik/previewDataStock'),  
+        data: {
+            "jenis"       : jenis 
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
         },
         error: function (event, textStatus, errorThrown) {
             pharseError(event, errorThrown);

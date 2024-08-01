@@ -95,6 +95,7 @@ use App\Http\Controllers\SarprasTroubleController;
 use App\Http\Controllers\RptSarprasController;
 
 use App\Http\Controllers\MutuMasterController;
+use App\Http\Controllers\MutuIndikatorController;
 
 use App\Http\Controllers\PpiMasterController;
 use App\Http\Controllers\PpiController;
@@ -947,11 +948,14 @@ Route::group([
         'prefix' => 'Rptlogistik',
     ], function () {
         Route::get('/', [RptLogistikController::class, 'index']);
+        Route::get('/stock', [RptLogistikController::class, 'stock']);
         Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']);
         Route::get('/previewData', [RptLogistikController::class, 'previewData']);
         Route::get('/previewDataInOut', [RptLogistikController::class, 'previewDataInOut']);
         Route::get('/printData', [RptLogistikController::class, 'printData']);
         Route::get('/printDataInOut', [RptLogistikController::class, 'printDataInOut']);
+        Route::get('/previewDataStock', [RptLogistikController::class, 'previewDataStock']);
+        Route::get('/printDataStock', [RptLogistikController::class, 'printDataStock']);
     });
 
 
@@ -1854,27 +1858,36 @@ Route::group([
         'prefix' => 'mutu_master',
     ], function () {
 
-        Route::get('/', [MutuMasterController::class, 'index'])->name('linenJenis.index');
+        Route::get('/', [MutuMasterController::class, 'index'])->name('mutuJenis.index');
         Route::post('/tableMain', [MutuMasterController::class, 'tableMain']);
-        Route::post('/tableMainBahan', [MutuMasterController::class, 'tableMainBahan']);
+        Route::post('/tableMainTipe', [MutuMasterController::class, 'tableMainTipe']);
         Route::get('/formAdd', [MutuMasterController::class, 'formAdd']);
-        Route::get('/formAddBahan', [MutuMasterController::class, 'formAddBahan']);
+        Route::get('/formAddTipe', [MutuMasterController::class, 'formAddTipe']);
         Route::get('/formEdit', [MutuMasterController::class, 'formEdit']);
-        Route::get('/formEditBahan', [MutuMasterController::class, 'formEditBahan']);
-        Route::get('/formSubMenu', [MutuMasterController::class, 'formSubMenu']);
-        Route::post('/tableDetail', [MutuMasterController::class, 'tableDetail']);
+        Route::get('/formEditTipe', [MutuMasterController::class, 'formEditTipe']);
 
         Route::middleware('can:Insert')->post('/insertData', [MutuMasterController::class, 'insertData']);
-        Route::middleware('can:Insert')->post('/insertDataBahan', [MutuMasterController::class, 'insertDataBahan']);
+        Route::middleware('can:Insert')->post('/insertDataTipe', [MutuMasterController::class, 'insertDataTipe']);
         Route::middleware('can:Update')->post('/updateData', [MutuMasterController::class, 'updateData']);
-        Route::middleware('can:Update')->post('/updateDataBahan', [MutuMasterController::class, 'updateDataBahan']);
-        Route::middleware('can:Update')->post('/updateDataFormula', [MutuMasterController::class, 'updateDataFormula']);
-        Route::middleware('can:Insert')->post('/submitSubBahan', [MutuMasterController::class, 'submitSubBahan']); 
+        Route::middleware('can:Update')->post('/updateDataTipe', [MutuMasterController::class, 'updateDataTipe']);
         Route::middleware('can:Update')->post('/aktifkanData', [MutuMasterController::class, 'aktifkanData']);
         Route::middleware('can:Update')->post('/nonaktifData', [MutuMasterController::class, 'nonaktifData']);
-        Route::middleware('can:Update')->post('/aktifkanDataBahan', [MutuMasterController::class, 'aktifkanDataBahan']);
-        Route::middleware('can:Update')->post('/nonaktifDataBahan', [MutuMasterController::class, 'nonaktifDataBahan']);
-        Route::middleware('can:Delete')->post('/deleteSubMenu', [MutuMasterController::class, 'deleteSubMenu']);
+        Route::middleware('can:Update')->post('/aktifkanDataTipe', [MutuMasterController::class, 'aktifkanDataTipe']);
+        Route::middleware('can:Update')->post('/nonaktifDataTipe', [MutuMasterController::class, 'nonaktifDataTipe']);
+    });
+
+    Route::group([
+        'prefix' => 'indikator',
+    ], function () {
+
+        Route::get('/', [MutuIndikatorController::class, 'index'])->name('mutuJenis.index');
+        Route::post('/tableMain', [MutuIndikatorController::class, 'tableMain']);
+        Route::get('/formAdd', [MutuIndikatorController::class, 'formAdd']);
+        Route::get('/formEdit', [MutuIndikatorController::class, 'formEdit']);
+
+        Route::middleware('can:Insert')->post('/insertData', [MutuIndikatorController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [MutuIndikatorController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);
     });
 
     Route::group([
