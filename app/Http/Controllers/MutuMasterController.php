@@ -54,13 +54,13 @@ class MutuMasterController extends Controller
         ]);
     }
 
-    public function formAddBahan(Request $request)
+    public function formAddTipe(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        return view('master.mutu.formBahan', [
-            'url' => url('/mutu_master/insertDataBahan'),
+        return view('master.mutu.formTipe', [
+            'url' => url('/mutu_master/insertDataTipe'),
             'stat' => $this->stat,
             'satuan' => BarangSatuan::all(),
         ]);
@@ -71,7 +71,7 @@ class MutuMasterController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = MutuJenis::where('kode', $request->id)->first();
+        $data = MutuJenis::where('id', $request->id)->first();
         return view('master.mutu.form', [
             'url' => url('/mutu_master/updateData'),
             'stat' => $this->stat,
@@ -79,14 +79,14 @@ class MutuMasterController extends Controller
         ]);
     }
 
-    public function formEditBahan(Request $request)
+    public function formEditTipe(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = MutuTipe::where('kode', $request->id)->first();
-        return view('master.mutu.formBahan', [
-            'url' => url('/mutu_master/updateDataBahan'),
+        $data = MutuTipe::where('id', $request->id)->first();
+        return view('master.mutu.formTipe', [
+            'url' => url('/mutu_master/updateDataTipe'),
             'stat' => $this->stat,
             'data' => $data,
         ]);
@@ -96,12 +96,12 @@ class MutuMasterController extends Controller
 
     public function insertData(Request $request)
     {
-        try {
+        try { 
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'jenis_nama' => 'required|string|unique:linenJenis',
+                'nama' => 'required|string|unique:mutuJenis',
             ]);
 
             if ($validator->fails()) {
@@ -124,7 +124,7 @@ class MutuMasterController extends Controller
                     $status=0;
                 }
             $this->response = MutuJenis::create([
-                'nama'              => $request->jenis_nama,
+                'nama'              => $request->nama,
                 'aktif'             => $status,
                 'created_by'        => Auth::user()->name,
             ]);
@@ -148,14 +148,14 @@ class MutuMasterController extends Controller
         ], 200);
     }
 
-    public function insertDataBahan(Request $request)
+    public function insertDataTipe(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'bahan_nama' => 'required|string|unique:linenBahan',
+                'nama' => 'required|string|unique:mutuTipe',
             ]);
 
             if ($validator->fails()) {
@@ -178,10 +178,9 @@ class MutuMasterController extends Controller
                     $status=0;
                 }
             $this->response = MutuTipe::create([
-                'bahan_nama'      => $request->bahan_nama,
-                'kode'            => now()->format('Ymd-His'),
-                'aktif'           => $status,
-                'created_by'      => Auth::user()->name,
+                'nama'              => $request->nama,
+                'aktif'             => $status,
+                'created_by'        => Auth::user()->name,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -211,7 +210,7 @@ class MutuMasterController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'jenis_nama' => ['required', 'string', 'max:255', Rule::unique('linenJenis')->ignore($request->id)],
+                'nama' => ['required', 'string', 'max:255', Rule::unique('mutuJenis')->ignore($request->id)],
             ]);
 
             if ($validator->fails()) {
@@ -234,8 +233,8 @@ class MutuMasterController extends Controller
             }
 
             $this->response = MutuJenis::where('id', '=', $request->id)->update([
-                'nama'          => $request->jenis_nama,
-                'aktif'                => $status,
+                'nama'                  => $request->nama,
+                'aktif'                 => $status,
                 'updated_by'            =>Auth::user()->name,
             ]);
 
@@ -258,14 +257,14 @@ class MutuMasterController extends Controller
         ], 200);
     }
 
-    public function updateDataBahan(Request $request)
+    public function updateDataTipe(Request $request)
     {
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'bahan_nama' => ['required', 'string', 'max:255', Rule::unique('linenBahan')->ignore($request->id)],
+                'nama' => ['required', 'string', 'max:255', Rule::unique('mutuTipe')->ignore($request->id)],
             ]);
 
             if ($validator->fails()) {
@@ -288,8 +287,8 @@ class MutuMasterController extends Controller
             }
 
             $this->response = MutuTipe::where('id', '=', $request->id)->update([
-                'bahan_nama'          => $request->bahan_nama,
-                'aktif'                => $status,
+                'nama'                  => $request->nama,
+                'aktif'                 => $status,
                 'updated_by'            =>Auth::user()->name,
             ]);
 
@@ -337,7 +336,7 @@ class MutuMasterController extends Controller
             }
             
             DB::beginTransaction();
-            $this->response = MutuJenis::where('kode', '=', $request->id)->update([
+            $this->response = MutuJenis::where('id', '=', $request->id)->update([
                  'aktif'        =>0
                 ,'updated_by'   =>auth::user()->name
             ]);
@@ -360,7 +359,7 @@ class MutuMasterController extends Controller
         ], $this->res_code);
     }
 
-    public function nonaktifDataBahan(Request $request)
+    public function nonaktifDataTipe(Request $request)
     {
         try {
             if (!$request->ajax()) {
@@ -383,7 +382,7 @@ class MutuMasterController extends Controller
             }
             
             DB::beginTransaction();
-            $this->response = MutuTipe::where('kode', '=', $request->id)->update([
+            $this->response = MutuTipe::where('id', '=', $request->id)->update([
                  'aktif'        =>0
                 ,'updated_by'   =>auth::user()->name
             ]);
@@ -431,7 +430,7 @@ class MutuMasterController extends Controller
             }
             
             DB::beginTransaction();
-            $this->response = MutuJenis::where('kode', '=', $request->id)->update([
+            $this->response = MutuJenis::where('id', '=', $request->id)->update([
                  'aktif'        =>1
                 ,'updated_by'   =>auth::user()->name
             ]);
@@ -454,7 +453,7 @@ class MutuMasterController extends Controller
         ], $this->res_code);
     }
 
-    public function aktifkanDataBahan(Request $request)
+    public function aktifkanDataTipe(Request $request)
     {
         try {
             if (!$request->ajax()) {
@@ -477,7 +476,7 @@ class MutuMasterController extends Controller
             }
             
             DB::beginTransaction();
-            $this->response = MutuTipe::where('kode', '=', $request->id)->update([
+            $this->response = MutuTipe::where('id', '=', $request->id)->update([
                  'aktif'        =>1
                 ,'updated_by'   =>auth::user()->name
             ]);
@@ -515,20 +514,12 @@ class MutuMasterController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-success btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Sub Jenis Linen : ' . $data->nama . '"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="mutu_masterr/formSubMenu"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Sub Menu' .
-                    '</button>' .
 
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="mutu_masterr/formEdit"' .
+                    ' data-action-url="mutu_master/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>';
@@ -553,7 +544,7 @@ class MutuMasterController extends Controller
             ->make(true);
     }
 
-    public function tableMainBahan(Request $request)
+    public function tableMainTipe(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
@@ -566,32 +557,23 @@ class MutuMasterController extends Controller
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-success btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Sub Bahan Linen : ' . $data->bahan_nama . '"' .
-                    ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="mutu_masterr/formSubBahan"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Sub Menu' .
-                    '</button>' .
-
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data : ' . $data->bahan_nama . '"' .
-                    ' data-post-id="' . $data->kode . '"' .
-                    ' data-action-url="mutu_masterr/formEditBahan"' .
+                    ' data-title="Edit Data : ' . $data->nama . '"' .
+                    ' data-post-id="' . $data->id . '"' .
+                    ' data-action-url="mutu_master/formEditTipe"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>';
 
                 if($data->aktif==1){
                     $btn .= '<button class="btn btn-danger btn-sm"' .
-                        ' onclick="nonaktifDataBahan(\'' . $data->kode . '\');">' .
+                        ' onclick="nonaktifDataTipe(\'' . $data->id . '\');">' .
                         'Non Aktifkan' .
                         '</button>';
                 } else {
                     $btn .= '<button class="btn btn-success btn-sm"' .
-                        ' onclick="aktifkanDataBahan(\'' . $data->kode . '\');">' .
+                        ' onclick="aktifkanDataTipe(\'' . $data->id . '\');">' .
                         'Aktifkan' .
                         '</button>';
                 }
@@ -607,205 +589,6 @@ class MutuMasterController extends Controller
  
 
 
-    // Sub Spesialis
-    public function formSubMenu(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        return view('master.mutu.formSubMenu', [
-            'url'       => url('/mutu_master/submitSubMenu'),
-            'stat'      => $this->stat,
-            'jenis_id'  => $request->id
-        ]);
-    }
-
-
-
-    public function tableDetail(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        
-        $table = MutuJenisSub::where('linenJenis_kode', $request->id)
-        ->with(['jenis'])
-        ->select([
-            '*',      
-        ]);
-     
-
-
-        return DataTables::of($table)
-
-            ->addColumn('status', function($data) {
-                    return $data->aktif == 1 ? 'Aktif' : 'Non Aktif';
-                })
-           ->addColumn('btn', function ($data) {
-               
-                    if(Auth::user()->unit==1){
-                        $btn='<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
-                        'Edit' .
-                        '</button>'.
-                        '<button class="btn btn-danger btn-sm btn-delete-detail">' .
-                        'Hapus' .
-                        '</button>' .
-                        '</div>' .
-                        '</center>';
-                    }
-                    else{
-                        $btn = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                        '<button class="btn btn-info btn-sm btn-edit-detail" >' .
-                        'Edit' .
-                        '</button>' ;
-                    }
-                    
-                return $btn;
-            })
-            ->rawColumns(['btn','status'])
-            ->make(true);
-    }
-
-    
-
-    public function submitSubMenu(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            
-            $validator = Validator::make($request->all(), [
-                'jenis_nama_sub' => 'required|string',
-                
-                'jenis_nama_sub' => Rule::unique('linenJenisSub')->where(function ($query) use ($request) {
-                    $ukuran = $request->filled('ukuran') ? $request->ukuran : 'one size';
-                    return $query->where('ukuran', $ukuran);
-                }),
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->res_code = 201;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->res_code,
-                    ),
-                    'response' => $errors,
-                ], 200);
-            }
-            
-            DB::beginTransaction();
-            if($request->stat=='Aktif'){
-                $status=1;
-            }
-            else{
-                $status=0;
-            }
-
-            if($request->ukuran==''){
-                $ukuran='one size';
-            }
-            else{
-                $ukuran=$request->ukuran;
-            }
-            $exist = MutuJenisSub::where('id', $request->id)->first();
-            
-            if($exist){
-                $this->response = MutuJenisSub::where('id', $request->id)
-                ->update([
-                    'linenJenis_kode'  =>$request->jenis_id
-                    ,'ukuran'           =>$ukuran
-                    ,'jenis_nama_sub'   =>$request->jenis_nama_sub
-                    ,'keterangan'       =>$request->keterangan
-                    ,'aktif'            =>$status
-                    ,'updated_by'       => Auth::user()->name,
-                ]);
-                $this->message = "Data berhasil diupdate";
-            }else{
-                 //dd($request->satuan);
-                $this->response = MutuJenisSub::create([
-                    'kode_sub'          => now()->format('Ymd-His')
-                    ,'linenJenis_kode'  =>$request->jenis_id
-                    ,'ukuran'           =>$ukuran
-                    ,'jenis_nama_sub'   =>$request->jenis_nama_sub
-                    ,'keterangan'       =>$request->keterangan
-                    ,'aktif'            =>$status
-                    ,'created_by'        => Auth::user()->name,
-                ]);
-                $this->message = "Data berhasil disimpan";
-            }
-
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->res_code = 201;
-            
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->res_code,
-            ),
-            'response' => $this->response,
-        ], 200);
-    }
-
-   
-
-
-    public function deleteSubMenu(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'id' => 'required|string',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->res_code = 201;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->res_code,
-                    ),
-                    'response' => $errors,
-                ], 200);
-            }
-            DB::beginTransaction();
-            $this->response = MutuJenisSub::where('id', '=', $request->id)->delete();
-            $this->message = "Data berhasil dihapus";
-            
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->res_code = 201;
-            
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->res_code,
-            ),
-            'response' => $this->response,
-        ], 200);
-    }
-
-   
 
     
 }

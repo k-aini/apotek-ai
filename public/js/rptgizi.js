@@ -20,7 +20,7 @@ $(function () {
     });
     $(".btn-preview-stock").click(function () {
         previewDataStock();
-    });
+    }); 
    
 
     $(".btn-print").click(function () {

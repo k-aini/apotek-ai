@@ -53,18 +53,18 @@
                 </div>
                 <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
                     <div class="ml-1 mb-4">
-                    <h4>Master Bahan</h4>
-                        <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="mutu_master/formAddBahan" data-bs-target="#form-modal">
+                    <h4>Master Tipe MUTU</h4>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data Tipe MUTU" data-post-id="" data-action-url="mutu_master/formAddTipe" data-bs-target="#form-modal">
                             Tambah
                         </button>
-                        <button class="btn btn-light btn-refresh-bahan">Refresh</button>
+                        <button class="btn btn-light btn-refresh-tipe">Refresh</button>
                     </div>
 
                     <div class="table-responsive">
-                        <table id="tableMainBahan" class="display">
+                        <table id="tableMainTipe" class="display">
                             <thead>
                                 <tr>
-                                    <th style="text-align: center;">Kode</th>
+                                    <th style="text-align: center;">id</th>
                                     <th style="text-align: center;">Nama</th>
                                     <th style="text-align: center;">Status</th>
                                     <th style="width: 200px;text-align: center;">Aksi</th>
@@ -72,7 +72,7 @@
                             </thead>
                             <tfoot>
                                 <tr>
-                                    <th style="text-align: center;">Kode</th>
+                                    <th style="text-align: center;">id</th>
                                     <th style="text-align: center;">Nama</th>
                                     <th style="text-align: center;">Status</th>
                                     <th>ID</th>
