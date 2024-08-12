@@ -264,12 +264,68 @@ class RptAsetController extends Controller
 
     private function getTrackData($request){
         if($request->unit == ''){
-            $aset = Rptlistbarang::whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND kat_id= $request->kategori ")
+            $aset = DB::table('listbarangaset')
+                ->join('barangaset', 'listbarangaset.lbBrgKode', '=', 'barangaset.brgKode')
+                ->join('barang_supplier', 'barangaset.brgSupp', '=', 'barang_supplier.id')
+                ->join('barang_jenis', 'barangaset.brgJenis', '=', 'barang_jenis.id')
+                ->join('barang_kategori', 'barang_jenis.kat_id', '=', 'barang_kategori.id')
+                ->distinct()
+                ->select(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama AS namakategori','barang_jenis.nama AS namajenis',
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
+                )
+                ->groupBy(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama','barang_jenis.nama',
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
+                )
+                ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND kat_id= $request->kategori ")
             ->get();
             return $aset;   
         }
         else{
-            $aset = Rptlistbarang::whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND kat_id= $request->kategori ")
+            $aset = DB::table('listbarangaset')
+                ->join('barangaset', 'listbarangaset.lbBrgKode', '=', 'barangaset.brgKode')
+                ->join('barang_supplier', 'barangaset.brgSupp', '=', 'barang_supplier.id')
+                ->join('barang_jenis', 'barangaset.brgJenis', '=', 'barang_jenis.id')
+                ->join('barang_kategori', 'barang_jenis.kat_id', '=', 'barang_kategori.id')
+                ->distinct()
+                ->select(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama AS namakategori','barang_jenis.nama AS namajenis',
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
+                )
+                ->groupBy(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama','barang_jenis.nama',
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
+                )
+                ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND kat_id= $request->kategori ")
             ->where('lbUnit', $request->unit)
             ->get();
              return $aset;   
