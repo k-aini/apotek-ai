@@ -66,23 +66,25 @@
                                     <thead>
                                         <tr>
                                             <th>Nomor</th>
-                                            <th>Unit</th>
-                                            <th>Jenis</th>
-                                            <th style="width: 150px;text-align: center;">Tindakan</th>
+                                            <th>jenis Indikator</th>
+                                            <th>Indikator</th>
+                                            <th>Standart</th>
+                                            <th>Status</th>
                                             <th>Aksi</th>
                                         </tr>
                                     </thead>
                                     <tfoot>
                                         <tr>
                                             <th>Nomor</th>
-                                            <th>Unit</th>
-                                            <th>Jenis</th>
-                                            <th>Tindakan</th>
+                                            <th>jenis Indikator</th>
+                                            <th>Indikator</th>
+                                            <th>Standart</th>
+                                            <th>Status</th>
                                             <th>ID</th>  
                                         </tr>
                                     </tfoot>
                                     <tbody>
-                                    </tbody>
+                                    </tbody> 
                                 </table>
                             </div>
                         </div> 
