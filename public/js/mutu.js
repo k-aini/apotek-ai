@@ -44,8 +44,7 @@ $(function () {
     }).on('select2:select', function (e) {
 
         var selectedUnitId = e.params.data.id;
-        tableMain.ajax.reload(null, true); 
-        barPpiSejam();
+        tableMain.ajax.reload(null, true);
     });
 
  
@@ -70,9 +69,10 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [  
             {"data": "id"},   
-            {"data": "unit.nama"}, 
-            {"data": "jenis"}, 
-            {"data": "jajal"},     
+            {"data": "jenis.nama"}, 
+            {"data": "namalink"}, 
+            {"data": "standar"},
+            {"data": "stat"},      
             {"data": "btn"}
         ],
         order: [
@@ -125,7 +125,7 @@ $(function () {
 });
 
 
-function deleteData(id, unit_id) {
+function deleteData(id) {
     swal({
         title: "Konfirmasi Hapus",
         text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -136,10 +136,9 @@ function deleteData(id, unit_id) {
         if (result) {
             $.ajax({
                 type: "POST",
-                url: base_url('ppi/deleteData'),
+                url: base_url('indikator/deleteData'),
                 data: {
                     id: id,
-                    unit_id: unit_id,
                     stat: "delete",
                     _token: $('meta[name="csrf-token"]').attr('content')
                 },

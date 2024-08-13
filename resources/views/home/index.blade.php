@@ -28,6 +28,12 @@
 
             </div>
             <div class="card">
+                <div class="mb-3 row g-3">
+                        <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
+                    <div class="col-xl-5 col-sm-9">
+                        <input type="text" id="bulan_tahun" class="datepicker-here form-control digits" type="text" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_tahun" value="{{ date('m-Y') }}" required>
+                    </div>
+                </div>
                 <div class="card-header">
                     <h4 class="mb-0">Chart  IT Hardware</h4>
                 </div>
@@ -170,15 +176,88 @@
                     </div>
                 </div>  
             </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Chart  MUTU</h4>
+                </div>
+                <div class="card-body mb-0">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div style="height: 350px">
+                                <div id="line-penilaian-indikator" class="apex-charts">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">RATA-RATA PENILAIAN MUTU PER UNIT</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-light btn-refresh">Refresh</button>
+                            <div class="table-responsive">
+                                <table id="tableMain" class="display">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>UNIT</th>
+                                            <th style="width: 120px;text-align: center;">Nilai</th>
+                                            <th>Progress</th>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>UNIT</th>
+                                            <th>Nilai</th>
+                                            <th>Progress</th>
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card-header">
+                                <h6 class="mb-0">10 TERTINGGI RATA-RATA PENILAIAN MUTU PER UNIT</h6>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-12 mb-4">
+                                    <canvas id="pieChartMutu" width="400" height="400"></canvas>
+                                </div>
+                                <div class="card-header">
+                                    <h6 class="mb-0">10 TERENDAH RATA-RATA PENILAIAN MUTU PER UNIT</h6>
+                                </div>
+                                <div class="col-sm-12">
+                                    <canvas id="pieChartMutuRendah" width="400" height="400"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <!-- end container-fluid -->
     </div>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.28.3/dist/apexcharts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    @endsection
+    @push('script-default')
+  
+        <script src="{{ asset('/theme/cuba/assets/js/jquery-3.6.0.min.js') }}"></script>
+        <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ asset('/theme/cuba/assets/js/chart/apexcharts.min.js') }}"></script>
+        <script src="{{ asset('/theme/cuba/assets/js/chart/chart.js') }}"></script>
+
+        <script src="{{  asset('/js/coba.js?v=') . rand(1,9) }}"></script>
+    
+    @endpush
+       
 
 
-<script src="{{  asset('/js/coba.js?v=') . rand(1,9) }}"></script>
-
-@endsection
 
