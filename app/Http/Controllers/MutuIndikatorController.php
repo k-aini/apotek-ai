@@ -8,22 +8,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\MutuJenis;
-use App\Models\PpiTrnNilai; 
-use App\Models\PpiTrnNilaiDetail;
-use App\Models\PPiUnitTindakan;
-use App\Models\PpiTindakanSub;
-use App\Models\PpiJenisSub;
-use App\Models\PpiJenis;
-use App\Models\PpiIdoKontrol;
-use App\Models\LinenPembelian;
 use App\Models\BarangUnit;
 use Carbon\Carbon;
 use App\Models\Groups;
+use App\Models\MutuIndikator;
+use App\Models\MutuTipe;
+use App\Models\MutuTrnIndikator;
 use App\Models\PpiIdo;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Log; 
 
 class MutuIndikatorController extends Controller
 {
@@ -48,13 +43,15 @@ class MutuIndikatorController extends Controller
 
     public function index()
     {
-        $user = Auth::user();
-        $unit = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
-        $jenis = ($user->unit == 1 || $user->unit == 70) ? MutuJenis::all() : $user->unit;
+        $user   = Auth::user();
+        $unit   = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
+        $jenis  = MutuJenis::all() ;
+        
 
         return view('mutu-ppi.mutu.index', [
             'unit'                  => $unit,
             'jenis'                 => $jenis,
+            
             'url2'                   => url('/indikator/insertData')
 
         ]);
@@ -67,17 +64,56 @@ class MutuIndikatorController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $user = Auth::user();
-        $unit = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
-
-        $jenis = ($user->unit == 1 || $user->unit == 70) ? MutuJenis::all() : $user->unit;
+        $user   = Auth::user();
+        $unit   = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
+        $jenis  = MutuJenis::all();
+        $tipe   =  MutuTipe::all();
         return view('mutu-ppi.mutu.form', [
             'url'                   => url('/indikator/insertData'),
             'unit'                  => $unit,
             'stat'                  => $this->stat,
             'jenis'                 => $jenis,
+            'tipe'                  => $tipe,
         ]);
     }
+
+    public function formEdit(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $user   = Auth::user();
+        $unit   = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
+        $jenis  = MutuJenis::all();
+        $tipe   =  MutuTipe::all();
+        $data = MutuIndikator::where('id', $request->id)->first();
+        return view('mutu-ppi.mutu.form', [
+            'url' => url('/indikator/insertData'),
+            'unit'                  => $unit,
+            'stat'                  => $this->stat,
+            'jenis'                 => $jenis,
+            'tipe'                  => $tipe,
+            'data' => $data,
+        ]);
+    }
+
+
+    public function formIndikator(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $user = Auth::user();
+      
+        $data = MutuIndikator::with(['jenis','tipe','unit'])
+                            ->where('id', $request->id)->first();
+        return view('mutu-ppi.mutu.formIndikator', [
+            'url'               => url('/indikator/insertIndikator'),
+            'stat'              => $this->stat,
+            'data'              => $data,
+        ]);
+    }
+
 
     public function insertData(Request $request)
     {
@@ -86,213 +122,270 @@ class MutuIndikatorController extends Controller
                 return redirect('');
             }
 
-            $tgl1 = $request->tgl;
-            $tgl = $tgl1;
-        
-            // Memisahkan tanggal dan memformatnya
-            $parts = explode('-', $tgl1);
-            if (count($parts) == 3) {
-                try {
-                    $date = Carbon::createFromFormat('d-m-Y', $tgl1);
-                    $tgl = $date->format('Y-m-d');
-                } catch (\Exception $e) {
-                    $tgl = $tgl1;
-                }
-            }
-
+            
+          
             $validator = Validator::make($request->all(), [
-                'tindakan_id'               => 'required',
-                'petugas'     => [
-                'required',
-                function ($attribute, $value, $fail) use ($tgl) {
-                            $exists = DB::table('ppiTrnNilai')
-                                ->where('penanggung_jawab', $value)
-                                ->where('tanggal', $tgl)
-                                ->exists();
-
-                            if ($exists) {
-                                $fail('Petugas yang sama pada tanggal yang sama sudah ada.');
-                            }
-                        },
-                    ],
-                'tgl'                       => 'required',
-                'jabatan'                   => 'required'
+                'unit_id' => 'required',
+                'nama' => [
+                    'required',
+                    function ($attribute, $value, $fail) use ($request) {
+                        $query = DB::table('mutuIndikator')
+                            ->where('nama', $value)
+                            ->where('unit_id', $request->unit_id);
+                        
+                        if ($request->id) {
+                            $query->where('id', '!=', $request->id);
+                        }
+                        
+                        $exists = $query->exists();
+            
+                        if ($exists) {
+                            $fail('Nama Indikator di unit sudah ada.');
+                        }
+                    },
+                ],
+                'tipe_id' => 'required',
+                'periode_analisa' => 'required'
             ]);
-
+            
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
-                $this->code = 201;
                 return response()->json([
-                    'metadata' => array(
+                    'metadata' => [
                         'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
+                        'code' => 201,
+                    ],
                     'response' => $errors,
                 ], 200);
             }
 
             DB::beginTransaction();
-       
-            
-        
-            if ($request->idedit) 
-            {
-                
-                    $this->response = PpiTrnNilai::where('id', '=', $request->id)->update([
-                        'tindakan_id'          =>$request->tindakan_id
-                        ,'unit_id'              =>$request->unit_id
-                        ,'tindakan_nama'        =>$request->nama
-                        ,'penanggung_jawab'     =>$request->petugas
-                        ,'jenis_pegawai_id'     =>$request->jabatan_id
-                        ,'tanggal'              =>$tgl
-                        ,'waktu'                =>$request->waktu
-                        ,'update_by'           =>Auth::user()->username
-                    ]);
 
-            } 
-                    else {
-
-                        if (!empty($request->items)) {
-                            $items = json_decode($request->items, true);
-                            if (!is_null($items) && is_array($items)) {
-                                
-                                $groupedItems = [];
-                        
-                                // Mengelompokkan data berdasarkan jenis_id
-                                foreach ($items as $item) {
-                                    if (isset($item['jenis_id']) && isset($item['jenis_sub_id']) && isset($item['total_jumlah'])) {
-                                        $jenisId = $item['jenis_id'];
-                                        if (!isset($groupedItems[$jenisId])) {
-                                            $groupedItems[$jenisId] = [];
-                                        }
-                                        $groupedItems[$jenisId][] = $item;
-                                    }
-                                }
-                        
-                                // Membuat entri PpiTrnNilaiDetail untuk setiap grup jenis_id
-                                foreach ($groupedItems as $jenisId => $group) {
-                                    $ppiTrnNilai = PpiTrnNilai::create([
-                                        'kode'                  => now()->format('Ymd-His'),
-                                        'tindakan_id'           => $request->tindakan_id,
-                                        'unit_id'               => $request->unit_id,
-                                        'tindakan_nama'         => $request->nama,
-                                        'jenis_id'              => $jenisId,
-                                        'penanggung_jawab'      => $request->petugas,
-                                        'jenis_pegawai_id'      => $request->jabatan_id,
-                                        'tanggal'               => $tgl,
-                                        'waktu'                 => $request->waktu,
-                                        'update_by'             => Auth::user()->username,
-                                        'created_by'            => Auth::user()->username
-                                    ]);
-                        
-                                    foreach ($group as $item) {
-                                        PpiTrnNilaiDetail::create([
-                                            'kode_id'      => $ppiTrnNilai->id,
-                                            'tanggal'      => $tgl, 
-                                            'unit_id'      => $request->unit_id,
-                                            'jenis_id'     => $jenisId,
-                                            'jenis_sub_id' => $item['jenis_sub_id'],
-                                            'tindakan_id'  => $request->tindakan_id,
-                                            'nilai'        => $item['total_jumlah'],
-                                            'created_by'   => Auth::user()->username
-                                        ]);
-                                    }
-                                    // $totalNilai = PpiTrnNilaiDetail::where('kode_id', $ppiTrnNilai->id)->sum('nilai');
-                                    // $ppiTrnNilai->update(['nilai' => $totalNilai]);
-                                        $totalNilai = PpiTrnNilaiDetail::where('kode_id', $ppiTrnNilai->id)->sum('nilai');
-                                        $jumlahDetail = PpiTrnNilaiDetail::where('kode_id', $ppiTrnNilai->id)->count();
-
-                                        $jumlahBagi = PpiTrnNilaiDetail::where('kode_id', $ppiTrnNilai->id)
-                                                                        ->where('nilai', 100)
-                                                                        ->count();
-
-                                        $rata_rata = ($jumlahBagi / $jumlahDetail)*100 ;
-                                   
-                                        // Update nilai dan rata-rata di PpiTrnNilai
-                                        $ppiTrnNilai->update([
-                                            'nilai' => $totalNilai,
-                                            'rata_rata' => $rata_rata
-                                        ]);
-                                }
-                            }
-                        }
-                        
-
-                                       
-                $this->message = "Data berhasil disimpan";
+            if ($request->id) {
+                // Update existing record
+                $this->response = MutuIndikator::where('id', $request->id)->update([
+                    'unit_id'           => $request->unit_id,
+                    'jenis_id'          => $request->jenis_id,
+                    'nama'              => $request->nama,
+                    'tujuan'            => $request->tujuan,
+                    'definisi'          => $request->definisi,
+                    'inklusi'           => $request->inklusi,
+                    'eksklusi'          => $request->eksklusi,
+                    'frekuensi'         => $request->frekuensi,
+                    'tipe_id'           => $request->tipe_id,
+                    'periode_analisa'   => $request->periode_analisa,
+                    'num'               => $request->numerator,
+                    'denum'             => $request->denumerator,
+                    'sumber_data'       => $request->sumber_data,
+                    'standar'           => $request->standar,
+                    'nama_pj'           => $request->nama_pj,
+                    'stat'              => $request->stat,
+                    'updated_by'        => Auth::user()->username,
+                ]);
+            } else {
+                MutuIndikator::create([
+                    'urut'              => CodeGenerator::generateMutuUrut($request->unit_id),
+                    'unit_id'           => $request->unit_id,
+                    'jenis_id'          => $request->jenis_id,
+                    'nama'              => $request->nama,
+                    'tujuan'            => $request->tujuan,
+                    'definisi'          => $request->definisi,
+                    'inklusi'           => $request->inklusi,
+                    'eksklusi'          => $request->eksklusi,
+                    'frekuensi'         => $request->frekuensi,
+                    'tipe_id'           => $request->tipe_id,
+                    'periode_analisa'   => $request->periode_analisa,
+                    'num'               => $request->numerator,
+                    'denum'             => $request->denumerator,
+                    'sumber_data'       => $request->sumber_data,
+                    'standar'           => $request->standar,
+                    'nama_pj'           => $request->nama_pj,
+                    'stat'              => $request->stat,
+                    'created_by'        => Auth::user()->username,
+                ]);
             }
 
             DB::commit();
+
+            $this->message = "Data berhasil disimpan";
+            $this->code = 200;
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
             $this->code = 201;
         }
 
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-            'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], 200);
-    }
-
-
-    public function deleteData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-    
-            $validator = Validator::make($request->all(), [
-                'id' => 'required',
-            ]);
-    
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 400; 
-                return response()->json([
-                    'metadata' => [
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ],
-                    'response' => $errors,
-                ], $this->code);
-            }
-    
-            DB::beginTransaction();
-    
-            $cek = PpiTrnNilaiDetail::where('tindakan_id', '=', $request->id)
-                                    ->where('unit_id', '=', $request->unit_id)
-                                    ->first();
-    
-            if ($cek) {
-                DB::rollBack();
-                $this->code = 409; 
-                $this->message = "Data Tidak dapat dihapus karena sudah ada transaksi";
-            } else {
-                PpiTrnNilaiDetail::where('id', '=', $request->id)->delete();
-                $this->code = 200; 
-                $this->message = "Data berhasil dihapus";
-                DB::commit();
-            }
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->code = 500; 
-            $this->message = errorMessage($e->getMessage());
-        }
-    
         return response()->json([
             'metadata' => [
                 'message' => $this->message,
                 'code' => $this->code,
             ],
-            'response' => isset($this->response) ? $this->response : null,
-        ], $this->code);
+            'response' => $this->response,
+        ], 200);
     }
+
+    public function insertIndikator(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $tgl_ = $request->tgl_tran;
+            $parts = explode('-', $tgl_);
+            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+            
+          
+            $validator = Validator::make($request->all(), [
+                'unit_id' => 'required',
+                'id' => [
+                    'required',
+                    function ($attribute, $value, $fail) use ($request,$tgl) {
+                        $query = DB::table('mutuTrnIndikator')
+                            ->where('tgl_tran', $tgl)
+                            ->where('indikator_id', $request->id);
+                        
+                        if ($request->idedit) {
+                            $query->where('id', '!=', $request->idedit);
+                        }
+                        
+                        $exists = $query->exists();
+            
+                        if ($exists) {
+                            $fail('Untuk tanggal tersebut sudah di input.');
+                        }
+                    },
+                ],
+                'tgl_tran' => 'required'
+            ]);
+            
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => 201,
+                    ],
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+            $standarValue = preg_replace('/[^0-9]/', '', $request->standar);
+            if ($request->idedit) {
+                // Update existing record
+                $this->response = MutuTrnIndikator::where('id', $request->idedit)->update([
+                    'tgl_tran'          =>$tgl, 
+                    'keterangan'        =>$request->keterangan, 
+                    'num'               =>$request->num, 
+                    'denum'             =>$request->denum, 
+                    'user_id'           =>Auth::user()->id,
+                    'updated_by'        => Auth::user()->username,
+                ]);
+            } else {
+                MutuTrnIndikator::create([
+                    'indikator_id'      =>$request->id, 
+                    'tgl_tran'          =>$tgl, 
+                    'keterangan'        =>$request->keterangan, 
+                    'num'               =>$request->num, 
+                    'denum'             =>$request->denum, 
+                    'user_id'           =>Auth::user()->id, 
+                    'standar'           =>$standarValue, 
+                    'created_by'        => Auth::user()->username,
+                ]);
+            }
+
+            DB::commit();
+
+            $this->message = "Data berhasil disimpan";
+            $this->code = 200;
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], 200);
+    }
+
+
+
+    public function deleteData(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        try {
+            $id = $request->id;
+            $indikator = MutuIndikator::find($id);
+            if ($indikator) {
+                $indikator->delete();
+                return response()->json([
+                    'metadata' => [
+                        'message' => 'Data berhasil dihapus.',
+                        'code' => 200,
+                    ]
+                ]);
+            } else {
+                return response()->json([
+                    'metadata' => [
+                        'message' => 'Data tidak ditemukan.',
+                        'code' => 404,
+                    ]
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'metadata' => [
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                    'code' => 500,
+                ]
+            ]);
+        }
+    }
+
+    public function deleteDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        try {
+            $id = $request->id;
+            $indikator = MutuTrnIndikator::find($id);
+            if ($indikator) {
+                $indikator->delete();
+                return response()->json([
+                    'metadata' => [
+                        'message' => 'Data berhasil dihapus.',
+                        'code' => 200,
+                    ]
+                ]);
+            } else {
+                return response()->json([
+                    'metadata' => [
+                        'message' => 'Data tidak ditemukan.',
+                        'code' => 404,
+                    ]
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'metadata' => [
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                    'code' => 500,
+                ]
+            ]);
+        }
+    }
+
     
     public function tableMain(Request $request)
     {
@@ -300,23 +393,21 @@ class MutuIndikatorController extends Controller
             return redirect('');
         }
         $user = Auth::user();
-        if($user->unit == 1 || $user->unit == 70){
+        if($user->unit == 1 || $user->unit == 82){
             if($request->unit_id==''){
                 $data = '';
     
             }
             else{
-                $data = PPiUnitTindakan::selectRaw('*') 
-                ->with(['unit','tindakan'])
-                ->where('aktif', 1)
+                $data = MutuIndikator::selectRaw('*') 
+                ->with(['jenis','tipe','unit'])
                 ->where('unit_id', $request->unit_id)
                 ;
             }
         }
         else {
-            $data = PPiUnitTindakan::selectRaw('*') 
-                ->with(['unit','tindakan'])
-                ->where('aktif', 1)
+            $data = MutuIndikator::selectRaw('*') 
+                ->with(['jenis','tipe','unit'])
                 ->where('unit_id', $user->unit);
         }
         
@@ -328,10 +419,15 @@ class MutuIndikatorController extends Controller
                 if(Auth::user()->unit == 1){
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-info btn-sm btn-edit">' .
-                '<i class="icofont icofont-ui-edit"></i>Edit' .
-                '</button>' .
-                '<a onclick="deleteData(\'' . $data->id . '\',\'' . $request->unit_id . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
+                '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Edit Data : ' . $data->nama . '"' .
+                    ' data-post-id="' . $data->id . '"' .
+                    ' data-action-url="indikator/formEdit"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Edit' .
+                    '</button>'.
+                '<a onclick="deleteData(\'' . $data->id . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
                 '</div>';
                     '</center>';
                 }
@@ -342,14 +438,14 @@ class MutuIndikatorController extends Controller
                  return $btn;
             })
 
-            ->addColumn('jajal', function ($data) {
+            ->addColumn('namalink', function ($data) {
                 $link = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                         '<a href="#"' .
                         ' data-bs-toggle="modal"' .
                         ' data-title="Tambah Data:  '.$data->nama.'"' .
                         ' data-post-id="' . $data->id . '"' .
-                        ' data-action-url="ppi/formApd"' .
+                        ' data-action-url="indikator/formIndikator"' .
                         ' data-bs-target="#form-modal">' .
                         $data->nama .
                         '</a>' .
@@ -358,96 +454,84 @@ class MutuIndikatorController extends Controller
                     return $link;
             })
 
-            ->rawColumns(['btn','jajal'])
+            ->rawColumns(['btn','namalink'])
 
             ->make(true);
     }  
 
-    public function barPpiCuci(Request $request)
+
+
+    public function tableDetail(Request $request)
     {
-        try {
-            $unitId = $request->input('unit_id');
-            $bulanTahun = $request->input('bulan_tahun'); 
-            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
-                throw new \Exception('Invalid date format.');
-            }
-    
-            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-    
-            $data = DB::select("
-                SELECT
-                    DAY(dbo.ppiTrnNilai.tanggal) AS hari,
-                    dbo.ppiJenis.nama AS tindakan_nama,
-                    AVG(dbo.ppiTrnNilai.rata_rata) AS rata_rata
-                FROM
-                    dbo.ppiTrnNilai
-                INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
-                INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
-                INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
-                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id
-                WHERE
-                    dbo.ppiTrnNilai.unit_id = ? AND
-                    MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
-                    YEAR(dbo.ppiTrnNilai.tanggal) = ?
-                GROUP BY
-                    DAY(dbo.ppiTrnNilai.tanggal), dbo.ppiJenis.nama
-                ORDER BY
-                    DAY(dbo.ppiTrnNilai.tanggal)
-            ", [$unitId, $date->month, $date->year]);
-    
-            return response()->json($data);
-    
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+        if (!$request->ajax()) {
+            return redirect('');
         }
+        $date = Carbon::createFromFormat('m-Y', $request->tgl);
+        $month = $date->month;
+        $year = $date->year;
+
+       
+
+       $table = MutuTrnIndikator::where('MutuTrnIndikator.indikator_id', $request->id)
+            // ->where('MutuIndikator.unit_id', $request->unit)
+            ->whereMonth('MutuTrnIndikator.tgl_tran', $month)
+            ->whereYear('MutuTrnIndikator.tgl_tran', $year)
+            ->with(['indikator', 'user'])
+            ->get();
+
+    
+
+
+        return DataTables::of($table)
+            ->addColumn('hasil', function ($data) {
+                $hasil = $data->denum ? ($data->num / $data->denum * 100) : 0;
+                return number_format($hasil) . '%';
+            })
+
+           ->addColumn('btn', function ($data) {
+                    $currentDate = Carbon::now();
+                    $currentMonth = $currentDate->month;
+                    $currentYear = $currentDate->year;
+                    $dataDate = Carbon::parse($data->tgl_tran);
+                    $dataMonth = $dataDate->month;
+                    $dataYear = $dataDate->year;
+               
+                    if (Auth::user()->unit == 1) {
+                        $btn = '<center>' .
+                               '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                               '<button class="btn btn-info btn-sm btn-edit-detail">' .
+                               'Edit' .
+                               '</button>';
+                        if ($dataMonth == $currentMonth && $dataYear == $currentYear) {
+                            $btn .= '<button class="btn btn-danger btn-sm btn-delete-detail">' .
+                                    'Hapus' .
+                                    '</button>';
+                        }
+                        $btn .= '</div>' .
+                                '</center>';
+                    } else {
+                        $btn = '<center>' .
+                               '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                               '<button class="btn btn-info btn-sm btn-edit-detail">' .
+                               'Edit' .
+                               '</button>' .
+                               '</div>' .
+                               '</center>';
+                    }
+                    
+                return $btn;
+            })
+            ->rawColumns(['btn','hasil'])
+            ->make(true);
     }
 
-    public function barPpiApd(Request $request)
+
+    public function barIndikator(Request $request)
     {
         try {
-            $unitId = $request->input('unit_id');
-            $bulanTahun = $request->input('bulan_tahun'); 
-            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
-                throw new \Exception('Invalid date format.');
-            }
-
-            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-
-            $data = DB::select("
-                SELECT
-                    DAY(dbo.ppiTrnNilai.tanggal) AS hari,
-                    MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
-                    YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
-                    dbo.ppiJenis.nama AS tindakan_nama,
-                    dbo.ppiTrnNilai.rata_rata,
-                    dbo.pegawai.nama AS penanggung_jawab_nama
-                FROM
-                    dbo.ppiTrnNilai
-                INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
-                INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
-                INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
-                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id 
-                WHERE
-                    dbo.ppiTrnNilai.unit_id = ? AND
-                    MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
-                    YEAR(dbo.ppiTrnNilai.tanggal) = ? AND
-                    dbo.ppiJenis.id = 2
-                ORDER BY
-                    DAY(dbo.ppiTrnNilai.tanggal)
-            ", [$unitId, $date->month, $date->year]);
-
-            return response()->json($data);
-
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
-    }
-
-    public function barPpiTangan(Request $request)
-    {
-        try {
-            $unitId = $request->input('unit_id');
-            $bulanTahun = $request->input('bulan_tahun'); 
+            $indikator_id = $request->input('id');
+            $bulanTahun = $request->input('bulan_tahun');
+            
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
                 throw new \Exception('Invalid date format.');
             }
@@ -456,26 +540,19 @@ class MutuIndikatorController extends Controller
 
             $data = DB::select("
                 SELECT
-                    DAY(dbo.ppiTrnNilai.tanggal) AS hari,
-                    MONTH(dbo.ppiTrnNilai.tanggal) AS bulan,
-                    YEAR(dbo.ppiTrnNilai.tanggal) AS tahun,
-                    dbo.ppiJenis.nama AS tindakan_nama,
-                    dbo.ppiTrnNilai.rata_rata,
-                    dbo.pegawai.nama AS penanggung_jawab_nama
+                    DAY(mutuTrnIndikator.tgl_tran) AS hari,
+                    MONTH(mutuTrnIndikator.tgl_tran) AS bulan,
+                    YEAR(mutuTrnIndikator.tgl_tran) AS tahun,
+                    mutuTrnIndikator.indikator_id,
+                    CAST(mutuTrnIndikator.num AS FLOAT) / CAST(mutuTrnIndikator.denum AS FLOAT) * 100 as nilai
                 FROM
-                    dbo.ppiTrnNilai
-                INNER JOIN dbo.barang_unit ON dbo.ppiTrnNilai.unit_id = dbo.barang_unit.id
-                INNER JOIN dbo.ppiTindakan ON dbo.ppiTrnNilai.tindakan_id = dbo.ppiTindakan.id
-                INNER JOIN dbo.ppiJenis ON dbo.ppiTrnNilai.jenis_id = dbo.ppiJenis.id
-                INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id 
+                    mutuTrnIndikator
                 WHERE
-                    dbo.ppiTrnNilai.unit_id = ? AND
-                    MONTH(dbo.ppiTrnNilai.tanggal) = ? AND
-                    YEAR(dbo.ppiTrnNilai.tanggal) = ? AND
-                    dbo.ppiJenis.id = 1
-                ORDER BY
-                    DAY(dbo.ppiTrnNilai.tanggal)
-            ", [$unitId, $date->month, $date->year]);
+                    mutuTrnIndikator.indikator_id = ?
+                    AND MONTH(mutuTrnIndikator.tgl_tran) = ?
+                    AND YEAR(mutuTrnIndikator.tgl_tran) = ?
+                ",
+                [$indikator_id, $date->month, $date->year]);
 
             return response()->json($data);
 
@@ -483,6 +560,10 @@ class MutuIndikatorController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    
+
+   
 
     
 }
