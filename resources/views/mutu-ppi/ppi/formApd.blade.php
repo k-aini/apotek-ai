@@ -20,10 +20,18 @@
                                            
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">
-                                                        <label class="form-label">Tanggal </label>
-                                                        <input type="text" class="form-control" name="tgl" id="tgl" value="{{ date('d-m-Y') }}" readonly required />
-                                                        <!-- <input type="text" class="form-control calendar" name="tgl" id="tgl" value="{{ date('d-m-Y') }}" readonly required /> -->
-                                                    </div> 
+                                                        <label class="form-label">Tanggal</label>
+                                                        <select class="form-control" name="tgl" id="tgl" required>
+                                                            @php
+                                                                $today = date('d-m-Y');
+                                                                $yesterday = date('d-m-Y', strtotime('-1 day'));
+                                                                $twoDaysAgo = date('d-m-Y', strtotime('-2 days'));
+                                                            @endphp
+                                                            <option value="{{ $today }}">{{ $today }} (Hari Ini)</option>
+                                                            <option value="{{ $yesterday }}">{{ $yesterday }} (Kemarin)</option>
+                                                            <option value="{{ $twoDaysAgo }}">{{ $twoDaysAgo }} (Dua Hari yang Lalu)</option>
+                                                        </select>
+                                                    </div>  
                                                 </div>     
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">

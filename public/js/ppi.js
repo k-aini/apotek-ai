@@ -275,18 +275,7 @@ $(function () {
                         }},
                         {"data": "jam_akhir", "render": function(data, type, row) {
                             return data ? data.substring(0, 5) : '';
-                        }},
-                        // {"data": "antibiotik", "render": function(data, type, row) {
-                        //     return `<textarea class="form-control edit-antibiotik" data-id="${row.id_trans}">${data}</textarea>`;
-                        // }}, 
-                        // {"data": "ido", "render": function(data, type, row) {
-                        //     return `
-                        //         <select class="form-control select-ido" data-id="${row.id_trans}">
-                        //             <option value="">-- Pilih Status --</option>
-                        //             <option value="1" ${data === "1" ? "selected" : ""}>IDO</option>
-                        //             <option value="0" ${data === "0" ? "selected" : ""}>TIDAK</option>
-                        //         </select>`;
-                        // }},   
+                        }},  
                         {
                             "data": "antibiotik",
                             "render": function(data, type, row) {
@@ -309,6 +298,16 @@ $(function () {
                                             <option value="1" ${data === "1" ? "selected" : ""}>IDO</option>
                                             <option value="0" ${data === "0" ? "selected" : ""}>TIDAK</option>
                                         </select>`;
+                                }
+                            }
+                        },
+                        {
+                            "data": "KLASIFIKASILUKA",
+                            "render": function(data, type, row) {
+                                if (isReadOnly) {
+                                    return `<input type="text" class="form-control" value="${data}" readonly>`;
+                                } else {
+                                    return `<textarea class="form-control edit-klasifikasiluka" data-id="${row.id_trans}">${data}</textarea>`;
                                 }
                             }
                         },
@@ -339,8 +338,6 @@ $(function () {
                         }
                     }
                 });
-                
-                // Pengaturan pencarian pada footer
                 $('#tableIdo tfoot th').each(function () {
                     var title = $(this).text();
                     if (title !== "ID") {
@@ -349,8 +346,6 @@ $(function () {
                         $(this).html('');
                     }
                 });
-                
-                // Event untuk input pencarian di footer
                 tableIdo.columns().every(function () {
                     var that = this;
                     $('input', this.footer()).on('keyup change', function () {
@@ -385,9 +380,12 @@ $(function () {
                 $('#tableIdo tbody').on('change', '.edit-antibiotik', function() {
                     var id_trans = $(this).data('id');
                     var newValue = $(this).val();
-                
-                    // Panggil fungsi untuk menyimpan perubahan
                     updateAntibiotik(id_trans, newValue);
+                });
+                $('#tableIdo tbody').on('change', '.edit-klasifikasiluka', function() {
+                    var id_trans = $(this).data('id');
+                    var newValue = $(this).val();
+                    updateKlasifikasiLuka(id_trans, newValue);
                 });
                 
       
@@ -488,10 +486,6 @@ $(function () {
             });
         }
         
-        // $('#unit_id_sejam, #bulan_tahun_sejam').change(function() {
-        //     barPpiSejam();
-        //     tableSejam.ajax.reload(null, true);
-        // });
         $('#bulan_tahun_sejam').change(function() {
             tableSejam.ajax.reload(); 
             barPpiSejam();
@@ -519,6 +513,28 @@ $(function () {
                 },
                 error: function(xhr) {
                     alert('Terjadi kesalahan');
+                }
+            });
+        }
+
+        function updateKlasifikasiLuka(id_trans, newValue) {
+            $.ajax({
+                url: base_url('ppi/updateKlasifikasiLuka'),
+                method: 'POST',
+                data: {
+                    id_trans: id_trans,
+                    klasifikasiluka: newValue,
+                    '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if (response.metadata.code == 200) {
+                        toastbs(response.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(response.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    toastbs("An error occurred: " + error, 'Kesalahan', 'error');
                 }
             });
         }
