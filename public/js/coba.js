@@ -17,37 +17,116 @@ var chartBarGiziKs;
 var chartBarTroubleSarpras;
 var chartBarTroubleBulananSarpras;
 
-// $(document).ready(function () {
-$(function () {
-    $(".btn-refresh").click(function () {
-        tableMain.ajax.reload();
-    }); 
-    $("#tabel-barTrouble").hide();
-    $("#tabel-barTroubleSarpras").hide();
-    $("#tabel-barTrouble-Data").hide();
-    // $('#unit-table').DataTable();
-    barPengeluaran();
-    barPengeluaranLogistik();
-    barTrouble();
-    barTroubleBulanan();
-    pieTroubleUnit();
-    barTroubleData();
-    barTroubleBulananData();
-    pieTroubleUnitData();
-    barSosial();
-    barSaldoSosial();
-    barGiziPembelian();
-    barGiziKs();
-//sarpras
-    barTroubleSarpras();
-    barTroubleBulananSarpras();
-    pieTroubleUnitSarpras();
-//Mutu
-    barHomeIndikator();
-    pieChartMutu();
-    pieChartMutuRendah();
 
-    tableMain = $('#tableMain').DataTable({
+// $(function () {
+//     $(".btn-refresh").click(function () {
+//         tableMain.ajax.reload();
+//     }); 
+//     $("#tabel-barTrouble").hide();
+//     $("#tabel-barTroubleSarpras").hide();
+//     $("#tabel-barTrouble-Data").hide();
+//     // $('#unit-table').DataTable();
+//     barPengeluaran();
+//     barPengeluaranLogistik();
+//     barTrouble();
+//     barTroubleBulanan();
+//     pieTroubleUnit();
+//     barTroubleData();
+//     barTroubleBulananData();
+//     pieTroubleUnitData();
+//     barSosial();
+//     barSaldoSosial();
+//     barGiziPembelian();
+//     barGiziKs();
+// //sarpras
+//     barTroubleSarpras();
+//     barTroubleBulananSarpras();
+//     pieTroubleUnitSarpras();
+// //Mutu
+//     barHomeIndikator();
+//     pieChartMutu();
+//     pieChartMutuRendah();
+
+//     var tableMain = $('#tableMain').DataTable({
+//         bProcessing: true,
+//         bServerSide: true,
+//         columnDefs: [{
+//             "orderable": true,
+//             "targets": 2
+//         }],
+//         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+//         columns: [
+//             {"data": "id"},
+//             {"data": "unit"},
+//             {"data": "nilai_avg"},
+//             {
+//                 "data": "nilai_avg",
+//                 "render": function(data, type, row) {
+//                     var progressColor;
+//                     if (data >= 50) {
+//                         progressColor = 'green';
+//                     } else if (data >= 25) {
+//                         progressColor = 'yellow';
+//                     } else {
+//                         progressColor = 'red';
+//                     }
+//                     return '<div style="width: 100%; background-color: lightgray; border-radius: 4px;">' +
+//                         '<div style="width: ' + data + '%; background-color: ' + progressColor + '; height: 20px; border-radius: 4px; text-align: center; color: white;">'
+//                          +data + '%' +
+//                         '</div>' +
+//                         '</div>';
+//                 }
+//             }
+//         ],
+//         order: [
+//             [0, "asc"],
+//         ],
+//         ajax: {
+//             url: base_url('home/barIndikatorUnit'),
+//             method: 'POST',
+//             data: function(d) {
+//                 d.bulan_tahun = $('#bulan_tahun').val();  
+//             },
+//             headers: {
+//                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//             }
+//         },
+//         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+//         oLanguage: datatableLang
+//     });
+
+    
+
+//     $('#tableMain tfoot th').each(function () {
+//         var title = $('#tableMain tfoot th').eq($(this).index()).text();
+//         if (title !== "ID") {
+//             $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+//         } else {
+//             $(this).html('');
+//         }
+//     });
+
+//     tableMain.columns().every(function () {
+//         var that = this;
+//         $('input', this.footer()).on('keyup change', function (ev) {
+//             //if (ev.keyCode == 13) { //only on enter keypress (code 13)
+//             that
+//                 .search(this.value)
+//                 .draw();
+//             //}
+//         });
+//     });
+
+//     // Trigger the DataTable update on date change
+//     $('#bulan_tahun').on('change', function() {
+//         tableMain.ajax.reload();  // Reload the DataTable when the date changes
+//     });
+   
+// });
+
+$(function () {
+    // Initialize the DataTable
+    var tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
@@ -58,7 +137,6 @@ $(function () {
         columns: [
             {"data": "id"},
             {"data": "unit"},
-              
             {"data": "nilai_avg"},
             {
                 "data": "nilai_avg",
@@ -79,48 +157,57 @@ $(function () {
                 }
             }
         ],
-        order: [
-            [0, "asc"],
-        ],
+        order: [[0, "asc"]],
         ajax: {
+            url: base_url('home/barIndikatorUnit'),
+            method: 'POST',
+            data: function(d) {
+                // Ambil nilai bulan_tahun dari input dan tambahkan ke parameter request
+                d.bulan_tahun = $('#bulan_tahun').val();
+            },
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            beforeSend: function () {
-                if (tableMain.hasOwnProperty('settings')) {
-                    tableMain.settings()[0].jqXHR.abort();
-                }
-            },
-            // url: base_url('trouble/tableMain'),
-            url: base_url('home/barIndikatorUnit'),
-            method: 'POST'
+            }
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
         oLanguage: datatableLang
     });
 
-
-    $('#tableMain tfoot th').each(function () {
-        var title = $('#tableMain tfoot th').eq($(this).index()).text();
-        if (title !== "ID") {
-            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
-        } else {
-            $(this).html('');
-        }
+    // Memastikan DataTable di-refresh saat bulan_tahun diubah
+    $('#bulan_tahun').on('change', function() {
+        tableMain.ajax.reload();  // Reload DataTable ketika bulan_tahun berubah
     });
 
-    tableMain.columns().every(function () {
-        var that = this;
-        $('input', this.footer()).on('keyup change', function (ev) {
-            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
-            that
-                .search(this.value)
-                .draw();
-            //}
-        });
+    // Optional: Event untuk tombol refresh (jika diperlukan)
+    $(".btn-refresh").click(function () {
+        tableMain.ajax.reload();
     });
-   
+
+    // Inisialisasi chart lainnya (bila ada)
+    barPengeluaran();
+    barPengeluaranLogistik();
+    barTrouble();
+    barTroubleBulanan();
+    pieTroubleUnit();
+    barTroubleData();
+    barTroubleBulananData();
+    pieTroubleUnitData();
+    barSosial();
+    barSaldoSosial();
+    barGiziPembelian();
+    barGiziKs();
+
+    // Sarpras
+    barTroubleSarpras();
+    barTroubleBulananSarpras();
+    pieTroubleUnitSarpras();
+
+    // Mutu
+    barHomeIndikator();
+    pieChartMutu();
+    pieChartMutuRendah();
 });
+
 
 function barPengeluaran() {
     $.ajax({
