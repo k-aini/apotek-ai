@@ -391,7 +391,7 @@ class RptPpiController extends Controller
     private function getDataCuci($request) {
         $startDate = date("Y-m-01", strtotime($request->tgl_mulai . '-01'));
         $endDate = date("Y-m-t", strtotime($request->tgl_selesai . '-01'));
-        $unit_apd = $request->unit_apd;
+        $unit_cuci = $request->unit_cuci;
         $tindakan_apd = $request->tindakan_apd;
 
         $query = DB::table('ppiTrnNilai')
@@ -412,8 +412,8 @@ class RptPpiController extends Controller
             $query->where('ppiTrnNilaiDetail.tindakan_id', $tindakan_apd);
         }
 
-        if (!empty($unit_apd)) {
-            $query->where('ppiTrnNilai.unit_id', $unit_apd);
+        if (!empty($unit_cuci)) {
+            $query->where('ppiTrnNilai.unit_id', $unit_cuci);
         }
 
         $data = $query->get();
