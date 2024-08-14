@@ -1877,6 +1877,7 @@ Route::group([
     ], function () {
 
         Route::get('/', [MutuIndikatorController::class, 'index'])->name('mutuJenis.index');
+        Route::get('/mutuUnit/{id}', [MutuIndikatorController::class, 'mutuUnit']);
         Route::post('/tableMain', [MutuIndikatorController::class, 'tableMain']);
         Route::get('/formAdd', [MutuIndikatorController::class, 'formAdd']);
         Route::get('/formEdit', [MutuIndikatorController::class, 'formEdit']);

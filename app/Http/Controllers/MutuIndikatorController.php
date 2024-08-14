@@ -113,6 +113,76 @@ class MutuIndikatorController extends Controller
             'data'              => $data,
         ]);
     }
+    // public function mutuUnit($id, Request $request)
+    // {
+    //     // Ambil bulan_tahun dari query string
+    //     $bulan_tahun = $request->query('bulan_tahun');
+    
+    //     // Jika bulan_tahun ada, pisahkan menjadi bulan dan tahun
+    //     if ($bulan_tahun) {
+    //         $dateParts = explode('-', $bulan_tahun);
+    //         $month = $dateParts[0];
+    //         $year = $dateParts[1];
+    //     } else {
+    //         // Jika tidak ada, gunakan bulan dan tahun saat ini sebagai default
+    //         $month = date('m');
+    //         $year = date('Y');
+    //     }
+    
+    //     // Query untuk mendapatkan data berdasarkan bulan, tahun, dan unit_id
+    //     $data = MutuTrnIndikator::with(['indikator.unit', 'user'])
+    //         ->whereMonth('tgl_tran', $month)
+    //         ->whereYear('tgl_tran', $year)
+    //         ->whereHas('indikator', function($query) use ($id) {
+    //             $query->where('unit_id', $id);
+    //         })
+    //         ->get();
+    
+    //     // Kembalikan view dengan data yang telah diambil
+    //     return view('mutu-ppi.mutu.mutuUnit', [
+    //         'data' => $data,
+    //     ]);
+    // }
+
+    public function mutuUnit($id, Request $request)
+{
+    // Ambil bulan_tahun dari query string
+    $bulan_tahun = $request->query('bulan_tahun');
+
+    // Jika bulan_tahun ada, pisahkan menjadi bulan dan tahun
+    if ($bulan_tahun) {
+        $dateParts = explode('-', $bulan_tahun);
+        $month = $dateParts[0];
+        $year = $dateParts[1];
+    } else {
+        // Jika tidak ada, gunakan bulan dan tahun saat ini sebagai default
+        $month = date('m');
+        $year = date('Y');
+    }
+
+    // Query untuk mendapatkan data berdasarkan bulan, tahun, dan unit_id
+    $data = MutuTrnIndikator::with(['indikator.unit', 'user'])
+        ->whereMonth('tgl_tran', $month)
+        ->whereYear('tgl_tran', $year)
+        ->whereHas('indikator', function($query) use ($id) {
+            $query->where('unit_id', $id);
+        })
+        ->get();
+
+    // Hitung jumlah hari dalam bulan tersebut
+    $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+
+    return view('mutu-ppi.mutu.mutuUnit', [
+        'data' => $data,
+        'daysInMonth' => $daysInMonth,
+        'bulan_tahun' => $bulan_tahun,
+        'month' => $month, 
+        'year' => $year,   
+    ]);
+}
+
+
+    
 
 
     public function insertData(Request $request)
