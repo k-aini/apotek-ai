@@ -562,14 +562,13 @@ public function index(){
         }
 
         // Extract the month and year from the request
-        // $bulan_tahun = $request->bulan_tahun;
+         $bulan_tahun = $request->bulan_tahun;
 
-        $bulan_tahun ='08-2024';
-        $dateParts = explode('-', $bulan_tahun); // assuming 'bulan_tahun' format is 'mm-yyyy'
+       // $bulan_tahun ='08-2024';
+        $dateParts = explode('-', $bulan_tahun); 
         $month = $dateParts[0];
         $year = $dateParts[1];
 
-        // Fetch data using DB::select with parameterized queries
         $data = DB::select("
             SELECT 
                 dbo.barang_unit.id,
@@ -589,21 +588,37 @@ public function index(){
 
         // Return data as a DataTable with additional column 'unit'
         return Datatables()::of($data)
+            // ->addColumn('unit', function ($data) {
+            //     $link = '<center>' .
+            //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+            //         '<a href="#"' .
+            //         ' data-bs-toggle="modal"' .
+            //         ' data-title="Tambah Data:  '.$data->nama_unit.'"' .
+            //         ' data-post-id="' . $data->id . '"' .
+            //         ' data-action-url="mutu"' .
+            //         ' data-bs-target="#form-modal">' .
+            //         $data->nama_unit .
+            //         '</a>' .
+            //         '</div>' .
+            //         '</center>';
+            //     return $link;
+            // })
+
             ->addColumn('unit', function ($data) {
                 $link = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a href="#"' .
-                    ' data-bs-toggle="modal"' .
+                    '<a href="indikator/mutuUnit/' . $data->id . '"' .
+                    ' target="_blank"' .  
                     ' data-title="Tambah Data:  '.$data->nama_unit.'"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="home/formDetail"' .
-                    ' data-bs-target="#form-modal">' .
+                    ' data-action-url="mutu">' .
                     $data->nama_unit .
                     '</a>' .
                     '</div>' .
                     '</center>';
                 return $link;
             })
+            
             ->rawColumns(['unit'])
             ->make(true);
     }
