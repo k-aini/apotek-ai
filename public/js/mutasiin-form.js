@@ -19,7 +19,8 @@ $(function () {
                 var query = {
                     q: params.term,
                     page: params.page || 1,
-                    limit: 10
+                    limit: 10, 
+                    unitasl : $('#mbiAsalUnit').val()
                 };
                 return query;
             },
@@ -97,6 +98,45 @@ $(function () {
         $('#mbiUnitNama').val(e.params.data.name);
         
         $('#mbiUnit').prop('disabled', true);
+    });
+
+    $("#mbiAsalUnit_show").select2({
+        placeholder: 'Pilih Unit',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $('#mbiAsalUnit_show').on('select2:select', function (e) {
+        $('#mbiAsalUnit').val(e.params.data.id);
+        $('#mbiAsalUnitNama').val(e.params.data.name);
     });
 
     tableDetailIn = $('#tableDetailIn').DataTable({

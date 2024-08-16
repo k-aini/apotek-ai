@@ -3,7 +3,19 @@
     <input type="hidden" name="mboId" id="mboId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
     <input type="hidden" name="username" id="username" value="{{ $username }}">
     <div class="row">
-        <div class="col-sm-6">
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Asal Unit</label>
+                <input type="hidden" id="mboAsalUnit" name="mboAsalUnit" value="{{ isset($data['mbAsalUnit']) ? $data['mbAsalUnit'] : ($unitid == 1 || $unitid == 5 || $unitid == 59 ? '' : $unitid) }}">
+                <input type="hidden" id="mboAsalUnitNama" name="mboAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
+                @if($unitid == 1 || $unitid == 5 || $unitid == 59)
+                    <select name="mboAsalUnit_show" id="mboAsalUnit_show" class="form-select "></select>
+                @else
+                    <input type="text" name="mboAsalUnitNama_show" id="mboAsalUnitNama_show" class="form-control" value="{{$unitname}}" readonly>
+                @endif
+            </div>
+        </div>
+        <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Tujuan Unit</label>
                 <input type="hidden" id="mboUnitNama" name="mboUnitNama" value="{{ isset($data['mbUnitNama']) ? $data['mbUnitNama'] : '' }}">
@@ -14,8 +26,6 @@
         <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Barang</label>
-                <input type="hidden" id="mboAsalUnit" name="mboAsalUnit" value="{{ isset($data['mbAsalUnit']) ? $data['mbAsalUnit'] : $unitid }}">
-                <input type="hidden" id="mboAsalUnitNama" name="mboAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
                 <input type="hidden" id="mboBrgId_hidden" name="mboBrgId_hidden" value="{{ isset($data['mbBrgId']) ? $data['mbBrgId'] : '' }}">
                 <select name="mboBrgId" id="mboBrgId" class="form-select "></select>
             </div>
