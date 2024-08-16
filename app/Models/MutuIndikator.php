@@ -17,7 +17,7 @@ class MutuIndikator extends Model
       'nama', 
       'dimensi', 
       'tujuan', 
-      'definisi', 
+      'definisi',  
       'inklusi', 
       'eksklusi', 
       'frekuensi', 
@@ -37,4 +37,17 @@ class MutuIndikator extends Model
     ];
 
     protected $hidden = [];
+
+    public function jenis()
+    {
+        return $this->hasOne('App\Models\MutuJenis', 'id', 'jenis_id');
+    }
+    public function unit()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+    }
+    public function tipe()
+    {
+        return $this->hasOne('App\Models\MutuTipe', 'id', 'tipe_id');
+    }
 }

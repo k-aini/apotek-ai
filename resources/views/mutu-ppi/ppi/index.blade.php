@@ -193,6 +193,7 @@
                                             <th>Jam Selesai</th>
                                             <th style="width: 550px;text-align: center;">ANTIBIOTIK</th>
                                             <th>Status</th>
+                                            <th>Kondisi Luka</th>
                                             <th>Aksi</th>
 
                                         </tr>
@@ -209,6 +210,7 @@
                                             <th>Jam Selesai</th>
                                             <th>ANTIBIOTIK</th> 
                                             <th>Status</th>
+                                            <th>Kondisi Luka</th>
                                             <th>Aksi</th> 
                                         </tr>
                                     </tfoot>

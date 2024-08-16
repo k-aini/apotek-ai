@@ -173,21 +173,12 @@ Route::group([
     'middleware' => ['auth:sanctum', 'verified']
 ], function () {
 
-    // Route untuk modul dashboard
-    //Route::group([
-    //    'prefix' => 'home',
-    //], function () {
-    //    Route::get('/', [HomeController::class, 'index'])->name('home');
-    //});
-
     Route::group([
         'prefix' => 'home',
     ], function () {
        Route::get('/', [HomeController::class, 'index']);
        Route::get('/barPengeluaran', [HomeController::class, 'barPengeluaran']);
-      // Route::post('/barPengeluaran', [HomeController::class, 'barPengeluaranPost']); 
        Route::get('/barPengeluaranLogistik', [HomeController::class, 'barPengeluaranLogistik']);
-       //Route::post('/barPengeluaranLogistik', [HomeController::class, 'barPengeluaranLogistik']);
        
        Route::get('/barTrouble', [HomeController::class, 'barTrouble']);
        Route::get('/barTroubleBulanan', [HomeController::class, 'barTroubleBulanan']);
@@ -209,7 +200,12 @@ Route::group([
        Route::get('/barTroubleBulananSarpras', [HomeController::class, 'barTroubleBulananSarpras']);
        Route::get('/getTableBarTroubleSarpras', [HomeController::class, 'getTableBarTroubleSarpras']);
        Route::get('/pieTroubleUnitSarpras', [HomeController::class, 'pieTroubleUnitSarpras']);
-      
+
+       Route::get('/barHomeIndikator', [HomeController::class, 'barHomeIndikator']);
+       Route::post('/barIndikatorUnit', [HomeController::class, 'barIndikatorUnit']);
+       Route::get('/formDetail', [HomeController::class, 'formDetail']);
+       Route::get('/pieChartMutu', [HomeController::class, 'pieChartMutu']);
+       Route::get('/pieChartMutuRendah', [HomeController::class, 'pieChartMutuRendah']);
     });
 
     Route::group([
@@ -1883,13 +1879,21 @@ Route::group([
     ], function () {
 
         Route::get('/', [MutuIndikatorController::class, 'index'])->name('mutuJenis.index');
+        Route::get('/mutuUnit/{id}', [MutuIndikatorController::class, 'mutuUnit']);
         Route::post('/tableMain', [MutuIndikatorController::class, 'tableMain']);
         Route::get('/formAdd', [MutuIndikatorController::class, 'formAdd']);
         Route::get('/formEdit', [MutuIndikatorController::class, 'formEdit']);
+        Route::get('/formIndikator', [MutuIndikatorController::class, 'formIndikator']);
+
+        Route::post('/tableDetail', [MutuIndikatorController::class, 'tableDetail']);
+
+        Route::get('/barIndikator', [MutuIndikatorController::class, 'barIndikator']);
 
         Route::middleware('can:Insert')->post('/insertData', [MutuIndikatorController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertIndikator', [MutuIndikatorController::class, 'insertIndikator']);
         Route::middleware('can:Update')->post('/updateData', [MutuIndikatorController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteDetail', [MutuIndikatorController::class, 'deleteDetail']);
     });
 
     Route::group([
@@ -1959,6 +1963,7 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertIdo', [PpiController::class, 'insertIdo']);
         Route::middleware('can:Update')->post('/updateIdoStatus', [PpiController::class, 'updateIdoStatus']);
         Route::middleware('can:Update')->post('/updateAntibiotik', [PpiController::class, 'updateAntibiotik']);
+        Route::middleware('can:Update')->post('/updateKlasifikasiLuka', [PpiController::class, 'updateKlasifikasiLuka']);
         Route::middleware('can:Delete')->post('/deleteData', [PpiController::class, 'deleteData']);
         
         
