@@ -41,7 +41,8 @@
                                 <th style="width: 100px;text-align: center;">Harga</th>
                                 <th style="width: 50px;text-align: center;">Garansi (Tahun)</th>
                                 <th style="width: 100px;text-align: center;">Gambar</th>
-                                <th style="width: 150px;text-align: center;">Aksi</th>
+                                <th style="width: 100px;text-align: center;">Supplier</th>
+                                <th style="width: 50px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
@@ -55,6 +56,7 @@
                                 <th>Harga</th>
                                 <th>Garansi (Tahun)</th>
                                 <th>Gambar</th>
+                                <th>Supplier</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>

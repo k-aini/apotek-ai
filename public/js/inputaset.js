@@ -28,6 +28,7 @@ $(function () {
             },
             {"data": "brgGaransi"},
             {"data": "gambar"},
+            {"data": "supplier.nama"},
             {"data": "btn"}
         ],
         order: [

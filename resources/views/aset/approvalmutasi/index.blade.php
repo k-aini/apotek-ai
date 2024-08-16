@@ -14,6 +14,7 @@
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
                 <h5>MUTASI OUT</h5>
+                <button class="btn btn-primary btn-allapprove-mutout">Approve All</button>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
@@ -78,6 +79,7 @@
                 </div>
 
                 <h5>PINDAH LOKASI / PENEMPATAN RUANGAN</h5>
+                <button class="btn btn-sm btn-primary btn-allapprove-location">Approve All</button>
                 <div class="table-responsive">
                     <table id="tableMain3" class="display">
                         <thead>

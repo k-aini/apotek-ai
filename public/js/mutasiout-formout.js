@@ -77,7 +77,8 @@ $(function () {
                 var query = {
                     q: params.term,
                     page: params.page || 1,
-                    limit: 10
+                    limit: 10,
+                    unitasl : $('#mboAsalUnit').val()
                 };
                 return query;
             },
@@ -155,6 +156,45 @@ $(function () {
         
         $('#mboUnit').prop('disabled', true);
     });
+
+    $("#mboAsalUnit_show").select2({
+        placeholder: 'Pilih Unit',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $('#mboAsalUnit_show').on('select2:select', function (e) {
+        $('#mboAsalUnit').val(e.params.data.id);
+        $('#mboAsalUnitNama').val(e.params.data.name);
+    });
 });
 
 function submitout() {
@@ -206,7 +246,6 @@ function deleteDataForm(id) {
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
                         // toastbs(obj.metadata.message, 'Berhasil', 'success');
-                        tableDetailAwal.ajax.reload();
                         tableDetailOut.ajax.reload();
                         tableMain.ajax.reload();
                     } else {
