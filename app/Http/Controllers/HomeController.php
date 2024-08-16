@@ -12,12 +12,14 @@ use App\Models\ItTroubleData;
 use App\Models\SosialDetail;
 use App\Models\GiziBahanInput;
 use App\Models\GiziPermintaanKs;
+use App\Models\MutuTrnIndikator;
 use App\Models\SosialSaldo;
 use Illuminate\Support\Facades\DB;
 use App\Models\Rapat;
 use App\Models\RapatPeserta;
 use App\Models\User;
 use Carbon\Carbon;
+use Yajra\DataTables\DataTablesServiceProvider;
 
 class HomeController extends Controller
 {
@@ -100,6 +102,9 @@ public function index(){
     }
     else if (Auth::user()->unit==23){
         return view('home.sarpras', $data);
+    }
+    else if (Auth::user()->unit==82){
+        return view('home.mutu', $data);
     }
     else{
         return view('home.unit', $data);
@@ -302,7 +307,6 @@ public function index(){
         // Mengembalikan hasil data yang telah diproses
         return $result;
     }
-
 
     
     public function getTableBarTroubleData(Request $request){
@@ -514,10 +518,206 @@ public function index(){
         // return response()->json($result); 
         return $result;
     }
-    
-    
 
     
+    public function barHomeIndikator(Request $request)
+    {
+        try {
+            $bulanTahun = $request->input('bulan_tahun');
+
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+
+            $data = DB::select("
+                SELECT
+                dbo.mutuIndikator.nama,
+                AVG(CAST(dbo.mutuTrnIndikator.num AS FLOAT) / CAST(dbo.mutuTrnIndikator.denum AS FLOAT) * 100) AS nilai
+                FROM
+                    dbo.mutuTrnIndikator
+                INNER JOIN
+                    dbo.mutuIndikator ON dbo.mutuTrnIndikator.indikator_id = dbo.mutuIndikator.id
+                WHERE
+                    MONTH(dbo.mutuTrnIndikator.tgl_tran) = ?
+                    AND YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?
+                GROUP BY
+                    dbo.mutuIndikator.nama",
+                [$date->month, $date->year]);
+
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
+    public function barIndikatorUnit(Request $request)
+    {
+        // Ensure the request is AJAX
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        // Extract the month and year from the request
+         $bulan_tahun = $request->bulan_tahun;
+
+       // $bulan_tahun ='08-2024';
+        $dateParts = explode('-', $bulan_tahun); 
+        $month = $dateParts[0];
+        $year = $dateParts[1];
+
+        $data = DB::select("
+            SELECT 
+                dbo.barang_unit.id,
+                dbo.barang_unit.nama AS nama_unit,
+                ISNULL(AVG(CAST(dbo.mutuTrnIndikator.num AS FLOAT) / CAST(dbo.mutuTrnIndikator.denum AS FLOAT) * 100), 0) AS nilai_avg
+            FROM 
+                dbo.barang_unit
+            LEFT JOIN 
+                dbo.mutuIndikator ON dbo.barang_unit.id = dbo.mutuIndikator.unit_id
+            LEFT JOIN 
+                dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id 
+                AND MONTH(dbo.mutuTrnIndikator.tgl_tran) = ? 
+                AND YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?
+            GROUP BY 
+                dbo.barang_unit.nama, dbo.barang_unit.id
+        ", [$month, $year]);
+
+        // Return data as a DataTable with additional column 'unit'
+        return Datatables()::of($data)
+            // ->addColumn('unit', function ($data) {
+            //     $link = '<center>' .
+            //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+            //         '<a href="#"' .
+            //         ' data-bs-toggle="modal"' .
+            //         ' data-title="Tambah Data:  '.$data->nama_unit.'"' .
+            //         ' data-post-id="' . $data->id . '"' .
+            //         ' data-action-url="mutu"' .
+            //         ' data-bs-target="#form-modal">' .
+            //         $data->nama_unit .
+            //         '</a>' .
+            //         '</div>' .
+            //         '</center>';
+            //     return $link;
+            // })
+
+            ->addColumn('unit', function ($data) {
+                $link = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<a href="indikator/mutuUnit/' . $data->id . '"' .
+                    ' target="_blank"' .  
+                    ' data-title="Tambah Data:  '.$data->nama_unit.'"' .
+                    ' data-post-id="' . $data->id . '"' .
+                    ' data-action-url="mutu">' .
+                    $data->nama_unit .
+                    '</a>' .
+                    '</div>' .
+                    '</center>';
+                return $link;
+            })
+            
+            ->rawColumns(['unit'])
+            ->make(true);
+    }
+    public function formDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $user = Auth::user();
+        $data = MutuTrnIndikator::where('id', $request->id)->first();
+        return view('home.formDetail', [
+            'data'              => $data,
+        ]);
+    }
+
+    public function pieChartMutu(Request $request) {
+       
+        $bulan_tahun ='08-2024';
+        $dateParts = explode('-', $bulan_tahun); 
+        $month = $dateParts[0];
+        $year = $dateParts[1];
+    
+        // Fetch the data
+        $data = DB::select("
+        SELECT TOP 10
+            dbo.barang_unit.id,
+            dbo.barang_unit.nama AS nama_unit,
+            ISNULL(AVG(CAST(dbo.mutuTrnIndikator.num AS FLOAT) / CAST(dbo.mutuTrnIndikator.denum AS FLOAT) * 100), 0) AS nilai_avg
+        FROM 
+            dbo.barang_unit
+        LEFT JOIN 
+            dbo.mutuIndikator ON dbo.barang_unit.id = dbo.mutuIndikator.unit_id
+        LEFT JOIN 
+            dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id 
+            AND MONTH(dbo.mutuTrnIndikator.tgl_tran) = ? 
+            AND YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?
+        GROUP BY 
+            dbo.barang_unit.nama, dbo.barang_unit.id
+        HAVING 
+            ISNULL(AVG(CAST(dbo.mutuTrnIndikator.num AS FLOAT) / CAST(dbo.mutuTrnIndikator.denum AS FLOAT) * 100), 0) > 0
+        ORDER BY 
+            nilai_avg ASC
+        ", [$month, $year]);
+    
+    
+        // Prepare the result array
+        $result = [];
+        foreach($data as $val) {
+            $result[] = [
+                'label' => $val->nama_unit,
+                'nilai' => (float) $val->nilai_avg,
+            ];
+        }
+    
+        // Return the result as JSON
+        return response()->json($result);
+    }  
+    public function pieChartMutuRendah(Request $request) {
+       
+        $bulan_tahun ='08-2024';
+        $dateParts = explode('-', $bulan_tahun); 
+        $month = $dateParts[0];
+        $year = $dateParts[1];
+    
+        // Fetch the data
+        $data = DB::select("
+        SELECT TOP 10
+            dbo.barang_unit.id,
+            dbo.barang_unit.nama AS nama_unit,
+            ISNULL(AVG(CAST(dbo.mutuTrnIndikator.num AS FLOAT) / CAST(dbo.mutuTrnIndikator.denum AS FLOAT) * 100), 0) AS nilai_avg
+        FROM 
+            dbo.barang_unit
+        LEFT JOIN 
+            dbo.mutuIndikator ON dbo.barang_unit.id = dbo.mutuIndikator.unit_id
+        LEFT JOIN 
+            dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id 
+            AND MONTH(dbo.mutuTrnIndikator.tgl_tran) = ? 
+            AND YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?
+        GROUP BY 
+            dbo.barang_unit.nama, dbo.barang_unit.id
+        HAVING 
+            ISNULL(AVG(CAST(dbo.mutuTrnIndikator.num AS FLOAT) / CAST(dbo.mutuTrnIndikator.denum AS FLOAT) * 100), 0) > 0
+        ORDER BY 
+            nilai_avg DESC
+        ", [$month, $year]);
+    
+    
+        // Prepare the result array
+        $result = [];
+        foreach($data as $val) {
+            $result[] = [
+                'label' => $val->nama_unit,
+                'nilai' => (float) $val->nilai_avg,
+            ];
+        }
+    
+        // Return the result as JSON
+        return response()->json($result);
+    }     
     
 
 

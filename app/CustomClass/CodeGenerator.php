@@ -264,6 +264,16 @@ class CodeGenerator
         return 'kontrol ke-' . $code;
     }
 
+    public static function generateMutuUrut($unit_id)
+    {
+        $maxUrut = DB::table('mutuIndikator')
+            ->where('unit_id', $unit_id)
+            ->max('urut');
+
+        return $maxUrut !== null ? intval($maxUrut) + 1 : 1;
+    }
+
+
 
 
 

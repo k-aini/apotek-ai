@@ -7,18 +7,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use App\Models\LinenStock;
 use App\Models\PpiTrnNilai; 
 use App\Models\PpiTrnNilaiDetail;
 use App\Models\PPiUnitTindakan;
 use App\Models\PpiTindakanSub;
 use App\Models\PpiJenisSub;
 use App\Models\PpiJenis;
-use App\Models\LinenStockBahan; 
 use App\Models\PpiIdoKontrol;
-use App\Models\LinenPembelian;
 use App\Models\BarangUnit;
-use App\Models\GiziBahanSub;
 use Carbon\Carbon;
 use App\Models\Groups;
 use App\Models\PpiIdo;
@@ -133,27 +129,9 @@ class PpiController extends Controller
         ]);
     }
 
-    public function formValidasi(Request $request) 
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-            $data = LinenPembelian::where('validasi', '=', 0)->get();
-            return view('mutu-ppi.ppi.validasi', [
-                'url' => url('/ppi/validasiData'),
-        ]);
-    }
+    
 
-    public function formValidasiBahan(Request $request) 
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-            $data = LinenPembelian::where('validasi', '=', 0)->get();
-            return view('mutu-ppi.ppi.validasiBahan', [
-                'url' => url('/ppi/validasiDataBahan'),
-        ]);
-    }
+    
 
     public function formAdd(Request $request)
     {
@@ -207,16 +185,6 @@ class PpiController extends Controller
 
         return view('mutu-ppi.ppi.formGambarIdo', [
             'images' => $images,
-        ]);
-    }
- 
-
-    public function listLinenStokBahan(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        return view('mutu-ppi.ppi.formListLinenStokBahan', [
         ]);
     }
 
@@ -1287,7 +1255,7 @@ class PpiController extends Controller
 
        
         $data = [];
-        $data = PpiIdo::all();
+        $data = PpiIdo::all(); 
 
         return DataTables::of($data)
             ->addColumn('btn', function ($data)use ($request) {
@@ -1585,35 +1553,7 @@ class PpiController extends Controller
 
    
 
-    public function tableListLinen(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        $data = LinenStock::select('*')
-                ->with(['jenisSub','jenis']);
-
-
-
-        return DataTables::of($data)
-            ->make(true);
-    }
-
-    public function tableListLinenBahan(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-
-        $data = LinenStockBahan::select('*')
-                ->with(['bahanSub','bahan']);
-
-
-
-        return DataTables::of($data)
-            ->make(true);
-    }
+   
     public function barPpiCuciLama(Request $request) {
         $year = date("Y");
         $inv = PpiTrnNilaiDetail::select([ 
@@ -1832,6 +1772,23 @@ class PpiController extends Controller
         $record = PpiIdo::where('id_trans', $id_trans)->first();
         if ($record) {
             $record->antibiotik = $antibiotik;
+            $record->save();
+
+            return response()->json(['success' => true]);
+        }
+
+        return response()->json(['success' => false]);
+    }
+
+    public function updateKlasifikasiLuka(Request $request)
+    {
+        $id_trans = $request->input('id_trans');
+        $klasifikasiluka = $request->input('klasifikasiluka');
+
+        // Perbaiki query untuk menggunakan id_trans
+        $record = PpiIdo::where('id_trans', $id_trans)->first();
+        if ($record) {
+            $record->klasifikasiluka = $klasifikasiluka;
             $record->save();
 
             return response()->json(['success' => true]);

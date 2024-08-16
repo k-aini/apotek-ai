@@ -17,10 +17,173 @@ var chartBarGiziKs;
 var chartBarTroubleSarpras;
 var chartBarTroubleBulananSarpras;
 
-$(document).ready(function () {
-    $("#tabel-barTrouble").hide();
-    $("#tabel-barTroubleSarpras").hide();
-    $("#tabel-barTrouble-Data").hide();
+
+// $(function () {
+//     $(".btn-refresh").click(function () {
+//         tableMain.ajax.reload();
+//     }); 
+//     $("#tabel-barTrouble").hide();
+//     $("#tabel-barTroubleSarpras").hide();
+//     $("#tabel-barTrouble-Data").hide();
+//     // $('#unit-table').DataTable();
+//     barPengeluaran();
+//     barPengeluaranLogistik();
+//     barTrouble();
+//     barTroubleBulanan();
+//     pieTroubleUnit();
+//     barTroubleData();
+//     barTroubleBulananData();
+//     pieTroubleUnitData();
+//     barSosial();
+//     barSaldoSosial();
+//     barGiziPembelian();
+//     barGiziKs();
+// //sarpras
+//     barTroubleSarpras();
+//     barTroubleBulananSarpras();
+//     pieTroubleUnitSarpras();
+// //Mutu
+//     barHomeIndikator();
+//     pieChartMutu();
+//     pieChartMutuRendah();
+
+//     var tableMain = $('#tableMain').DataTable({
+//         bProcessing: true,
+//         bServerSide: true,
+//         columnDefs: [{
+//             "orderable": true,
+//             "targets": 2
+//         }],
+//         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+//         columns: [
+//             {"data": "id"},
+//             {"data": "unit"},
+//             {"data": "nilai_avg"},
+//             {
+//                 "data": "nilai_avg",
+//                 "render": function(data, type, row) {
+//                     var progressColor;
+//                     if (data >= 50) {
+//                         progressColor = 'green';
+//                     } else if (data >= 25) {
+//                         progressColor = 'yellow';
+//                     } else {
+//                         progressColor = 'red';
+//                     }
+//                     return '<div style="width: 100%; background-color: lightgray; border-radius: 4px;">' +
+//                         '<div style="width: ' + data + '%; background-color: ' + progressColor + '; height: 20px; border-radius: 4px; text-align: center; color: white;">'
+//                          +data + '%' +
+//                         '</div>' +
+//                         '</div>';
+//                 }
+//             }
+//         ],
+//         order: [
+//             [0, "asc"],
+//         ],
+//         ajax: {
+//             url: base_url('home/barIndikatorUnit'),
+//             method: 'POST',
+//             data: function(d) {
+//                 d.bulan_tahun = $('#bulan_tahun').val();  
+//             },
+//             headers: {
+//                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//             }
+//         },
+//         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+//         oLanguage: datatableLang
+//     });
+
+    
+
+//     $('#tableMain tfoot th').each(function () {
+//         var title = $('#tableMain tfoot th').eq($(this).index()).text();
+//         if (title !== "ID") {
+//             $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+//         } else {
+//             $(this).html('');
+//         }
+//     });
+
+//     tableMain.columns().every(function () {
+//         var that = this;
+//         $('input', this.footer()).on('keyup change', function (ev) {
+//             //if (ev.keyCode == 13) { //only on enter keypress (code 13)
+//             that
+//                 .search(this.value)
+//                 .draw();
+//             //}
+//         });
+//     });
+
+//     // Trigger the DataTable update on date change
+//     $('#bulan_tahun').on('change', function() {
+//         tableMain.ajax.reload();  // Reload the DataTable when the date changes
+//     });
+   
+// });
+
+$(function () {
+    // Initialize the DataTable
+    var tableMain = $('#tableMain').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            "orderable": true,
+            "targets": 2
+        }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [
+            {"data": "id"},
+            {"data": "unit"},
+            {"data": "nilai_avg"},
+            {
+                "data": "nilai_avg",
+                "render": function(data, type, row) {
+                    var progressColor;
+                    if (data >= 50) {
+                        progressColor = 'green';
+                    } else if (data >= 25) {
+                        progressColor = 'yellow';
+                    } else {
+                        progressColor = 'red';
+                    }
+                    return '<div style="width: 100%; background-color: lightgray; border-radius: 4px;">' +
+                        '<div style="width: ' + data + '%; background-color: ' + progressColor + '; height: 20px; border-radius: 4px; text-align: center; color: white;">'
+                         +data + '%' +
+                        '</div>' +
+                        '</div>';
+                }
+            }
+        ],
+        order: [[0, "asc"]],
+        ajax: {
+            url: base_url('home/barIndikatorUnit'),
+            method: 'POST',
+            data: function(d) {
+                // Ambil nilai bulan_tahun dari input dan tambahkan ke parameter request
+                d.bulan_tahun = $('#bulan_tahun').val();
+            },
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
+    // Memastikan DataTable di-refresh saat bulan_tahun diubah
+    $('#bulan_tahun').on('change', function() {
+        tableMain.ajax.reload();  // Reload DataTable ketika bulan_tahun berubah
+    });
+
+    // Optional: Event untuk tombol refresh (jika diperlukan)
+    $(".btn-refresh").click(function () {
+        tableMain.ajax.reload();
+    });
+
+    // Inisialisasi chart lainnya (bila ada)
     barPengeluaran();
     barPengeluaranLogistik();
     barTrouble();
@@ -33,11 +196,18 @@ $(document).ready(function () {
     barSaldoSosial();
     barGiziPembelian();
     barGiziKs();
-//sarpras
+
+    // Sarpras
     barTroubleSarpras();
     barTroubleBulananSarpras();
     pieTroubleUnitSarpras();
+
+    // Mutu
+    barHomeIndikator();
+    pieChartMutu();
+    pieChartMutuRendah();
 });
+
 
 function barPengeluaran() {
     $.ajax({
@@ -1778,6 +1948,222 @@ function pieTroubleUnitSarpras() {
         });
     });
 }
+
+
+function barHomeIndikator() {
+    var bulanTahun = $('#bulan_tahun').val();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barHomeIndikator'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'), 
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function() {
+            $('#line-penilaian-indikator').html('');
+        },
+        success: function(data) {
+            if (data) {
+                var categories = [];
+                var seriesData = [];
+
+                data.forEach(function(item) {
+                    categories.push(item.nama);
+                    seriesData.push(parseFloat(item.nilai));
+                });
+
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val, opt) {
+                            return val !== 0 ? val.toFixed(2) : '';
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
+                    },
+                    xaxis: {
+                        categories: categories,
+                    },
+                    series: [{
+                        name: 'Nilai',
+                        data: seriesData,
+                        color: chartColors[0] // Assuming you have an array of colors defined as chartColors
+                    }],
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        labels: {
+                            formatter: function(val, opt) {
+                                return val.toFixed(2);
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val, opt) {
+                                return '' + val.toFixed(2);
+                            },
+                            title: {
+                                formatter: () => 'Nilai',
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Hasil Indikator',
+                        align: 'center',
+                    }
+                };
+
+                var lineChart = new ApexCharts(document.querySelector("#line-penilaian-indikator"), options);
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
+}
+
+
+function pieChartMutu() {
+    fetch('home/pieChartMutu')
+    .then(response => response.json())
+    .then(data => {
+        // Extract labels and values from the data
+        const labels = data.map(d => d.label);
+        const values = data.map(d => d.nilai);
+        
+        // Create the pie chart using Chart.js
+        const ctx = document.getElementById('pieChartMutu').getContext('2d');
+        const myPieChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Jumlah trouble',
+                    data: values,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)',
+                        'rgba(75, 192, 192, 0.2)',
+                        'rgba(153, 102, 255, 0.2)',
+                        'rgba(255, 159, 64, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Jumlah trouble',
+                        padding: {
+                            top: 10,
+                            bottom: 30
+                        }
+                    }
+                }
+            }
+        });
+    });
+}
+
+
+
+function pieChartMutuRendah() {
+    fetch('home/pieChartMutuRendah')
+    .then(response => response.json())
+    .then(data => {
+        // Extract labels and values from the data
+        const labels = data.map(d => d.label);
+        const values = data.map(d => d.nilai);
+        
+        // Create the pie chart using Chart.js
+        const ctx = document.getElementById('pieChartMutuRendah').getContext('2d');
+        const myPieChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Jumlah trouble',
+                    data: values,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)',
+                        'rgba(75, 192, 192, 0.2)',
+                        'rgba(153, 102, 255, 0.2)',
+                        'rgba(255, 159, 64, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Jumlah trouble',
+                        padding: {
+                            top: 10,
+                            bottom: 30
+                        }
+                    }
+                }
+            }
+        });
+    });
+}
+
+
 
 
 
