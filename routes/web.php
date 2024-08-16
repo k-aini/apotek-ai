@@ -807,6 +807,8 @@ Route::group([
         Route::post('/tableMain2', [ApprovalmutasiasetController::class, 'tableMain2']);
         Route::post('/tableMain3', [ApprovalmutasiasetController::class, 'tableMain3']);
         Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
+        Route::post('/approveoutall', [ApprovalmutasiasetController::class, 'approveoutall']);
+        Route::post('/approvelocateall', [ApprovalmutasiasetController::class, 'approvelocateall']);
         Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
     });
 
