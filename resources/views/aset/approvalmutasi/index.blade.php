@@ -114,5 +114,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/approvalmutasiaset.js') }}"></script>
+<script src="{{  asset('/js/approvalmutasiaset.js?v=') . rand(1,9) }}"></script>
 @endpush
