@@ -19,9 +19,7 @@ $(function () {
                     return moment(data).format('YYYY-MM-DD');
                 }
             },
-            {"data": "nomortelp"},
-            {"data": "namapasien"},
-            {"data": "nomorruang"},
+            {"data": "invoicenu"},
             {"data": "metodbayar"},
             {
                 "data": "buktiupload",
@@ -112,6 +110,7 @@ function doneList(id) {
 
 
 function showList(id) {
+    document.getElementById('cetakbut').style.display = '';
     $.ajax({
         type: "POST",
         url: base_url('pesanmakanan/getList'),
@@ -123,10 +122,20 @@ function showList(id) {
         success: function (obj) {
             if (obj.metadata.code === 200) {
                 var array = JSON.parse(obj.response.item);
-
                 if ($.fn.DataTable.isDataTable('#tableList')) {
                     $('#tableList').DataTable().clear().destroy();
+                    $('#nmpemesan').text('-');
+                    $('#notelp').text('-');
+                    $('#kmr').text('-');
+                    $('#invoice').text('-');
+                    $('#metod').text('-');
                 }
+
+                $('#nmpemesan').text(obj.response.namapasien);
+                $('#notelp').text(obj.response.nomortelp);
+                $('#kmr').text(obj.response.nomorruang);
+                $('#invoice').text(obj.response.invoicenu);
+                $('#metod').text(obj.response.metodbayar);
 
                 $('#tableList').DataTable({
                     "paging": true,
@@ -155,6 +164,7 @@ function showList(id) {
                         }
                     ]
                 });
+                generateStruk();
     
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -165,3 +175,100 @@ function showList(id) {
         }
     });
 }
+
+function generateStruk() {
+    var namaPemesan = document.getElementById("nmpemesan").innerText.trim();
+    var noTelp = document.getElementById("notelp").innerText.trim();
+    var kamar = document.getElementById("kmr").innerText.trim();
+    var invoice = document.getElementById("invoice").innerText.trim();
+    
+    var table = document.getElementById("tableList").getElementsByTagName('tbody')[0];
+    var rows = table.getElementsByTagName('tr');
+
+    var maxItemLength = 20; 
+    var jumlahLength = 10; 
+    var totalLength = 15; 
+    var hargaSatuanLength = 11; 
+    var totalKeseluruhan = 0;
+
+    var strukContent = `
+    ===========================================
+                STRUK PEMESANAN
+    ===========================================
+    Nama Pemesan  : ${namaPemesan}
+    Nomor Telpon  : ${noTelp}
+    Kamar         : ${kamar}
+    Invoice       : ${invoice}
+    -------------------------------------------
+    Item                      Jumlah      Total
+    -------------------------------------------
+    `;
+
+    function splitItem(item, maxLength) {
+        var lines = [];
+        while (item.length > maxLength) {
+            var part = item.substring(0, maxLength);
+            var lastSpace = part.lastIndexOf(' ');
+            if (lastSpace === -1) lastSpace = maxLength;
+            lines.push(item.substring(0, lastSpace));
+            item = item.substring(lastSpace + 1);
+        }
+        lines.push(item);
+        return lines;
+    }
+
+    function cleanCurrency(value) {
+        var cleanedValue = value.replace(/Rp\s*/g, '').replace(/\./g, '');
+        return parseFloat(cleanedValue) || 0;
+    }
+
+    for (var i = 0; i < rows.length; i++) {
+        var cols = rows[i].getElementsByTagName('td');
+        var item = cols[0].innerText.trim();
+        var jumlah = cols[2].innerText.trim();
+        var hargaSatuanString = cols[1].innerText.trim();
+        var totalString = cols[4].innerText.trim();
+        
+        var hargaSatuan = cleanCurrency(hargaSatuanString);
+        var total = cleanCurrency(totalString);
+        totalKeseluruhan += total;
+
+        // Pisahkan item jika terlalu panjang
+        var itemLines = splitItem(item, maxItemLength);
+
+        // Tambahkan baris pertama dengan data item
+        strukContent += `${itemLines[0].padEnd(maxItemLength)} ${jumlah.padStart(jumlahLength)} ${hargaSatuan.toLocaleString('id-ID').padStart(hargaSatuanLength)}\n`;
+        strukContent += `${''.padEnd(maxItemLength)} ${''.padStart(jumlahLength)} ${total.toLocaleString('id-ID').padStart(totalLength)}\n`;
+
+        // Tambahkan baris tambahan untuk item yang panjang
+        for (var j = 1; j < itemLines.length; j++) {
+            strukContent += `${itemLines[j].padEnd(maxItemLength)} ${''.padStart(jumlahLength + hargaSatuanLength + totalLength + 2)}\n`;
+        }
+    }
+
+    var metodbayar = document.getElementById("metod").innerText.trim();
+
+    // Tambahkan total keseluruhan dan metode pembayaran
+    strukContent += `
+    -------------------------------------------
+    TOTAL : ${totalKeseluruhan.toLocaleString('id-ID').padStart(maxItemLength + totalLength)}
+    ${metodbayar} : ${totalKeseluruhan.toLocaleString('id-ID').padStart(maxItemLength + totalLength)}
+    ===========================================
+                TERIMA KASIH
+    ===========================================
+    `;
+ 
+
+    document.getElementById("strukContent").innerText = strukContent;
+}
+
+function cetakStruk() {
+    var printContents = document.getElementById("strukContent").innerText;
+    var originalContents = document.body.innerHTML;
+
+    document.body.innerHTML = `<pre>${printContents}</pre>`;
+    window.print();
+
+    document.body.innerHTML = originalContents;
+}
+

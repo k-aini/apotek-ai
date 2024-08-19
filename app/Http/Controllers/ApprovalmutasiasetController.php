@@ -35,6 +35,32 @@ class ApprovalmutasiasetController extends Controller
     {
         return view('aset.approvalmutasi.index', []);
     }
+
+    public function getalldata(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            DB::beginTransaction();
+            $this->response = Listbarangaset::where('lbApproval', '=', null)->get();
+            $this->message = "Data berhasil didapat";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
     
     public function approveoutall(Request $request)
     {
