@@ -7,108 +7,19 @@ $(function () {
     });
 
     $(".btn-allapprove-mutout").click(function () {
-        var table = $('#tableMain').DataTable();
-        var data = table.rows().data().toArray(); 
+        getAllDataAndApprove(1);
+        
+    });
 
-        var arrId = [];
-
-        data.forEach(function(rowData) {
-             var id = rowData['mbId'];
-             arrId.push(id);
-        });
-
-        swal({
-            title: "Konfirmasi Approved",
-            text: "Pastikan data sudah sesuai sebelum approve!",
-            icon: "warning",
-            buttons: true,
-            dangerMode: true,
-        }).then((result) => {
-            if (result) {
-                $.ajax({
-                    type: "POST",
-                    url: base_url('approvalmutasiaset/approveoutall'),
-                    data: {
-                        "id": arrId
-                        , "stat": "approveall"
-                        , '_token': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function (obj) {
-                        if (obj.metadata.code === 200) {
-                            tableMain.ajax.reload();
-                            toastbs(obj.metadata.message, 'Berhasil', 'success');
-                        } else {
-                            toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                        }
-                    },
-                    error: function (event, textStatus, errorThrown) {
-                        pharseError(event, errorThrown);
-                    }
-                });
-            }
-        });
+    $(".btn-allapprove-mut-in").click(function () {
+        getAllDataAndApprove(2);
+        
     });
 
     $(".btn-allapprove-location").click(function () {
-        $.ajax({
-            type: "GET",
-            url: base_url('approvalmutasiaset/getalldata'),
-            data: {
-                "stat": "get"
-                , '_token': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function (obj) {
-                if (obj.metadata.code === 200) {
-                    var arrId = [];  
-                    obj.response.forEach(function(rowData) {
-                        var id = rowData.lbId;
-                        arrId.push(id);
-                    });
-            
-                    console.log(arrId);
-                } else {
-                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                }
-            },
-            error: function (event, textStatus, errorThrown) {
-                pharseError(event, errorThrown);
-            }
-        });
-
-        // swal({
-        //     title: "Konfirmasi Approved",
-        //     text: "Pastikan data sudah sesuai sebelum approve!",
-        //     icon: "warning",
-        //     buttons: true,
-        //     dangerMode: true,
-        // }).then((result) => {
-        //     if (result) {
-        //         $.ajax({
-        //             type: "POST",
-        //             url: base_url('approvalmutasiaset/approvelocateall'),
-        //             data: {
-        //                 "id": arrId
-        //                 , "stat": "approveall"
-        //                 , '_token': $('meta[name="csrf-token"]').attr('content')
-        //             },
-        //             success: function (obj) {
-        //                 if (obj.metadata.code === 200) {
-        //                     tableMain3.ajax.reload();
-        //                     toastbs(obj.metadata.message, 'Berhasil', 'success');
-        //                 } else {
-        //                     toastbs(obj.metadata.message, 'Kesalahan', 'error');
-        //                 }
-        //             },
-        //             error: function (event, textStatus, errorThrown) {
-        //                 pharseError(event, errorThrown);
-        //             }
-        //         });
-        //     }
-        // });
+        getAllDataAndApprove(3);
     });
-
     
-
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
@@ -373,4 +284,65 @@ function rejectdata(id, status, role) {
             }
         });
     }
+}
+
+function getAllDataAndApprove(status) {
+    var arrId = [];
+    $.ajax({
+        type: "GET",
+        url: base_url('approvalmutasiaset/getalldata'),
+        data: {
+            "kate": status,
+            "stat": "get",
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function (obj) {
+            if (obj.metadata.code === 200) {
+                obj.response.forEach(function(rowData) {
+                    var id = rowData.lbId;
+                    arrId.push(id);
+                });
+                confirmApproval(arrId, status);
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function confirmApproval(arrId, kate) {
+    swal({
+        title: "Konfirmasi Approved",
+        text: "Pastikan data sudah sesuai sebelum approve!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('approvalmutasiaset/approveall'),
+                data: {
+                    "id": arrId,
+                    "kate": kate,
+                    "stat": "approveall",
+                    '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        tableMain3.ajax.reload();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
 }

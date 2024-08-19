@@ -43,7 +43,16 @@ class ApprovalmutasiasetController extends Controller
                 return redirect('');
             }
             DB::beginTransaction();
-            $this->response = Listbarangaset::where('lbApproval', '=', null)->get();
+            if($request->kate == 3){
+                $this->response = Listbarangaset::whereIn('lbApproval', [5,1])->get();
+            }
+            else if($request->kate == 2){
+                $this->response = Mutasiaset::where('mbStatusMutasi', '=', 2)->whereIn('mbApproval', [0,1])->get();
+            }
+            else{
+                $this->response = Mutasiaset::where('mbStatusMutasi', '=', 1)->whereIn('mbApproval', [0,1])->get();
+            }
+            
             $this->message = "Data berhasil didapat";
             DB::commit();
         } catch (Exception $e) {
@@ -62,7 +71,7 @@ class ApprovalmutasiasetController extends Controller
         ], $this->code);
     }
     
-    public function approveoutall(Request $request)
+    public function approveall(Request $request)
     {
         try {
             if (!$request->ajax()) {
@@ -70,16 +79,49 @@ class ApprovalmutasiasetController extends Controller
             }
 
             DB::beginTransaction();
-            foreach($request->id as $idmout){
-                $this->response = Mutasiaset::where('mbId', '=', $idmout)->update([
-                    'mbApproval'        => 3,
-                    'mbApprovalKet'     => '-',
-                    'mbApprovalTanggal' => date('Y-m-d'),
-                    'updated_by'        => Auth::user()->username,
-                ]);
+            if($request->kate == 3){
+                foreach($request->id as $idmout){
+                    $getlistbarang = Listbarangaset::where('lbId', '=', $idmout)->first();
+                    $this->response = Listbarangaset::where('lbId', '=', $idmout)->update([
+                        'lbApproval'        => 3,
+                        'lbApprovalKet'     => '-',
+                        'lbApprovalTanggal' => date('Y-m-d'),
+                        'lbRuangan'         => $getlistbarang->lbRuanganTemp,
+                        'lbRuanganNama'     => $getlistbarang->lbRuanganTempNama,
+                        'lbRuanganTemp'     => NULL,
+                        'lbRuanganTempNama' => NULL,
+                        'lbTempApprove'     => 0,
+                        'updated_by'        => Auth::user()->username,
+                    ]);
+                }
+            }
+            else if($request->kate == 2){
+                foreach($request->id as $idmout){
+                    $this->response = Mutasiaset::where('mbId', '=', $idmout)->update([
+                        'mbApproval'        => 3,
+                        'mbApprovalKet'     => '-',
+                        'mbApprovalTanggal' => date('Y-m-d'),
+                        'updated_by'        => Auth::user()->username,
+                    ]);
 
-                $getmutasi = Mutasiaset::where('mbId', '=', $idmout)->first();
-                if($getmutasi->mbStatusMutasi == 1){
+                    $getmutasi = Mutasiaset::where('mbId', '=', $idmout)->first();
+                    Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->delete();
+                    Inputaset::where('brgKode', '=', $getmutasi->mbBrgKode)->update([
+                        'brgSudahMutasi'   => 0,
+                        'updated_by'        => Auth::user()->username,
+                    ]);
+                }
+            }
+            else{
+                foreach($request->id as $idmout){
+                    $this->response = Mutasiaset::where('mbId', '=', $idmout)->update([
+                        'mbApproval'        => 3,
+                        'mbApprovalKet'     => '-',
+                        'mbApprovalTanggal' => date('Y-m-d'),
+                        'updated_by'        => Auth::user()->username,
+                    ]);
+    
+                    $getmutasi = Mutasiaset::where('mbId', '=', $idmout)->first();
                     if($getmutasi->mbStatusAwal == 1){
                         Listbarangaset::create([
                             'lbBrgKode'         => $getmutasi->mbBrgKode,
@@ -87,13 +129,12 @@ class ApprovalmutasiasetController extends Controller
                             'lbBrgNama'         => $getmutasi->mbBrgNama,
                             'lbUnit'            => $getmutasi->mbUnit,
                             'lbUnitNama'        => $getmutasi->mbUnitNama,
-        
                             'created_by'        => Auth::user()->username,
                         ]);
-
+    
                         $getidList = Listbarangaset::select('lbId')->orderBy('lbId', 'desc')->first();
                         $generateqr = $this->generateQR($getmutasi->mbBrgKodeMutasi);
-
+    
                         Listbarangaset::where('lbId', '=', $getidList->lbId)->update([
                             'lbQr'         => $generateqr,
                             'updated_by'   => Auth::user()->username,
@@ -109,59 +150,9 @@ class ApprovalmutasiasetController extends Controller
                         ]);
                     }
                 }
-                else{
-                    Listbarangaset::where('lbBrgKode', '=', $getmutasi->mbBrgKode)->delete();
-                    Inputaset::where('brgKode', '=', $getmutasi->mbBrgKode)->update([
-                        'brgSudahMutasi'   => 0,
-                        'updated_by'        => Auth::user()->username,
-                    ]);
-                }
-            }
-                    
+            }           
             
-            $this->message = "Data berhasil diterima";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function approvelocateall(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-
-            DB::beginTransaction();
-            foreach($request->id as $idlist){
-                $getlistbarang = Listbarangaset::where('lbId', '=', $idlist)->first();
-                $this->response = Listbarangaset::where('lbId', '=', $idlist)->update([
-                    'lbApproval'        => 3,
-                    'lbApprovalKet'     => '-',
-                    'lbApprovalTanggal' => date('Y-m-d'),
-                    'lbRuangan'         => $getlistbarang->lbRuanganTemp,
-                    'lbRuanganNama'     => $getlistbarang->lbRuanganTempNama,
-                    'lbRuanganTemp'     => NULL,
-                    'lbRuanganTempNama' => NULL,
-                    'lbTempApprove'     => 0,
-                    'updated_by'        => Auth::user()->username,
-                ]);
-            }
-                    
-            
-            $this->message = "Data berhasil diterima";
+            $this->message = "Data berhasil diproses";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
