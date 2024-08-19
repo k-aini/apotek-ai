@@ -18,9 +18,7 @@
                         <thead>
                             <tr>
                                 <th>Tanggal Pesanan</th>
-                                <th>Nomor Telepon</th>
-                                <th>Nama Pasien</th>
-                                <th>Ruangan</th>
+                                <th>Nomor Invoice</th>
                                 <th>Metode Bayar</th>
                                 <th>Bukti Bayar</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
@@ -29,9 +27,7 @@
                         <tfoot>
                             <tr>
                                 <th>Tanggal Pesanan</th>
-                                <th>Nomor Telepon</th>
-                                <th>Nama Pasien</th>
-                                <th>Ruangan</th>
+                                <th>Nomor Invoice</th>
                                 <th>Metode Bayar</th>
                                 <th>ID</th>
                             </tr>
@@ -46,6 +42,29 @@
     <div class="col-6">
         <div class="card">
             <div class="card-body">
+                <table border="0">
+                    <tr>
+                        <td>Nama Pemesan<td>
+                        <td>:<td>
+                        <td><span id="nmpemesan"> -</span><td>
+                    </tr>
+                    <tr>
+                        <td>Nomor Telpon & Kamar<td>
+                        <td>:<td>
+                        <td><span id="notelp"> -</span> ( <span id="kmr"> -</span> )<td>
+                    </tr>
+                    <tr>
+                        <td>Invoice Pemesan<td>
+                        <td>:<td>
+                        <td><span id="invoice"> -</span><td>
+                    </tr>
+                    <tr>
+                        <td>Metode Pembayaran<td>
+                        <td>:<td>
+                        <td><span id="metod"> -</span><td>
+                    </tr>
+                </table>
+                <hr>
                 <div class="table-responsive">
                     <table id="tableList" class="table table-hover">
                         <thead>
@@ -60,6 +79,14 @@
                         <tbody>
                         </tbody>
                     </table>
+                </div>
+                <hr>
+                <div class="struk-preview">
+                    <button class="btn btn-pill btn-outline-info btn-sm" id="cetakbut" onclick="cetakStruk();" style="display: none;">Cetak</button>
+                    <h5>Preview Cetakan Struk</h5>
+                    <pre id="strukContent" style="display: center;">
+                        <!-- Isi struk akan ditampilkan di sini -->
+                    </pre>
                 </div>
             </div>
         </div>
