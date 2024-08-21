@@ -18,115 +18,87 @@ var chartBarTroubleSarpras;
 var chartBarTroubleBulananSarpras;
 
 
-// $(function () {
-//     $(".btn-refresh").click(function () {
-//         tableMain.ajax.reload();
-//     }); 
-//     $("#tabel-barTrouble").hide();
-//     $("#tabel-barTroubleSarpras").hide();
-//     $("#tabel-barTrouble-Data").hide();
-//     // $('#unit-table').DataTable();
-//     barPengeluaran();
-//     barPengeluaranLogistik();
-//     barTrouble();
-//     barTroubleBulanan();
-//     pieTroubleUnit();
-//     barTroubleData();
-//     barTroubleBulananData();
-//     pieTroubleUnitData();
-//     barSosial();
-//     barSaldoSosial();
-//     barGiziPembelian();
-//     barGiziKs();
-// //sarpras
-//     barTroubleSarpras();
-//     barTroubleBulananSarpras();
-//     pieTroubleUnitSarpras();
-// //Mutu
-//     barHomeIndikator();
-//     pieChartMutu();
-//     pieChartMutuRendah();
+$(function () {
 
-//     var tableMain = $('#tableMain').DataTable({
-//         bProcessing: true,
-//         bServerSide: true,
-//         columnDefs: [{
-//             "orderable": true,
-//             "targets": 2
-//         }],
-//         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
-//         columns: [
-//             {"data": "id"},
-//             {"data": "unit"},
-//             {"data": "nilai_avg"},
-//             {
-//                 "data": "nilai_avg",
-//                 "render": function(data, type, row) {
-//                     var progressColor;
-//                     if (data >= 50) {
-//                         progressColor = 'green';
-//                     } else if (data >= 25) {
-//                         progressColor = 'yellow';
-//                     } else {
-//                         progressColor = 'red';
-//                     }
-//                     return '<div style="width: 100%; background-color: lightgray; border-radius: 4px;">' +
-//                         '<div style="width: ' + data + '%; background-color: ' + progressColor + '; height: 20px; border-radius: 4px; text-align: center; color: white;">'
-//                          +data + '%' +
-//                         '</div>' +
-//                         '</div>';
-//                 }
-//             }
-//         ],
-//         order: [
-//             [0, "asc"],
-//         ],
-//         ajax: {
-//             url: base_url('home/barIndikatorUnit'),
-//             method: 'POST',
-//             data: function(d) {
-//                 d.bulan_tahun = $('#bulan_tahun').val();  
-//             },
-//             headers: {
-//                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//             }
-//         },
-//         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
-//         oLanguage: datatableLang
-//     });
+    // Optional: Event untuk tombol refresh (jika diperlukan)
+    $(".btn-refresh").click(function () {
+        tableMain.ajax.reload();
+        
+    });
+    console.log("DOM is ready");
+
+    $('#prosesButton').on('click', function() {
+        const bulanTahun = $('#bulan_tahun').val();
+        console.log("Proses button clicked with date: " + bulanTahun);
+
+        if (typeof tableMain !== 'undefined') {
+            tableMain.ajax.reload(null, false);
+        }
+        if (typeof barTroubleBulanan === 'function') {
+            barTroubleBulanan();
+        }
+        if (typeof barTroubleBulananData === 'function') {
+            barTroubleBulananData();
+         }
+        if (typeof pieTroubleUnit === 'function') {
+            pieTroubleUnit();
+        }
+        if (typeof pieTroubleUnitData === 'function') {
+            pieTroubleUnitData();
+         }
+
+         if (typeof pieTroubleUnitSarpras === 'function') {
+            pieTroubleUnitSarpras();
+         }
+         if (typeof barTroubleBulananSarpras === 'function') {
+            barTroubleBulananSarpras();
+         }
+         if (typeof barHomeIndikator === 'function') {
+            barHomeIndikator();
+         }
+         if (typeof barMaintenance === 'function') {
+            barMaintenance();
+        }
+    });
+
+
+
+    // Inisialisasi chart lainnya (bila ada)
+    barPengeluaran();
+    barPengeluaranLogistik();
+    barTrouble();
+    barTroubleBulanan();
+    pieTroubleUnit();
+    //barMaintenance();
+    barTroubleData();
+    barTroubleBulananData();
+    pieTroubleUnitData();
+    barSosial();
+    barSaldoSosial();
+    barGiziPembelian();
+    barGiziKs();
+
+    // Sarpras
+    barTroubleSarpras();
+    barTroubleBulananSarpras();
+    pieTroubleUnitSarpras();
+
+    // Mutu
+    barHomeIndikator();
+    pieChartMutu();
+    pieChartMutuRendah();
+
+
+    initializeTableDetail();
 
     
+    
 
-//     $('#tableMain tfoot th').each(function () {
-//         var title = $('#tableMain tfoot th').eq($(this).index()).text();
-//         if (title !== "ID") {
-//             $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
-//         } else {
-//             $(this).html('');
-//         }
-//     });
+});
 
-//     tableMain.columns().every(function () {
-//         var that = this;
-//         $('input', this.footer()).on('keyup change', function (ev) {
-//             //if (ev.keyCode == 13) { //only on enter keypress (code 13)
-//             that
-//                 .search(this.value)
-//                 .draw();
-//             //}
-//         });
-//     });
+function initializeTableDetail() {
 
-//     // Trigger the DataTable update on date change
-//     $('#bulan_tahun').on('change', function() {
-//         tableMain.ajax.reload();  // Reload the DataTable when the date changes
-//     });
-   
-// });
-
-$(function () {
-    // Initialize the DataTable
-    var tableMain = $('#tableMain').DataTable({
+        tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
@@ -173,40 +145,11 @@ $(function () {
         oLanguage: datatableLang
     });
 
-    // Memastikan DataTable di-refresh saat bulan_tahun diubah
-    $('#bulan_tahun').on('change', function() {
-        tableMain.ajax.reload();  // Reload DataTable ketika bulan_tahun berubah
-    });
-
-    // Optional: Event untuk tombol refresh (jika diperlukan)
-    $(".btn-refresh").click(function () {
-        tableMain.ajax.reload();
-    });
-
-    // Inisialisasi chart lainnya (bila ada)
-    barPengeluaran();
-    barPengeluaranLogistik();
-    barTrouble();
-    barTroubleBulanan();
-    pieTroubleUnit();
-    barTroubleData();
-    barTroubleBulananData();
-    pieTroubleUnitData();
-    barSosial();
-    barSaldoSosial();
-    barGiziPembelian();
-    barGiziKs();
-
-    // Sarpras
-    barTroubleSarpras();
-    barTroubleBulananSarpras();
-    pieTroubleUnitSarpras();
-
-    // Mutu
-    barHomeIndikator();
-    pieChartMutu();
-    pieChartMutuRendah();
-});
+    // $('#bulan_tahun').change(function() {
+    //     tableMain.ajax.reload();
+    //     barTroubleBulanan(); 
+    // });
+}
 
 
 function barPengeluaran() {
@@ -617,11 +560,13 @@ function barTrouble() {
 
 
 function barTroubleBulanan() {
+    var bulanTahun = $('#bulan_tahun').val();
     $.ajax({
         type: "GET",
         url: base_url('home/barTroubleBulanan'),
         data: {
-            '_token': $('meta[name="csrf-token"]').attr('content')
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'bulan_tahun': bulanTahun
         },
         beforeSend: function(){
             $('.body-Pengeluaran').html('');
@@ -728,7 +673,7 @@ function barTroubleBulanan() {
                
                 
                 if (chartBarTroubleBulanan !== undefined) {
-                    chartTroubleBulanan.destroy();
+                    chartBarTroubleBulanan.destroy();
                 }
                 chartBarTroubleBulanan = new ApexCharts(document.querySelector("#barTroubleBulanan"), opt);
                 chartBarTroubleBulanan.render();
@@ -741,17 +686,26 @@ function barTroubleBulanan() {
 }
 
 
+let pieTroubleUnitInstance = null;
+
 function pieTroubleUnit() {
-    fetch('home/pieTroubleUnit')
+    var bulanTahun = $('#bulan_tahun').val();
+
+    fetch('home/pieTroubleUnit?bulan_tahun=' + bulanTahun)
     .then(response => response.json())
     .then(data => {
-        // Membuat array untuk menyimpan label dan nilai dari data
+        // Destroy existing chart instance if it exists
+        if (pieTroubleUnitInstance) {
+            pieTroubleUnitInstance.destroy();
+        }
+
+        // Prepare data for the new chart
         const labels = data.map(d => d.label);
         const values = data.map(d => d.nilai);
         
-        // Membuat grafik lingkaran menggunakan Chart.js
+        // Create the new pie chart
         const ctx = document.getElementById('pieChart').getContext('2d');
-        const myPieChart = new Chart(ctx, {
+        pieTroubleUnitInstance = new Chart(ctx, {
             type: 'pie',
             data: {
                 labels: labels,
@@ -778,15 +732,147 @@ function pieTroubleUnit() {
                 }]
             },
             options: {
-                scales: {
-                    y: {
-                        beginAtZero: true
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return tooltipItem.label + ': ' + tooltipItem.raw;
+                            }
+                        }
                     }
                 }
             }
         });
     });
 }
+
+
+function barMaintenance() {
+    var bulanTahun = $('#bulan_tahun').val();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barMaintenance'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'), 
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function() {
+            $('#maintenance').html(''); // Optional: Clear chart container
+        },
+        success: function(data) {
+            if (data && data.length > 0) {
+                var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                var seriesData = {};
+
+                data.forEach(function(item) {
+                    // Convert bulan and jumlah to numbers
+                    var monthIndex = parseInt(item.bulan) - 1;  // Convert to number and adjust index for zero-based array
+                    var jumlah = parseFloat(item.jumlah);  // Convert jumlah to a number
+                    
+                    if (!seriesData[item.nama]) {
+                        seriesData[item.nama] = Array(12).fill(0); 
+                    }
+                    seriesData[item.nama][monthIndex] = jumlah;  // Use numeric value
+                });
+
+                var series = [];
+                for (var name in seriesData) {
+                    series.push({
+                        name: name,
+                        data: seriesData[name]
+                    });
+                }
+
+                console.log("Series Data:", series); // Debugging statement
+
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) {
+                            return val !== 0 ? val.toFixed(2) : '';
+                        }
+                    },
+                    xaxis: {
+                        categories: categories,
+                    },
+                    series: series,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        labels: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val) {
+                                return '' + val.toFixed(2);
+                            },
+                            title: {
+                                formatter: () => 'Jumlah',
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Maintenance',
+                        align: 'center',
+                    }
+                };
+
+                var lineChart = new ApexCharts(document.querySelector("#maintenance"), options);
+                
+                if (lineChart) { 
+                    lineChart.destroy(); // Destroy any existing chart instance
+                }
+
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
+}
+
+
+
+
+
 
 function barTroubleData() {
     $.ajax({
@@ -950,11 +1036,13 @@ function barTroubleData() {
 
 
 function barTroubleBulananData() {
+    var bulanTahun = $('#bulan_tahun').val();
     $.ajax({
         type: "GET",
         url: base_url('home/barTroubleBulananData'),
         data: {
-            '_token': $('meta[name="csrf-token"]').attr('content')
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'bulan_tahun': bulanTahun
         },
         beforeSend: function(){
             $('.body-Pengeluaran').html('');
@@ -1061,7 +1149,7 @@ function barTroubleBulananData() {
                
                 
                 if (chartBarTroubleBulananData !== undefined) {
-                    chartTroubleBulananData.destroy();
+                    chartBarTroubleBulananData.destroy();
                 }
                 chartBarTroubleBulananData = new ApexCharts(document.querySelector("#barTroubleBulananData"), opt);
                 chartBarTroubleBulananData.render();
@@ -1073,15 +1161,26 @@ function barTroubleBulananData() {
     });
 }
 
+let pieTroubleUnitDataInstance = null;
 
 function pieTroubleUnitData() {
-    fetch('home/pieTroubleUnitData')
+    var bulanTahun = $('#bulan_tahun').val();
+
+    fetch('home/pieTroubleUnitData?bulan_tahun=' + bulanTahun)
     .then(response => response.json())
     .then(data => {
+        // Destroy existing chart instance if it exists
+        if (pieTroubleUnitDataInstance) {
+            pieTroubleUnitDataInstance.destroy();
+        }
+
+        // Prepare data for the new chart
         const labels = data.map(d => d.label);
         const values = data.map(d => d.nilai);
+        
+        // Create the new pie chart
         const ctx = document.getElementById('pieChartData').getContext('2d');
-        const myPieChart = new Chart(ctx, {
+        pieTroubleUnitDataInstance = new Chart(ctx, {
             type: 'pie',
             data: {
                 labels: labels,
@@ -1108,15 +1207,24 @@ function pieTroubleUnitData() {
                 }]
             },
             options: {
-                scales: {
-                    y: {
-                        beginAtZero: true
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return tooltipItem.label + ': ' + tooltipItem.raw;
+                            }
+                        }
                     }
                 }
             }
         });
     });
 }
+
 
 function barSosial() {
     $.ajax({
@@ -1778,11 +1886,13 @@ function barTroubleSarpras() {
 
 
 function barTroubleBulananSarpras() {
+    var bulanTahun = $('#bulan_tahun').val();
     $.ajax({
         type: "GET",
         url: base_url('home/barTroubleBulananSarpras'),
         data: {
-            '_token': $('meta[name="csrf-token"]').attr('content')
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'bulan_tahun': bulanTahun
         },
         beforeSend: function(){
             $('.body-Pengeluaran').html('');
@@ -1889,7 +1999,7 @@ function barTroubleBulananSarpras() {
                
                 
                 if (chartBarTroubleBulananSarpras !== undefined) {
-                    chartTroubleBulanan.destroy();
+                    chartBarTroubleBulananSarpras.destroy();
                 }
                 chartBarTroubleBulananSarpras = new ApexCharts(document.querySelector("#barTroubleBulananSarpras"), opt);
                 chartBarTroubleBulananSarpras.render();
@@ -1901,18 +2011,86 @@ function barTroubleBulananSarpras() {
     });
 }
 
+let pieTroubleUnitSarprasInstance= null;
+// function pieTroubleUnitSarpras() {
+//     var bulanTahun = $('#bulan_tahun').val();
+//     fetch('home/pieTroubleUnitSarpras?bulan_tahun=' + bulanTahun)
+//     .then(response => response.json())
+//     .then(data => {
+//         if (pieTroubleUnitSarprasInstance) {
+//             pieTroubleUnitSarprasInstance.destroy();
+//         }
+//         // Membuat array untuk menyimpan label dan nilai dari data
+//         const labels = data.map(d => d.label);
+//         const values = data.map(d => d.nilai);
+        
+//         // Membuat grafik lingkaran menggunakan Chart.js
+       
+
+//         const ctx = document.getElementById('pieChartSarpras').getContext('2d');
+//         pieTroubleUnitSarprasInstance = new Chart(ctx, {
+//             type: 'pie',
+//             data: {
+//                 labels: labels,
+//                 datasets: [{
+//                     label: 'Jumlah trouble',
+//                     data: values,
+//                     backgroundColor: [
+//                         'rgba(255, 99, 132, 0.2)',
+//                         'rgba(54, 162, 235, 0.2)',
+//                         'rgba(255, 206, 86, 0.2)',
+//                         'rgba(75, 192, 192, 0.2)',
+//                         'rgba(153, 102, 255, 0.2)',
+//                         'rgba(255, 159, 64, 0.2)'
+//                     ],
+//                     borderColor: [
+//                         'rgba(255, 99, 132, 1)',
+//                         'rgba(54, 162, 235, 1)',
+//                         'rgba(255, 206, 86, 1)',
+//                         'rgba(75, 192, 192, 1)',
+//                         'rgba(153, 102, 255, 1)',
+//                         'rgba(255, 159, 64, 1)'
+//                     ],
+//                     borderWidth: 1
+//                 }]
+//             },
+//             options: {
+//                 responsive: true,
+//                 plugins: {
+//                     legend: {
+//                         position: 'top',
+//                     },
+//                     tooltip: {
+//                         callbacks: {
+//                             label: function(tooltipItem) {
+//                                 return tooltipItem.label + ': ' + tooltipItem.raw;
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
+//         });
+//     });
+// }
 
 function pieTroubleUnitSarpras() {
-    fetch('home/pieTroubleUnitSarpras')
+    var bulanTahun = $('#bulan_tahun').val();
+
+    fetch('home/pieTroubleUnitSarpras?bulan_tahun=' + bulanTahun)
     .then(response => response.json())
     .then(data => {
-        // Membuat array untuk menyimpan label dan nilai dari data
+        // Destroy existing chart instance if it exists
+        if (pieTroubleUnitSarprasInstance) {
+            pieTroubleUnitSarprasInstance.destroy();
+        }
+
+        // Prepare data for the new chart
         const labels = data.map(d => d.label);
         const values = data.map(d => d.nilai);
         
-        // Membuat grafik lingkaran menggunakan Chart.js
+        // Create the new pie chart
         const ctx = document.getElementById('pieChartSarpras').getContext('2d');
-        const myPieChart = new Chart(ctx, {
+        pieTroubleUnitSarprasInstance = new Chart(ctx, {
             type: 'pie',
             data: {
                 labels: labels,
@@ -1939,9 +2117,17 @@ function pieTroubleUnitSarpras() {
                 }]
             },
             options: {
-                scales: {
-                    y: {
-                        beginAtZero: true
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return tooltipItem.label + ': ' + tooltipItem.raw;
+                            }
+                        }
                     }
                 }
             }
