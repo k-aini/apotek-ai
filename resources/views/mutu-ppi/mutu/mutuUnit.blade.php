@@ -26,10 +26,11 @@
             color: white;
         }
         .table-container {
-            overflow-x: auto; /* Enables horizontal scrolling */
+            overflow-x: auto; 
         }
     </style>
 </head>
+
 <body>
 <div class="card">
     <div class="card-header">
@@ -48,7 +49,7 @@
                             @for ($day = 1; $day <= $daysInMonth; $day++)
                                 <th>{{ str_pad($day, 2, '0', STR_PAD_LEFT) }}</th>
                             @endfor
-                            <th>AVG</th> <!-- Average column header -->
+                            <th>AVG</th> 
                         </tr>
                     </thead>
                     <tbody>
@@ -65,15 +66,13 @@
                                 @for ($day = 1; $day <= $daysInMonth; $day++)
                                     @php
                                         $dayData = $groupedData->firstWhere('tgl_tran', $year . '-' . $month . '-' . str_pad($day, 2, '0', STR_PAD_LEFT));
-                                        $value = $dayData ? ($dayData->num / $dayData->denum) * 100 : 0; // Changed '-' to 0
-                                        if ($value > 0) { // Only consider values greater than 0 for averaging
+                                        $value = $dayData ? ($dayData->num / $dayData->denum) * 100 : 0;
+                                        if ($value > 0) {
                                             $totalValues += $value;
                                             $countValues++;
                                         }
                                     @endphp
-                                    <td>
-                                        {{ number_format($value, 0) }}
-                                    </td>
+                                    <td>{{ number_format($value, 0) }}</td>
                                 @endfor
                                 <td>
                                     @php
@@ -85,10 +84,20 @@
                         @endforeach
                     </tbody>
                 </table>
+                
             </div>
+            <button id="downloadExcel" class="btn btn-primary mb-3">Download Excel</button>
         </div>
     </div>
 </div>
+
 </body>
 </html>
 @endsection
+
+
+@push('script-default')
+    <script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+    <script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
+    <script src="{{  asset('/js/mutu-excel.js?v=') . rand(1,9) }}"></script>
+@endpush

@@ -28,10 +28,16 @@
 
             </div>
             <div class="card">
+
+
                 <div class="mb-3 row g-3">
-                        <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
-                    <div class="col-xl-5 col-sm-9">
-                        <input type="text" id="bulan_tahun" class="datepicker-here form-control digits" type="text" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_tahun" value="{{ date('m-Y') }}" required>
+                    <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
+                    <div class="col-xl-5 col-sm-3">
+                    <input type="text" id="bulan_tahun" name='bulan_tahun' class="datepicker-here form-control digits" type="text" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>   
+                    <!-- <input type="text" id="bulan_tahun" name="bulan_tahun" class="form-control digits" value="{{ date('m-Y') }}" required> -->
+                    </div>
+                    <div class="col-xl-4 col-sm-3">
+                        <button id="prosesButton" class="btn btn-primary">Proses</button>
                     </div>
                 </div>
                 <div class="card-header">
@@ -61,9 +67,22 @@
                         <div class="col-sm-4">
                             <canvas id="pieChart" width="400" height="400"></canvas>
                         </div>
+                        
                     </div>
               </div>
             </div>
+            <!-- <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Chart  IT Maintenance</h4>
+                </div>
+                <div class="card-body mb-0">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <canvas id="maintenance"  height="400"></canvas>
+                        </div>
+                    </div>
+              </div>
+            </div> -->
 
             <div class="card">
                 <div class="card-header">
@@ -255,6 +274,8 @@
         <script src="{{ asset('/theme/cuba/assets/js/chart/chart.js') }}"></script>
 
         <script src="{{  asset('/js/coba.js?v=') . rand(1,9) }}"></script>
+
+        
     
     @endpush
        
