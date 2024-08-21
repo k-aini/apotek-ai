@@ -184,6 +184,7 @@ Route::group([
        Route::get('/barTroubleBulanan', [HomeController::class, 'barTroubleBulanan']);
        Route::get('/getTableBarTrouble', [HomeController::class, 'getTableBarTrouble']);
        Route::get('/pieTroubleUnit', [HomeController::class, 'pieTroubleUnit']);
+       Route::get('/barMaintenance', [HomeController::class, 'barMaintenance']);
 
        Route::get('/barTroubleData', [HomeController::class, 'barTroubleData']);
        Route::get('/barTroubleBulananData', [HomeController::class, 'barTroubleBulananData']);
