@@ -7,6 +7,7 @@
                     <div class="card">
                         @csrf
                         <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                        <input type="text" name="frekuensi" id="frekuensi" value="{{ isset($data['frekuensi']) ? $data['frekuensi'] : '' }}">
                         <input type="hidden" name="idedit" id="idedit" value="">
                         <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
                         <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
@@ -122,12 +123,25 @@
                 </div>
             </div>
 
-            <div class="col-md-12">
+            <div id="harian-container" class="col-md-12" style="display: none;">
                 <div style="height: 350px">
                     <div id="line-penilaian-unit" class="apex-charts">
                     </div>
                 </div>
-            </div>   
+            </div> 
+        <!-- Div for Mingguan -->
+            <div id="mingguan-container" class="col-md-12" style="display: none;">
+                <div style="height: 350px">
+                    <div id="line-penilaian-unit-mingguan" class="apex-charts"></div>
+                </div>
+            </div>
+        <!-- Div for Bulanan -->
+            <div id="bulanan-container" class="col-md-12" style="display: none;">
+                <div style="height: 350px">
+                    <div id="line-penilaian-unit-bulanan" class="apex-charts">
+                    </div>
+                </div>
+            </div>  
         </div>
     </div>
 </div>
@@ -135,3 +149,24 @@
 <script src="{{ asset('/js/apexcharts.min.js') }}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{ asset('/js/mutu-formIndikator.js?v='.rand(1,9)) }}"></script>
+
+<script>
+    $(document).ready(function() {
+        var frekuensi = $('#frekuensi').val();
+
+        if (frekuensi === 'Harian') {
+            $('#harian-container').show();
+            $('#mingguan-container').hide();
+            $('#bulanan-container').hide();
+        } else if (frekuensi === 'Mingguan'){
+            $('#harian-container').hide();
+            $('#mingguan-container').show();
+            $('#bulanan-container').hide();
+        } else if (frekuensi === 'Bulanan') {
+            $('#harian-container').hide();
+            $('#mingguan-container').hide();
+            $('#bulanan-container').show();
+        }
+    });
+</script>
+

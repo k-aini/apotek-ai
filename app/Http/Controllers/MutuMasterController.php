@@ -10,6 +10,7 @@ use App\Models\MutuJenis;
 use App\Models\MutuTipe;
 use App\Models\MutuJenisSub;
 use App\Models\BarangSatuan;
+use App\Models\MutuUnit;
 use Yajra\DataTables\DataTables;
 use Exception;
 use Illuminate\Validation\Rule;
@@ -19,6 +20,7 @@ class MutuMasterController extends Controller
     //
     protected $message = 'Data berhasil di proses';
     protected $res_code = 200;
+    protected $code = 202;
     protected $response = array();
     protected $stat;
     protected $satuan;
@@ -42,7 +44,7 @@ class MutuMasterController extends Controller
         return view('master.mutu.index', []);
     }
 
-    public function formAdd(Request $request)
+    public function formAdd(Request $request) 
     {
         if (!$request->ajax()) {
             return redirect('');
@@ -88,6 +90,29 @@ class MutuMasterController extends Controller
         return view('master.mutu.formTipe', [
             'url' => url('/mutu_master/updateDataTipe'),
             'stat' => $this->stat,
+            'data' => $data,
+        ]);
+    }
+
+
+    public function formAddUnit(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('master.mutu.formUnit', [
+            'url' => url('/mutu_master/insertDataUnit'),
+        ]);
+    }
+
+    public function formEditUnit(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = MutuUnit::where('id', $request->id)->first();
+        return view('master.mutu.formUnit', [
+            'url' => url('/mutu_master/updateDataUnit'),
             'data' => $data,
         ]);
     }
@@ -181,6 +206,55 @@ class MutuMasterController extends Controller
                 'nama'              => $request->nama,
                 'aktif'             => $status,
                 'created_by'        => Auth::user()->name,
+            ]);
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function insertDataUnit(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'nama'                  => 'required|string|unique:mutuUnit',
+                // 'nama_unit_barang'      => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            DB::beginTransaction();
+
+            $this->response = MutuUnit::create([
+                'nama'    => $request->nama,
+                'user_input'=>Auth::user()->name,
+                'created_unit'  =>auth::user()->unit,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -311,6 +385,55 @@ class MutuMasterController extends Controller
         ], 200);
     }
 
+    public function updateDataUnit(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id_unit_barang'        => 'required|numeric',
+                'nama'                  => 'required|string|unique:mutuUnit',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->res_code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->res_code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+            DB::beginTransaction();
+
+            $this->response = MutuUnit::where('id', '=', $request->id_unit_barang)->update([
+                'nama'    => $request->nama,
+                'user_edit'=>auth::user()->name,
+            ]);
+
+            $this->message = "Data berhasil diupdate";
+            DB::commit();
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->res_code = 201;
+            
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->res_code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
    
 
     public function nonaktifData(Request $request)
@@ -403,6 +526,47 @@ class MutuMasterController extends Controller
             ),
             'response' => $this->response,
         ], $this->res_code);
+    }
+
+    public function deleteDataUnit(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $this->response = MutuUnit::where('id', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
     }
 
  
@@ -583,6 +747,36 @@ class MutuMasterController extends Controller
                 return $btn;
             })
             ->rawColumns(['btn','status'])
+            ->make(true);
+    }
+
+    public function tableMainUnit(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = MutuUnit::all();
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Edit Data"' .
+                    ' data-post-id="' . $data->id . '"' .
+                    ' data-action-url="mutu_master/formEditUnit"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Edit' .
+                    '</button>' .
+                    '<button class="btn btn-danger btn-sm"' .
+                    ' onclick="deleteDataUnit(\'' . $data->id . '\');">' .
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
             ->make(true);
     }
 
