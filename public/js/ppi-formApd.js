@@ -5,7 +5,7 @@ var chartColorsTangan = ['#EE5DFC', '#06FEF7', '#06FE60','#1DFE06', '#D8FE06','#
 
 var chartBarPpiCuci;
 var chartBarPpiApd;
-var chartBarPpiTangan;
+var chartBarPpiTangan; 
 
 $(function () {
     //barPpiCuci();

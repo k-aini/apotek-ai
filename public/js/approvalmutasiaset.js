@@ -298,10 +298,19 @@ function getAllDataAndApprove(status) {
         },
         success: function (obj) {
             if (obj.metadata.code === 200) {
-                obj.response.forEach(function(rowData) {
-                    var id = rowData.lbId;
-                    arrId.push(id);
-                });
+                if(status == 3){
+                    obj.response.forEach(function(rowData) {
+                        var id = rowData.lbId;
+                        arrId.push(id);
+                    });
+                }
+                else{
+                    obj.response.forEach(function(rowData) {
+                        var id = rowData.mbId;
+                        arrId.push(id);
+                    });
+                }
+                
                 confirmApproval(arrId, status);
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
