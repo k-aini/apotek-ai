@@ -108,6 +108,7 @@ use App\Http\Controllers\DicomtojpgController;
 use App\Http\Controllers\ExplorerOrthancController;
 use App\Http\Controllers\ErmRadiologyController;
 use App\Http\Controllers\TemplateRadiologyController;
+use App\Http\Controllers\MenuJualController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
@@ -1999,6 +2000,18 @@ Route::group([
         
         Route::get('/previewDataIdo', [RptPpiController::class, 'previewDataIdo']);
         Route::get('/printDataIdo', [RptPpiController::class, 'printDataIdo']);
+    });
+
+    Route::group([
+        'prefix' => 'inputmenujual',
+    ], function () {
+        Route::get('/', [MenuJualController::class, 'index']);
+        Route::post('/tableKSmart', [MenuJualController::class, 'tableKSmart']);
+        Route::post('/tableKantin', [MenuJualController::class, 'tableKantin']);
+        Route::get('/formAddKSmart', [MenuJualController::class, 'formAddKSmart']);
+        Route::middleware('can:Insert')->post('/insertData', [MenuJualController::class, 'insertData']);   
+        Route::middleware('can:Update')->post('/updateData', [MenuJualController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [MenuJualController::class, 'deleteData']);
     });
 
 });
