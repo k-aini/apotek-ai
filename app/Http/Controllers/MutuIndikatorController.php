@@ -95,7 +95,7 @@ class MutuIndikatorController extends Controller
             'tipe'                  => $tipe,
             'data' => $data,
         ]);
-    }
+    } 
 
 
     public function formIndikator(Request $request)
@@ -113,73 +113,44 @@ class MutuIndikatorController extends Controller
             'data'              => $data,
         ]);
     }
-    // public function mutuUnit($id, Request $request)
-    // {
-    //     // Ambil bulan_tahun dari query string
-    //     $bulan_tahun = $request->query('bulan_tahun');
-    
-    //     // Jika bulan_tahun ada, pisahkan menjadi bulan dan tahun
-    //     if ($bulan_tahun) {
-    //         $dateParts = explode('-', $bulan_tahun);
-    //         $month = $dateParts[0];
-    //         $year = $dateParts[1];
-    //     } else {
-    //         // Jika tidak ada, gunakan bulan dan tahun saat ini sebagai default
-    //         $month = date('m');
-    //         $year = date('Y');
-    //     }
-    
-    //     // Query untuk mendapatkan data berdasarkan bulan, tahun, dan unit_id
-    //     $data = MutuTrnIndikator::with(['indikator.unit', 'user'])
-    //         ->whereMonth('tgl_tran', $month)
-    //         ->whereYear('tgl_tran', $year)
-    //         ->whereHas('indikator', function($query) use ($id) {
-    //             $query->where('unit_id', $id);
-    //         })
-    //         ->get();
-    
-    //     // Kembalikan view dengan data yang telah diambil
-    //     return view('mutu-ppi.mutu.mutuUnit', [
-    //         'data' => $data,
-    //     ]);
-    // }
+  
 
     public function mutuUnit($id, Request $request)
-{
-    // Ambil bulan_tahun dari query string
-    $bulan_tahun = $request->query('bulan_tahun');
+    {
+        // Ambil bulan_tahun dari query string
+        $bulan_tahun = $request->query('bulan_tahun');
 
-    // Jika bulan_tahun ada, pisahkan menjadi bulan dan tahun
-    if ($bulan_tahun) {
-        $dateParts = explode('-', $bulan_tahun);
-        $month = $dateParts[0];
-        $year = $dateParts[1];
-    } else {
-        // Jika tidak ada, gunakan bulan dan tahun saat ini sebagai default
-        $month = date('m');
-        $year = date('Y');
+        // Jika bulan_tahun ada, pisahkan menjadi bulan dan tahun
+        if ($bulan_tahun) {
+            $dateParts = explode('-', $bulan_tahun);
+            $month = $dateParts[0];
+            $year = $dateParts[1];
+        } else {
+            // Jika tidak ada, gunakan bulan dan tahun saat ini sebagai default
+            $month = date('m');
+            $year = date('Y');
+        }
+
+        // Query untuk mendapatkan data berdasarkan bulan, tahun, dan unit_id
+        $data = MutuTrnIndikator::with(['indikator.unit', 'user'])
+            ->whereMonth('tgl_tran', $month)
+            ->whereYear('tgl_tran', $year)
+            ->whereHas('indikator', function($query) use ($id) {
+                $query->where('unit_id', $id);
+            })
+            ->get();
+
+        // Hitung jumlah hari dalam bulan tersebut
+        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+
+        return view('mutu-ppi.mutu.mutuUnit', [
+            'data' => $data,
+            'daysInMonth' => $daysInMonth,
+            'bulan_tahun' => $bulan_tahun,
+            'month' => $month, 
+            'year' => $year,   
+        ]);
     }
-
-    // Query untuk mendapatkan data berdasarkan bulan, tahun, dan unit_id
-    $data = MutuTrnIndikator::with(['indikator.unit', 'user'])
-        ->whereMonth('tgl_tran', $month)
-        ->whereYear('tgl_tran', $year)
-        ->whereHas('indikator', function($query) use ($id) {
-            $query->where('unit_id', $id);
-        })
-        ->get();
-
-    // Hitung jumlah hari dalam bulan tersebut
-    $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-
-    return view('mutu-ppi.mutu.mutuUnit', [
-        'data' => $data,
-        'daysInMonth' => $daysInMonth,
-        'bulan_tahun' => $bulan_tahun,
-        'month' => $month, 
-        'year' => $year,   
-    ]);
-}
 
 
     
@@ -630,6 +601,82 @@ class MutuIndikatorController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    public function barIndikatorMingguan(Request $request)
+    {
+        try {
+            $indikator_id = $request->input('id');
+            $bulanTahun = $request->input('bulan_tahun');
+
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+            
+            $data = DB::select("
+                SELECT
+                    CEILING(DAY(mutuTrnIndikator.tgl_tran) / 7.0) AS minggu,
+                    COUNT(mutuTrnIndikator.indikator_id) AS jumlah,
+                    CAST(SUM(mutuTrnIndikator.num) AS FLOAT) / CAST(SUM(mutuTrnIndikator.denum) AS FLOAT) * 100 AS nilai
+                FROM
+                    mutuTrnIndikator
+                WHERE
+                    mutuTrnIndikator.indikator_id = ?
+                    AND MONTH(mutuTrnIndikator.tgl_tran) = ?
+                    AND YEAR(mutuTrnIndikator.tgl_tran) = ?
+                GROUP BY
+                    CEILING(DAY(mutuTrnIndikator.tgl_tran) / 7.0)
+                ORDER BY
+                    CEILING(DAY(mutuTrnIndikator.tgl_tran) / 7.0)
+            ", [$indikator_id, $date->month, $date->year]);
+
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
+
+
+    public function barIndikatorBulanan(Request $request)
+    {
+        try {
+            $indikator_id = $request->input('id');
+            $bulanTahun = $request->input('bulan_tahun');
+    
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+    
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+    
+            $data = DB::select("
+                SELECT
+                    MONTH(mutuTrnIndikator.tgl_tran) AS bulan,
+                    YEAR(mutuTrnIndikator.tgl_tran) AS tahun,
+                    COUNT(mutuTrnIndikator.indikator_id) AS jumlah,
+                    CAST(SUM(mutuTrnIndikator.num) AS FLOAT) / CAST(SUM(mutuTrnIndikator.denum) AS FLOAT) * 100 AS nilai
+                FROM
+                    mutuTrnIndikator
+                WHERE
+                    mutuTrnIndikator.indikator_id = ?
+                    AND YEAR(mutuTrnIndikator.tgl_tran) = ?
+                GROUP BY
+                    MONTH(mutuTrnIndikator.tgl_tran), YEAR(mutuTrnIndikator.tgl_tran)
+                ORDER BY
+                    bulan
+            ", [$indikator_id, $date->year]);
+    
+            return response()->json($data);
+    
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+    
 
     
 
