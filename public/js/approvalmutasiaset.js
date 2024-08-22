@@ -298,10 +298,19 @@ function getAllDataAndApprove(status) {
         },
         success: function (obj) {
             if (obj.metadata.code === 200) {
-                obj.response.forEach(function(rowData) {
-                    var id = rowData.lbId;
-                    arrId.push(id);
-                });
+                if(status == 3){
+                    obj.response.forEach(function(rowData) {
+                        var id = rowData.lbId;
+                        arrId.push(id);
+                    });
+                }
+                else{
+                    obj.response.forEach(function(rowData) {
+                        var id = rowData.mbId;
+                        arrId.push(id);
+                    });
+                }
+                
                 confirmApproval(arrId, status);
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
@@ -314,35 +323,37 @@ function getAllDataAndApprove(status) {
 }
 
 function confirmApproval(arrId, kate) {
-    swal({
-        title: "Konfirmasi Approved",
-        text: "Pastikan data sudah sesuai sebelum approve!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((result) => {
-        if (result) {
-            $.ajax({
-                type: "POST",
-                url: base_url('approvalmutasiaset/approveall'),
-                data: {
-                    "id": arrId,
-                    "kate": kate,
-                    "stat": "approveall",
-                    '_token': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (obj) {
-                    if (obj.metadata.code === 200) {
-                        tableMain3.ajax.reload();
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                    }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    pharseError(event, errorThrown);
-                }
-            });
-        }
-    });
+    console.log(arrId);
+    console.log(kate);
+    // swal({
+    //     title: "Konfirmasi Approved",
+    //     text: "Pastikan data sudah sesuai sebelum approve!",
+    //     icon: "warning",
+    //     buttons: true,
+    //     dangerMode: true,
+    // }).then((result) => {
+    //     if (result) {
+    //         $.ajax({
+    //             type: "POST",
+    //             url: base_url('approvalmutasiaset/approveall'),
+    //             data: {
+    //                 "id": arrId,
+    //                 "kate": kate,
+    //                 "stat": "approveall",
+    //                 '_token': $('meta[name="csrf-token"]').attr('content')
+    //             },
+    //             success: function (obj) {
+    //                 if (obj.metadata.code === 200) {
+    //                     tableMain3.ajax.reload();
+    //                     toastbs(obj.metadata.message, 'Berhasil', 'success');
+    //                 } else {
+    //                     toastbs(obj.metadata.message, 'Kesalahan', 'error');
+    //                 }
+    //             },
+    //             error: function (event, textStatus, errorThrown) {
+    //                 pharseError(event, errorThrown);
+    //             }
+    //         });
+    //     }
+    // });
 }
