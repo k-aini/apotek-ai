@@ -804,10 +804,12 @@ Route::group([
         'prefix' => 'approvalmutasiaset',
     ], function () {
         Route::get('/', [ApprovalmutasiasetController::class, 'index']);
+        Route::get('/getalldata', [ApprovalmutasiasetController::class, 'getalldata']);
         Route::post('/tableMain', [ApprovalmutasiasetController::class, 'tableMain']);
         Route::post('/tableMain2', [ApprovalmutasiasetController::class, 'tableMain2']);
         Route::post('/tableMain3', [ApprovalmutasiasetController::class, 'tableMain3']);
         Route::post('/approveData', [ApprovalmutasiasetController::class, 'approveData']);
+        Route::post('/approveall', [ApprovalmutasiasetController::class, 'approveall']);
         Route::post('/rejectData', [ApprovalmutasiasetController::class, 'rejectData']);
     });
 

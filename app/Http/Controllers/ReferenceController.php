@@ -1654,18 +1654,11 @@ class ReferenceController extends Controller
         $q = (isset($request->q)) ? $request->q : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
+        $unitasl = (isset($request->unitasl)) ? $request->unitasl : '999999';
 
         $offset = ($page - 1) * $limit;
 
-        $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6 || $group->id == 8 || $group->id == 12){
-            $num_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select(['lbId'])->where('lbTempApprove', '=', 0);
-        }
-        else{
-            $num_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select(['lbId'])->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
-        }
-
+        $num_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select(['lbId'])->where('lbUnit', '=', $unitasl)->where('lbTempApprove', '=', 0);
 
         if (isset($request->id) && $request->id) {
             $num_data->where('lbId', $request->id);
@@ -1679,13 +1672,7 @@ class ReferenceController extends Controller
             });
         }
         $total_count = $num_data->count();
-
-        if($group->id == 1 || $group->id == 3 || $group->id == 4|| $group->id == 6|| $group->id == 8){
-            $row_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select('*')->where('lbTempApprove', '=', 0);
-        }
-        else{
-            $row_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select('*')->where('lbUnit', '=', $user->unit)->where('lbTempApprove', '=', 0);
-        }
+        $row_data = DB::table('listbarangaset')->leftjoin('barangaset', 'brgKode', '=', 'lbBrgKode')->select('*')->where('lbUnit', '=', $unitasl)->where('lbTempApprove', '=', 0);
 
         if (isset($request->id) && $request->id) {
             $row_data->where('lbId', $request->id);

@@ -115,7 +115,7 @@ class PesanMakananController extends Controller
              DB::beginTransaction();
  
              $this->response = Orderpesanan::where('idPesan', '=', $request->id)->update([
-                 'statuspesanan'    => 1,
+                 'statuspesanan'    => 3, // 3 siap di print, 0 baru masuk, 1 verif pembayaran, 2 proses masak
                  'last_updated'     => now(),
                  'last_by'          => auth::user()->name,
              ]);
