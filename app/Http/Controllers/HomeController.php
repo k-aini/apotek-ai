@@ -195,8 +195,13 @@ public function index(){
     }
 
     public function barTroubleBulanan(Request $request){
-        $year = date("Y");
-        $Bln=date("m");
+        $bulan_tahun = $request->bulan_tahun;
+        $dateParts = explode('-', $bulan_tahun); 
+        $Bln = $dateParts[0];
+        $year = $dateParts[1];
+
+       // $year = date("Y");
+       // $Bln=date("m");
         $inv = ItTrouble::select([ 
             'nama_barang',
             DB::raw("COUNT(id) AS nilai_perolehan"),
@@ -228,8 +233,15 @@ public function index(){
         return response()->json($data);
     }
     public function pieTroubleUnit(Request $request){
-        $year = date("Y");
-        $Bln=date("m");
+
+        $bulan_tahun = $request->bulan_tahun;
+        $dateParts = explode('-', $bulan_tahun); 
+        $Bln = $dateParts[0];
+        $year = $dateParts[1];
+
+
+        // $year = date("Y");
+        // $Bln=date("m");
         $inv = ItTrouble::with(['DetailBarang','unit','ruangan'])
                 ->select([ 
             'unit_id',
@@ -276,11 +288,54 @@ public function index(){
         // return response()->json($result); 
         return  $result;
     }
+
+    public function barMaintenance(Request $request)
+    {
+        try {
+            $bulanTahun = $request->input('bulan_tahun');
+    
+            // Validate the format of the input
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+    
+            // Parse the date input
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+    
+            // Query the database
+            $data = DB::select("
+                SELECT COUNT(id) AS jumlah, MONTH(tgl_pengecekan) AS bulan, nama 
+                FROM itMaintenance
+                WHERE status = 2 
+                AND YEAR(tgl_pengecekan) = ?
+                GROUP BY MONTH(tgl_pengecekan), nama",
+                [$date->year]
+            );
+    
+            // Check the data structure
+            if (!$data) {
+                throw new \Exception('No data found.');
+            }
+    
+            // Return the data as JSON
+            return response()->json($data);
+    
+        } catch (\Exception $e) {
+            // Return an error message if something goes wrong
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+    
+    
 // Aplikasi
     public function barTroubleBulananData(Request $request) {
         // Ekstrak tahun dan bulan dari permintaan jika diperlukan
-        $tahun = date("Y");
-        $bulan = date("m");
+        // $tahun = date("Y");
+        // $bulan = date("m");
+        $bulan_tahun = $request->bulan_tahun;
+        $dateParts = explode('-', $bulan_tahun); 
+        $bulan = $dateParts[0];
+        $tahun = $dateParts[1];
         
         // Mengambil data dari database
         $inv = ItTroubleData::join('itTroubleJenisAplikasi', 'itTroubleData.aplikasi_id', '=', 'itTroubleJenisAplikasi.id')
@@ -319,8 +374,13 @@ public function index(){
         return response()->json($data);
     }
     public function pieTroubleUnitData(Request $request){
-        $year = date("Y");
-        $Bln=date("m");
+        $bulan_tahun = $request->bulan_tahun;
+        $dateParts = explode('-', $bulan_tahun); 
+        $Bln = $dateParts[0];
+        $year = $dateParts[1];
+
+        // $year = date("Y");
+        // $Bln=date("m");
         $inv = ItTroubleData::with(['aplikasi','unit','faktor'])
                 ->select([ 
             'unit_id',
@@ -464,8 +524,13 @@ public function index(){
     }
 
     public function barTroubleBulananSarpras(Request $request){
-        $year = date("Y");
-        $Bln=date("m");
+        $bulan_tahun    = $request->bulan_tahun;
+        $dateParts      = explode('-', $bulan_tahun); 
+        $Bln            = $dateParts[0];
+        $year           = $dateParts[1];
+
+        // $year = date("Y");
+        // $Bln=date("m");
         $inv = SarprasTrouble::select([ 
             'nama_barang',
             DB::raw("COUNT(id) AS nilai_perolehan"),
@@ -497,8 +562,12 @@ public function index(){
         return response()->json($data);
     }
     public function pieTroubleUnitSarpras(Request $request){
-        $year = date("Y");
-        $Bln=date("m");
+        // $year = date("Y");
+        // $Bln=date("m");
+        $bulan_tahun = $request->bulan_tahun;
+        $dateParts = explode('-', $bulan_tahun); 
+        $Bln = $dateParts[0];
+        $year = $dateParts[1];
         $inv = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
                 ->select([ 
             'unit_id',
@@ -515,7 +584,6 @@ public function index(){
                 'nilai'     => (float) $val->nilai_perolehan,
             ];
         }
-        // return response()->json($result); 
         return $result;
     }
 
@@ -552,7 +620,6 @@ public function index(){
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
 
     public function barIndikatorUnit(Request $request)
     {
@@ -605,9 +672,10 @@ public function index(){
             // })
 
             ->addColumn('unit', function ($data) {
+                $bulan_tahun = request('bulan_tahun');
                 $link = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a href="indikator/mutuUnit/' . $data->id . '"' .
+                    '<a href="indikator/mutuUnit/' . $data->id . '?bulan_tahun=' . $bulan_tahun . '"' . 
                     ' target="_blank"' .  
                     ' data-title="Tambah Data:  '.$data->nama_unit.'"' .
                     ' data-post-id="' . $data->id . '"' .
