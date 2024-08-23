@@ -400,6 +400,15 @@ class InputAsetController extends Controller
             return redirect('');
         }
         $data = Inputaset::with(['jenis', 'unit', 'supplier']);
+        $data = DB::connection('sqlsrv')->select(DB::raw("
+                                        SELECT        
+                                dbo.barangaset.*, dbo.barang_jenis.nama AS namajenis, dbo.barang_supplier.nama AS namasupplier, dbo.barang_unit.nama AS namaunit
+                                FROM            
+                                dbo.barang_jenis INNER JOIN
+                                dbo.barangaset ON dbo.barang_jenis.id = dbo.barangaset.brgJenis INNER JOIN
+                                dbo.barang_unit ON dbo.barangaset.brgUnit = dbo.barang_unit.id INNER JOIN
+                                dbo.barang_supplier ON dbo.barangaset.brgSupp = dbo.barang_supplier.id"));
+                                
         return DataTables::of($data)
             ->addColumn('gambar', function ($data) {
                 $url = !empty($data->brgGambar) ? asset("storage/aset/".$data->brgGambar) : asset("storage/aset/image-14.png") ;
