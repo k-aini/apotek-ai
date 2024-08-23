@@ -1861,10 +1861,13 @@ Route::group([
         Route::get('/', [MutuMasterController::class, 'index'])->name('mutuJenis.index');
         Route::post('/tableMain', [MutuMasterController::class, 'tableMain']);
         Route::post('/tableMainTipe', [MutuMasterController::class, 'tableMainTipe']);
+        Route::post('/tableMainUnit', [MutuMasterController::class, 'tableMainUnit']);
         Route::get('/formAdd', [MutuMasterController::class, 'formAdd']);
         Route::get('/formAddTipe', [MutuMasterController::class, 'formAddTipe']);
+        Route::get('/formAddUnit', [MutuMasterController::class, 'formAddUnit']);
         Route::get('/formEdit', [MutuMasterController::class, 'formEdit']);
         Route::get('/formEditTipe', [MutuMasterController::class, 'formEditTipe']);
+        Route::get('/formEditUnit', [MutuMasterController::class, 'formEditUnit']);
 
         Route::middleware('can:Insert')->post('/insertData', [MutuMasterController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertDataTipe', [MutuMasterController::class, 'insertDataTipe']);
@@ -1874,6 +1877,9 @@ Route::group([
         Route::middleware('can:Update')->post('/nonaktifData', [MutuMasterController::class, 'nonaktifData']);
         Route::middleware('can:Update')->post('/aktifkanDataTipe', [MutuMasterController::class, 'aktifkanDataTipe']);
         Route::middleware('can:Update')->post('/nonaktifDataTipe', [MutuMasterController::class, 'nonaktifDataTipe']);
+        Route::middleware('can:Insert')->post('/insertDataUnit', [MutuMasterController::class, 'insertDataUnit']);
+        Route::middleware('can:Update')->post('/updateDataUnit', [MutuMasterController::class, 'updateDataUnit']);
+        Route::middleware('can:Delete')->post('/deleteDataUnit', [MutuMasterController::class, 'deleteDataUnit']);
     });
 
     Route::group([
@@ -1890,6 +1896,8 @@ Route::group([
         Route::post('/tableDetail', [MutuIndikatorController::class, 'tableDetail']);
 
         Route::get('/barIndikator', [MutuIndikatorController::class, 'barIndikator']);
+        Route::get('/barIndikatorBulanan', [MutuIndikatorController::class, 'barIndikatorBulanan']);
+        Route::get('/barIndikatorMingguan', [MutuIndikatorController::class, 'barIndikatorMingguan']);
 
         Route::middleware('can:Insert')->post('/insertData', [MutuIndikatorController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertIndikator', [MutuIndikatorController::class, 'insertIndikator']);
