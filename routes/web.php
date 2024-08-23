@@ -2007,9 +2007,8 @@ Route::group([
         'prefix' => 'inputmenujual',
     ], function () {
         Route::get('/', [MenuJualController::class, 'index']);
-        Route::post('/tableKSmart', [MenuJualController::class, 'tableKSmart']);
-        Route::post('/tableKantin', [MenuJualController::class, 'tableKantin']);
-        Route::get('/formAddKSmart', [MenuJualController::class, 'formAddKSmart']);
+        Route::post('/tableMain', [MenuJualController::class, 'tableMain']);
+        Route::get('/formAdd', [MenuJualController::class, 'formAdd']);
         Route::middleware('can:Insert')->post('/insertData', [MenuJualController::class, 'insertData']);   
         Route::middleware('can:Update')->post('/updateData', [MenuJualController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [MenuJualController::class, 'deleteData']);
