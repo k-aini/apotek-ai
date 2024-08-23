@@ -29,6 +29,8 @@ $(function () {
 
     initializeTableDetail();
    barIndikator();
+   barIndikatorMingguan();
+   barIndikatorBulanan();
 
    
 
@@ -196,6 +198,283 @@ function barIndikator() {
         }
     });
 }
+
+// function barIndikatorMingguan() {
+//     var indikator_id = $('#id').val();
+//     var bulanTahun = $('#bulan_tahun').val();
+
+//     $.ajax({
+//         type: "GET",
+//         url: base_url('indikator/barIndikatorMingguan'),
+//         data: {
+//             '_token': $('meta[name="csrf-token"]').attr('content'),
+//             'id': indikator_id,
+//             'bulan_tahun': bulanTahun
+//         },
+//         success: function(data) {
+//             if (data) {
+//                 var categories = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4', 'Minggu 5'];
+//                 var seriesData = Array(5).fill(0);
+
+//                 data.forEach(function(item) {
+//                     var minggu = item.minggu - 1; // Adjusting 1-based index to 0-based
+//                     seriesData[minggu] = parseFloat(item.nilai);
+//                 });
+
+//                 var options = {
+//                     chart: {
+//                         height: 350,
+//                         type: 'bar'
+//                     },
+//                     series: [{
+//                         name: 'Nilai',
+//                         data: seriesData
+//                     }],
+//                     xaxis: {
+//                         categories: categories
+//                     },
+//                     title: {
+//                         text: 'Grafik Indikator Mingguan',
+//                         align: 'center'
+//                     }
+//                 };
+
+//                 var barChart = new ApexCharts(document.querySelector("#line-penilaian-unit-mingguan"), options);
+//                 barChart.render();
+//             }
+//         },
+//         error: function(event, textStatus, errorThrown) {
+//             console.error("Error: ", textStatus, errorThrown);
+//         }
+//     });
+// }
+
+function barIndikatorMingguan() {
+    var indikator_id = $('#id').val();
+    var bulanTahun = $('#bulan_tahun').val();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('indikator/barIndikatorMingguan'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'id': indikator_id,
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function() {
+            $('#line-penilaian-unit-mingguan').html('');
+        },
+        success: function(data) {
+            if (data) {
+                var seriesData = [];
+                var categories = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4', 'Minggu 5'];
+
+                var nilaiPerMinggu = Array(5).fill(0);
+
+                data.forEach(function(item) {
+                    var mingguIndex = parseInt(item.minggu) - 1;
+                    nilaiPerMinggu[mingguIndex] = parseFloat(item.nilai);
+                });
+
+                seriesData.push({
+                    name: 'Nilai Indikator',
+                    data: nilaiPerMinggu
+                });
+
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) {
+                            return val !== 0 ? val.toFixed(2) : '';
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
+                    },
+                    xaxis: {
+                        categories: categories
+                    },
+                    series: seriesData,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                            title: {
+                                formatter: () => 'Nilai',
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Nilai Indikator Mingguan',
+                        align: 'center',
+                    }
+                };
+
+                var lineChart = new ApexCharts(document.querySelector("#line-penilaian-unit-mingguan"), options);
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
+}
+
+
+
+function barIndikatorBulanan() {
+    var indikator_id = $('#id').val();
+    var bulanTahun = $('#bulan_tahun').val();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('indikator/barIndikatorBulanan'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'id': indikator_id,  
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function() {
+            $('#line-penilaian-unit-bulanan').html('');
+        },
+        success: function(data) {
+            if (data) {
+                var seriesData = [];
+                var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                var nilaiPerBulan = Array(12).fill(0);
+
+                data.forEach(function(item) {
+                    var monthIndex = parseInt(item.bulan) - 1;
+                    nilaiPerBulan[monthIndex] = parseFloat(item.nilai);
+                });
+
+                seriesData.push({
+                    name: 'Nilai Indikator',
+                    data: nilaiPerBulan
+                });
+
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) {
+                            return val !== 0 ? val.toFixed(2) : '';
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
+                    },
+                    xaxis: {
+                        categories: categories
+                    },
+                    series: seriesData,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                            title: {
+                                formatter: () => 'Nilai',
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Nilai Indikator Bulanan',
+                        align: 'center',
+                    }
+                };
+
+                var lineChart = new ApexCharts(document.querySelector("#line-penilaian-unit-bulanan"), options);
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
+}
+
 
 
 
