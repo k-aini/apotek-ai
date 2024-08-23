@@ -13,7 +13,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "jenis.nama"},
+            {"data": "namajenis"},
             {"data": "brgKode"},
             {"data": "brgNama"},
             {"data": "brgMerk"},
@@ -28,7 +28,7 @@ $(function () {
             },
             {"data": "brgGaransi"},
             {"data": "gambar"},
-            {"data": "supplier.nama"},
+            {"data": "namasupplier"},
             {"data": "btn"}
         ],
         order: [
