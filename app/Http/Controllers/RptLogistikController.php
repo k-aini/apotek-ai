@@ -38,7 +38,7 @@ class RptLogistikController extends Controller
     public function stock(){
         $jenis = BarangJenis::where('created_unit', 6)->get();
         return view('laporan.rptlogistik.stock', [
-            'jenis'      => $jenis,
+            'jenis'         => $jenis,
         ]);
     }
    
@@ -224,7 +224,8 @@ class RptLogistikController extends Controller
     private function getDataStock($request){
 
         if ($request->jenis == "ALL") {
-            $stock = DB::select(DB::raw("
+            if($request->kategori == 1){
+                $stock = DB::select(DB::raw("
                 SELECT bl.brgNama, lm.brgHarga, bl.brgStok,bl.qtyKeluar,bl.qty, bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
                 FROM baranglogistik AS bl
                 INNER JOIN (
@@ -236,8 +237,26 @@ class RptLogistikController extends Controller
                 INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
                 ORDER BY bl.brgNama ASC
             "));
+            }
+            else {
+                $stock = DB::select(DB::raw("
+                SELECT bl.brgNama, lm.brgHarga, bl.brgStok,bl.qtyKeluar,bl.qty, bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
+                FROM baranglogistik AS bl
+                INNER JOIN (
+                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
+                    FROM logistik_masuk
+                    GROUP BY brgKode
+                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
+                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
+                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
+                where brgStok >0
+                ORDER BY bl.brgNama ASC
+            "));
+        }
+            
         } else {
-            $stock = DB::select(DB::raw("
+            if($request->kategori == 1){
+                $stock = DB::select(DB::raw("
                 SELECT bl.brgNama, lm.brgHarga, bl.brgStok, bl.qty,bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
                 FROM baranglogistik AS bl
                 INNER JOIN (
@@ -250,6 +269,23 @@ class RptLogistikController extends Controller
                 WHERE bj.id = :jenis
                 ORDER BY bl.brgNama ASC
             "), ['jenis' => $request->jenis]);
+            }
+            else{
+                $stock = DB::select(DB::raw("
+                SELECT bl.brgNama, lm.brgHarga, bl.brgStok, bl.qty,bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
+                FROM baranglogistik AS bl
+                INNER JOIN (
+                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
+                    FROM logistik_masuk
+                    GROUP BY brgKode
+                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
+                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
+                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
+                WHERE bj.id = :jenis and where brgStok >0
+                ORDER BY bl.brgNama ASC
+            "), ['jenis' => $request->jenis]);
+            }
+           
         }
 
     return $stock;

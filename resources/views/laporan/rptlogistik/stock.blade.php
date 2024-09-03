@@ -39,7 +39,16 @@
                                     </div>
                             </div>
                         </div>
-                    </div>  
+                    </div> 
+                    <div class="col-sm-12">  
+                        <div class="form-group">
+                            <label>Kategori </label>
+                            <div class="checkbox checkbox-primary">
+                                <input value="0" id="kategori" type="checkbox">
+                                <label for="kategori">Tampilkan Stock 0</label>
+                            </div>                           
+                        </div>
+                    </div>
                 <div class="row">
                     <div class="col-sm-4">
                     </div>
@@ -66,4 +75,9 @@
 
 @push('script-default')
 <script src="{{  asset('/js/Rptlogistik.js?v='.rand(1,999)) }}"></script>
+<script>
+    document.getElementById('kategori').addEventListener('change', function() {
+        this.value = this.checked ? "1" : "0";
+    });
+</script>
 @endpush
