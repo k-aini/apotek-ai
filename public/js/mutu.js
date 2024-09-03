@@ -69,10 +69,10 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [  
             {"data": "id"},   
-            {"data": "jenis.nama"}, 
+            {"data": "indikator.jenis.nama"}, 
             {"data": "namalink"}, 
-            {"data": "standar"},
-            {"data": "stat"},      
+            {"data": "indikator.standar"},
+            {"data": "indikator.stat"},      
             {"data": "btn"}
         ],
         order: [

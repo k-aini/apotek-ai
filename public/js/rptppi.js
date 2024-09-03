@@ -20,7 +20,25 @@ $(function () {
     });
 
 
-    $(".btn-print-apd").click(function () {}); 
+    // $(".btn-print-apd").click(function () {}); 
+    $(".btn-print-apd").click(function () {
+        var bln_mulai = $('#bln_mulai_apd').val() || '';
+        var bln_selesai = $('#bln_selesai_apd').val() || '';
+        var tindakan_apd = $('#tindakan_apd').val() || '';
+        var unit_apd = $('#unit_apd').val() || '';
+    
+        // Konversi format tanggal
+        var tgl_mulai = bln_mulai ? moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01') : '';
+        var tgl_selesai = bln_selesai ? moment(bln_selesai, 'MM-YYYY').format('YYYY-MM-DD') : '';
+    
+        // Buat URL dengan parameter yang sesuai
+        var url = `${base_url('rptppi/printDataApd')}?tgl_mulai=${tgl_mulai}&tgl_selesai=${tgl_selesai}&tindakan_apd=${tindakan_apd}&unit_apd=${unit_apd}`;
+        
+        window.open(url, '_blank');
+    });
+    
+    
+    
     $(".btn-print-cuci").click(function () {
         var bln_mulai = $('#bln_mulai_cuci').val();
         var bln_selesai = $('#bln_selesai_cuci').val();

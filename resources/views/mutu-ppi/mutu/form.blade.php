@@ -1,21 +1,12 @@
 <form name="form_baru" id="form_baru" autocomplete="off" method="POST" action="{{$url}}">
     @csrf
+
     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
     <div class="row">
         <div class="col-sm-6">
-            <div class="mb-3">
-                    <label class="form-label">Unit<small>(wajib)</small></label>
-                        @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
-                    <select class="form-control" name="unit_id" id="unit_id">
-                        <option value="">-- Pilih Unit --</option>
-                    @foreach($unit as $val)
-                        <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['unit_id']) && $data['unit_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
-                    @endforeach
-                </select>
-                @else
-                    <input type="hidden" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit }}" readonly required />
-                    <input type="text" class="form-control" name="unit_nama" id="unit_nama" value="{{ Auth::user()->unit_name }}" readonly required />
-                @endif
+            <div class="form-group mb-3">
+                <label class="form-label">Pilih Unit</label>
+                    <select name="nama_unit[]" id="nama_unit" class="form-select" multiple></select>
             </div>
         </div>
         <div class="col-sm-6 tindakan">
@@ -49,6 +40,19 @@
         </div>
         <div class="col-sm-6">
             <div class="form-group mb-3">
+                <label class="form-label">Dimensi mutu</label>
+                <textarea rows="2" class="form-control" placeholder="Dimensi mutu" name="dimensi" id="dimensi">{{ isset($data['dimensi']) ? $data['dimensi'] : '' }}</textarea>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Dasar</label>
+                <textarea rows="2" class="form-control" placeholder="Dasar" name="dasar" id="dasar">{{ isset($data['dasar']) ? $data['dasar'] : '' }}</textarea>
+            </div>
+        </div>
+        
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
                 <label class="form-label">Inklusi</label>
                 <textarea rows="2" class="form-control" name="inklusi" id="inklusi" placeholder="Inklusi">{{ isset($data['inklusi']) ? $data['inklusi'] : '' }}</textarea>
             </div>
@@ -79,8 +83,7 @@
                         <select name="frekuensi" id="frekuensi" class="form-select " required>
                             <option value="Harian">Harian</option>
                             <option value="Mingguan">Mingguan</option>  
-                            <option value="Bulanan">Bulanan</option>
-                            <option value="Tahunan">Tahunan</option>                                       
+                            <option value="Bulanan">Bulanan</option>                                       
                         </select>
                     </div>
             </div>
@@ -111,18 +114,48 @@
 
             </div>
         </div>
+        <div class="col-sm-6">  
+            <div class="form-group">                           
+                <label><Figc></Figc>Formula</label>
+                    <div class="input-group mb-3">
+                        <select name="formula" id="formula" class="form-select " required>
+                            <option value="1">(Numerator / Denominator) x 100%</option>
+                            <option value="2">Numerator</option>                                      
+                        </select>
+                    </div>
+            </div>
+        </div>
+        <div class="col-sm-6">  
+        <div class="form-group">
+                <label><Figc></Figc>Standar</label>
+                <div class="input-group">
+                    <!-- Dropdown Select -->
+                    <select name="ukuran" id="ukuran" class="form-select" required>
+                        <option value="">Pilih Ukuran</option>
+                        <option value="<"><</option>
+                        <option value="<="><=</option>
+                        <option value="=">=</option>
+                        <option value=">">></option>
+                        <option value=">=">>=</option>                                      
+                    </select>
+
+                    <!-- Numeric Input -->
+                    <input type="number" class="form-control" name="standar" id="standar" placeholder="Standar" 
+                        value="{{ isset($data['standar']) ? $data['standar'] : '' }}" required />
+                </div>
+            </div>
+        </div>
         <div class="col-sm-6">
             <div class="form-group mb-4">
-                <label class="form-label">Penanggung Jawab</label>
-                <input type="text" class="form-control" name="nama_pj" id="nama_pj" placeholder="Penanggung Jawab" value="{{ isset($data['nama_pj']) ? $data['nama_pj'] : '' }}"  required />
+                <label class="form-label">Metode Pengumpulan Data</label>
+                <input type="text" class="form-control" name="metode_pengumpulan" id="metode_pengumpulan" placeholder="Metode Pengumpulan Data" value="{{ isset($data['metode_pengumpulan']) ? $data['metode_pengumpulan'] : '' }}"  required />
 
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form-group mb-4">
-                <label class="form-label">Standar</label>
-                <input type="text" class="form-control" name="standar" id="standar" placeholder="Standar" value="{{ isset($data['standar']) ? $data['standar'] : '' }}"  required />
-
+                <label class="form-label">Pengukuran</label>
+                <input type="text" class="form-control" name="pengukuran" id="pengukuran" placeholder="Pengukuran" value="{{ isset($data['pengukuran']) ? $data['pengukuran'] : '' }}"  required />
             </div>
         </div>
     </div>
@@ -147,7 +180,8 @@
     </div>
 </form>
 
+
 <script>
-    var unit_id = "{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}";  
+    var selectedUnits = JSON.parse('{!! addslashes(json_encode($selected_units)) !!}');
 </script>
 <script src="{{  asset('/js/mutu-formAdd.js?v=') . rand(1,9) }}"></script>

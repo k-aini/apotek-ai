@@ -291,6 +291,8 @@ Route::group([
         Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
         Route::get('/getPpiPetugas', [ReferenceController::class, 'getPpiPetugas']);
         Route::get('/getPpiTindakanKepatuhan', [ReferenceController::class, 'getPpiTindakanKepatuhan']);
+
+        Route::get('/getUnitMutu', [ReferenceController::class, 'getUnitMutu']);
         
     });
 
@@ -1892,6 +1894,8 @@ Route::group([
         Route::get('/formAdd', [MutuIndikatorController::class, 'formAdd']);
         Route::get('/formEdit', [MutuIndikatorController::class, 'formEdit']);
         Route::get('/formIndikator', [MutuIndikatorController::class, 'formIndikator']);
+        Route::get('/formKirimIndikator', [MutuIndikatorController::class, 'formKirimIndikator']);
+        
 
         Route::post('/tableDetail', [MutuIndikatorController::class, 'tableDetail']);
 
@@ -1901,6 +1905,7 @@ Route::group([
 
         Route::middleware('can:Insert')->post('/insertData', [MutuIndikatorController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertIndikator', [MutuIndikatorController::class, 'insertIndikator']);
+        Route::middleware('can:Insert')->post('/insertKirimIndikator', [MutuIndikatorController::class, 'insertKirimIndikator']);
         Route::middleware('can:Update')->post('/updateData', [MutuIndikatorController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteDetail', [MutuIndikatorController::class, 'deleteDetail']);

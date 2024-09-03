@@ -266,7 +266,7 @@ class CodeGenerator
 
     public static function generateMutuUrut($unit_id)
     {
-        $maxUrut = DB::table('mutuIndikator')
+        $maxUrut = DB::table('mutuIndikatorUnit')
             ->where('unit_id', $unit_id)
             ->max('urut');
 
