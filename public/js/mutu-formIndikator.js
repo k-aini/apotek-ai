@@ -5,10 +5,29 @@ var chartColorsTangan = ['#EE5DFC', '#06FEF7', '#06FE60','#1DFE06', '#D8FE06','#
 
 var chartBarIndikator;
 
+
+
+
+
+
 $(function () {
+    toggleDenum();
+    
 
     $(".btn-submit").click(function () {
         submit();
+    });
+    $(".btn-kirimIndikator").click(function () {
+        kirimIndikator();
+    });
+    $('.btn-kirim').click(function() {
+        $('.additional-fields').toggle();
+    });
+
+    $('.additional-fields').hide();
+  
+    $('#formula').on('change', function() {
+        toggleDenum(); // Call toggleDenum() when formula changes
     });
 
     $('#bulan_tahun').datepicker({
@@ -27,6 +46,44 @@ $(function () {
     var formattedDefaultDate = ("0" + (defaultDate.getMonth() + 1)).slice(-2) + "-" + defaultDate.getFullYear();
     $('#bulan_tahun').val(formattedDefaultDate);
 
+  
+    $("#kepala").select2({
+        placeholder: 'Masukkan Petugas',
+        allowClear: true,
+        width: 'resolve',
+        dropdownParent: $('#form_kirim'),
+        ajax: {
+            url: base_url('reference/getUser'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) { 
+                var query = {
+                    q: params.term,
+                    unit_id: $('#unit_id').val(),
+                    page: params.page || 1,
+                    limit: 10,
+                    
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }, 
+        templateSelection: formatSelection
+    });
+
     initializeTableDetail();
    barIndikator();
    barIndikatorMingguan();
@@ -38,6 +95,15 @@ $(function () {
    
 });
 
+
+function toggleDenum() {
+    var formula = $('#formula').val();
+    if (formula == '1') {
+        $('#denumContainer').show(); // Show denum field when formula is 1
+    } else if (formula == '2') {
+        $('#denumContainer').hide(); // Hide denum field when formula is 2
+    }
+}
 
 function submit() {
     $("#form_indikator").ajaxForm({
@@ -199,55 +265,7 @@ function barIndikator() {
     });
 }
 
-// function barIndikatorMingguan() {
-//     var indikator_id = $('#id').val();
-//     var bulanTahun = $('#bulan_tahun').val();
 
-//     $.ajax({
-//         type: "GET",
-//         url: base_url('indikator/barIndikatorMingguan'),
-//         data: {
-//             '_token': $('meta[name="csrf-token"]').attr('content'),
-//             'id': indikator_id,
-//             'bulan_tahun': bulanTahun
-//         },
-//         success: function(data) {
-//             if (data) {
-//                 var categories = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4', 'Minggu 5'];
-//                 var seriesData = Array(5).fill(0);
-
-//                 data.forEach(function(item) {
-//                     var minggu = item.minggu - 1; // Adjusting 1-based index to 0-based
-//                     seriesData[minggu] = parseFloat(item.nilai);
-//                 });
-
-//                 var options = {
-//                     chart: {
-//                         height: 350,
-//                         type: 'bar'
-//                     },
-//                     series: [{
-//                         name: 'Nilai',
-//                         data: seriesData
-//                     }],
-//                     xaxis: {
-//                         categories: categories
-//                     },
-//                     title: {
-//                         text: 'Grafik Indikator Mingguan',
-//                         align: 'center'
-//                     }
-//                 };
-
-//                 var barChart = new ApexCharts(document.querySelector("#line-penilaian-unit-mingguan"), options);
-//                 barChart.render();
-//             }
-//         },
-//         error: function(event, textStatus, errorThrown) {
-//             console.error("Error: ", textStatus, errorThrown);
-//         }
-//     });
-// }
 
 function barIndikatorMingguan() {
     var indikator_id = $('#id').val();
@@ -504,7 +522,7 @@ function initializeTableDetail() {
             },
             url: base_url('indikator/tableDetail'),
             data: function(d) {
-                d.id = $("#id").val();
+                d.id = $("#id_ind").val();
                 // d.unit = $("#unit_id").val();
                 d.tgl = $("#bulan_tahun").val();
             },
