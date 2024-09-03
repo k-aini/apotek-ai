@@ -8,7 +8,7 @@ $(function () {
         ajax: {
             url: base_url('reference/getGiziMenu'),
             type: 'GET',
-            dataType: 'json',
+            dataType: 'json', 
             delay: 500,
             data: function (params) { 
                 var query = {

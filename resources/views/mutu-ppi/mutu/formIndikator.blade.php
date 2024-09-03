@@ -7,21 +7,23 @@
                     <div class="card">
                         @csrf
                         <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
-                        <input type="text" name="frekuensi" id="frekuensi" value="{{ isset($data['frekuensi']) ? $data['frekuensi'] : '' }}">
+                        <input type="hidden" name="id_ind" id="id_ind" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
+                        <input type="text" class="form-control" name="frekuensi" id="frekuensi" value="{{ isset($data['frekuensi']) ? $data['frekuensi'] : '' }}" readonly>
                         <input type="hidden" name="idedit" id="idedit" value="">
                         <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
                         <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                        <input type="hidden" name="unit_id" id="unit_id" value="{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}">
+                        <input type="hidden" name="unit_id" id="unit_id" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
                         <input type="hidden" name="standar" id="standar" value="{{ isset($data['standar']) ? $data['standar'] : '' }}">
+                        <input type="text" name="formula" id="formula" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
 
                         <div class="col-sm-12">
-                            <h6>Unit : {{$data->unit['nama']}}</h6>
+                            <h6>Unit : {{$data2->unit['nama']}}</h6>
                             <table class="table table-hover">
                                 <tr>
                                     <td style="width: 135px;"> Jenis Indikator</td>
                                     <td>{{$data->jenis['nama']}}</td>
                                     <td style="width: 150px;">Penanggung Jawab</td>
-                                    <td style="width: 220px;">{{$data['nama_pj']}}</td>
+                                    <td style="width: 220px;">{{$data2['nama_pj']}}</td>
                                 </tr>
                                 <tr>
                                     <td>Indikator</td>
@@ -29,7 +31,7 @@
                                 </tr>
                                 <tr>
                                     <td>Standar</td>
-                                    <td colspan="3">: 100%</td>
+                                    <td colspan="3">: {{$data['standar']}}</td>
                                 </tr>
                             </table>
                         </div>
@@ -37,7 +39,7 @@
                             <label class="">Tanggal Penilaian</label>
                             <div class="input-group">
                                 <div class="form-line">
-                                    <input type="text" name="tgl_tran" value="{{ date('d-m-Y') }}" placeholder="Tanggal Penilaian" id="tgl_tran" class="form-control calendar" />
+                                    <input type="text" name="tgl_tran" value="{{ date('m-Y') }}" placeholder="Tanggal Penilaian" id="tgl_tran" class="form-control calendar" />
                                 </div>
                             </div>
                         </div>
@@ -57,16 +59,16 @@
                                     <small>{{$data['num']}}</small>
                                     <div class="input-group">
                                         <div class="form-line">
-                                            <input type="text" name="num" value="" placeholder="Numerator" id="num" class="form-control" required="" />
+                                            <input type="text" name="num" value="" placeholder="Numerator" id="num" class="form-control" required />
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-sm-6">
+                                <div class="col-sm-6" id="denumContainer">
                                     <label class="">Denumerator</label>
                                     <small>{{$data['denum']}}</small>
                                     <div class="input-group">
                                         <div class="form-line">
-                                            <input type="text" name="denum" value="" placeholder="Denumerator" id="denum" class="form-control" required="" />
+                                            <input type="text" name="denum" value="" placeholder="Denumerator" id="denum" class="form-control" required />
                                         </div>
                                     </div>
                                 </div>
@@ -81,6 +83,11 @@
                                 <a href="{{url('indikator')}}" class="btn btn-light btn-sm">
                                     Reset
                                 </a>
+                                <button type="button" class="btn btn-success btn-sm btn-kirim">
+                                    FORMULIR PDCA
+                                </button>
+
+                                <!-- <a href="#" class="btn btn-success" data-bs-toggle="modal" id="kirimDataBtn" data-title="FORMULIR PLAN DO CHECK ACTION (PDCA)" data-post-id="{{$data->id}}"  data-action-url="indikator/formKirimIndikator" data-bs-target="#form-modal2">Kirim Data</a> -->
                             </div>
                         </div>
                     </div>
@@ -122,6 +129,72 @@
                     </div>
                 </div>
             </div>
+            <div class="additional-fields">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group mb-6">
+                            <label class="form-label">PLAN </label>
+                            <textarea rows="2" class="form-control" name="plann" id="plann" required>{{ isset($data['plan']) ? $data['plan'] : '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label">CHECK </label>
+                            <textarea rows="2" class="form-control" name="check" id="check" placeholder="Check" required>{{ isset($data['check']) ? $data['check'] : '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label">DO</label>
+                            <textarea rows="2" class="form-control" placeholder="Do" name="do" id="do" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label">ACTION/ACT</label>
+                            <textarea rows="2" class="form-control" placeholder="Action/ACT" name="action" id="action" required>{{ isset($data['action']) ? $data['action'] : '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label">LANGKAH KERJA UNTUK MENCAPAI TARGET</label>
+                            <textarea rows="2" class="form-control" placeholder="Langkah" name="langkah" id="langkah" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label">MASALAH DAN ANALISA MASALAH</label>
+                            <textarea rows="2" class="form-control" placeholder="Action/ACT" name="masalah" id="masalah" required>{{ isset($data['masalah']) ? $data['masalah'] : '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-12">
+                        <div class="form-group mb-3">
+                            <label class="form-label">UPAYA PERBAIKAN</label>
+                            <textarea rows="2" class="form-control" placeholder="Action/ACT" name="upaya" id="upaya" required>{{ isset($data['upaya']) ? $data['upaya'] : '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Penanggungjawab Mutu Unit</label>
+                            <input rows="2" class="form-control" value="{{ Auth::user()->name }}" name="penanggungjawab" id="penanggungjawab" required readonly>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Kepala Unit</label>
+                            <select name="kepala" id="kepala" class="form-select" required></select>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group right">
+                            <button type="submit" class="btn btn-primary btn-sm btn-kirimIndikator">
+                                Kirim Indikator
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
 
             <div id="harian-container" class="col-md-12" style="display: none;">
                 <div style="height: 350px">
@@ -151,6 +224,8 @@
 <script src="{{ asset('/js/mutu-formIndikator.js?v='.rand(1,9)) }}"></script>
 
 <script>
+
+
     $(document).ready(function() {
         var frekuensi = $('#frekuensi').val();
 

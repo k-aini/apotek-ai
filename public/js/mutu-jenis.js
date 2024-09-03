@@ -55,7 +55,7 @@ $(function () {
         } else {
             $(this).html('');
         }
-    });
+    });   
     tableMain.columns().every(function () {
         var that = this;
         $('input', this.footer()).on('keyup change', function (ev) {
