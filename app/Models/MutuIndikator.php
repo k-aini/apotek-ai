@@ -10,8 +10,8 @@ class MutuIndikator extends Model
     use HasFactory;
     protected $table = 'mutuIndikator';
     protected $primaryKey = 'id';
-    protected $fillable = [ 
-      'unit_id', 
+    protected $fillable = [  
+        'unit',
       'jenis_id', 
       'urut', 
       'nama', 
@@ -26,9 +26,14 @@ class MutuIndikator extends Model
       'num', 
       'denum', 
       'sumber_data', 
+      'ukuran',
       'standar', 
       'nama_pj', 
       'stat', 
+      'dasar',
+      'pengukuran',
+      'formula',
+      'metode_pengumpulan',
       'created_at', 
       'updated_at', 
       'created_by', 
@@ -42,9 +47,9 @@ class MutuIndikator extends Model
     {
         return $this->hasOne('App\Models\MutuJenis', 'id', 'jenis_id');
     }
-    public function unit()
+    public function mutuunit()
     {
-        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+        return $this->hasOne('App\Models\MutuIndikatorUnit', 'indikator_id', 'id');
     }
     public function tipe()
     {

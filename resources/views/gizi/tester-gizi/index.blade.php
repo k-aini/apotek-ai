@@ -60,7 +60,7 @@
                                     <input type="hidden" name="boga_nama" id="boga_nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
                                 </div>
                             </div>
-
+ 
                             <div class="col-sm-6">
                                 <div class="form-group mb-3">
                                     <label class="form-label">Tester</label>
