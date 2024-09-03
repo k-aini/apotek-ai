@@ -30,6 +30,22 @@ $(function () {
         toggleDenum(); // Call toggleDenum() when formula changes
     });
 
+    // $('#bulan_tahun').datepicker({
+    //     language: 'en',
+    //     minView: 'months',
+    //     view: 'months',
+    //     dateFormat: 'mm-yyyy',
+    //     onSelect: function(formattedDate, date, inst) {
+    //         $('#bulan_tahun').val(formattedDate);
+    //         selectedDate = formattedDate;
+    //         tableDetail.ajax.reload(); 
+    //         barIndikator(); 
+    //     }
+    // });
+    // var defaultDate = new Date();
+    // var formattedDefaultDate = ("0" + (defaultDate.getMonth() + 1)).slice(-2) + "-" + defaultDate.getFullYear();
+    // $('#bulan_tahun').val(formattedDefaultDate);
+
     $('#bulan_tahun').datepicker({
         language: 'en',
         minView: 'months',
@@ -37,21 +53,42 @@ $(function () {
         dateFormat: 'mm-yyyy',
         onSelect: function(formattedDate, date, inst) {
             $('#bulan_tahun').val(formattedDate);
-            selectedDate = formattedDate;
+            updateTanggalKirim(formattedDate); // Panggil updateTanggalKirim dengan tanggal yang dipilih
             tableDetail.ajax.reload(); 
             barIndikator(); 
         }
     });
-    var defaultDate = new Date();
-    var formattedDefaultDate = ("0" + (defaultDate.getMonth() + 1)).slice(-2) + "-" + defaultDate.getFullYear();
-    $('#bulan_tahun').val(formattedDefaultDate);
+    
+    function updateTanggalKirim(bulanTahun) {
+        var currentDate = new Date(); 
+        var [month, year] = bulanTahun.split('-');
+        var newDate = new Date(year, month - 1, currentDate.getDate());
+        var formattedDate = ("0" + newDate.getDate()).slice(-2) + "-" +
+                            ("0" + (newDate.getMonth() + 1)).slice(-2) + "-" +
+                            newDate.getFullYear();
+
+        $('#bulan_tahun_kirim').val(formattedDate);
+    }
+    var defaultDate = $('#bulan_tahun').val();
+    if (!defaultDate) {
+        defaultDate = moment().format('MM-YYYY');
+        $('#bulan_tahun').val(defaultDate);
+    }
+    updateTanggalKirim(defaultDate);
+
+    $('#bulan_tahun').change(function() {
+        var selectedDate = $(this).val();
+        console.log('bulan_tahun changed to:', selectedDate); 
+        updateTanggalKirim(selectedDate);
+    });
+    
 
   
     $("#kepala").select2({
         placeholder: 'Masukkan Petugas',
         allowClear: true,
         width: 'resolve',
-        dropdownParent: $('#form_kirim'),
+        dropdownParent: $('#form_indikator'),
         ajax: {
             url: base_url('reference/getUser'),
             type: 'GET',
@@ -137,6 +174,50 @@ function submit() {
         }
     });
 }
+
+function kirimIndikator() {
+    swal({
+        title: "Konfirmasi Kirim Indikator",
+        text: "Data yang dikirim tidak dapat dikembalikan! Mohon periksa dengan benar sebelum dikirim.",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((willSend) => {
+        if (willSend) {
+            $("#form_indikator").ajaxForm({
+                type: "POST",
+                url: $("#form_indikator").attr('action'),
+                data: {
+                    "request": true
+                },
+                beforeSend: function () {
+                    disabled();
+                },
+                success: function (obj) {
+                    enabled();
+                    if (obj.metadata.code === 200) {
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        tableMain.ajax.reload();
+                        tableDetail.ajax.reload();
+                        $("#num").val('');
+                        $("#denum").val('');
+                        $("#keterangan").val('');
+                        tableDetail.destroy();
+                        initializeTableDetail();
+                        barIndikator();
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    enabled();
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
 
 
 

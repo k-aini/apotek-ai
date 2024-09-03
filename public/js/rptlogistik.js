@@ -129,12 +129,14 @@ function previewDataInOut(){
 }
 
 function previewDataStock(){
-    var jenis      =$('#jenis').val();
+    var jenis           =$('#jenis').val();
+    var kategori        =$('#kategori').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataStock'),  
         data: {
-            "jenis"       : jenis 
+            "jenis"             : jenis,
+            "kategori"          :kategori
         },
         success: function (obj) {
             console.log(obj);
