@@ -25,11 +25,11 @@ $(function () {
         tableMain.ajax.reload();
         
     });
-    console.log("DOM is ready");
+    //console.log("DOM is ready");
 
     $('#prosesButton').on('click', function() {
         const bulanTahun = $('#bulan_tahun').val();
-        console.log("Proses button clicked with date: " + bulanTahun);
+       // console.log("Proses button clicked with date: " + bulanTahun);
 
         if (typeof tableMain !== 'undefined') {
             tableMain.ajax.reload(null, false);
@@ -89,7 +89,7 @@ $(function () {
     pieChartMutuRendah();
 
 
-    initializeTableDetail();
+    //initializeTableDetail();
 
     
     

@@ -121,6 +121,7 @@ class MutuIndikatorController extends Controller
 
         return view('mutu-ppi.mutu.formIndikator', [
             'url'               => url('/indikator/insertIndikator'),
+            'urlkirim'          => url('/indikator/KirimIndikator'),
             'stat'              => $this->stat,
             'data'              => $data,
             'data2'             => $data2,
@@ -528,7 +529,7 @@ class MutuIndikatorController extends Controller
     }
 
 
-    public function insertKirimIndikator(Request $request)
+    public function KirimIndikator(Request $request)
     {
         try {
             if (!$request->ajax()) {
