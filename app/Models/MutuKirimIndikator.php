@@ -11,20 +11,28 @@ class MutuKirimIndikator extends Model
     protected $table = 'mutuKirimIndikator';
     protected $primaryKey = 'id';
     protected $fillable = [  
-        'tanggal', 
+        'tanggal',
+        'unit_id', 
         'plann', 
         'cek', 
         'action', 
         'do', 
         'masalah', 
+        'langkah',
         'upaya', 
         'penanggungjawab', 
         'kepala', 
+        'bulan',
+        'tahun',
+        'indikator_unit_id',
+        'indikator_id',
+        'jenis_id',
+        'capaian',
         'telat', 
-      'created_at', 
-      'updated_at', 
-      'created_by', 
-      'updated_by'
+        'created_at', 
+        'updated_at', 
+        'created_by', 
+        'updated_by'
         
     ];
 
@@ -41,5 +49,9 @@ class MutuKirimIndikator extends Model
     public function tipe()
     {
         return $this->hasOne('App\Models\MutuTipe', 'id', 'tipe_id');
+    }
+    public function indikator()
+    {
+        return $this->hasOne('App\Models\MutuIndikator', 'id', 'indikator_id');
     }
 }

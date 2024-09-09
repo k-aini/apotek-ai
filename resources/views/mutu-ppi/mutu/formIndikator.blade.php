@@ -14,7 +14,7 @@
                         <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
                         <input type="hidden" name="unit_id" id="unit_id" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
                         <input type="hidden" name="standar" id="standar" value="{{ isset($data['standar']) ? $data['standar'] : '' }}">
-                        <input type="text" name="formula" id="formula" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
+                        <input type="hidden" name="formula" id="formula" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
 
                         <div class="col-sm-12">
                             <h6>Unit : {{$data2->unit['nama']}}</h6>
@@ -68,7 +68,7 @@
                                     <small>{{$data['denum']}}</small>
                                     <div class="input-group">
                                         <div class="form-line">
-                                            <input type="text" name="denum" value="" placeholder="Denumerator" id="denum" class="form-control" required />
+                                            <input type="text" name="denum" value="" placeholder="Denumerator" id="denum" class="form-control"  />
                                         </div>
                                     </div>
                                 </div>
@@ -129,15 +129,15 @@
                     </div>
                 </div>
             </div>
-            <form name="form_indikator" id="form_indikator" autocomplete="off" method="POST" action="{{$urlkirim}}">
+            <form name="form_kirim" id="form_kirim" autocomplete="off" method="POST" action="{{$urlkirim}}">
             @csrf
-                        <input type="text" class="form-control" name="frekuensi" id="frekuensi" value="{{ isset($data['frekuensi']) ? $data['frekuensi'] : '' }}" readonly>
+                        <input type="hidden" class="form-control" name="frekuensi" id="frekuensi" value="{{ isset($data['frekuensi']) ? $data['frekuensi'] : '' }}" readonly>
                         <input type="hidden" name="id2" id="id2" value="{{ isset($data['id']) ? $data['id'] : '' }}">
                         <input type="hidden" name="id_ind2" id="id_ind2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
                         <input type="hidden" name="jenis_id2" id="jenis_id2" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
                         <input type="hidden" name="nama2" id="nama2" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                        <input type="text" name="unit_id2" id="unit_id2" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
-                        <input type="text" id="bulan_tahun_kirim" type="text"  name="bulan_tahun_kirim" required>
+                        <input type="hidden" name="unit_id2" id="unit_id2" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
+                        <input type="hidden" id="bulan_tahun_kirim" type="text"  name="bulan_tahun_kirim" required>
                 <div class="additional-fields">
                     <div class="row">
                         <div class="col-sm-6">
