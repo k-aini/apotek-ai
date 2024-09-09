@@ -31,4 +31,8 @@ class MutuIndikatorUnit extends Model
     {
         return $this->hasOne('App\Models\MutuIndikator', 'id', 'indikator_id');
     }
+    public function laporan()
+    {
+        return $this->hasOne('App\Models\MutuKirimIndikator', 'indikator_unit_id', 'id');
+    }
 }

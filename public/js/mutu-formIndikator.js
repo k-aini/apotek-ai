@@ -30,21 +30,7 @@ $(function () {
         toggleDenum(); // Call toggleDenum() when formula changes
     });
 
-    // $('#bulan_tahun').datepicker({
-    //     language: 'en',
-    //     minView: 'months',
-    //     view: 'months',
-    //     dateFormat: 'mm-yyyy',
-    //     onSelect: function(formattedDate, date, inst) {
-    //         $('#bulan_tahun').val(formattedDate);
-    //         selectedDate = formattedDate;
-    //         tableDetail.ajax.reload(); 
-    //         barIndikator(); 
-    //     }
-    // });
-    // var defaultDate = new Date();
-    // var formattedDefaultDate = ("0" + (defaultDate.getMonth() + 1)).slice(-2) + "-" + defaultDate.getFullYear();
-    // $('#bulan_tahun').val(formattedDefaultDate);
+
 
     $('#bulan_tahun').datepicker({
         language: 'en',
@@ -88,7 +74,7 @@ $(function () {
         placeholder: 'Masukkan Petugas',
         allowClear: true,
         width: 'resolve',
-        dropdownParent: $('#form_indikator'),
+        dropdownParent: $('#form_kirim'),
         ajax: {
             url: base_url('reference/getUser'),
             type: 'GET',
@@ -123,7 +109,7 @@ $(function () {
 
     initializeTableDetail();
    barIndikator();
-   barIndikatorMingguan();
+  // barIndikatorMingguan();
    barIndikatorBulanan();
 
    
@@ -176,50 +162,31 @@ function submit() {
 }
 
 function kirimIndikator() {
-    swal({
-        title: "Konfirmasi Kirim Indikator",
-        text: "Data yang dikirim tidak dapat dikembalikan! Mohon periksa dengan benar sebelum dikirim.",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
-    }).then((willSend) => {
-        if (willSend) {
-            $("#form_indikator").ajaxForm({
-                type: "POST",
-                url: $("#form_indikator").attr('action'),
-                data: {
-                    "request": true
-                },
-                beforeSend: function () {
-                    disabled();
-                },
-                success: function (obj) {
-                    enabled();
-                    if (obj.metadata.code === 200) {
-                        toastbs(obj.metadata.message, 'Berhasil', 'success');
-                        tableMain.ajax.reload();
-                        tableDetail.ajax.reload();
-                        $("#num").val('');
-                        $("#denum").val('');
-                        $("#keterangan").val('');
-                        tableDetail.destroy();
-                        initializeTableDetail();
-                        barIndikator();
-                    } else {
-                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                    }
-                },
-                error: function (event, textStatus, errorThrown) {
-                    enabled();
-                    pharseError(event, errorThrown);
-                }
-            });
+    $("#form_kirim").ajaxForm({
+        type: "POST",
+        url: $("#form_kirim").attr('action'),
+        data: {
+            "request": true
+        },
+        beforeSend: function (result) {
+            disabled();
+        },
+        success: function (obj) {
+            enabled();
+            if (obj.metadata.code === 200) {
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                tableMain.ajax.reload();
+                $('#form-modal').modal("hide");
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+            pharseError(event, errorThrown);
         }
     });
 }
-
-
-
 
 
 function barIndikator() {
@@ -585,7 +552,7 @@ function initializeTableDetail() {
             "orderable": true,
             "targets": 2
         }],
-        lengthMenu: [[7, 25, 50, 100, 250], [7, 25, 50, 100, 250]],
+        lengthMenu: [[3, 25, 50, 100, 250], [7, 25, 50, 100, 250]],
         columns: [
             {"data": "tgl_tran"},
             {"data": "indikator.nama"},
