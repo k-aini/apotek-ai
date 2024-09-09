@@ -81,8 +81,7 @@
                 <label>Frekuensi</label>
                     <div class="input-group mb-3">
                         <select name="frekuensi" id="frekuensi" class="form-select " required>
-                            <option value="Harian">Harian</option>
-                            <option value="Mingguan">Mingguan</option>  
+                            <option value="Harian">Harian</option> 
                             <option value="Bulanan">Bulanan</option>                                       
                         </select>
                     </div>

@@ -1895,6 +1895,7 @@ Route::group([
         Route::get('/formEdit', [MutuIndikatorController::class, 'formEdit']);
         Route::get('/formIndikator', [MutuIndikatorController::class, 'formIndikator']);
         Route::get('/formKirimIndikator', [MutuIndikatorController::class, 'formKirimIndikator']);
+        Route::get('/formLaporan', [MutuIndikatorController::class, 'formLaporan']);
         
 
         Route::post('/tableDetail', [MutuIndikatorController::class, 'tableDetail']);
