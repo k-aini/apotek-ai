@@ -72,7 +72,8 @@ $(function () {
             {"data": "indikator.jenis.nama"}, 
             {"data": "namalink"}, 
             {"data": "indikator.standar"},
-            {"data": "indikator.stat"},      
+            {"data": "indikator.stat"},
+            {"data": "ket"},      
             {"data": "btn"}
         ],
         order: [
