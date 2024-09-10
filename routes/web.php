@@ -1992,6 +1992,7 @@ Route::group([
         Route::get('/', [PesanMakananController::class, 'index']);
         Route::post('/tableMain', [PesanMakananController::class, 'tableMain']);
         Route::get('/formAdd', [PesanMakananController::class, 'formAdd']);
+        Route::get('/printData', [PesanMakananController::class, 'printData']);
         Route::post('/getList', [PesanMakananController::class, 'getList']);
         Route::post('/doneList', [PesanMakananController::class, 'doneList']);
         Route::middleware('can:Insert')->post('/insertData', [PesanMakananController::class, 'insertData']);   
@@ -2023,6 +2024,7 @@ Route::group([
         Route::get('/', [MenuJualController::class, 'index']);
         Route::post('/tableMain', [MenuJualController::class, 'tableMain']);
         Route::get('/formAdd', [MenuJualController::class, 'formAdd']);
+        Route::get('/formEdit', [MenuJualController::class, 'formEdit']);
         Route::middleware('can:Insert')->post('/insertData', [MenuJualController::class, 'insertData']);   
         Route::middleware('can:Update')->post('/updateData', [MenuJualController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [MenuJualController::class, 'deleteData']);
