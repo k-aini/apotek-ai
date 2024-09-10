@@ -4,8 +4,26 @@ $(function () {
     });
 });
 
+function previewImage(input) {
+    var preview = document.getElementById('image-preview2');
+    var file = input.files[0];
+    var reader = new FileReader();
+
+    reader.onload = function (e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+    };
+
+    if (file) {
+         reader.readAsDataURL(file);
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
+}
 
 function submit() {
+    getMoney();
     $("#form_add").ajaxForm({
         type: "POST",
         url: $("#form_add").attr('action'),
@@ -24,6 +42,7 @@ function submit() {
             } else {
                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
             }
+            setMoney();
         },
         error: function (event, textStatus, errorThrown) {
             enabled();
