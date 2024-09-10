@@ -33,6 +33,7 @@
                                 <th>Patient ID</th>
                                 <th>Study Description</th>
                                 <th>Study Date</th>
+                                <th>DPJP</th>
                                 <th>Modalities in Study</th>
                                 <th>Accession Number</th>
                                 <th># Series</th>
@@ -72,6 +73,15 @@
                                     @endif
                                 </td>
                                 <td>{{ \Carbon\Carbon::parse($study['study']['MainDicomTags']['StudyDate'])->format('Y-m-d') }}</td>
+                                @php
+                                    $isDPJP = $dataexist->contains('idStuBaca', $study['study']['ID']);
+                                    $dpjp = '-';
+                                    if ($isDPJP) {
+                                        $readData = $dataexist->where('idStuBaca', $study['study']['ID'])->get();
+                                        $dpjp = $readData[0]->readed_by;
+                                    }
+                                @endphp
+                                <td>{{ $dpjp }}</td>
                                 <td>
                                     @if(isset($study['series'][0]['MainDicomTags']['Modality']))
                                         {{ $study['series'][0]['MainDicomTags']['Modality'] }}

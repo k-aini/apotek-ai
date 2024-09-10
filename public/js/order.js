@@ -263,12 +263,9 @@ function generateStruk() {
 }
 
 function cetakStruk() {
-    var printContents = document.getElementById("strukContent").innerText;
-    var originalContents = document.body.innerHTML;
-
-    document.body.innerHTML = `<pre>${printContents}</pre>`;
-    window.print();
-
-    document.body.innerHTML = originalContents;
+    // Mengambil nilai invoice dari elemen dengan id "invoice"
+    const invoiceContent = document.getElementById('invoice').textContent;
+    $('#invoicenu').val(invoiceContent);
+    document.getElementById('printinv').click();
 }
 
