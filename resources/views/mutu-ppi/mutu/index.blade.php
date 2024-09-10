@@ -70,6 +70,7 @@
                                             <th>Indikator</th>
                                             <th>Standart</th>
                                             <th>Status</th>
+                                            <th>Keterangan</th>
                                             <th>Aksi</th>
                                         </tr>
                                     </thead>
@@ -80,6 +81,7 @@
                                             <th>Indikator</th>
                                             <th>Standart</th>
                                             <th>Status</th>
+                                            <th>Keterangan</th>
                                             <th>ID</th>  
                                         </tr>
                                     </tfoot>

@@ -91,7 +91,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id' => $value->brgKode,
-                'text' => $value->brgId . ' - ' . $value->brgKode.'-'.$value->brgNama.'-'.$value->brgTipe,
+                'text' => $value->brgId . ' - ' . $value->brgKode.'-'.$value->brgNama.'-'.$value->brgTipe.'-stok='.$value->brgStok,
             );
         }
         return $res_array;
@@ -1968,33 +1968,48 @@ class ReferenceController extends Controller
     {
         $d_arr = [];
         $incomplete_results = false;
-        $q = (isset($request->q)) ? $request->q : '';
-        $limit =  (isset($request->limit)) ? $request->limit : '5';
-        $page = (isset($request->page)) ? $request->page : '1';
+        $q = $request->q ?? '';
+        $limit = $request->limit ?? 5;
+        $page = $request->page ?? 1;
+        $unit_id = $request->unit_id; // Retrieve the unit_id from the request
 
         $offset = ($page - 1) * $limit;
 
-
+        // Base query for counting total results
         $num_data = DB::table('users')->select(['id']);
-
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
         } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+            // Apply search and unit filter
+            $num_data->where(function ($query) use ($q, $unit_id) {
+                if (!empty($q)) {
+                    $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+                }
+                if (!empty($unit_id)) {
+                    $query->where('unit', $unit_id);
+                }
             });
         }
+
         $total_count = $num_data->count();
+
+        // Query to get the actual data
         $row_data = DB::table('users')->select('*');
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);
         } else {
-            $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+            // Apply search and unit filter
+            $row_data->where(function ($query) use ($q, $unit_id) {
+                if (!empty($q)) {
+                    $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+                }
+                if (!empty($unit_id)) {
+                    $query->where('unit', $unit_id);
+                }
             });
         }
 
@@ -2002,18 +2017,23 @@ class ReferenceController extends Controller
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
+
         if (count($items) > 0) {
             $d_arr = $this->pharseUser($items);
-            $incomplete_results = true;
+            $incomplete_results = count($items) < $total_count;
         }
-        $data = array(
+
+        $data = [
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        );
+        ];
 
         return json_encode($data);
     }
+
+
+
 
     protected function pharseUser($items)
     {
@@ -4379,9 +4399,6 @@ class ReferenceController extends Controller
                     }
                     $total_count = $num_data->count();
                     $row_data = Pegawai::with(['pegawaijenis'])
-                                                // ->where(function($query) {
-                                                //         $query->whereIn('jenis_pegawai_id', [1, 2, 5]);
-                                                // })
                                                 ->select('*');
             
                     if (isset($request->id) && $request->id) {
@@ -4493,6 +4510,73 @@ class ReferenceController extends Controller
                     );
                 }
                 return $res_array;
+    }
+
+
+    public function getUnitMutu(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('mutuUnit')->select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('mutuUnit')->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseUnitMutu($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    
+
+    protected function pharseUnitMutu($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+                'name' => $value->nama,
+            );
+        }
+        return $res_array;
     }
 
 

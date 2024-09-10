@@ -99,9 +99,9 @@ class RptPpiController extends Controller
 
     public function printDataApd(Request $request){
         $data = $this->getDataApd($request);
-        if (!$data) {
-            return redirect('');
-        }
+        // if (!$data) {
+        //     return redirect('');
+        // }
         $title = 'Invoice';
         $mpdf = new Mpdf([
             'tempDir' =>  storage_path('framework'),

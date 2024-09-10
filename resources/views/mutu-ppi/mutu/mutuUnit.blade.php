@@ -22,7 +22,7 @@
             text-align: center;
         }
         th {
-            background-color: #808080;
+            background-color: #808080; 
             color: white;
         }
         .table-container {
@@ -34,7 +34,7 @@
 <body>
 <div class="card">
     <div class="card-header">
-        <h4 class="mb-0"><center>MUTU UNIT {{$data->first()->indikator->unit->nama}}</center></h4>
+        <h4 class="mb-0"><center>MUTU UNIT {{$data->first()->indikatorUnit->nama}}</center></h4>
     </div>
     <div class="card-body mb-0">
         <div class="row">
