@@ -137,6 +137,65 @@ class PesanMakananController extends Controller
              'response' => $this->response,
          ], $this->code);
      }
+
+     public function printData(Request $request)
+    {
+        $data = $this->getData($request);
+        if (!$data) {
+            // Mengarahkan pengguna ke halaman yang relevan atau menampilkan pesan kesalahan
+            return redirect()->back()->with('error', 'Data tidak ditemukan.');
+        }
+
+        $title = 'Invoice-' . $data[0]->invoicenu;
+        $mpdf = new \Mpdf\Mpdf([
+            'tempDir' => storage_path('framework'),
+            'default_font' => 'Arial',
+            'format' => [48, 210]
+        ]);
+
+        // $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        // $mpdf->setTitle($title);
+        // $mpdf->SetHTMLHeader($header);
+
+        // // Menambahkan gambar watermark dengan transparansi 0.1
+        // $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1);
+        // $mpdf->showWatermarkImage = true;
+
+        // Menentukan footer dengan format tanggal dan halaman
+        // $mpdf->SetHTMLFooter('
+        // <table width="100%">
+        //     <tr>
+        //         <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+        //         <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+        //     </tr>
+        // </table>');
+
+        // Menentukan margin dan layout halaman
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+
+        // Menambahkan halaman dengan ukuran dan margin yang telah ditentukan
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5);
+
+        $items = json_decode($data[0]->item);
+    
+        // Hitung totalBayar
+        $totalBayar = array_reduce($items, function($carry, $item) {
+            return $carry + ($item->price * $item->quantity);
+        }, 0);
+
+        // Menulis konten HTML ke dalam PDF
+        $mpdf->WriteHTML(view('order.pesanmakanan.pdf', [
+            'data' => $data,
+            'items' => $items,
+            'totalBayar' => $totalBayar,
+        ])->render());
+
+        // Output PDF ke browser
+        $mpdf->Output('Invoice-' . $data[0]->invoicenu . '.pdf', 'I');
+    }
  
      public function insertData(Request $request)
      {
@@ -278,7 +337,21 @@ class PesanMakananController extends Controller
          if (!$request->ajax()) {
              return redirect('');
          }
-         $data = Orderpesanan::all();
+         // Fetch all data
+        $items = Orderpesanan::all();
+        $setgroup = Auth::user();
+        
+        // Filter data based on the conditions
+        $data = $items->filter(function ($item) use ($setgroup) {
+            $itemData = json_decode($item->item, true);
+            if ($setgroup->group_id == 5 || $setgroup->group_id == 13) {
+                return isset($itemData['kategori']) && $itemData['kategori'] == 1;
+            } else if ($setgroup->unit_name == 'KS Mart') {
+                return isset($itemData['kategori']) && $itemData['kategori'] == 2;
+            }
+            return true;
+        });
+
          return DataTables::of($data)
              ->addColumn('btn', function ($data) {
                 if($data->statuspesanan == 0){
@@ -305,4 +378,11 @@ class PesanMakananController extends Controller
              ->make(true);
      }
 
+
+     private function getData($request){
+        $pesanan = Orderpesanan::select('*')
+            ->where("invoicenu", '=', $request->invoicenu)
+            ->get();
+        return $pesanan;
+    }
 }

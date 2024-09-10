@@ -19,6 +19,7 @@ class MenuJual extends Model
         'satuan',
         'hpp',
         'harga_jual',
+        'gambar',
         
         'saved_by',
         'last_saved',
