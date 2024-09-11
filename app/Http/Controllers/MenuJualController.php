@@ -27,47 +27,29 @@ class MenuJualController extends Controller
         return view('order.menujual.index', []);
     }
 
-    public function formAddKSmart(Request $request)
+    public function formAdd(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        return view('order.menujual.formksmart', [
+        $setgroup = Auth::user();
+        return view('order.menujual.form', [
             'url' => url('/inputmenujual/insertData'),
+            'setgroup' => $setgroup->group_id
         ]);
     }
 
-    public function formAddKantin(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        return view('order.menujual.formksmart', [
-            'url' => url('/inputmenujual/insertData'),
-        ]);
-    }
-
-    public function formEditKSmart(Request $request)
+    public function formEdit(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
         $data = MenuJual::where('idjual', $request->id)->first();
+        $setgroup = Auth::user();
         return view('order.menujual.form', [
             'url' => url('/inputmenujual/updateData'),
             'data' => $data,
-        ]);
-    }
-
-    public function formEditKantin(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $data = MenuJual::where('idjual', $request->id)->first();
-        return view('order.menujual.form', [
-            'url' => url('/inputmenujual/updateData'),
-            'data' => $data,
+            'setgroup' => $setgroup->group_id
         ]);
     }
 
@@ -78,7 +60,9 @@ class MenuJualController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama_unit_barang'     => 'required',
+                'namamakanan'     => 'required',
+                'hpp'             => 'required',
+                'harga_jual'      => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -94,10 +78,28 @@ class MenuJualController extends Controller
             }
             DB::beginTransaction();
 
+            $gambar64 = '';
+
+            if ($request->hasFile('gambar')) {
+                if ($request->file('gambar')->isValid()) {
+                    $image = $request->file('gambar');
+                    $imageContent = file_get_contents($image->getRealPath());
+                    $gambar64 = base64_encode($imageContent);
+                }
+            }
+            
             $this->response = MenuJual::create([
-                'nama'    => $request->nama_unit_barang,
-                'user_input'=>Auth::user()->name,
-                'created_unit'  =>auth::user()->unit,
+                'kategori'          => $request->kategori,
+                'kategorimakanan'   => $request->kategorimakanan,
+                'satuan'            => $request->satuan,
+                'status'            => $request->status,
+                'namamakanan'       => $request->namamakanan,
+                'hpp'               => $request->hpp,
+                'harga_jual'        => $request->harga_jual,
+                'gambar'            => $gambar64,
+
+                'saved_by'        => Auth::user()->username,
+                'last_saved'      => now(),
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -125,8 +127,7 @@ class MenuJualController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id_unit_barang'      => 'required|numeric',
-                'nama_unit_barang'    => 'required',
+                'id'      => 'required|numeric',
             ]);
 
             if ($validator->fails()) {
@@ -141,11 +142,42 @@ class MenuJualController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+            $gambar64 = '';
 
-            $this->response = MenuJual::where('idjual', '=', $request->id_unit_barang)->update([
-                'nama'    => $request->nama_unit_barang,
-                'user_edit'=>auth::user()->name,
-            ]);
+            if ($request->hasFile('gambar')) {
+                if ($request->file('gambar')->isValid()) {
+                    $image = $request->file('gambar');
+                    $imageContent = file_get_contents($image->getRealPath());
+                    $gambar64 = base64_encode($imageContent);
+                }
+                $this->response = MenuJual::where('idjual', '=', $request->id)->update([
+                    'kategori'          => $request->kategori,
+                    'kategorimakanan'   => $request->kategorimakanan,
+                    'satuan'            => $request->satuan,
+                    'status'            => $request->status,
+                    'namamakanan'       => $request->namamakanan,
+                    'hpp'               => $request->hpp,
+                    'harga_jual'        => $request->harga_jual,
+                    'gambar'            => $gambar64,
+    
+                    'saved_by'        => Auth::user()->username,
+                    'last_saved'      => now(),
+                ]);
+            }
+            else{
+                $this->response = MenuJual::where('idjual', '=', $request->id)->update([
+                    'kategori'          => $request->kategori,
+                    'kategorimakanan'   => $request->kategorimakanan,
+                    'satuan'            => $request->satuan,
+                    'status'            => $request->status,
+                    'namamakanan'       => $request->namamakanan,
+                    'hpp'               => $request->hpp,
+                    'harga_jual'        => $request->harga_jual,
+    
+                    'saved_by'        => Auth::user()->username,
+                    'last_saved'      => now(),
+                ]);
+            }
 
             $this->message = "Data berhasil diupdate";
             DB::commit();
@@ -206,42 +238,21 @@ class MenuJualController extends Controller
         ], $this->code);
     }
 
-    public function tableKSMart(Request $request)
+    public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = MenuJual::where('kategori', '=', 1);
-        return DataTables::of($data)
-            ->addColumn('btn', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<button class="btn btn-info btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Edit Data"' .
-                    ' data-post-id="' . $data->idjual . '"' .
-                    ' data-action-url="inputmenujual/formEdit"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Edit' .
-                    '</button>' .
-                    '<button class="btn btn-danger btn-sm"' .
-                    ' onclick="deleteData(\'' . $data->idjual . '\');">' .
-                    'Hapus' .
-                    '</button>' .
-                    '</div>' .
-                    '</center>';
-                return $btn;
-            })
-            ->rawColumns(['btn'])
-            ->make(true);
-    }
-
-    public function tableKantin(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
+        $setgroup = Auth::user();
+        if($setgroup->group_id == 5 || $setgroup->group_id == 13){ //GIZI
+            $data = MenuJual::where('kategori', '=', 1);
         }
-        $data = MenuJual::where('kategori', '=', 2);
+        else if($setgroup->unit_name == 'KS Mart'){ //KSMART
+            $data = MenuJual::where('kategori', '=', 2);
+        }
+        else{
+            $data = MenuJual::all();
+        }
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .

@@ -82,7 +82,12 @@
                 </div>
                 <hr>
                 <div class="struk-preview">
-                    <button class="btn btn-pill btn-outline-info btn-sm" id="cetakbut" onclick="cetakStruk();" style="display: none;">Cetak</button>
+                    <form name="form_invoice" id="form_invoice" autocomplete="off" target="_blank" method="GET" action="{{url('pesanmakanan/printData')}}">
+                        @csrf
+                        <input type="hidden" id="invoicenu" name="invoicenu">
+                        <button type="submit" hidden id="printinv" class="btn btn-danger btn-print">Cetak</button>
+                    </form>
+                        <button class="btn btn-pill btn-outline-info btn-sm" id="cetakbut" onclick="cetakStruk();" style="display: none;">Cetak</button>
                     <h5>Preview Cetakan Struk</h5>
                     <pre id="strukContent" style="display: center;">
                         <!-- Isi struk akan ditampilkan di sini -->
@@ -113,5 +118,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/order.js') }}"></script>
+<script src="{{ asset('/js/order.js?v='.rand(1,9)) }}"></script>
 @endpush
