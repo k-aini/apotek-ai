@@ -54,4 +54,8 @@ class MutuKirimIndikator extends Model
     {
         return $this->hasOne('App\Models\MutuIndikator', 'id', 'indikator_id');
     }
+    public function user()
+    {
+        return $this->hasOne('App\Models\User', 'id', 'kepala');
+    }
 }
