@@ -96,6 +96,7 @@ use App\Http\Controllers\RptSarprasController;
 
 use App\Http\Controllers\MutuMasterController;
 use App\Http\Controllers\MutuIndikatorController;
+use App\Http\Controllers\RptMutuController;
 
 use App\Http\Controllers\PpiMasterController;
 use App\Http\Controllers\PpiController;
@@ -291,6 +292,10 @@ Route::group([
         Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
         Route::get('/getPpiPetugas', [ReferenceController::class, 'getPpiPetugas']);
         Route::get('/getPpiTindakanKepatuhan', [ReferenceController::class, 'getPpiTindakanKepatuhan']);
+
+        Route::get('/getIndikator', [ReferenceController::class, 'getIndikator']);
+        Route::get('/getIndikatorJenis', [ReferenceController::class, 'getIndikatorJenis']);
+        Route::get('/getMutuUnit', [ReferenceController::class, 'getMutuUnit']);
 
         Route::get('/getUnitMutu', [ReferenceController::class, 'getUnitMutu']);
         
@@ -1896,6 +1901,10 @@ Route::group([
         Route::get('/formIndikator', [MutuIndikatorController::class, 'formIndikator']);
         Route::get('/formKirimIndikator', [MutuIndikatorController::class, 'formKirimIndikator']);
         Route::get('/formLaporan', [MutuIndikatorController::class, 'formLaporan']);
+        Route::get('/formValidasiMutu', [MutuIndikatorController::class, 'formValidasiMutu']);
+
+        Route::get('/printData', [MutuIndikatorController::class, 'printData']);
+        Route::get('/printDataValidasi', [MutuIndikatorController::class, 'printDataValidasi']);
         
 
         Route::post('/tableDetail', [MutuIndikatorController::class, 'tableDetail']);
@@ -2026,6 +2035,20 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [MenuJualController::class, 'insertData']);   
         Route::middleware('can:Update')->post('/updateData', [MenuJualController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [MenuJualController::class, 'deleteData']);
+    });
+
+    Route::group([
+        'prefix' => 'rptMutu',
+    ], function () {
+        Route::get('/', [RptMutuController::class, 'index']);
+        Route::get('/previewData', [RptMutuController::class, 'previewData']);
+        Route::get('/printData', [RptMutuController::class, 'printData']);
+
+        Route::get('/previewDataRekap', [RptMutuController::class, 'previewDataRekap']);
+        Route::get('/printDataRekap', [RptMutuController::class, 'printDataRekap']);
+
+        Route::get('/previewDataUnit', [RptMutuController::class, 'previewDataUnit']);
+        Route::get('/printDataUnit', [RptMutuController::class, 'printDataUnit']);
     });
 
 });

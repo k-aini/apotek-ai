@@ -36,9 +36,11 @@
                     <div class="tab-pane fade show active" id="pills-iconhome" role="tabpanel" aria-labelledby="pills-iconhome-tab">
                         <div class="ml-1 mb-4">
                             <button class="btn btn-light btn-refresh">Refresh</button>
+                            @if($akses == 1)
                             <button class="btn btn-success" data-bs-toggle="modal" data-title="Tambah Indikator Mutu" data-post-id="" data-action-url="indikator/formAdd" data-bs-target="#form-modal">
                                 Tambah
                             </button> 
+                            @endif
                         </div>
 
                         <div class="row">

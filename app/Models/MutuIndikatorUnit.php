@@ -25,7 +25,7 @@ class MutuIndikatorUnit extends Model
 
     public function unit()
     {
-        return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_id');
+        return $this->hasOne('App\Models\MutuUnit', 'id', 'unit_id');
     }
     public function indikator()
     {
