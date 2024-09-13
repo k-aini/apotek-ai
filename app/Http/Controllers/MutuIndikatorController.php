@@ -17,7 +17,7 @@ use App\Models\MutuKirimIndikator;
 use App\Models\MutuTipe;
 use App\Models\MutuTrnIndikator;
 use App\Models\MutuUnit;
-use App\Models\PpiIdo;
+use Mpdf\Mpdf;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
@@ -47,14 +47,20 @@ class MutuIndikatorController extends Controller
     public function index()
     {
         $user   = Auth::user();
-        $unit   = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
+        $unit   = ($user->unit == 1 || $user->unit == 82) ? BarangUnit::all() : $user->unit;
         $jenis  = MutuJenis::all() ;
+        if($user->unit == 1 ||  $user->unit == 82 ){ 
+            $akses = 1;
+        }
+        else{
+            $akses = 0;
+        }
         
 
         return view('mutu-ppi.mutu.index', [
             'unit'                  => $unit,
             'jenis'                 => $jenis,
-            
+            'akses'                 => $akses,
             'url2'                   => url('/indikator/insertData')
 
         ]);
@@ -136,7 +142,7 @@ class MutuIndikatorController extends Controller
         }
 
         // Retrieve the data for the specific 'id'
-        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator'])
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
                     ->where('id', $request->id)->first();
 
         // Check if $data is found
@@ -203,6 +209,200 @@ class MutuIndikatorController extends Controller
             'sensus'            => $sensus,
             'aggregatedData'    => $aggregatedData
         ]);
+    }
+
+    public function formValidasiMutu(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+                    ->where('id', $request->id)->first();
+        if (!$data) {
+            return redirect()->back()->withErrors('Data not found.');
+        }
+        $bulan = $data->bulan;
+        $tahun = $data->tahun;
+
+        $bulanNames = [
+            '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+        ];
+        $namaBulan = $bulanNames[$bulan] ?? $bulan;
+        $dataIndikator = MutuIndikator::with(['jenis','mutuunit', 'tipe','mutuunit.unit'])
+        ->where('id', $request->id)->first();
+        
+        
+        return view('mutu-ppi.mutu.formValidasiMutu', [
+            'data'              => $data,
+            'bulan'             => $namaBulan,
+            'month'             => $bulan,
+            'year'              => $tahun,
+            'dataIndikator'     => $dataIndikator
+        ]);
+    }
+
+    public function printData(Request $request){
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+        ->where('id', $request->idKirim)->first();
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+                    ->where('id', $request->id)->first();
+
+        // Check if $data is found
+        if (!$data) {
+            return redirect()->back()->withErrors('Data not found.');
+        }
+
+        // Extract bulan and tahun
+        $bulan = $data->bulan;
+        $tahun = $data->tahun;
+
+        $bulanNames = [
+            '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+        ];
+        $namaBulan = $bulanNames[$bulan] ?? $bulan;
+        $unit_id = $data->mutuunit->unit_id; 
+
+        $sensus = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
+                    ->whereMonth('tgl_tran', $bulan)
+                    ->whereYear('tgl_tran', $tahun)
+                    ->whereHas('indikatorUnit', function($query) use ($unit_id) {
+                        $query->where('unit_id', $unit_id);
+                    })
+                    ->get();
+        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, (int)$bulan, (int)$tahun);
+        $pemantauan = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
+                                    ->whereYear('tgl_tran', $tahun)
+                                    ->whereMonth('tgl_tran', $bulan)
+                                    ->whereHas('indikatorUnit', function($query) use ($unit_id) {
+                                        $query->where('unit_id', $unit_id);
+                                    })
+                                    ->get()
+                                    ->groupBy(function($date) {
+                                        return Carbon::parse($date->tgl_tran)->format('F Y'); // Group by "January 2024"
+                                    });
+
+        $aggregatedData = [];
+            foreach ($pemantauan as $monthYear => $groupedData) {
+                $firstRecord = $groupedData->first(); // This should be an object
+            
+                if ($firstRecord && isset($firstRecord->indikator)) {
+                    $aggregatedData[] = [
+                        'month_year' => $monthYear,
+                        'target' => $firstRecord->indikator->ukuran . ' ' . $firstRecord->indikator->standar,
+                        'capaian' => $groupedData->avg('hasil'),
+                        'numerator' => $groupedData->sum('num'),
+                        'denumerator' => $groupedData->sum('denum'),
+                    ];
+                }
+                
+            }
+
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('mutu-ppi.mutu.formLaporan', [
+            'data' => $data,
+            'bulan'             => $namaBulan,
+            'daysInMonth'       => $daysInMonth,
+            'month'             => $bulan,
+            'year'              => $tahun,
+            'sensus'            => $sensus,
+            'aggregatedData'    => $aggregatedData
+        ]));
+
+        $mpdf->Output();
+    }
+
+    public function printDataValidasi(Request $request)
+    {
+        // if (!$request->ajax()) {
+        //     return redirect('');
+        // }
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+                    ->where('id', $request->id)->first();
+        if (!$data) {
+            return redirect()->back()->withErrors('Data not found.');
+        }
+        $bulan = $data->bulan;
+        $tahun = $data->tahun;
+
+        $bulanNames = [
+            '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+        ];
+        $namaBulan = $bulanNames[$bulan] ?? $bulan;
+        $dataIndikator = MutuIndikator::with(['jenis','mutuunit', 'tipe','mutuunit.unit'])
+        ->where('id', $request->id)->first();
+        
+        
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('mutu-ppi.mutu.formValidasiMutu', [
+            'data'              => $data,
+            'bulan'             => $namaBulan,
+            'month'             => $bulan,
+            'year'              => $tahun,
+            'dataIndikator'     => $dataIndikator
+        ]));
+
+        $mpdf->Output();
     }
 
   
@@ -562,7 +762,7 @@ class MutuIndikatorController extends Controller
                     'hasil'             =>$hitung,
                     'status'            => $status,
                     'user_id'           =>Auth::user()->id,
-                    'updated_by'        => Auth::user()->username,
+                    'updated_by'        => Auth::user()->name,
                 ]);
             } else {
                 MutuTrnIndikator::create([
@@ -576,7 +776,7 @@ class MutuIndikatorController extends Controller
                     'status'            => $status, 
                     'user_id'           =>Auth::user()->id, 
                     'standar'           =>$standarValue, 
-                    'created_by'        => Auth::user()->username,
+                    'created_by'        => Auth::user()->name,
                 ]);
             }
 
@@ -736,7 +936,7 @@ class MutuIndikatorController extends Controller
                     'jenis_id'          =>$request->jenis_id2,
                     'capaian'           =>$capaian,
                     'telat'             =>$ltelat,
-                    'created_by'        => Auth::user()->username,
+                    'created_by'        => Auth::user()->name,
                 ]);
                 $this->response = MutuTrnIndikator::where('indikator_unit_id', $request->id_ind2)
                                                     ->whereMonth('tgl_tran', $parts[1])
@@ -773,16 +973,45 @@ class MutuIndikatorController extends Controller
         }
 
         try {
-            $id = $request->id;
-            $indikator = MutuIndikator::find($id);
-            if ($indikator) {
-                $indikator->delete();
+            $idIndikator = $request->idIndikator;
+            $idunit = $request->idunit;
+            $unit_id = $request->unit_id;
+            $existingRecords = MutuTrnIndikator::where('indikator_unit_id', $idunit)->count();
+
+            if ($existingRecords > 0) {
                 return response()->json([
                     'metadata' => [
-                        'message' => 'Data berhasil dihapus.',
-                        'code' => 200,
+                        'message' => 'Data sudah diisi. Hubungi tim IT jika ingin menghapus.',
+                        'code' => 403,
                     ]
                 ]);
+            }
+            $indikator = MutuIndikatorUnit::find($idunit);
+            if ($indikator) {
+                $indikator->delete();
+                $mutuIndikator = MutuIndikator::find($idIndikator);
+                if ($mutuIndikator) {
+                    $units = json_decode($mutuIndikator->unit, true);
+                    if (($key = array_search($unit_id, $units)) !== false) {
+                        unset($units[$key]);
+                    }
+                    $mutuIndikator->unit = json_encode(array_values($units));
+                    $mutuIndikator->save();
+
+                    return response()->json([
+                        'metadata' => [
+                            'message' => 'Data berhasil dihapus.',
+                            'code' => 200,
+                        ]
+                    ]);
+                } else {
+                    return response()->json([
+                        'metadata' => [
+                            'message' => 'Indikator tidak ditemukan.',
+                            'code' => 404,
+                        ]
+                    ]);
+                }
             } else {
                 return response()->json([
                     'metadata' => [
@@ -800,6 +1029,7 @@ class MutuIndikatorController extends Controller
             ]);
         }
     }
+
 
     public function deleteDetail(Request $request)
     {
@@ -866,7 +1096,7 @@ class MutuIndikatorController extends Controller
                 return DataTables::of($data) 
 
             ->addColumn('btn', function ($data) use ($request) {
-                if(Auth::user()->unit == 1){
+                if(Auth::user()->unit == 1||Auth::user()->unit == 82){
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                 '<button class="btn btn-info btn-sm"' .
@@ -877,8 +1107,9 @@ class MutuIndikatorController extends Controller
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>'.
-                '<a onclick="deleteData(\'' . $data->id . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
-                '</div>';
+                '<a onclick="deleteData(\'' . $data->id . '\', \'' . $data->indikator->id . '\', \'' . $data->unit_id . '\');" style="color:white;" class="btn btn-danger">
+                    <center><i class="icofont icofont-trash"></i>Hapus</center>
+                </a>' .
                     '</center>';
                 }
                 else{
@@ -904,42 +1135,98 @@ class MutuIndikatorController extends Controller
                     return $link;
             })
 
+            // ->addColumn('ket', function ($data) {
+            //     $ket = 'Belum ada Laporan'; 
+            //     $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
+            //         ->orderBy('tahun', 'desc')
+            //         ->orderBy('bulan', 'desc') // First prioritize the latest month
+            //         ->orderBy('tanggal', 'desc') // Then prioritize the latest date within the month
+            //         ->first();
+            //     if ($laporan) {
+            //         //$latestLaporan = $data->laporan->sortByDesc('tanggal')->first();
+            //         //$latestLaporan = $data->laporan;
+            //         $bulanNames = [
+            //             '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            //             '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            //             '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+            //         ];
+    
+            //         //$bulan = $latestLaporan->bulan;
+            //         $bulan = $laporan->bulan;
+            //         $namaBulan = $bulanNames[$bulan] ?? $bulan; 
+
+            //         $ket ='<center>' .
+            //     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+            //     '<button class="btn btn-primary btn-sm"' .
+            //         ' data-bs-toggle="modal"' .
+            //         ' data-title="Laporan  : ' . $namaBulan . '"' .
+            //         ' data-post-id="' . $laporan->id . '"' .
+            //         ' data-action-url="indikator/formLaporan"' .
+            //         ' data-bs-target="#form-modal">' .
+            //         'Laporan (' . $namaBulan . ')' .
+            //         '</button>'.
+            //         '</center>';
+            //        // $ket = ;
+            //     }
+    
+            //     return $ket;
+            // })
             ->addColumn('ket', function ($data) {
                 $ket = 'Belum ada Laporan'; 
+                
+                // Fetch the latest laporan
                 $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
                     ->orderBy('tahun', 'desc')
                     ->orderBy('bulan', 'desc') // First prioritize the latest month
                     ->orderBy('tanggal', 'desc') // Then prioritize the latest date within the month
                     ->first();
+            
                 if ($laporan) {
-                    //$latestLaporan = $data->laporan->sortByDesc('tanggal')->first();
-                    //$latestLaporan = $data->laporan;
                     $bulanNames = [
                         '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
                         '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
                         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
                     ];
-    
-                    //$bulan = $latestLaporan->bulan;
+            
                     $bulan = $laporan->bulan;
                     $namaBulan = $bulanNames[$bulan] ?? $bulan; 
-
-                    $ket ='<center>' .
-                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                '<button class="btn btn-primary btn-sm"' .
-                    ' data-bs-toggle="modal"' .
-                    ' data-title="Laporan  : ' . $namaBulan . '"' .
-                    ' data-post-id="' . $laporan->id . '"' .
-                    ' data-action-url="indikator/formLaporan"' .
-                    ' data-bs-target="#form-modal">' .
-                    'Laporan (' . $namaBulan . ')' .
-                    '</button>'.
-                    '</center>';
-                   // $ket = ;
+            
+                    // Create dropdown button with options for Laporan and Validasi Mutu
+                    $ket = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button type="button" class="btn btn-primary dropdown-toggle btn-sm" data-bs-toggle="dropdown" aria-expanded="false">' .
+                        '<i class="icofont icofont-read-book"></i>'.
+                        ' Laporan' .
+                        '</button>' .
+                        '<ul class="dropdown-menu">' .
+                        '<li>' .
+                            '<a class="dropdown-item"' .
+                            ' data-bs-toggle="modal"' .
+                            ' data-title="Laporan : ' . $namaBulan . '"' .
+                            ' data-post-id="' . $laporan->id . '"' .
+                            ' data-action-url="indikator/formLaporan"' .
+                            ' data-bs-target="#form-modal">' .
+                            'Laporan (' . $namaBulan . ')' .
+                            '</a>' .
+                        '</li>' .
+                        '<li>' .
+                            '<a class="dropdown-item"' .
+                            ' data-bs-toggle="modal"' .
+                            ' data-title="Validasi Mutu : ' . $namaBulan . '"' .
+                            ' data-post-id="' . $laporan->id . '"' .
+                            ' data-action-url="indikator/formValidasiMutu"' .
+                            ' data-bs-target="#form-modal">' .
+                            'Validasi Mutu (' . $namaBulan . ')' .
+                            '</a>' .
+                        '</li>' .
+                        '</ul>' .
+                        '</div>' .
+                        '</center>';
                 }
-    
+            
                 return $ket;
             })
+            
 
             ->rawColumns(['btn','namalink','ket'])
 
