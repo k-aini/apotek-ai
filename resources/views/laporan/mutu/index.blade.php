@@ -68,29 +68,80 @@
                         </form>
                     </div>
                     <div class="tab-pane fade" id="pills-iconprocuci" role="tabpanel" aria-labelledby="pills-iconprocuci-tab">
+                        <form name="form_print_rekap" id="form_print_rekap" autocomplete="off" target="_blank" method="GET" action="{{url('rptMutu/printDataRekap')}}">
+                            <div class="row">
+                                <div class="form-group">
+                                    <label>Filter Tanggal</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="tgl_mulai_rekap" name="tgl_mulai_rekap" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>
+                                        <span class="input-group-text">S/D</span>
+                                        <input type="text" id="tgl_selesai_rekap" name="tgl_selesai_rekap" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12">
+                                    <div class="form-group">
+                                        <label>Unit</label>
+                                        <div class="input-group mb-3">
+                                            <select name="unit_rekap" id="unit_rekap" class="form-select"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">                           
+                                    <label>Indikator</label>
+                                        <div class="input-group mb-3">
+                                            <select name="indikator_rekap" id="indikator_rekap" class="form-select"></select> 
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">                           
+                                    <label>Jenis Indikator</label>
+                                        <div class="input-group mb-3">
+                                            <select name="jenis_indikator" id="jenis_indikator" class="form-select"></select> 
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-rekap">Preview</button>
+                                            <button type="submit" class="btn btn-danger btn-print-rekap">Cetak</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-rekap table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
                         <form name="form_print_jenis" id="form_print_jenis" autocomplete="off" target="_blank" method="GET" action="{{url('rptMutu/printDataJenis')}}">
                             <div class="row">
                                 <div class="form-group">                           
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
-                                        <input type="text" id="bln_mulai_jenis" name="bln_mulai_jenis" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="tgl_mulai_jenis" name="tgl_mulai_jenis" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>
                                         <span class="input-group-text">S/D</span>
-                                        <input type="text" id="bln_selesai_jenis" name="bln_selesai_jenis" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="tgl_selesai_jenis" name="tgl_selesai_jenis" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>
                                     </div>
                                     <div class="col-sm-12">
                                         <div class="form-group">                           
                                             <label>Indikator</label>
                                             <div class="input-group mb-3">
-                                                <select name="tindakan_jenis" id="tindakan_jenis" class="form-select"></select> 
+                                                <select name="indikator_jenis" id="indikator_jenis" class="form-select"></select> 
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12">                        
-                                        <div class="form-group">                            
-                                            <label>Unit</label>
-                                            <div class="input-group mb-3">
-                                                <select name="unit" id="unit" class="form-select"></select>                    
-                                            </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group">                           
+                                            <label>Jenis Indikator</label>
+                                                <div class="input-group mb-3">
+                                                    <select name="jenis_indikator_jenis" id="jenis_indikator_jenis" class="form-select"></select> 
+                                                </div>
                                         </div>
                                     </div>
                                 </div>  
@@ -100,8 +151,8 @@
                                 <div class="col-sm-6">                        
                                     <div class="form-group"> 
                                         <div class="input-group mb-6">
-                                            <button type="button" class="btn btn-light btn-preview">Preview</button>
-                                            <button type="submit" class="btn btn-danger btn-print">Cetak</button>
+                                            <button type="button" class="btn btn-light btn-preview-jenis">Preview</button>
+                                            <button type="submit" class="btn btn-danger btn-print-jenis">Cetak</button>
                                         </div>
                                     </div>
                                 </div>
@@ -110,94 +161,7 @@
                             </div>
                         </form>
                     </div>
-                <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
-
-                    <form name="form_print_rekap" id="form_print_rekap" autocomplete="off" target="_blank" method="GET" action="{{url('rptMutu/printDataRekap')}}">
-                        <div class="row">
-                            <div class="form-group">
-                                <label>Filter Tanggal</label>
-                                <div class="input-group mb-3">
-                                    <input type="text" id="bln_mulai_rekap" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_rekap" value="{{ date('m-Y') }}" required>
-                                    <span class="input-group-text">S/D</span>
-                                    <input type="text" id="bln_selesai_rekap" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_rekap" value="{{ date('m-Y') }}" required>
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <label>Unit</label>
-                                    <div class="input-group mb-3">
-                                        <select name="unit_rekap" id="unit_rekap" class="form-select"></select>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="form-group">                           
-                                <label>Indikator</label>
-                                    <div class="input-group mb-3">
-                                        <select name="indikator_rekap" id="indikator_rekap" class="form-select"></select> 
-                                    </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="form-group">                           
-                                <label>Jenis Indikator</label>
-                                    <div class="input-group mb-3">
-                                        <select name="jenis_indikator" id="jenis_indikator" class="form-select"></select> 
-                                    </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-4"></div>
-                            <div class="col-sm-6">
-                                <div class="form-group">
-                                    <div class="input-group mb-6">
-                                        <button type="button" class="btn btn-light btn-preview-rekap">Preview</button>
-                                        <button type="submit" class="btn btn-danger btn-print-rekap">Cetak</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-sm-4"></div>
-                            <div class="col-sm-12 mt-5 preview-data-rekap table-responsive"></div>
-                        </div>
-                    </form>
-
-                    </div>
-                <div class="tab-pane fade" id="pills-ido" role="tabpanel" aria-labelledby="pills-ido-tab">
-
-                        <div class="ml-1 mb-4">
-                            <button class="btn btn-light btn-refresh-ido">Refresh</button>
-                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
-                        </div>
-
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{ url('rptMutu/printDataIdo') }}">
-                            <div class="row">
-                                <div class="form-group">
-                                    <label>Filter Tanggal</label>
-                                    <div class="input-group mb-3">
-                                        <input type="text" id="bln_mulai_ido" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_ido" value="{{ date('m-Y') }}" required>
-                                        <span class="input-group-text">S/D</span>
-                                        <input type="text" id="bln_selesai_ido" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_ido" value="{{ date('m-Y') }}" required>
-                                    </div>
-                                </div>  
-                            </div>
-
-                            <div class="row">
-                                <div class="col-sm-4"></div>
-                                <div class="col-sm-6">                        
-                                    <div class="form-group">
-                                        <div class="input-group mb-6">
-                                            <button type="button" class="btn btn-light btn-preview-ido">Preview</button>
-                                            <button type="submit" class="btn btn-danger btn-print-ido">Cetak</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4"></div>
-                                <div class="col-sm-12 mt-5 preview-data-ido table-responsive"></div>
-                            </div>
-                        </form>
-
-                </div>
+                    
             </div>
         </div>           
      </div>
