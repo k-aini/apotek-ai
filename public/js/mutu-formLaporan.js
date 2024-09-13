@@ -11,6 +11,7 @@ var chartBarIndikator;
 
 
 $(function () {
+    $(".btn-print").click(function () {});
 
     $('#bulan_tahun').datepicker({
         language: 'en',

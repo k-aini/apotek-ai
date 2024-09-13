@@ -126,7 +126,7 @@ $(function () {
 });
 
 
-function deleteData(id) {
+function deleteData(idunit, idIndikator,unit_id) {
     swal({
         title: "Konfirmasi Hapus",
         text: "Data yang dihapus, tidak dapat dikembalikan!",
@@ -139,7 +139,9 @@ function deleteData(id) {
                 type: "POST",
                 url: base_url('indikator/deleteData'),
                 data: {
-                    id: id,
+                    idunit          : idunit,
+                    idIndikator     : idIndikator,
+                    unit_id         : unit_id,
                     stat: "delete",
                     _token: $('meta[name="csrf-token"]').attr('content')
                 },
@@ -158,6 +160,7 @@ function deleteData(id) {
         }
     });
 }
+
 
 
 
