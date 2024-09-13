@@ -138,6 +138,7 @@
                         <input type="hidden" name="nama2" id="nama2" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
                         <input type="hidden" name="unit_id2" id="unit_id2" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
                         <input type="hidden" id="bulan_tahun_kirim" type="text"  name="bulan_tahun_kirim" required>
+                        <input type="hidden" name="formula2" id="formula2" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
                 <div class="additional-fields">
                     <div class="row">
                         <div class="col-sm-6">
