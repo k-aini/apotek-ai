@@ -58,4 +58,8 @@ class MutuKirimIndikator extends Model
     {
         return $this->hasOne('App\Models\User', 'id', 'kepala');
     }
+    public function unit()
+    {
+        return $this->hasOne('App\Models\MutuUnit', 'id', 'unit_id');
+    }
 }

@@ -36,18 +36,6 @@ class RptMutuController extends Controller
         ]);
     }
 
-    // public function previewData(Request $request) {
-    //     $data = $this->getData($request);
-    
-    //     // Group data by unit_id
-    //     $groupedData = $data->groupBy('unit_id');
-    
-    //     return view('laporan.mutu.pdf', [
-    //         'groupedData' => $groupedData,
-    //         'bulanTahun'  => $request->tgl_mulai,
-    //         'unit'        => $request->unit
-    //     ]);
-    // }
 
     public function previewData(Request $request) {
         $data = $this->getData($request);
@@ -63,128 +51,51 @@ class RptMutuController extends Controller
             'unit'        => $request->unit
         ]);
     }
-    
-    
-
-    public function previewDataCuci(Request $request) {
-        $data = $this->getDataCuci($request);
-        $groupedData = [];
-    
-        foreach ($data as $record) {
-            $month = date('Y-m', strtotime($record->tanggal));
-            if (!isset($groupedData[$month])) {
-                $groupedData[$month] = [];
-            }
-            $groupedData[$month][] = $record;
-        }
-    
-        return view('laporan.mutu.pdf-cuci', [
-            'groupedData' => $groupedData,
-            'tgl_mulai' => $request->tgl_mulai,
-            'tgl_selesai' => $request->tgl_selesai,
-        ]);
-    }
-    
-
-   
-    
-    
-    
-    
-
-    public function previewDataBenjam(Request $request){
-        $data = $this->getDataBenjam($request);
-
-
-
-        return view('laporan.mutu.pdf-benjam', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-        ]);
-    }
-
-    public function previewDataIdo(Request $request) {
-        $data = $this->getDataIdo($request);
-    
-        return view('laporan.mutu.pdf-ido', [
-            'data'          => $data,
-            'tgl_mulai'     => $request->tgl_mulai,
-            'tgl_selesai'   => $request->tgl_selesai,
-        ]);
-    }
-
-
-
-   
-  
-
-    // public function printData(Request $request){
      
-    //     $data = $this->getData($request);
-    //     $groupedData = $data->groupBy('unit_id')->map(function ($unitData) {
-    //         return $unitData->groupBy('indikator_id');
-    //     });
-    //     if (!$data) {
-    //         return redirect('');
-    //     }
-    //     $title = 'Invoice';
-    //     $mpdf = new Mpdf([
-    //         'tempDir' =>  storage_path('framework'),
-    //         'default_font' => 'Arial',
-    //     ]);
+    public function previewDataRekap(Request $request) {
+        
+        $data = $this->getDataRekap($request);
+        
+        
+        return view('laporan.mutu.pdf-rekap', [
+            'data'                  => $data,
+            'tgl_mulai_rekap'       => $request->tgl_mulai_rekap,
+            'tgl_selesai_rekap'     => $request->tgl_selesai_rekap,
+        ]);
+    }
+    
+    public function previewDataJenis(Request $request){
+        $data = $this->getDataJenis($request);
 
-    //     $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-    //     $mpdf->setTitle($title);
-    //     $mpdf->SetHTMLHeader($header);
 
-    //     $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-    //     $mpdf->showWatermarkImage = true;
-    //     $mpdf->SetHTMLFooter('
-    //     <table width="100%">
-    //         <tr>
-    //             <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-    //             <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-    //         </tr>
-    //     </table>');
 
-    //     $margin_left = 5;
-    //     $margin_right = 5;
-    //     $margin_top = 25;
-    //     $margin_bottom = 5;
-    //     $paper_type = 'Legal'; 
+        return view('laporan.mutu.pdf-jenis', [
+            'data'                  => $data,
+            'tgl_mulai_jenis'       =>$request->tgl_mulai,
+            'tgl_selesai_jenis'     =>$request->tgl_selesai,
+        ]);
+    }
 
-    //     $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-    //     $mpdf->WriteHTML(view('laporan.mutu.pdf', [
-    //         'groupedData' => $groupedData,
-    //         //'bulanTahun'  => $request->bln_mulai,
-    //         'unit'        => $request->unit
-    //     ]));
 
-    //     $mpdf->Output();
-    // }
 
     public function printData(Request $request) {
-        // Retrieve data based on the request parameters
         $data = $this->getData($request);
-        // Group the data by unit_id and then by indikator_id
         $groupedData = $data->groupBy('unit_id')->map(function ($unitData) {
             return $unitData->groupBy('indikator_id');
         });
     
-        // If no data is retrieved, redirect to a specific page or show an error message
+
         if (!$data) {
             return redirect()->back()->with('error', 'No data available.');
         }
     
-        // Set the title and initialize MPDF with specific configurations
+
         $title = 'Laporan Mutu Unit';
         $mpdf = new \Mpdf\Mpdf([
-            'tempDir' => storage_path('framework'), // Temporary directory
-            'default_font' => 'Arial', // Set default font
+            'tempDir' => storage_path('framework'), 
+            'default_font' => 'Arial', 
         ]);
     
-        // Set the header, watermark, and footer for the PDF
         $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
         $mpdf->setTitle($title);
         $mpdf->SetHTMLHeader($header);
@@ -198,18 +109,13 @@ class RptMutuController extends Controller
                 </tr>
             </table>'
         );
-    
-        // Set page margins and paper type
         $margin_left = 5;
         $margin_right = 5;
         $margin_top = 25;
         $margin_bottom = 5;
         $paper_type = 'Legal'; 
-    
-        // Add a new page to the PDF document
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', $paper_type);
-    
-        // Render the HTML view and write it to the PDF
+
         $mpdf->WriteHTML(view('laporan.mutu.pdf', [
             'groupedData' => $groupedData,
             'unit' => $request->unit
@@ -228,15 +134,6 @@ class RptMutuController extends Controller
             return redirect('');
         }
     
-        // Group the data by month
-        $groupedData = [];
-        foreach ($data as $record) {
-            $month = date('Y-m', strtotime($record->tanggal));
-            if (!isset($groupedData[$month])) {
-                $groupedData[$month] = [];
-            }
-            $groupedData[$month][] = $record;
-        }
     
         $title = 'Invoice';
         $mpdf = new \Mpdf\Mpdf([
@@ -267,10 +164,10 @@ class RptMutuController extends Controller
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         
         $html = view('laporan.mutu.pdf-jenis', [
-            'groupedData' => $groupedData,
-            'tgl_mulai' => $request->tgl_mulai,
-            'tgl_selesai' => $request->tgl_selesai,
-        ])->render();
+            'data'              => $data,
+            'tgl_selesai_jenis' => $request->tgl_selesai_jenis,
+            'tgl_mulai_jenis'   => $request->tgl_mulai_jenis,
+        ])->render(); 
     
         $mpdf->WriteHTML($html);
         $mpdf->Output();
@@ -314,8 +211,8 @@ class RptMutuController extends Controller
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.mutu.pdf-rekap', [
             'data' => $data,
-            'tgl_mulai' => $request->tgl_mulai,
-            'tgl_selesai' => $request->tgl_selesai,
+            'tgl_mulai_rekap'   => $request->tgl_mulai_rekap,
+            'tgl_selesai_rekap' => $request->tgl_selesai_rekap,
         ]));
     
         $mpdf->Output();
@@ -368,60 +265,140 @@ class RptMutuController extends Controller
     
     
 
-    private function getDataJenis($request) {
-        $startDate = date("Y-m-01", strtotime($request->tgl_mulai . '-01'));
-        $endDate = date("Y-m-t", strtotime($request->tgl_selesai . '-01'));
-        $unit_cuci = $request->unit_cuci;
-        $tindakan_apd = $request->tindakan_apd;
-
-        $query = DB::table('ppiTrnNilai')
-            ->join('ppiTrnNilaiDetail', 'ppiTrnNilai.id', '=', 'ppiTrnNilaiDetail.kode_id')
-            ->join('ppiJenisSub', 'ppiTrnNilaiDetail.jenis_sub_id', '=', 'ppiJenisSub.id')
-            ->join('pegawai', 'ppiTrnNilai.penanggung_jawab', '=', 'pegawai.id')
-            ->join('barang_unit', 'ppiTrnNilai.unit_id', '=', 'barang_unit.id')
-            ->select(
-                'ppiTrnNilai.tanggal',
-                DB::raw('SUM(CASE WHEN ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) as num'),
-                DB::raw('COUNT(ppiTrnNilaiDetail.nilai) as denum')
-            )
-            ->where('ppiTrnNilai.jenis_id', 1)
-            ->whereBetween('ppiTrnNilai.tanggal', [$startDate, $endDate])
-            ->groupBy('ppiTrnNilai.tanggal');
-
-        if (!empty($tindakan_apd)) {
-            $query->where('ppiTrnNilaiDetail.tindakan_id', $tindakan_apd);
-        }
-
-        if (!empty($unit_cuci)) {
-            $query->where('ppiTrnNilai.unit_id', $unit_cuci);
-        }
-
-        $data = $query->get();
-        return $data;
-    }   
-    
     private function getDataRekap($request) {
-        $startDate = $request->tgl_mulai;
-        $endDate = $request->tgl_selesai;
-        $unit_benjam = $request->unit_benjam;
-        
-        if ($unit_benjam == '') {
-            $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
-                    ->whereBetween('tanggal', [$startDate, $endDate])
-                    ->selectRaw('*')
-                    ->with('detail', 'unit', 'jenis', 'pegawai')
-                    ->get();
-        } else {
-            $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
-                    ->where('unit_id', $request->unit_id)
-                    ->whereBetween('tanggal', [$startDate, $endDate])
-                    ->selectRaw('*')
-                    ->with('detail', 'unit', 'jenis', 'pegawai')
-                    ->get();
+        $tglMulaiRekap      = $request->tgl_mulai_rekap;
+        $tglSelesaiRekap    = $request->tgl_selesai_rekap;
+    
+        $dateStart          = Carbon::createFromFormat('m-Y', $tglMulaiRekap)->startOfMonth();
+        $dateEnd            = Carbon::createFromFormat('m-Y', $tglSelesaiRekap)->endOfMonth();
+    
+        $unit_rekap         = $request->unit_rekap;
+        $indikator_rekap    = $request->indikator_rekap;
+        $jenis_indikator    = $request->jenis_indikator;
+        $query = MutuKirimIndikator::with(['jenis', 'mutuunit', 'tipe', 'indikator', 'mutuunit.unit'])
+                                    ->whereBetween('tanggal', [$dateStart, $dateEnd]);
+    
+        // Filter by unit if provided
+        if (!empty($unit_rekap)) {
+            $query->whereHas('mutuunit', function($q) use ($unit_rekap) {
+                $q->where('unit_id', $unit_rekap);
+            });
         }
+        if (!empty($indikator_rekap)) {
+            $query->where('indikator_id', $indikator_rekap);
+        }
+        if (!empty($jenis_indikator)) {
+            $query->where('jenis_id', $jenis_indikator);
+        }
+        $data = $query->get();
         
         return $data;
-    }           
+    }
+    
+
+
+
+    public function getDataJenis(Request $request) {
+        $tglMulaiRekap = $request->tgl_mulai_jenis;
+        $tglSelesaiRekap = $request->tgl_selesai_jenis;
+    
+
+        if (!empty($tglMulaiRekap)) {
+            $tglMulaiRekap = \Carbon\Carbon::createFromFormat('m-Y', $tglMulaiRekap)->startOfMonth()->toDateString();
+        }
+        if (!empty($tglSelesaiRekap)) {
+            $tglSelesaiRekap = \Carbon\Carbon::createFromFormat('m-Y', $tglSelesaiRekap)->endOfMonth()->toDateString();
+        }
+        $query = "
+            SELECT 
+                dkk.bulan, 
+                dkk.tahun,
+                dkk.indikator_id, 
+                dkk.jenis_id,
+                dj.nama AS nama_jenis, 
+                di.nama AS indikator_nama,
+                STUFF((
+                    SELECT ', ' + du.nama
+                    FROM dbo.mutuUnit du
+                    INNER JOIN dbo.mutuKirimIndikator dkk2 ON du.id = dkk2.unit_id
+                    WHERE dkk2.indikator_id = dkk.indikator_id
+                    AND dkk2.bulan = dkk.bulan
+                    AND dkk2.tahun = dkk.tahun
+                    AND dkk2.jenis_id = dkk.jenis_id
+                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS nama_unit,
+                di.formula, 
+                SUM(dti.num) AS total_num, 
+                SUM(dti.denum) AS total_denum,
+                CASE 
+                    WHEN di.formula = 1 THEN 
+                        CASE 
+                            WHEN SUM(dti.denum) > 0 THEN 
+                                (SUM(dti.num) / CAST(SUM(dti.denum) AS FLOAT)) * 100
+                            ELSE 
+                                0
+                        END
+                    WHEN di.formula = 2 THEN 
+                        SUM(dti.num)
+                    ELSE 
+                        0
+                END AS avg_hasil
+            FROM 
+                dbo.mutuKirimIndikator dkk
+            INNER JOIN
+                dbo.mutuUnit du ON dkk.unit_id = du.id 
+            INNER JOIN
+                dbo.mutuIndikator di ON dkk.indikator_id = di.id 
+            INNER JOIN
+                dbo.mutuJenis dj ON dkk.jenis_id = dj.id 
+            INNER JOIN
+                dbo.mutuTrnIndikator dti ON dkk.indikator_unit_id = dti.indikator_unit_id
+            WHERE 
+                dkk.tanggal BETWEEN ? AND ?
+        ";
+    
+        // Parameters for the query
+        $parameters = [$tglMulaiRekap, $tglSelesaiRekap];
+    
+        // Add optional filters if provided
+        $indikator_jenis = $request->indikator_jenis;
+        if (!empty($indikator_jenis)) {
+            $query .= " AND dkk.indikator_id = ?";
+            $parameters[] = $indikator_jenis;
+        }
+    
+        $jenis_indikator_jenis = $request->jenis_indikator_jenis;
+        if (!empty($jenis_indikator_jenis)) {
+            $query .= " AND dkk.jenis_id = ?";
+            $parameters[] = $jenis_indikator_jenis;
+        }
+    
+        // Grouping by required fields
+        $query .= "
+            GROUP BY 
+                dkk.bulan, 
+                dkk.tahun, 
+                dj.nama, 
+                di.nama,
+                di.formula,
+                dkk.indikator_id,
+                dkk.jenis_id
+        ";
+    
+        // Execute the query
+        $data = DB::select($query, $parameters);
+    
+        return $data;
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+              
     
 
    

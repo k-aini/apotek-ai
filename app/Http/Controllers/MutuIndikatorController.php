@@ -812,7 +812,7 @@ class MutuIndikatorController extends Controller
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
     
-            // Validation
+        
             $validator = Validator::make($request->all(), [
                 'unit_id2'           => 'required',
                 'kepala'            => 'required',
@@ -836,52 +836,52 @@ class MutuIndikatorController extends Controller
                     'response' => $errors,
                 ], 200);
             }
-            if ($request->frekuensi == 'Harian') {
-                $daysInMonth = date('t', strtotime($tgl_));
-                $incompleteDays = DB::table('mutuTrnIndikator')
-                    ->where('indikator_unit_id', $request->id_ind2)
-                    ->whereMonth('tgl_tran', $parts[1])
-                    ->whereYear('tgl_tran', $parts[2])
-                    ->count() < $daysInMonth;
-    
-                if ($incompleteDays) {
-                    return response()->json([
-                        'metadata' => [
-                            'message' => 'Data belum lengkap, mohon cek kembali',
-                            'code' => 201,
-                        ],
-                    ], 200);
-                }
-            } elseif ($request->frekuensi == 'Bulanan' || $request->frekuensi == 'Mingguan') {
-                $dataExists = DB::table('mutuKirimIndikator')
-                    ->where('bulan', $parts[1])
-                    ->where('indikator_unit_id', $request->id_ind2)
-                    ->exists();
-        // dd($request->id_ind2);
-                if ($dataExists) {
-                    return response()->json([
-                        'metadata' => [
-                            'message' => 'Untuk bulan tersebut sudah diisi',
-                            'code' => 201,
-                        ],
-                    ], 200);
-                } elseif ($request->frekuensi == 'Bulanan') {
-                    $monthlyDataExists = DB::table('mutuTrnIndikator')
-                        ->whereMonth('tgl_tran', $parts[1])
-                        ->whereYear('tgl_tran', $parts[2])
-                        ->exists();
-            //dd($monthlyDataExists);
-                    if (!$monthlyDataExists) {
-                        return response()->json([
-                            'metadata' => [
-                                'message' => 'Data bulanan belum diinput, mohon untuk diinput',
-                                'code' => 201,
-                            ],
-                        ], 200);
-                    }
-                }
-            }
-            $cek=MutuTrnIndikator::where('id', $request->id)->first();
+            // $dataExists = DB::table('mutuKirimIndikator')
+            //     ->where('bulan', $parts[1])
+            //     ->where('indikator_unit_id', $request->id_ind2)
+            //     ->exists();
+
+            //     if ($dataExists) {
+            //         return response()->json([
+            //             'metadata' => [
+            //                 'message' => 'Untuk bulan tersebut sudah diisi',
+            //                 'code' => 201,
+            //             ],
+            //         ], 200);
+            //     }
+
+            //     if ($request->frekuensi == 'Harian') {
+            //         $daysInMonth = date('t', strtotime($tgl_));
+            //         $incompleteDays = DB::table('mutuTrnIndikator')
+            //             ->where('indikator_unit_id', $request->id_ind2)
+            //             ->whereMonth('tgl_tran', $parts[1])
+            //             ->whereYear('tgl_tran', $parts[2])
+            //             ->count() < $daysInMonth;
+
+            //         if ($incompleteDays) {
+            //             return response()->json([
+            //                 'metadata' => [
+            //                     'message' => 'Data belum lengkap, mohon cek kembali',
+            //                     'code' => 201,
+            //                 ],
+            //             ], 200);
+            //         }
+            //     } elseif ($request->frekuensi == 'Bulanan') {
+            //         $monthlyDataExists = DB::table('mutuTrnIndikator')
+            //             ->whereMonth('tgl_tran', $parts[1])
+            //             ->whereYear('tgl_tran', $parts[2])
+            //             ->exists();
+
+            //         if (!$monthlyDataExists) {
+            //             return response()->json([
+            //                 'metadata' => [
+            //                     'message' => 'Data bulanan belum diinput, mohon untuk diinput',
+            //                     'code' => 201,
+            //                 ],
+            //             ], 200);
+            //         }
+            //     }
+                            $cek=MutuTrnIndikator::where('id', $request->id)->first();
             
             $currentDate = Carbon::now();
             $currentYear = $currentDate->year;
@@ -893,11 +893,11 @@ class MutuIndikatorController extends Controller
             $inputYear = (int)$parts[2];
             $ltelat = 0;
 
-            // If the current date is after the 4th of the following month, set $ltelat = 1
+
             if ($currentYear == $inputYear && $currentMonth == $inputMonth + 1 && $currentDay > 4) {
                 $ltelat = 1;
             }
-            // Also, if the current year is the same as the input year, but the current month is more than 1 month after the input month
+           
             elseif ($currentYear == $inputYear && $currentMonth > $inputMonth + 1) {
                 $ltelat = 1;
             }
@@ -908,12 +908,17 @@ class MutuIndikatorController extends Controller
             //dd($ltelat);
             $cek = MutuTrnIndikator::where('indikator_unit_id', $request->id_ind2)
             ->where('indikator_id', $request->id2)
-            ->whereYear('tgl_tran', $inputYear)  // Kondisi untuk tahun
-            ->whereMonth('tgl_tran', $inputMonth) // Kondisi untuk bulan
-            ->avg('hasil');
-           
-            $capaian = $cek;
-          // dd($request->id_ind2,$request->id2,$inputYear,$parts[1],$capaian);
+            ->whereYear('tgl_tran', $inputYear)
+            ->whereMonth('tgl_tran', $inputMonth)
+            ->selectRaw('SUM(num) as total_num, SUM(denum) as total_denum')
+            ->first();
+           if($request->formula2==1){
+            $capaian = ($cek->total_denum > 0) ? ($cek->total_num / $cek->total_denum) * 100 : 0;
+           }
+            else{
+                $capaian = ($cek->total_denum);
+            }
+          
             DB::beginTransaction();
             
                 MutuKirimIndikator::create([
@@ -1276,12 +1281,18 @@ class MutuIndikatorController extends Controller
                     $dataMonth = $dataDate->month;
                     $dataYear = $dataDate->year;
                
-                    if (Auth::user()->unit == 1) {
-                        $btn = '<center>' .
-                               '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                               '<button class="btn btn-info btn-sm btn-edit-detail">' .
-                               'Edit' .
-                               '</button>';
+                    if (Auth::user()->unit == 1||Auth::user()->unit == 82) {
+                        if($data->kirim==0){
+                            $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                            '<button class="btn btn-info btn-sm btn-edit-detail">' .
+                            'Edit' .
+                            '</button>';
+                        }
+                        else{
+                            $btn ='';
+                        }
+                        
                         if ($dataMonth == $currentMonth && $dataYear == $currentYear) {
                             $btn .= '<button class="btn btn-danger btn-sm btn-delete-detail">' .
                                     'Hapus' .
@@ -1290,6 +1301,7 @@ class MutuIndikatorController extends Controller
                         $btn .= '</div>' .
                                 '</center>';
                     } else {
+                        if($data->kirim==0){
                         $btn = '<center>' .
                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                                '<button class="btn btn-info btn-sm btn-edit-detail">' .
@@ -1297,6 +1309,10 @@ class MutuIndikatorController extends Controller
                                '</button>' .
                                '</div>' .
                                '</center>';
+                        }
+                        else{
+                            $btn ='';
+                        }
                     }
                     
                 return $btn;
@@ -1310,6 +1326,7 @@ class MutuIndikatorController extends Controller
     {
         try {
             $indikator_id = $request->input('id');
+            $id_ind = $request->input('id_ind');
             $bulanTahun = $request->input('bulan_tahun');
             
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
@@ -1331,10 +1348,11 @@ class MutuIndikatorController extends Controller
                     mutuTrnIndikator
                 WHERE
                     mutuTrnIndikator.indikator_id = ?
+                    AND mutuTrnIndikator. indikator_unit_id = ?
                     AND MONTH(mutuTrnIndikator.tgl_tran) = ?
                     AND YEAR(mutuTrnIndikator.tgl_tran) = ?
                 ",
-                [$indikator_id, $date->month, $date->year]);
+                [$indikator_id,$id_ind, $date->month, $date->year]);
 
             }
             else{
@@ -1349,10 +1367,11 @@ class MutuIndikatorController extends Controller
                     mutuTrnIndikator
                 WHERE
                     mutuTrnIndikator.indikator_id = ?
+                    AND mutuTrnIndikator. indikator_unit_id = ?
                     AND MONTH(mutuTrnIndikator.tgl_tran) = ?
                     AND YEAR(mutuTrnIndikator.tgl_tran) = ?
                 ",
-                [$indikator_id, $date->month, $date->year]);
+                [$indikator_id,$id_ind, $date->month, $date->year]);
             }
             
 

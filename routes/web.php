@@ -2052,8 +2052,8 @@ Route::group([
         Route::get('/previewDataRekap', [RptMutuController::class, 'previewDataRekap']);
         Route::get('/printDataRekap', [RptMutuController::class, 'printDataRekap']);
 
-        Route::get('/previewDataUnit', [RptMutuController::class, 'previewDataUnit']);
-        Route::get('/printDataUnit', [RptMutuController::class, 'printDataUnit']);
+        Route::get('/previewDataJenis', [RptMutuController::class, 'previewDataJenis']);
+        Route::get('/printDataJenis', [RptMutuController::class, 'printDataJenis']);
     });
 
 });
