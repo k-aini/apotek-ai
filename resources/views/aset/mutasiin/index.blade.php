@@ -18,6 +18,11 @@
                     <button class="btn btn-info" data-bs-toggle="modal" data-title="List Barang Per Unit" data-action-url="mutasiin/formListBarang" data-bs-target="#form-modal">
                         List Barang
                     </button>
+                    @if($mutasiawal == 1)
+                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Penghapusan Barang" data-action-url="mutasiin/formHapusBarang" data-bs-target="#form-modal">
+                        Hapus Barang
+                    </button>
+                    @endif
                 </div>
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
