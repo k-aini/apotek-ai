@@ -783,8 +783,11 @@ Route::group([
         Route::post('/tableMain', [MutasiinController::class, 'tableMain']);
         Route::post('/tableListBarang', [MutasiinController::class, 'tableListBarang']);
         Route::post('/tableDetailIn', [MutasiinController::class, 'tableDetailIn']);
+        Route::post('/tableHapusBarang', [MutasiinController::class, 'tableHapusBarang']);
+        Route::post('/hapusBarang', [MutasiinController::class, 'hapusBarang']);
         Route::get('/formMutasiIn', [MutasiinController::class, 'formMutasiIn']);
         Route::get('/formListBarang', [MutasiinController::class, 'formListBarang']);
+        Route::get('/formHapusBarang', [MutasiinController::class, 'formHapusBarang']);
         Route::get('/printData', [MutasiinController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasiinController::class, 'insertData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutasiinController::class, 'deleteData']);

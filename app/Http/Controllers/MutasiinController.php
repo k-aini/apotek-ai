@@ -33,7 +33,17 @@ class MutasiinController extends Controller
 
     public function index()
     {
-        return view('aset.mutasiin.index', []);
+        $user = Auth::user();
+        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 3 || $user->group_id == 6){
+            $mutasiawal = 1;
+        }
+        else{
+            $mutasiawal = 0;
+        }
+
+        return view('aset.mutasiin.index', [
+            'mutasiawal' => $mutasiawal,
+        ]);
     }
 
     public function formListBarang(Request $request)
@@ -43,6 +53,17 @@ class MutasiinController extends Controller
         }
 
         return view('aset.mutasiin.listbarang', []);
+    }
+
+    public function formHapusBarang(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        return view('aset.mutasiin.formhapus', [
+            'url'        => url('/mutasiin/hapusBarang'),
+        ]);
     }
 
     public function formMutasiIn(Request $request)
@@ -129,7 +150,7 @@ class MutasiinController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
-
+    
     public function deleteData(Request $request)
     {
         try {
@@ -161,6 +182,50 @@ class MutasiinController extends Controller
                 'updated_by'        => $request->username
             ]);
             $this->response = Mutasiaset::where('mbId', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function hapusBarang(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'kode' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $this->response = Listbarangaset::where('lbBrgKode', '=', $request->kode)->delete();
+            Inputaset::where('brgKode', '=', $request->kode)->delete();
+            Mutasiaset::where('mbBrgKode', '=', $request->kode)->delete();
+
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -284,6 +349,53 @@ class MutasiinController extends Controller
             })
             
             ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function tableHapusBarang(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = DB::table('listbarangaset')
+                ->join('barangaset', 'listbarangaset.lbBrgKode', '=', 'barangaset.brgKode')
+                ->join('barang_supplier', 'barangaset.brgSupp', '=', 'barang_supplier.id')
+                ->join('barang_jenis', 'barangaset.brgJenis', '=', 'barang_jenis.id')
+                ->join('barang_kategori', 'barang_jenis.kat_id', '=', 'barang_kategori.id')
+                ->distinct()
+                ->select(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama AS namakategori','barang_jenis.nama AS namajenis',
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
+                )
+                ->groupBy(
+                    'listbarangaset.lbId','listbarangaset.lbBrgKode','listbarangaset.lbBrgKodeMutasi',
+                    'listbarangaset.lbBrgNama','listbarangaset.lbUnitNama','listbarangaset.lbRuanganNama',
+                    'listbarangaset.lbStatusPinjam','listbarangaset.lbPinjamUnitNama','barangaset.brgId',
+                    'barangaset.brgJenis','barangaset.brgTanggalTerima','barangaset.brgSN','barangaset.brgTipe',
+                    'barangaset.brgMerk','barangaset.brgHarga','listbarangaset.lbUnit','listbarangaset.lbQr',
+                    'listbarangaset.lbTempApprove','listbarangaset.lbApproval','listbarangaset.lbApprovalKet',
+                    'listbarangaset.lbApprovalTanggal','listbarangaset.lbPinjamUnit','listbarangaset.lbRuangan',
+                    'barang_jenis.kat_id','barang_kategori.nama','barang_jenis.nama',
+                    'barang_supplier.nama','barangaset.ip', 'barangaset.brgKet'
+                )
+                ->get();
+        return DataTables::of($data)
+        ->addColumn('btn', function ($data) {
+            $btn = '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                '<a onclick="HapusData(\'' . $data->lbBrgKode . '\');" style="color:red;" title="Hapus Barang"><center><i class="icofont icofont-ui-delete"></i></center></a>'.
+                '</div>' .
+                '</center>';
+            return $btn;
+        })
+        ->rawColumns(['btn'])
             ->make(true);
     }
 
