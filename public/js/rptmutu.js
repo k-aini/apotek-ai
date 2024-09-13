@@ -126,7 +126,104 @@ $(function () {
         }
     });
 
+    $("#indikator_rekap").select2({
+        placeholder: 'Pilih Indikator',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getIndikator'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+    $("#indikator_jenis").select2({
+        placeholder: 'Pilih Indikator',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getIndikator'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
     $("#jenis_indikator").select2({
+        placeholder: 'Pilih Tindakan',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getIndikatorJenis'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+    $("#jenis_indikator_jenis").select2({
         placeholder: 'Pilih Tindakan',
         allowClear: true,
         width: '100%',
@@ -225,38 +322,8 @@ $(function () {
         }
     });
 
-    $("#unit_jenis").select2({
-        placeholder: 'Pilih Unit',
-        allowClear: true,
-        width: '100%',
-        ajax: {
-            url: base_url('reference/getMutuUnit'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 500,
-            data: function (params) {
-                var query = {
-                    q: params.term,
-                    page: params.page || 1,
-                    limit: 10
-                };
-                return query;
-            },
-            processResults: function (data, params) {
-                params.page = params.page || 1;
-                return {
-                    results: data.results,
-                    pagination: {
-                        more: (params.page * 10) < data.total_count
-                    }
-                };
-            },
-            cache: true
-        },
-        escapeMarkup: function (markup) {
-            return markup;
-        }
-    });
+   
+
 
 
 });
@@ -285,26 +352,26 @@ function previewData(){
 }
 
 function previewDataRekap() { 
-    var bln_mulai = $('#bln_mulai_cuci').val();
-    var bln_selesai = $('#bln_selesai_cuci').val();
-    var tindakan_apd = $('#tindakan_cuci').val();
-    var unit_cuci = $('#unit_cuci').val();
-
-    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
-    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+    var tgl_mulai_rekap         = $('#tgl_mulai_rekap').val();
+    var tgl_selesai_rekap       = $('#tgl_selesai_rekap').val();
+    var unit_rekap              = $('#unit_rekap').val();
+    var indikator_rekap         = $('#indikator_rekap').val();
+    var jenis_indikator         = $('#jenis_indikator').val();
 
     $.ajax({
         type: "GET",
-        url: base_url('rptMutu/previewDataCuci'),  
+        url: base_url('rptMutu/previewDataRekap'),  
         data: {
-            "tgl_mulai": tgl_mulai,
-            "tgl_selesai": tgl_selesai,
-            "tindakan_apd": tindakan_apd,
-            "unit_cuci": unit_cuci      
+            "tgl_mulai_rekap"       : tgl_mulai_rekap,
+            "tgl_selesai_rekap"     : tgl_selesai_rekap,
+            "unit_rekap"            : unit_rekap,
+            "indikator_rekap"       : indikator_rekap,
+            "jenis_indikator"       :jenis_indikator
+                  
         },
         success: function (response) {
             console.log(response);
-            $('.preview-data-cuci').html(response);
+            $('.preview-data-rekap').html(response);
         },
         error: function (event, textStatus, errorThrown) {
             console.log('Error:', errorThrown);
@@ -315,24 +382,24 @@ function previewDataRekap() {
 
 
 function previewDataJenis() {
-    var bln_mulai = $('#bln_mulai_benjam').val();
-    var bln_selesai = $('#bln_selesai_benjam').val();
-    var unit_benjam = $('#unit_benjam').val();
-
-    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').startOf('month').format('YYYY-MM-DD');
-    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+    var tgl_mulai_jenis         = $('#tgl_mulai_jenis').val();
+    var tgl_selesai_jenis       = $('#tgl_selesai_jenis').val();
+    var indikator_jenis         = $('#indikator_jenis').val();
+    var jenis_indikator_jenis   =$('#jenis_indikator_jenis').val();
+    console.log(tgl_mulai_jenis);
 
     $.ajax({
         type: "GET",
-        url: base_url('rptMutu/previewDataBenjam'),
+        url: base_url('rptMutu/previewDataJenis'),
         data: {
-            "tgl_mulai": tgl_mulai,
-            "tgl_selesai": tgl_selesai,
-            "unit_benjam": unit_benjam
+            "tgl_mulai_jenis"       : tgl_mulai_jenis,
+            "tgl_selesai_jenis"     : tgl_selesai_jenis,
+            "indikator_jenis"       : indikator_jenis,
+            "jenis_indikator_jenis" :jenis_indikator_jenis
         },
         success: function (response) {
             console.log(response);
-            $('.preview-data-benjam').html(response);
+            $('.preview-data-jenis').html(response);
         },
         error: function (event, textStatus, errorThrown) {
             console.log('Error:', errorThrown);

@@ -191,6 +191,7 @@ function kirimIndikator() {
 
 function barIndikator() {
     var indikator_id = $('#id').val();
+    var id_ind = $('#id_ind').val();
     var bulanTahun = $('#bulan_tahun').val();
 
    // console.log('Sending request with:', { indikator_id: indikator_id, bulan_tahun: bulanTahun });
@@ -200,8 +201,9 @@ function barIndikator() {
         url: base_url('indikator/barIndikator'),
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
-            'id': indikator_id,  
-            'bulan_tahun': bulanTahun
+            'id'                        : indikator_id,  
+            'bulan_tahun'               : bulanTahun,
+            'id_ind'                    :id_ind
         },
         beforeSend: function() {
             $('#line-penilaian-unit').html('');
