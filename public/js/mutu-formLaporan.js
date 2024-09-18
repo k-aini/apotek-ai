@@ -37,24 +37,26 @@ $(function () {
 
 
 function barIndikator() {
-    var indikator_id = $('#id').val();
-    var bulanTahun = $('#bulan_tahun').val();
+    var indikator_id            = $('#id').val();
+    var bulanTahun              = $('#bulan_tahun').val();
+    var id_ind                  = $('#id_ind').val();
 
-   console.log('Sending request with:', { indikator_id: indikator_id, bulan_tahun: bulanTahun });
+   //console.log('Sending request with:', { indikator_id: indikator_id, bulan_tahun: bulanTahun ,id_ind:id_ind});
 
     $.ajax({
         type: "GET",
         url: base_url('indikator/barIndikator'),
         data: {
-            '_token': $('meta[name="csrf-token"]').attr('content'),
-            'id': indikator_id,  
-            'bulan_tahun': bulanTahun
+            '_token'            : $('meta[name="csrf-token"]').attr('content'),
+            'id'                : indikator_id,  
+            'bulan_tahun'       : bulanTahun,
+            'id_ind'            : id_ind
         },
         beforeSend: function() {
             $('#line-penilaian-unit').html('');
         },
         success: function(data) {
-            //console.log('Received response:', data);
+           // console.log('Received response:', data);
 
             if (data) {
                 var seriesData = {};
