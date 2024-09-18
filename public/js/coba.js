@@ -29,7 +29,7 @@ $(function () {
 
     $('#prosesButton').on('click', function() {
         const bulanTahun = $('#bulan_tahun').val();
-       // console.log("Proses button clicked with date: " + bulanTahun);
+        console.log("Proses button clicked with date: " + bulanTahun);
 
         if (typeof tableMain !== 'undefined') {
             tableMain.ajax.reload(null, false);
@@ -85,20 +85,60 @@ $(function () {
 
     // Mutu
     barHomeIndikator();
-    pieChartMutu();
-    pieChartMutuRendah();
+   // pieChartMutu();
+    //pieChartMutuRendah();
 
 
-    //initializeTableDetail();
+    initializeTableDetail();
 
     
     
 
 });
 
-function initializeTableDetail() {
 
-        tableMain = $('#tableMain').DataTable({
+// function initializeTableDetail() {
+//     tableMain = $('#tableMain').DataTable({
+//         bProcessing: true,
+//         bServerSide: true,
+//         columnDefs: [{
+//             "orderable": true,
+//             "targets": 2
+//         }],
+//         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+//         columns: [
+//             {"data": "unit_id"},
+//             {"data": "nama"},
+//             {"data": "avg_hasil"},
+          
+//             {"data": "pengiriman"}
+//         ],
+//         order: [[0, "asc"]],
+//         ajax: {
+//             url: base_url('home/barIndikatorUnit'),
+//             method: 'POST',
+//             data: function(d) {
+//                 // Ambil nilai bulan_tahun dari input dan tambahkan ke parameter request
+//                 d.bulan_tahun = $('#bulan_tahun').val();
+//             },
+//             headers: {
+//                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//             }
+//         },
+//         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+//         oLanguage: datatableLang,
+
+//         // Apply row callback to change background color if `telat` is 1
+//         rowCallback: function(row, data) {
+//             if (data.telat == 1) {
+//                 $(row).css('background-color', 'red');
+//             }
+//         }
+//     });
+// }
+
+function initializeTableDetail() {
+    tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
@@ -107,25 +147,20 @@ function initializeTableDetail() {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "id"},
-            {"data": "unit"},
-            {"data": "nilai_avg"},
+            {"data": "unit_id"},
+            {"data": "nama_indikator"},
+            {"data": "nama"},
+            {"data": "avg_hasil"},
             {
-                "data": "nilai_avg",
+                "data": "telat", // Add a column for "telat"
                 "render": function(data, type, row) {
-                    var progressColor;
-                    if (data >= 50) {
-                        progressColor = 'green';
-                    } else if (data >= 25) {
-                        progressColor = 'yellow';
+                    if (data == 1) {
+                        // If `telat == 1`, show a red button with "Telat"
+                        return '<button class="btn btn-danger btn-sm">Telat</button>';
                     } else {
-                        progressColor = 'red';
+                        // Return an empty string or another message when `telat` is not 1
+                         return '<button class="btn btn-success btn-sm">Tepat Waktu</button>';
                     }
-                    return '<div style="width: 100%; background-color: lightgray; border-radius: 4px;">' +
-                        '<div style="width: ' + data + '%; background-color: ' + progressColor + '; height: 20px; border-radius: 4px; text-align: center; color: white;">'
-                         +data + '%' +
-                        '</div>' +
-                        '</div>';
                 }
             }
         ],
@@ -142,14 +177,86 @@ function initializeTableDetail() {
             }
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
-        oLanguage: datatableLang
-    });
+        oLanguage: datatableLang,
 
-    // $('#bulan_tahun').change(function() {
-    //     tableMain.ajax.reload();
-    //     barTroubleBulanan(); 
-    // });
+        // Apply row callback to change background color based on `telat` value
+        
+        
+        rowCallback: function(row, data) {
+            if (data.telat == 1) {
+                $(row).css('background-color', 'red !important'); // Red background for `telat == 1`
+            } else {
+                $(row).css('background-color', 'green !important'); // Green background otherwise
+            }
+        }
+    });
+    $('#tableMain tfoot th').each(function () {
+        var title = $('#tableMain tfoot th').eq($(this).index()).text();
+        if (title !== "ID") {
+            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+        } else {
+            $(this).html('');
+        }
+    });
 }
+
+
+
+
+// function initializeTableDetail() {
+
+//         tableMain = $('#tableMain').DataTable({
+//         bProcessing: true,
+//         bServerSide: true,
+//         columnDefs: [{
+//             "orderable": true,
+//             "targets": 2
+//         }],
+//         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+//         columns: [
+//             {"data": "id"},
+//             {"data": "unit"},
+//             {"data": "nilai_avg"},
+//             {
+//                 "data": "nilai_avg",
+//                 "render": function(data, type, row) {
+//                     var progressColor;
+//                     if (data >= 50) {
+//                         progressColor = 'green';
+//                     } else if (data >= 25) {
+//                         progressColor = 'yellow';
+//                     } else {
+//                         progressColor = 'red';
+//                     }
+//                     return '<div style="width: 100%; background-color: lightgray; border-radius: 4px;">' +
+//                         '<div style="width: ' + data + '%; background-color: ' + progressColor + '; height: 20px; border-radius: 4px; text-align: center; color: white;">'
+//                          +data + '%' +
+//                         '</div>' +
+//                         '</div>';
+//                 }
+//             }
+//         ],
+//         order: [[0, "asc"]],
+//         ajax: {
+//             url: base_url('home/barIndikatorUnit'),
+//             method: 'POST',
+//             data: function(d) {
+//                 // Ambil nilai bulan_tahun dari input dan tambahkan ke parameter request
+//                 d.bulan_tahun = $('#bulan_tahun').val();
+//             },
+//             headers: {
+//                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//             }
+//         },
+//         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+//         oLanguage: datatableLang
+//     });
+
+//     // $('#bulan_tahun').change(function() {
+//     //     tableMain.ajax.reload();
+//     //     barTroubleBulanan(); 
+//     // });
+// }
 
 
 function barPengeluaran() {
