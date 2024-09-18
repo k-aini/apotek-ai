@@ -20,7 +20,7 @@
 
 <div class="row">
     
-	<div class="col-sm-12 col-xxl-12 box-col-12">
+	<div class="col-sm-12 col-xxl-12 box-col-12"> 
         <div class="card">
             <div class="card-header">
                 <ul class="nav nav-pills" id="pills-icontab" role="tablist">
