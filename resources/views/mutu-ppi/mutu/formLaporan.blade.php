@@ -38,6 +38,7 @@
                 <input type="hidden" class="form-control" name="id" id="id" value="{{$data->indikator_id}}" readonly>
                 <input type="hidden" class="form-control" name="idKirim" id="idKirim" value="{{$data->id}}" readonly>
                 <input type="hidden" class="form-control" name="bulan_tahun" id="bulan_tahun" value="{{$data->bulan.'-'.$data->tahun}}" readonly>
+                <input type="hidden" class="form-control" name="id_ind" id="id_ind" value="{{$data->indikator_unit_id}}" readonly>
                 <input type="hidden" name="formula" id="formula" value="{{ $data->indikator->formula }}">
                     <p class="center-text bold">PEMANTAUAN INDIKATOR MUTU UNIT BULAN {{$bulan.' '. $data->tahun}}</p>
                     <div class="row">
@@ -221,13 +222,18 @@
                             <tr>
                                 <td class="center-text">Penanggungjawab Mutu Unit</td>
                                 <td class="center-text">Ka/PJs Unit kerja</td>
-                                <td class="center-text">Kepala Unit SIM IT</td>
+                                <td class="center-text">Kepala Unit {{$data->unit->nama}}</td>
                             </tr>
-                            <tr>
-                                <td></td>
-                                <td>&nbsp;</td>
-                                <td></td>
-                            </tr>
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    @if($data->validasi_pj == 0)
+                                    <td class="center-text">
+                                        <p>Sudah Diverifikasi</p>
+                                        <p>Tanggal: {{ \Carbon\Carbon::parse($data->validasi_tgl)->format('d-m-Y') }}</p>
+                                    </td>
+                                    @endif
+                                </tr>
                             <tr>
                                 <td>{{$data->created_by}}</td>
                                 <td>&nbsp;</td>

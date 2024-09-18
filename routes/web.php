@@ -1905,6 +1905,8 @@ Route::group([
         Route::get('/formKirimIndikator', [MutuIndikatorController::class, 'formKirimIndikator']);
         Route::get('/formLaporan', [MutuIndikatorController::class, 'formLaporan']);
         Route::get('/formValidasiMutu', [MutuIndikatorController::class, 'formValidasiMutu']);
+        Route::get('/formIndikatorvalidasi', [MutuIndikatorController::class, 'formIndikatorvalidasi']);
+        
 
         Route::get('/printData', [MutuIndikatorController::class, 'printData']);
         Route::get('/printDataValidasi', [MutuIndikatorController::class, 'printDataValidasi']);
@@ -1921,6 +1923,7 @@ Route::group([
         Route::middleware('can:Insert')->post('/KirimIndikator', [MutuIndikatorController::class, 'KirimIndikator']);
         Route::middleware('can:Update')->post('/updateData', [MutuIndikatorController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);
+        Route::middleware('can:Update')->post('/insertIndikatorvalidasi', [MutuIndikatorController::class, 'insertIndikatorvalidasi']);
         Route::middleware('can:Delete')->post('/deleteDetail', [MutuIndikatorController::class, 'deleteDetail']);
     });
 
