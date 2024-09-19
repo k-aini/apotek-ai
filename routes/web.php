@@ -2057,6 +2057,7 @@ Route::group([
 
         Route::get('/previewDataJenis', [RptMutuController::class, 'previewDataJenis']);
         Route::get('/printDataJenis', [RptMutuController::class, 'printDataJenis']);
+        
     });
 
 });
