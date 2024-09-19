@@ -280,9 +280,10 @@ class RptMutuController extends Controller
     
         // Filter by unit if provided
         if (!empty($unit_rekap)) {
-            $query->whereHas('mutuunit', function($q) use ($unit_rekap) {
-                $q->where('unit_id', $unit_rekap);
-            });
+            // $query->whereHas('mutuunit', function($q) use ($unit_rekap) {
+            //     $q->where('unit_id', $unit_rekap);
+            // });
+            $query->where('unit_id', $unit_rekap);
         }
         if (!empty($indikator_rekap)) {
             $query->where('indikator_id', $indikator_rekap);

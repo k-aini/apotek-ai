@@ -288,7 +288,7 @@ class MutuIndikatorController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user','unit'])
                     ->where('id', $request->id)->first();
         if (!$data) {
             return redirect()->back()->withErrors('Data not found.');
@@ -303,7 +303,7 @@ class MutuIndikatorController extends Controller
         ];
         $namaBulan = $bulanNames[$bulan] ?? $bulan;
         $dataIndikator = MutuIndikator::with(['jenis','mutuunit', 'tipe','mutuunit.unit'])
-        ->where('id', $request->id)->first();
+        ->where('id', $data->indikator_id)->first();
         
         
         return view('mutu-ppi.mutu.formValidasiMutu', [
@@ -316,10 +316,9 @@ class MutuIndikatorController extends Controller
     }
 
     public function printData(Request $request){
-        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+        //dd($request->idKirim);
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user','unit'])
         ->where('id', $request->idKirim)->first();
-        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
-                    ->where('id', $request->id)->first();
 
         // Check if $data is found
         if (!$data) {
@@ -336,7 +335,7 @@ class MutuIndikatorController extends Controller
             '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
         ];
         $namaBulan = $bulanNames[$bulan] ?? $bulan;
-        $unit_id = $data->mutuunit->unit_id; 
+        $unit_id = $data->unit->id; 
 
         $sensus = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
                     ->whereMonth('tgl_tran', $bulan)
@@ -421,7 +420,8 @@ class MutuIndikatorController extends Controller
         // if (!$request->ajax()) {
         //     return redirect('');
         // }
-        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+        //dd($request->id);
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user','unit'])
                     ->where('id', $request->id)->first();
         if (!$data) {
             return redirect()->back()->withErrors('Data not found.');
@@ -436,7 +436,8 @@ class MutuIndikatorController extends Controller
         ];
         $namaBulan = $bulanNames[$bulan] ?? $bulan;
         $dataIndikator = MutuIndikator::with(['jenis','mutuunit', 'tipe','mutuunit.unit'])
-        ->where('id', $request->id)->first();
+        ->where('id', $data->indikator_id)->first();
+
         
         
         $title = 'Invoice';
@@ -1022,10 +1023,14 @@ class MutuIndikatorController extends Controller
             ->selectRaw('SUM(num) as total_num, SUM(denum) as total_denum')
             ->first();
            if($request->formula2==1){
-            $capaian = ($cek->total_denum > 0) ? ($cek->total_num / $cek->total_denum) * 100 : 0;
+            $capaian    = ($cek->total_denum > 0) ? ($cek->total_num / $cek->total_denum) * 100 : 0;
+            $num        =$cek->total_num;
+            $denum      =$cek->total_denum;
            }
             else{
                 $capaian = ($cek->total_denum);
+                $num        =$cek->total_num;
+                $denum      =0;
             }
           
             DB::beginTransaction();
@@ -1048,6 +1053,8 @@ class MutuIndikatorController extends Controller
                     'indikator_unit_id' =>$request->id_ind2, 
                     'indikator_id'      =>$request->id2, 
                     'jenis_id'          =>$request->jenis_id2,
+                    'total_num'         =>$num,
+                    'total_denum'       =>$denum,
                     'capaian'           =>$capaian,
                     'telat'             =>$ltelat,
                     'created_by'        => Auth::user()->name,
@@ -1258,7 +1265,7 @@ class MutuIndikatorController extends Controller
         else {
             $data = MutuIndikatorUnit::selectRaw('*') 
                 ->with(['indikator','unit','indikator.jenis','laporan'])
-                ->where('unit_id', $user->unit);
+                ->where('unit_id', $user->unit_mutu);
         }
         
        
@@ -1286,12 +1293,12 @@ class MutuIndikatorController extends Controller
                     $bulan = $laporan->bulan;
                     $namaBulan = $bulanNames[$bulan] ?? $bulan;
                     if($laporan->kepala==Auth::user()->id||Auth::user()->unit == 1 || Auth::user()->unit == 82){
-                        $btn .= '<button class="btn btn-info btn-sm" data-bs-toggle="modal" ' .
-                        'data-title="Lihat Data: ' . $namaBulan . '" ' .
+                        $btn .= '<button class="btn btn-warning btn-sm" data-bs-toggle="modal" ' .
+                        'data-title="Verifikasi Data: ' . $namaBulan . '" ' .
                         'data-post-id="' . $laporan->id . '" ' .
                         'data-action-url="indikator/formIndikatorvalidasi" ' .
                         'data-bs-target="#form-modal">' .
-                        'Validasi Data</button>';
+                        'Verifikasi Data</button>';
                     }
                    
                 }
@@ -1375,11 +1382,11 @@ class MutuIndikatorController extends Controller
                         '<li>' .
                             '<a class="dropdown-item"' .
                             ' data-bs-toggle="modal"' .
-                            ' data-title="Validasi Mutu : ' . $namaBulan . '"' .
+                            ' data-title="Verifikasi Mutu : ' . $namaBulan . '"' .
                             ' data-post-id="' . $laporan->id . '"' .
                             ' data-action-url="indikator/formValidasiMutu"' .
                             ' data-bs-target="#form-modal">' .
-                            'Validasi Mutu (' . $namaBulan . ')' .
+                            'Verifikasi Mutu (' . $namaBulan . ')' .
                             '</a>' .
                         '</li>' .
                         '</ul>' .
