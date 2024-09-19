@@ -77,9 +77,9 @@
                 <td>{{$namaBulan . ' ' . $val->tahun }}</td>
                 <td>{{$val->jenis->nama}}</td>
                 <td>{{$val->unit->nama}}</td>
-                <td>{{$val->indikator->num}}</td>
-                <td>{{$val->indikator->denum}}</td>
-                <td>{{$val->capaian}}</td>
+                <td>{{$val->total_num}}</td>
+                <td>{{$val->total_denum}}</td>
+                <td>{{$val->capaian.' %'}}</td>
                 <td>{{$val->plann}}</td>
                 <td>{{$val->do}}</td>
                 <td>{{$val->cek}}</td>

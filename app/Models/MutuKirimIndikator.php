@@ -27,6 +27,8 @@ class MutuKirimIndikator extends Model
         'indikator_unit_id',
         'indikator_id',
         'jenis_id',
+        'total_num',
+        'total_denum',
         'capaian',
         'telat', 
         'validasi_pj',
