@@ -227,7 +227,7 @@
                                 <tr>
                                     <td></td>
                                     <td></td>
-                                    @if($data->validasi_pj == 0)
+                                    @if($data->validasi_pj == 1)
                                     <td class="center-text">
                                         <p>Sudah Diverifikasi</p>
                                         <p>Tanggal: {{ \Carbon\Carbon::parse($data->validasi_tgl)->format('d-m-Y') }}</p>

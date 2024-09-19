@@ -1,6 +1,6 @@
 
 $(function () {
-    $(".btn-print").click(function () {});
+    $(".btn-print").click(function () {}); 
  
 });
 
