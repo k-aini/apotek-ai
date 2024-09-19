@@ -47,7 +47,7 @@ class MutuIndikatorController extends Controller
     public function index()
     {
         $user   = Auth::user();
-        $unit   = ($user->unit == 1 || $user->unit == 82) ? BarangUnit::all() : $user->unit;
+        $unit   = ($user->unit == 1 || $user->unit == 82) ? MutuUnit::all() : $user->unit;
         $jenis  = MutuJenis::all() ;
         if($user->unit == 1 ||  $user->unit == 82 ){ 
             $akses = 1;
@@ -1250,7 +1250,7 @@ class MutuIndikatorController extends Controller
             }
             else{
                 $data = MutuIndikatorUnit::selectRaw('*') 
-                ->with(['indikator','unit','indikator.jenis','laporan'])
+                ->with(['indikator','unit','indikator.jenis','laporan']) 
                 ->where('unit_id', $request->unit_id)
                 ;
             }

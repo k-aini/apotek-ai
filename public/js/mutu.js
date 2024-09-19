@@ -14,7 +14,7 @@ $(function () {
         allowClear: true,
         width: 'resolve',
         ajax: {
-            url: base_url('reference/getUnit'),
+            url: base_url('reference/getMutuUnit'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
