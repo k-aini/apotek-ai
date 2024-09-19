@@ -37,8 +37,8 @@
 
 <body>
     <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('indikator/printDataValidasi')}}">
-        <input type="hidden" class="form-control" name="id" id="id" value="{{$data->indikator_id}}" readonly>
-        <p class="center-text bold">LAPORAN VALIDASI MUTU UNIT {{' '.$data->mutuunit->unit->nama}} <br/>
+        <input type="hidden" class="form-control" name="id" id="id" value="{{$data->id}}" readonly>
+        <p class="center-text bold">LAPORAN VALIDASI MUTU UNIT {{' '.$data->unit->nama}} <br/>
             RS KELUARGA SEHAT III SEMARANG
         </p>
         <div class="row">
@@ -69,7 +69,7 @@
                             </tr>
                             <tr>
                                 <td>TARGET CAPAIAN</td>
-                                <td>{{$data->ukuran.''.$data->standar}}</td>
+                                <td>{{$dataIndikator->ukuran.''.$dataIndikator->standar}}</td>
                             </tr>
                             <tr>
                                 <td>JUSTIFIKASI PERLU VALIDASI</td>
@@ -77,7 +77,7 @@
                             </tr>
                             <tr>
                                 <td>METODE VALIDASI</td>
-                                <td>{{$data->pengukuran}}</td>
+                                <td>{{$dataIndikator->metode_pengumpulan}}</td>
                             </tr>
                             <tr>
                                 <td>HASIL VALIDASI</td>
@@ -111,13 +111,18 @@
                     </tr>
                     <tr style="height: 100px;">
                         <td></td>
-                        <td></td>
+                        @if($data->validasi_pj == 1)
+                                    <td class="center-text">
+                                        <p>Sudah Diverifikasi</p>
+                                        <p>Tanggal: {{ \Carbon\Carbon::parse($data->validasi_tgl)->format('d-m-Y') }}</p>
+                                    </td>
+                        @endif
                         <td></td>
                     </tr>
                     <tr>
                         <td>{{$data->penanggungjawab}}</td>
                         <td></td>
-                        <td style="text-align: right;">{{$data->user->name}}</td>
+                        <td style="text-align: right;">{{$data->user->name}}</td> 
                     </tr>
                 </tbody>
             </table>
