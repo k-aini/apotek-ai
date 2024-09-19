@@ -49,7 +49,7 @@
                                     <div class="mb-3">
                                         <label class="form-label">Unit<small>(wajib)</small></label>
 
-                                        @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
+                                        @if (Auth::user()->unit == 1||Auth::user()->unit == 82)
                                             <select class="form-control" name="unit_id" id="unit_id">
                                                 <option value="">-- Pilih Unit --</option>
                                                 @foreach($unit as $val)
