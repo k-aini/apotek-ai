@@ -1,3 +1,7 @@
+
+
+
+
 $(function () {
     $(".btn-refresh").click(function () {  
         previewData();
@@ -15,6 +19,17 @@ $(function () {
         previewDataJenis();
     });
 
+    $(".btn-excel").click(function () {
+        excel();
+    });
+
+    $(".btn-excel-jenis").click(function () {
+        excelRekap();
+    });
+    $(".btn-excel-rekap").click(function () {
+        excelJenis();
+    });
+    
 
     $(".btn-print").click(function (event) {
         event.preventDefault();
@@ -22,59 +37,6 @@ $(function () {
     });
     
     
-    
-    
-    $(".btn-print-cuci").click(function () {
-        var bln_mulai = $('#bln_mulai_cuci').val();
-        var bln_selesai = $('#bln_selesai_cuci').val();
-        var tindakan_cuci = $('#tindakan_cuci').val();
-        var unit_cuci = $('#unit_cuci').val();
-    
-        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
-        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
-    
-        var form = $('#form_print');
-        form.attr('action', base_url('rptMutu/printDataCuci'));
-    
-        // Clear any previously appended hidden inputs
-        form.find('input[type="hidden"]').remove();
-    
-        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
-        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
-        
-        if (tindakan_cuci) {
-            form.append('<input type="hidden" name="tindakan_cuci" value="' + tindakan_cuci + '">');
-        }
-        if (unit_cuci) {
-            form.append('<input type="hidden" name="unit_cuci" value="' + unit_cuci + '">');
-        }
-    
-        form.submit();
-    });
-
-    $(".btn-print-benjam").click(function () {
-        var bln_mulai = $('#bln_mulai_benjam').val();
-        var bln_selesai = $('#bln_selesai_benjam').val();
-        var unit_benjam = $('#unit_benjam').val();
-    
-        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
-        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
-    
-        var form = $('#form_print');
-        form.attr('action', base_url('rptMutu/printDataBenjam'));
-    
-        // Clear any previously appended hidden inputs
-        form.find('input[type="hidden"]').remove();
-    
-        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
-        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
-       
-        if (unit_benjam) {
-            form.append('<input type="hidden" name="unit_benjam" value="' + unit_benjam + '">');
-        }
-    
-        form.submit();
-    });
 
     //unit
         $('#bulan_mulai').on("selectDate", function (e) {
@@ -408,9 +370,100 @@ function previewDataJenis() {
 }
 
 
-function exportData(type){
-    const fileName = 'exported-sheet.' + type
-    const table = document.getElementById("preview-data")
-    const wb = XLSX.utils.table_to_book(table)
-    XLSX.writeFile(wb, fileName)
+
+function excel() {
+    // Get all tables from the preview area (adjust selector as necessary)
+    var tables = document.querySelectorAll(".preview-data table");
+
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Mutu" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_mutu_Unit.xlsx");
+}
+
+function excelRekap() {
+    // Get the table from the preview
+    var table = document.querySelector(".preview-data-rekap table");
+
+    if (!table) {
+        alert('No data available to download.');
+        return;
+    }
+
+    // Create a new workbook
+    var wb = XLSX.utils.book_new();
+
+    // Convert the HTML table to a worksheet
+    var ws = XLSX.utils.table_to_sheet(table);
+
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Data");
+
+    // Create Excel file and trigger download
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+
+    // Save the Excel file using FileSaver.js
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "mutu_rekap.xlsx");
+}
+
+
+function excelJenis() {
+    // Get the table from the preview
+    var table = document.querySelector(".preview-data-rekap table");
+
+    if (!table) {
+        alert('No data available to download.');
+        return;
+    }
+
+    // Create a new workbook
+    var wb = XLSX.utils.book_new();
+
+    // Convert the HTML table to a worksheet
+    var ws = XLSX.utils.table_to_sheet(table);
+
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(wb, ws, "Jenis Data");
+
+    // Create Excel file and trigger download
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+
+    // Save the Excel file using FileSaver.js
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "mutu_jenis.xlsx");
 }

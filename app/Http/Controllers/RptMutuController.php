@@ -72,7 +72,7 @@ class RptMutuController extends Controller
         return view('laporan.mutu.pdf-jenis', [
             'data'                  => $data,
             'tgl_mulai_jenis'       =>$request->tgl_mulai,
-            'tgl_selesai_jenis'     =>$request->tgl_selesai,
+            'tgl_selesai_jenis'     =>$request->tgl_selesai, 
         ]);
     }
 
