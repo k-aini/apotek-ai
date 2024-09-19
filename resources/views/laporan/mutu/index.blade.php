@@ -59,6 +59,7 @@
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print">Cetak</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel">Download Excel</button>
                                         </div>
                                     </div>
                                 </div>
@@ -110,6 +111,7 @@
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-rekap">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print-rekap">Cetak</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-rekap">Download Excel</button>
                                         </div>
                                     </div>
                                 </div>
@@ -153,6 +155,7 @@
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-jenis">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print-jenis">Cetak</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-jenis">Download Excel</button>
                                         </div>
                                     </div>
                                 </div>
@@ -172,5 +175,8 @@
 @push('script-default')
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/rptmutu.js?v='.rand(1,9)) }}"></script>
 @endpush
+

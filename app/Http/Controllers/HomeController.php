@@ -668,6 +668,144 @@ public function index(){
         }
     }
 
+    // public function barIndikatorUnit(Request $request)
+    // {
+    //     // Ensure the request is AJAX
+    //     if (!$request->ajax()) {
+    //         return redirect('');
+    //     }
+
+    //     // Extract the month and year from the request
+    //      $bulan_tahun = $request->bulan_tahun;
+
+    //    // $bulan_tahun ='08-2024';
+    //     $dateParts = explode('-', $bulan_tahun); 
+    //     $month = $dateParts[0];
+    //     $year = $dateParts[1];
+
+    //     $data = DB::select("
+    //     SELECT 
+    //             mki.unit_id, 
+    //             mu.nama, 
+    //             SUM(mti.num) AS total_num, 
+    //             SUM(mti.denum) AS total_denum, 
+    //             di.ukuran, 
+    //             di.nama as nama_indikator,
+    //             di.formula, 
+    //             di.standar, 
+    //             mki.telat,
+    //             mki.capaian as avg_hasil,
+    //             -- Logika penentuan status berdasarkan ukuran dan standar
+    //             CASE 
+    //                 WHEN di.ukuran = '>' AND 
+    //                     CASE 
+    //                         WHEN di.formula = 1 THEN 
+    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
+    //                         WHEN di.formula = 2 THEN 
+    //                             SUM(mti.num)
+    //                         ELSE 
+    //                             0 
+    //                     END > di.standar THEN 1
+    //                 WHEN di.ukuran = '<' AND 
+    //                     CASE 
+    //                         WHEN di.formula = 1 THEN 
+    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
+    //                         WHEN di.formula = 2 THEN 
+    //                             SUM(mti.num)
+    //                         ELSE 
+    //                             0 
+    //                     END < di.standar THEN 1
+    //                 WHEN di.ukuran = '=' AND 
+    //                     CASE 
+    //                         WHEN di.formula = 1 THEN 
+    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
+    //                         WHEN di.formula = 2 THEN 
+    //                             SUM(mti.num)
+    //                         ELSE 
+    //                             0 
+    //                     END = di.standar THEN 1
+    //                 WHEN di.ukuran = '>=' AND 
+    //                     CASE 
+    //                         WHEN di.formula = 1 THEN 
+    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
+    //                         WHEN di.formula = 2 THEN 
+    //                             SUM(mti.num)
+    //                         ELSE 
+    //                             0 
+    //                     END >= di.standar THEN 1
+    //                 WHEN di.ukuran = '<=' AND 
+    //                     CASE 
+    //                         WHEN di.formula = 1 THEN 
+    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
+    //                         WHEN di.formula = 2 THEN 
+    //                             SUM(mti.num)
+    //                         ELSE 
+    //                             0 
+    //                     END <= di.standar THEN 1
+    //                 ELSE 0
+    //             END AS status
+    //         FROM 
+    //             dbo.mutuKirimIndikator mki
+    //         INNER JOIN 
+    //             dbo.mutuUnit mu ON mki.unit_id = mu.id
+    //         INNER JOIN 
+    //             dbo.mutuTrnIndikator mti ON mki.indikator_unit_id = mti.indikator_unit_id
+    //         INNER JOIN 
+    //             dbo.mutuIndikator di ON mki.indikator_id = di.id
+    //         INNER JOIN
+    //             dbo.mutuIndikatorUnit miu ON mki.indikator_unit_id = miu.id
+    //         WHERE 
+    //             MONTH(mki.tanggal) = ? AND YEAR(mki.tanggal) = ?
+    //         GROUP BY 
+    //             mki.unit_id, 
+    //             mu.nama, 
+    //             di.ukuran, 
+    //             di.formula, 
+    //             di.standar, 
+    //             mki.telat,
+    //             mki.capaian,
+    //             di.nama,
+    //             CAST(mki.tanggal AS DATE);
+    //     ", [$month, $year]);
+
+
+    //     // Return data as a DataTable with additional column 'unit'
+
+         
+
+
+    //     return Datatables()::of($data)
+
+    //     ->addColumn('unit', function ($data) {
+    //         $link = '<center>' .
+    //             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+    //             '<a href="#"' .
+    //             ' data-bs-toggle="modal"' .
+    //             ' data-title="Tambah Data:  '.$data->nama.'"' .
+    //             ' data-post-id="' . $data->unit_id . '"' .
+    //             ' data-action-url="mutu"' .
+    //             ' data-bs-target="#form-modal">' .
+    //             $data->nama .
+    //             '</a>' .
+    //             '</div>' .
+    //             '</center>';
+    //         return $link;
+    //     })
+           
+    //         ->addColumn('pengiriman', function ($data) {
+    //             if($data->telat==1){
+    //                 $pengiriman='Telat kirim';
+    //             }
+    //             else{
+    //                 $pengiriman='Tepat Waktu';
+    //             }
+    //             return $pengiriman;
+    //         })
+            
+    //         ->rawColumns(['pengiriman'])
+    //         ->make(true);
+    // }
+
     public function barIndikatorUnit(Request $request)
     {
         // Ensure the request is AJAX
@@ -684,94 +822,26 @@ public function index(){
         $year = $dateParts[1];
 
         $data = DB::select("
-        SELECT 
-                mki.unit_id, 
-                mu.nama, 
-                SUM(mti.num) AS total_num, 
-                SUM(mti.denum) AS total_denum, 
-                di.ukuran, 
-                di.nama as nama_indikator,
-                di.formula, 
-                di.standar, 
-                mki.telat,
-                mki.capaian as avg_hasil,
-                -- Logika penentuan status berdasarkan ukuran dan standar
-                CASE 
-                    WHEN di.ukuran = '>' AND 
+                SELECT  dbo.mutuUnit.nama, 
+                        dbo.mutuKirimIndikator.tanggal, 
+                        dbo.mutuIndikator.nama AS nama_indikator, 
+                        dbo.mutuKirimIndikator.capaian, 
+                        dbo.mutuKirimIndikator.telat, 
+                        dbo.mutuKirimIndikator.bulan, 
+                        dbo.mutuKirimIndikator.tahun, 
+                        dbo.mutuUnit.id as unit_id,
                         CASE 
-                            WHEN di.formula = 1 THEN 
-                                (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-                            WHEN di.formula = 2 THEN 
-                                SUM(mti.num)
-                            ELSE 
-                                0 
-                        END > di.standar THEN 1
-                    WHEN di.ukuran = '<' AND 
-                        CASE 
-                            WHEN di.formula = 1 THEN 
-                                (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-                            WHEN di.formula = 2 THEN 
-                                SUM(mti.num)
-                            ELSE 
-                                0 
-                        END < di.standar THEN 1
-                    WHEN di.ukuran = '=' AND 
-                        CASE 
-                            WHEN di.formula = 1 THEN 
-                                (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-                            WHEN di.formula = 2 THEN 
-                                SUM(mti.num)
-                            ELSE 
-                                0 
-                        END = di.standar THEN 1
-                    WHEN di.ukuran = '>=' AND 
-                        CASE 
-                            WHEN di.formula = 1 THEN 
-                                (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-                            WHEN di.formula = 2 THEN 
-                                SUM(mti.num)
-                            ELSE 
-                                0 
-                        END >= di.standar THEN 1
-                    WHEN di.ukuran = '<=' AND 
-                        CASE 
-                            WHEN di.formula = 1 THEN 
-                                (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-                            WHEN di.formula = 2 THEN 
-                                SUM(mti.num)
-                            ELSE 
-                                0 
-                        END <= di.standar THEN 1
-                    ELSE 0
-                END AS status
-            FROM 
-                dbo.mutuKirimIndikator mki
-            INNER JOIN 
-                dbo.mutuUnit mu ON mki.unit_id = mu.id
-            INNER JOIN 
-                dbo.mutuTrnIndikator mti ON mki.indikator_unit_id = mti.indikator_unit_id
-            INNER JOIN 
-                dbo.mutuIndikator di ON mki.indikator_id = di.id
-            INNER JOIN
-                dbo.mutuIndikatorUnit miu ON mki.indikator_unit_id = miu.id
-            WHERE 
-                MONTH(mki.tanggal) = ? AND YEAR(mki.tanggal) = ?
-            GROUP BY 
-                mki.unit_id, 
-                mu.nama, 
-                di.ukuran, 
-                di.formula, 
-                di.standar, 
-                mki.telat,
-                mki.capaian,
-                di.nama,
-                CAST(mki.tanggal AS DATE);
-        ", [$month, $year]);
-
-
-        // Return data as a DataTable with additional column 'unit'
-
-         
+                            WHEN MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ? THEN 0
+                            ELSE 1
+                        END AS is_previous_month
+                FROM dbo.mutuKirimIndikator 
+                INNER JOIN dbo.mutuIndikator ON dbo.mutuKirimIndikator.indikator_id = dbo.mutuIndikator.id 
+                RIGHT OUTER JOIN dbo.mutuUnit ON dbo.mutuKirimIndikator.unit_id = dbo.mutuUnit.id
+                WHERE 
+                    (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
+                    OR (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
+                    OR dbo.mutuKirimIndikator.tanggal IS NULL;
+            ", [$month, $year, $month, $year, $month - 1, $year]);
 
 
         return Datatables()::of($data)
@@ -805,6 +875,8 @@ public function index(){
             ->rawColumns(['pengiriman'])
             ->make(true);
     }
+
+
     public function formDetail(Request $request)
     {
         if (!$request->ajax()) {
