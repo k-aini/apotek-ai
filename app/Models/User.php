@@ -33,6 +33,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'pegawai_id',
         'unit',
         'unit_name',
+        'unitMutu'
     ];
 
     /**

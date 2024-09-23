@@ -54,6 +54,14 @@
                     </select>
                 </div>
             </div>
+            <div class="form-group mb-3">
+                <label>Unit Mutu</label>
+                <div class="form-line">
+                    <input type="hidden" class="form-control" name="unitMutu_hidden" id="unitMutu_hidden" value="{{ isset($data['unit_mutu']) ? $data['unit_mutu'] : '' }}" />
+                    <select class="form-control" name="unitMutu" id="unitMutu">
+                    </select>
+                </div>
+            </div>
             <div class="form-group mb-3" style="display: none;">
                 <label>Status Pengguna</label>
                 <div class="form-line">

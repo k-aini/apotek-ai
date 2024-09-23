@@ -108,27 +108,7 @@ class UserController extends Controller
             return $btn;
         })
 
-            // ->addColumn('btn', function ($data) {
-            //     $btn = '<center>' .
-            //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-            //     //non aktif
-
-            //     '<a onclick="nonaktifData(\'' . $data->id . '\');" style="color:pink;"><center><i class="icofont icofont-ui-unlock"></i></i></center></a>'.
-            //     //edit
-
-            //         '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
-            //         ' data-bs-toggle="modal"' .
-            //         ' data-title="Edit Data : ' . $data->name . '"' .
-            //         ' data-post-id="' . $data->id . '"' .
-            //         ' data-action-url="user/formEdit"' .
-            //         ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>'.
-
-
-            //         '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>'.
-            //         '</div>' .
-            //         '</center>';
-            //     return $btn;
-            // })
+         
             ->rawColumns(['btn'])
             ->make(true);
     }
@@ -152,12 +132,13 @@ class UserController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'name' => ['required', 'string', 'max:255'],
-                'group_id' => ['required', 'numeric'],
-                'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-                'username' => ['required', 'string', 'max:20', 'unique:users'],
-                'password' => ['required', 'string', 'min:4'],
-                'unit' => ['required', 'numeric'],
+                'name'      => ['required', 'string', 'max:255'],
+                'group_id'  => ['required', 'numeric'],
+                'email'     => ['required', 'string', 'email', 'max:255', 'unique:users'],
+                'username'  => ['required', 'string', 'max:20', 'unique:users'],
+                'password'  => ['required', 'string', 'min:4'],
+                'unit'      => ['required', 'numeric'],
+                'unitMutu'  => ['required', 'numeric'],
                 'unit_name' => ['required', 'string', 'max:255'],
             ]);
 
@@ -185,6 +166,7 @@ class UserController extends Controller
                 'pegawai_id'        => $request->pegawai_id,
                 'unit'              => $request->unit,
                 'unit_name'         => $request->unit_name,
+                'unit_mutu'         => $request->unitMutu
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -215,10 +197,10 @@ class UserController extends Controller
                 'id'        => ['required', 'numeric'],
                 'name'      => ['required', 'string', 'max:255'],
                 'group_id'  => ['required', 'numeric'],
-
-                'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->id)],
-                'username' => ['required', 'string', 'max:20', Rule::unique('users')->ignore($request->id)],
-                'unit' => ['required', 'numeric'],
+                'unitMutu'  => ['required', 'numeric'],
+                'email'     => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->id)],
+                'username'  => ['required', 'string', 'max:20', Rule::unique('users')->ignore($request->id)],
+                'unit'      => ['required', 'numeric'],
                 'unit_name' => ['required', 'string', 'max:255'],
             ]);
 
@@ -236,13 +218,14 @@ class UserController extends Controller
             DB::beginTransaction();
 
             $this->response = User::where('id', '=', $request->id)->update([
-                'name'      => $request->name,
-                'group_id'  => $request->group_id,
-                'email'     => $request->email,
-                'username'  => $request->username,
+                'name'              => $request->name,
+                'group_id'          => $request->group_id,
+                'email'             => $request->email,
+                'username'          => $request->username,
                 'pegawai_id'        => $request->pegawai_id,
                 'unit'              => $request->unit,
                 'unit_name'         => $request->unit_name,
+                'unit_mutu'         => $request->unitMutu
             ]);
 
             if (isset($request->password) && $request->password) {
