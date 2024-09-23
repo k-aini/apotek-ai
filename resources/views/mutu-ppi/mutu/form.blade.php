@@ -139,7 +139,7 @@
                     </select>
 
                     <!-- Numeric Input -->
-                    <input type="number" class="form-control" name="standar" id="standar" placeholder="Standar" 
+                    <input type="number" class="form-control" name="standar" id="standar" step="0.01" placeholder="Standar" 
                         value="{{ isset($data['standar']) ? $data['standar'] : '' }}" required />
                 </div>
             </div>

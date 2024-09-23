@@ -29,7 +29,7 @@ $(function () {
    barIndikator();
 
    barIndikatorBulanan();
- 
+  
    
 });
 
