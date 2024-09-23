@@ -462,6 +462,7 @@ class PpiController extends Controller
                             $exists = DB::table('ppiTrnNilai')
                                 ->where('penanggung_jawab', $value)
                                 ->where('tanggal', $tgl)
+                                ->where('tindakan_id', 0)
                                 ->exists();
 
                             if ($exists) {
@@ -507,7 +508,6 @@ class PpiController extends Controller
                         ,'update_by'           =>Auth::user()->username
                     ]);
                     $this->uploadImage($exist->id, $request);
-
             } 
                     else {
                         if (!empty($request->items)) {
@@ -515,8 +515,6 @@ class PpiController extends Controller
                             if (!is_null($items) && is_array($items)) {
                                 
                                 $groupedItems = [];
-                        
-                                // Mengelompokkan data berdasarkan jenis_id
                                 foreach ($items as $item) {
                                     if (isset($item['jenis_id']) && isset($item['jenis_sub_id']) && isset($item['total_jumlah'])) {
                                         $jenisId = $item['jenis_id'];
@@ -526,8 +524,6 @@ class PpiController extends Controller
                                         $groupedItems[$jenisId][] = $item;
                                     }
                                 }
-                        
-                                // Membuat entri PpiTrnNilaiDetail untuk setiap grup jenis_id
                                 foreach ($groupedItems as $jenisId => $group) {
                                     $ppiTrnNilai = PpiTrnNilai::create([
                                         'kode'                  => now()->format('Ymd-His'),
@@ -1427,8 +1423,8 @@ class PpiController extends Controller
                     ->whereMonth('tanggal', $month)
                     ->whereYear('tanggal', $year)
                     ->join('pegawai', 'ppiTrnNilai.penanggung_jawab', '=', 'pegawai.id')
-                    ->selectRaw('ppiTrnNilai.tanggal, ppiTrnNilai.tindakan_nama, pegawai.nama as penanggung_jawab_nama, SUM(ppiTrnNilai.nilai) as nilai')
-                    ->groupBy('ppiTrnNilai.tanggal', 'ppiTrnNilai.tindakan_nama', 'pegawai.nama')
+                    ->selectRaw('ppiTrnNilai.unit_id ,ppiTrnNilai.penanggung_jawab,ppiTrnNilai.tindakan_id,ppiTrnNilai.tanggal,ppiTrnNilai.jenis_pegawai_id,ppiTrnNilai.keterangan, ppiTrnNilai.tindakan_nama, pegawai.nama as penanggung_jawab_nama, SUM(ppiTrnNilai.nilai) as nilai')
+                    ->groupBy('ppiTrnNilai.unit_id','ppiTrnNilai.penanggung_jawab','ppiTrnNilai.tindakan_id','ppiTrnNilai.tanggal', 'ppiTrnNilai.tindakan_nama', 'pegawai.nama','ppiTrnNilai.keterangan','ppiTrnNilai.jenis_pegawai_id')
                     ->get();
      
 
@@ -1460,9 +1456,9 @@ class PpiController extends Controller
                     } else {
                         $btn = '<center>' .
                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                               '<button class="btn btn-info btn-sm btn-edit-detail">' .
-                               'Edit' .
-                               '</button>' .
+                               '<button class="btn btn-danger btn-sm btn-delete-detail">' .
+                                    'Hapus' .
+                                '</button>' .
                                '</div>' .
                                '</center>';
                     }
@@ -1846,6 +1842,52 @@ class PpiController extends Controller
     }
 
     
+    public function deleteDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        try {
+            //dd($request->tindakan_id,$request->unit_id,$request->tanggal,$request->penanggung_jawab);
+            // Retrieve the indikator record(s)
+            $indikator = PpiTrnNilai::where('tindakan_id', '=', $request->tindakan_id)
+                                    ->where('unit_id', '=', $request->unit_id)
+                                    ->where('tanggal', '=', $request->tanggal)
+                                    ->where('penanggung_jawab', '=', $request->penanggung_jawab)
+                                    ->get();  
+
+            if ($indikator->isEmpty()) {
+                return response()->json([
+                    'metadata' => [
+                        'message' => 'Data tidak ditemukan.',
+                        'code' => 404,
+                    ]
+                ]);
+            }
+
+            foreach ($indikator as $item) {
+                $kode_id = $item->kode_id;
+                ppiTrnNilaiDetail::where('kode_id', '=', $kode_id)->delete();
+                $item->delete();
+            }
+
+            return response()->json([
+                'metadata' => [
+                    'message' => 'Data berhasil dihapus.',
+                    'code' => 200,
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'metadata' => [
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                    'code' => 500,
+                ]
+            ]);
+        }
+    }
 
     
 

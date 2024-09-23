@@ -284,7 +284,7 @@ $(function () {
         }
     });
 
-   
+    barIndikator();
 
 
 
@@ -348,7 +348,7 @@ function previewDataJenis() {
     var tgl_selesai_jenis       = $('#tgl_selesai_jenis').val();
     var indikator_jenis         = $('#indikator_jenis').val();
     var jenis_indikator_jenis   =$('#jenis_indikator_jenis').val();
-    console.log(tgl_mulai_jenis);
+  
 
     $.ajax({
         type: "GET",
@@ -466,4 +466,120 @@ function excelJenis() {
 
     // Save the Excel file using FileSaver.js
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "mutu_jenis.xlsx");
+}
+
+function barIndikator() {
+    var tgl_mulai_jenis         = $('#tgl_mulai_jenis').val();
+    var tgl_selesai_jenis       = $('#tgl_selesai_jenis').val();
+    var indikator_jenis         = $('#indikator_jenis').val();
+    var jenis_indikator_jenis   =$('#jenis_indikator_jenis').val();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('rptMutu/barIndikatorBulanan'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            "tgl_mulai_jenis"       : tgl_mulai_jenis,
+            "tgl_selesai_jenis"     : tgl_selesai_jenis,
+            "indikator_jenis"       : indikator_jenis,
+            "jenis_indikator_jenis" :jenis_indikator_jenis
+        },
+        beforeSend: function() {
+            $('#line-penilaian').html('');
+        },
+        success: function(data) {
+            if (data) {
+                var seriesData = [];
+                var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                var nilaiPerBulan = Array(12).fill(0);
+
+                data.forEach(function(item) {
+                    var monthIndex = parseInt(item.bulan) - 1;
+                    nilaiPerBulan[monthIndex] = parseFloat(item.avg_hasil);
+                });
+
+                seriesData.push({
+                    name: 'Nilai Indikator',
+                    data: nilaiPerBulan
+                });
+
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) {
+                            return val !== 0 ? val.toFixed(2) : '';
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
+                    },
+                    xaxis: {
+                        categories: categories
+                    },
+                    series: seriesData,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                            title: {
+                                formatter: () => 'Nilai',
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Nilai Indikator Bulanan',
+                        align: 'center',
+                    }
+                };
+
+                var lineChart = new ApexCharts(document.querySelector("#line-penilaian"), options);
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
 }
