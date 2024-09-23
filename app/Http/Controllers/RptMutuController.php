@@ -393,7 +393,7 @@ class RptMutuController extends Controller
     }
     
 
-    public function barIndikatorBulanan(Request $request)
+    public function barIndikator(Request $request)
         {
             try {
                 $tgl_mulai_jenis        = $request->input('tgl_mulai_jenis');
@@ -405,7 +405,7 @@ class RptMutuController extends Controller
 
                 $tgl_mulai_jenis    = Carbon::createFromFormat('m-Y', $tgl_mulai_jenis)->startOfMonth();
                 $tgl_selesai_jenis  = Carbon::createFromFormat('m-Y', $tgl_selesai_jenis)->endOfMonth();
-//dd($request->input('tgl_mulai_jenis'));
+            //dd($request->input('tgl_mulai_jenis'));
                 // Base query
                 $query = "
                     SELECT 
@@ -450,7 +450,7 @@ class RptMutuController extends Controller
                     INNER JOIN
                         dbo.mutuTrnIndikator dti ON dkk.indikator_unit_id = dti.indikator_unit_id
                     WHERE 
-                        dkk.tanggal BETWEEN ? AND ?";
+                        CAST(dkk.tanggal AS DATE) BETWEEN ? AND ?";
 
                 // Parameters for the query
                 $parameters = [$tgl_mulai_jenis, $tgl_selesai_jenis];

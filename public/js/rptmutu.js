@@ -15,8 +15,17 @@ $(function () {
     $(".btn-preview-rekap").click(function () {
         previewDataRekap();
     });
+    // $(".btn-preview-jenis").click(function () {
+    //     previewDataJenis();
+    //     barIndikator();
+    // });
+
     $(".btn-preview-jenis").click(function () {
         previewDataJenis();
+        var indikator_jenis = $('#indikator_jenis').val();
+        if (indikator_jenis !== null && indikator_jenis !== '') {
+            barIndikator();
+        }
     });
 
     $(".btn-excel").click(function () {
@@ -284,8 +293,7 @@ $(function () {
         }
     });
 
-    barIndikator();
-
+    
 
 
 });
@@ -349,7 +357,7 @@ function previewDataJenis() {
     var indikator_jenis         = $('#indikator_jenis').val();
     var jenis_indikator_jenis   =$('#jenis_indikator_jenis').val();
   
-
+    console.log(tgl_mulai_jenis);
     $.ajax({
         type: "GET",
         url: base_url('rptMutu/previewDataJenis'),
@@ -473,10 +481,14 @@ function barIndikator() {
     var tgl_selesai_jenis       = $('#tgl_selesai_jenis').val();
     var indikator_jenis         = $('#indikator_jenis').val();
     var jenis_indikator_jenis   =$('#jenis_indikator_jenis').val();
+    // console.log('Tanggal Mulai:', tgl_mulai_jenis);
+    // console.log('Tanggal Selesai:', tgl_selesai_jenis);
+    // console.log('jenis indikator:', indikator_jenis);
+    // console.log('Tanggal indikator jenis:', jenis_indikator_jenis);
 
     $.ajax({
         type: "GET",
-        url: base_url('rptMutu/barIndikatorBulanan'),
+        url: base_url('rptMutu/barIndikator'),
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
             "tgl_mulai_jenis"       : tgl_mulai_jenis,
