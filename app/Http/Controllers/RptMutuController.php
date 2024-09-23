@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MutuIndikator;
 use App\Models\MutuKirimIndikator;
 use App\Models\MutuTrnIndikator;
 use App\Models\PpiIdo;
@@ -76,7 +77,7 @@ class RptMutuController extends Controller
         ]);
     }
 
-
+ 
 
     public function printData(Request $request) {
         $data = $this->getData($request);
@@ -261,8 +262,8 @@ class RptMutuController extends Controller
     }
     
     
-    
-    
+     
+     
     
 
     private function getDataRekap($request) {
@@ -391,6 +392,98 @@ class RptMutuController extends Controller
         return $data;
     }
     
+
+    public function barIndikatorBulanan(Request $request)
+        {
+            try {
+                $tgl_mulai_jenis        = $request->input('tgl_mulai_jenis');
+                $tgl_selesai_jenis      = $request->input('tgl_selesai_jenis');
+                $indikator_jenis        = $request->input('indikator_jenis');
+                $jenis_indikator_jenis  = $request->input('jenis_indikator_jenis');
+
+                // Validate date format 'mm-yyyy'
+
+                $tgl_mulai_jenis    = Carbon::createFromFormat('m-Y', $tgl_mulai_jenis)->startOfMonth();
+                $tgl_selesai_jenis  = Carbon::createFromFormat('m-Y', $tgl_selesai_jenis)->endOfMonth();
+//dd($request->input('tgl_mulai_jenis'));
+                // Base query
+                $query = "
+                    SELECT 
+                        dkk.bulan, 
+                        dkk.tahun,
+                        dkk.indikator_id, 
+                        dkk.jenis_id,
+                        dj.nama AS nama_jenis, 
+                        di.nama AS indikator_nama,
+                        STUFF((SELECT ', ' + du.nama
+                            FROM dbo.mutuUnit du
+                            INNER JOIN dbo.mutuKirimIndikator dkk2 ON du.id = dkk2.unit_id
+                            WHERE dkk2.indikator_id = dkk.indikator_id
+                            AND dkk2.bulan = dkk.bulan
+                            AND dkk2.tahun = dkk.tahun
+                            AND dkk2.jenis_id = dkk.jenis_id
+                            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS nama_unit,
+                        di.formula, 
+                        SUM(dti.num) AS total_num, 
+                        SUM(dti.denum) AS total_denum,
+                        CASE 
+                            WHEN di.formula = 1 THEN 
+                                CASE 
+                                    WHEN SUM(dti.denum) > 0 THEN 
+                                        (SUM(dti.num) / CAST(SUM(dti.denum) AS FLOAT)) * 100
+                                    ELSE 
+                                        0
+                                END
+                            WHEN di.formula = 2 THEN 
+                                SUM(dti.num)
+                            ELSE 
+                                0
+                        END AS avg_hasil
+                    FROM 
+                        dbo.mutuKirimIndikator dkk
+                    INNER JOIN
+                        dbo.mutuUnit du ON dkk.unit_id = du.id 
+                    INNER JOIN
+                        dbo.mutuIndikator di ON dkk.indikator_id = di.id 
+                    INNER JOIN
+                        dbo.mutuJenis dj ON dkk.jenis_id = dj.id 
+                    INNER JOIN
+                        dbo.mutuTrnIndikator dti ON dkk.indikator_unit_id = dti.indikator_unit_id
+                    WHERE 
+                        dkk.tanggal BETWEEN ? AND ?";
+
+                // Parameters for the query
+                $parameters = [$tgl_mulai_jenis, $tgl_selesai_jenis];
+
+                // Add optional filters for indikator_jenis and jenis_indikator_jenis
+                if (!empty($indikator_jenis)) {
+                    $query .= " AND dkk.indikator_id = ?";
+                    $parameters[] = $indikator_jenis;
+                }
+                
+                if (!empty($jenis_indikator_jenis)) {
+                    $query .= " AND dkk.jenis_id = ?";
+                    $parameters[] = $jenis_indikator_jenis;
+                }
+                $query .= "GROUP BY 
+                    dkk.bulan, 
+                    dkk.tahun, 
+                    dj.nama, 
+                    di.nama,
+                    di.formula,
+                    dkk.indikator_id,
+                    dkk.jenis_id";
+                $data = DB::select($query, $parameters);
+
+                // Return the result as JSON
+                return response()->json($data);
+
+            } catch (\Exception $e) {
+                // Return error message
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+    }
+
     
     
     

@@ -156,15 +156,24 @@
                                             <button type="button" class="btn btn-light btn-preview-jenis">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print-jenis">Cetak</button>
                                             <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-jenis">Download Excel</button>
-                                        </div>
+                                        </div> 
                                     </div>
                                 </div>
                                 <div class="col-sm-4"></div>
                                 <div class="col-sm-12 mt-5 preview-data-jenis table-responsive"></div>
                             </div>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div id="harian-container" class="col-md-12" style="display: none;">
+                                        <div style="height: 350px">
+                                                <div id="line-penilaian" class="apex-charts">
+                                                </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </form>
-                    </div>
-                    
+                    </div>    
             </div>
         </div>           
      </div>

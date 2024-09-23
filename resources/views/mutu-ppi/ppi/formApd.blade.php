@@ -14,6 +14,7 @@
                                         <div class="card">
                                             @csrf
                                             <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">
+                                            <input type="hidden" name="editable" id="editable">
                                             <input type="hidden" name="tindakan_id" id="tindakan_id" value="{{ isset($data['tindakan_id']) ? $data['tindakan_id'] : '' }}">
                                             <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
                                             <input type="hidden" name="unit_id" id="unit_id" value="{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}">
@@ -43,6 +44,7 @@
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Petugas</label>
                                                         <select name="petugas" id="petugas" name="petugas" class="form-select " required></select>
+                                                        <input type="hidden" name="petugas_hidden" id="petugas_hidden" name="petugas" class="form-control"/>
                                                     </div>
                                                 </div>  
                                                 <div class="col-sm-12">
@@ -192,7 +194,7 @@
         var minutes = addLeadingZero(now.getMinutes());
 
         // Set the value of the input field
-        document.getElementById('waktu').value = hours + ':' + minutes;
+        document.getElementById('waktu').value = hours + ':' + minutes; 
 
 
 
