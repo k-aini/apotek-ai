@@ -77,8 +77,6 @@
     </table>
 </body>
 
-<script src="{{ asset('/js/apexcharts.min.js') }}"></script>
-<script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('/js/mutu-formIndikator.js?v='.rand(1,9)) }}"></script>
+
 
 </html>

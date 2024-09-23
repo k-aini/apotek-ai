@@ -2059,7 +2059,7 @@ Route::group([
         Route::get('/previewDataJenis', [RptMutuController::class, 'previewDataJenis']);
         Route::get('/printDataJenis', [RptMutuController::class, 'printDataJenis']);
 
-        Route::get('/barIndikatorBulanan', [MutuIndikatorController::class, 'barIndikatorBulanan']);
+        Route::get('/barIndikator', [MutuIndikatorController::class, 'barIndikator']);
         
     });
 
