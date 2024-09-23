@@ -1995,6 +1995,7 @@ Route::group([
         Route::middleware('can:Update')->post('/updateIdoStatus', [PpiController::class, 'updateIdoStatus']);
         Route::middleware('can:Update')->post('/updateAntibiotik', [PpiController::class, 'updateAntibiotik']);
         Route::middleware('can:Update')->post('/updateKlasifikasiLuka', [PpiController::class, 'updateKlasifikasiLuka']);
+        Route::middleware('can:Update')->post('/deleteDetail', [PpiController::class, 'deleteDetail']);
         Route::middleware('can:Delete')->post('/deleteData', [PpiController::class, 'deleteData']);
         
         
@@ -2057,6 +2058,8 @@ Route::group([
 
         Route::get('/previewDataJenis', [RptMutuController::class, 'previewDataJenis']);
         Route::get('/printDataJenis', [RptMutuController::class, 'printDataJenis']);
+
+        Route::get('/barIndikatorBulanan', [MutuIndikatorController::class, 'barIndikatorBulanan']);
         
     });
 
