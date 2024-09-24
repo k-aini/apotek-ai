@@ -48,7 +48,7 @@ public function index(){
             //permintaan rapat
                 $permintaanRapat = DB::table('booking_rapat')
                             ->select('booking_rapat.*')
-                            ->where('approval', 0);
+                            ->where('approval', 0); 
         } else {
             //undangan rapat
                 $rapatQuery = RapatPeserta::with(['rapat'])
@@ -289,7 +289,7 @@ public function index(){
         return  $result;
     }
 
-    public function barMaintenance(Request $request)
+    public function barMaintenanceLama(Request $request)
     {
         try {
             $bulanTahun = $request->input('bulan_tahun');
@@ -322,6 +322,34 @@ public function index(){
     
         } catch (\Exception $e) {
             // Return an error message if something goes wrong
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function barMaintenance(Request $request)
+    {
+        try {
+            $bulanTahun = $request->input('bulan_tahun');
+
+
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+    
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+
+            $data = DB::select("
+                SELECT COUNT(id) AS jumlah, MONTH(tgl_pengecekan) AS bulan 
+                FROM itMaintenance
+                WHERE status = 2 
+                AND YEAR(tgl_pengecekan) = ?
+                GROUP BY MONTH(tgl_pengecekan)",
+                [$date->year]
+            );
+    
+            return response()->json($data);
+    
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -587,40 +615,6 @@ public function index(){
         return $result;
     }
 
-    
-    // public function barHomeIndikator(Request $request)
-    // {
-    //     try {
-    //         $bulanTahun = $request->input('bulan_tahun');
-
-    //         if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
-    //             throw new \Exception('Invalid date format.');
-    //         }
-
-    //         $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-
-    //         $data = DB::select("
-    //             SELECT
-    //             dbo.mutuIndikator.nama,
-    //             AVG(CAST(dbo.mutuTrnIndikator.num AS FLOAT) / CAST(dbo.mutuTrnIndikator.denum AS FLOAT) * 100) AS nilai
-    //             FROM
-    //                 dbo.mutuTrnIndikator
-    //             INNER JOIN
-    //                 dbo.mutuIndikator ON dbo.mutuTrnIndikator.indikator_id = dbo.mutuIndikator.id
-    //             WHERE
-    //                 MONTH(dbo.mutuTrnIndikator.tgl_tran) = ?
-    //                 AND YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?
-    //             GROUP BY
-    //                 dbo.mutuIndikator.nama",
-    //             [$date->month, $date->year]);
-
-    //         return response()->json($data);
-
-    //     } catch (\Exception $e) {
-    //         return response()->json(['error' => $e->getMessage()], 500);
-    //     }
-    // }
-
     public function barHomeIndikator(Request $request)
     {
         try {
@@ -667,144 +661,6 @@ public function index(){
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
-    // public function barIndikatorUnit(Request $request)
-    // {
-    //     // Ensure the request is AJAX
-    //     if (!$request->ajax()) {
-    //         return redirect('');
-    //     }
-
-    //     // Extract the month and year from the request
-    //      $bulan_tahun = $request->bulan_tahun;
-
-    //    // $bulan_tahun ='08-2024';
-    //     $dateParts = explode('-', $bulan_tahun); 
-    //     $month = $dateParts[0];
-    //     $year = $dateParts[1];
-
-    //     $data = DB::select("
-    //     SELECT 
-    //             mki.unit_id, 
-    //             mu.nama, 
-    //             SUM(mti.num) AS total_num, 
-    //             SUM(mti.denum) AS total_denum, 
-    //             di.ukuran, 
-    //             di.nama as nama_indikator,
-    //             di.formula, 
-    //             di.standar, 
-    //             mki.telat,
-    //             mki.capaian as avg_hasil,
-    //             -- Logika penentuan status berdasarkan ukuran dan standar
-    //             CASE 
-    //                 WHEN di.ukuran = '>' AND 
-    //                     CASE 
-    //                         WHEN di.formula = 1 THEN 
-    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-    //                         WHEN di.formula = 2 THEN 
-    //                             SUM(mti.num)
-    //                         ELSE 
-    //                             0 
-    //                     END > di.standar THEN 1
-    //                 WHEN di.ukuran = '<' AND 
-    //                     CASE 
-    //                         WHEN di.formula = 1 THEN 
-    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-    //                         WHEN di.formula = 2 THEN 
-    //                             SUM(mti.num)
-    //                         ELSE 
-    //                             0 
-    //                     END < di.standar THEN 1
-    //                 WHEN di.ukuran = '=' AND 
-    //                     CASE 
-    //                         WHEN di.formula = 1 THEN 
-    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-    //                         WHEN di.formula = 2 THEN 
-    //                             SUM(mti.num)
-    //                         ELSE 
-    //                             0 
-    //                     END = di.standar THEN 1
-    //                 WHEN di.ukuran = '>=' AND 
-    //                     CASE 
-    //                         WHEN di.formula = 1 THEN 
-    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-    //                         WHEN di.formula = 2 THEN 
-    //                             SUM(mti.num)
-    //                         ELSE 
-    //                             0 
-    //                     END >= di.standar THEN 1
-    //                 WHEN di.ukuran = '<=' AND 
-    //                     CASE 
-    //                         WHEN di.formula = 1 THEN 
-    //                             (SUM(mti.num) / CAST(SUM(mti.denum) AS FLOAT)) * 100
-    //                         WHEN di.formula = 2 THEN 
-    //                             SUM(mti.num)
-    //                         ELSE 
-    //                             0 
-    //                     END <= di.standar THEN 1
-    //                 ELSE 0
-    //             END AS status
-    //         FROM 
-    //             dbo.mutuKirimIndikator mki
-    //         INNER JOIN 
-    //             dbo.mutuUnit mu ON mki.unit_id = mu.id
-    //         INNER JOIN 
-    //             dbo.mutuTrnIndikator mti ON mki.indikator_unit_id = mti.indikator_unit_id
-    //         INNER JOIN 
-    //             dbo.mutuIndikator di ON mki.indikator_id = di.id
-    //         INNER JOIN
-    //             dbo.mutuIndikatorUnit miu ON mki.indikator_unit_id = miu.id
-    //         WHERE 
-    //             MONTH(mki.tanggal) = ? AND YEAR(mki.tanggal) = ?
-    //         GROUP BY 
-    //             mki.unit_id, 
-    //             mu.nama, 
-    //             di.ukuran, 
-    //             di.formula, 
-    //             di.standar, 
-    //             mki.telat,
-    //             mki.capaian,
-    //             di.nama,
-    //             CAST(mki.tanggal AS DATE);
-    //     ", [$month, $year]);
-
-
-    //     // Return data as a DataTable with additional column 'unit'
-
-         
-
-
-    //     return Datatables()::of($data)
-
-    //     ->addColumn('unit', function ($data) {
-    //         $link = '<center>' .
-    //             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-    //             '<a href="#"' .
-    //             ' data-bs-toggle="modal"' .
-    //             ' data-title="Tambah Data:  '.$data->nama.'"' .
-    //             ' data-post-id="' . $data->unit_id . '"' .
-    //             ' data-action-url="mutu"' .
-    //             ' data-bs-target="#form-modal">' .
-    //             $data->nama .
-    //             '</a>' .
-    //             '</div>' .
-    //             '</center>';
-    //         return $link;
-    //     })
-           
-    //         ->addColumn('pengiriman', function ($data) {
-    //             if($data->telat==1){
-    //                 $pengiriman='Telat kirim';
-    //             }
-    //             else{
-    //                 $pengiriman='Tepat Waktu';
-    //             }
-    //             return $pengiriman;
-    //         })
-            
-    //         ->rawColumns(['pengiriman'])
-    //         ->make(true);
-    // }
 
     public function barIndikatorUnit(Request $request)
     {
@@ -875,7 +731,6 @@ public function index(){
             ->rawColumns(['pengiriman'])
             ->make(true);
     }
-
 
     public function formDetail(Request $request)
     {
@@ -972,7 +827,118 @@ public function index(){
     
         // Return the result as JSON
         return response()->json($result);
-    }     
+    }  
+    
+    public function barHomeIndikatorMasing(Request $request)
+    {
+        try {
+            $bulanTahun = $request->input('bulan_tahun');
+            $unit_mutu=Auth::user()->unit_mutu;
+
+
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+
+            $data = DB::select("
+                SELECT        dbo.mutuIndikator.nama, SUM(dbo.mutuTrnIndikator.num) AS total_num, SUM(dbo.mutuTrnIndikator.denum) AS total_denum, dbo.mutuIndikator.formula, 
+                         CASE WHEN dbo.mutuIndikator.formula = 1 THEN CASE WHEN SUM(dbo.mutuTrnIndikator.denum) > 0 THEN (SUM(dbo.mutuTrnIndikator.num) / CAST(SUM(dbo.mutuTrnIndikator.denum) AS FLOAT)) 
+                         * 100 ELSE 0 END ELSE SUM(dbo.mutuTrnIndikator.num) END AS nilai, dbo.mutuUnit.id AS unit_mutu
+                    FROM            dbo.mutuIndikator INNER JOIN
+                                            dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id INNER JOIN
+                                            dbo.mutuIndikatorUnit ON dbo.mutuTrnIndikator.indikator_unit_id = dbo.mutuIndikatorUnit.id INNER JOIN
+                                            dbo.mutuUnit ON dbo.mutuIndikatorUnit.unit_id = dbo.mutuUnit.id
+                    WHERE        (MONTH(dbo.mutuTrnIndikator.tgl_tran) = ?) AND (YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?)
+                    and dbo.mutuUnit.id=?
+                    GROUP BY dbo.mutuIndikator.nama, dbo.mutuIndikator.formula, dbo.mutuUnit.id",
+                [$date->month, $date->year, $unit_mutu]);
+
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function barIndikatorUnitMasing(Request $request)
+    {
+        // Ensure the request is AJAX
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        // Extract the month and year from the request
+         $bulan_tahun = $request->bulan_tahun;
+         $unit_mutu=Auth::user()->unit_mutu;
+
+       // $bulan_tahun ='08-2024';
+        $dateParts = explode('-', $bulan_tahun); 
+        $month = $dateParts[0];
+        $year = $dateParts[1];
+
+        $data = DB::select("
+                SELECT  
+                dbo.mutuUnit.nama, 
+                dbo.mutuUnit.id AS unit_mutu,
+                dbo.mutuKirimIndikator.tanggal, 
+                dbo.mutuIndikator.nama AS nama_indikator, 
+                dbo.mutuKirimIndikator.capaian, 
+                dbo.mutuKirimIndikator.telat, 
+                dbo.mutuKirimIndikator.bulan, 
+                dbo.mutuKirimIndikator.tahun, 
+                dbo.mutuUnit.id AS unit_id,
+                CASE 
+                    WHEN MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ? THEN 0
+                    ELSE 1
+                END AS is_previous_month
+            FROM 
+                dbo.mutuKirimIndikator 
+            INNER JOIN 
+                dbo.mutuIndikator ON dbo.mutuKirimIndikator.indikator_id = dbo.mutuIndikator.id 
+            RIGHT OUTER JOIN 
+                dbo.mutuUnit ON dbo.mutuKirimIndikator.unit_id = dbo.mutuUnit.id
+            WHERE 
+                dbo.mutuUnit.id = ? AND
+                (
+                    (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
+                    OR (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
+                    OR dbo.mutuKirimIndikator.tanggal IS NULL
+                );", [$month, $year,$unit_mutu, $month, $year, $month - 1, $year]);
+
+
+        return Datatables()::of($data)
+
+        ->addColumn('unit', function ($data) {
+            $link = '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                '<a href="#"' .
+                ' data-bs-toggle="modal"' .
+                ' data-title="Tambah Data:  '.$data->nama.'"' .
+                ' data-post-id="' . $data->unit_id . '"' .
+                ' data-action-url="mutu"' .
+                ' data-bs-target="#form-modal">' .
+                $data->nama .
+                '</a>' .
+                '</div>' .
+                '</center>';
+            return $link;
+        })
+           
+            ->addColumn('pengiriman', function ($data) {
+                if($data->telat==1){
+                    $pengiriman='Telat kirim';
+                }
+                else{
+                    $pengiriman='Tepat Waktu';
+                }
+                return $pengiriman;
+            })
+            
+            ->rawColumns(['pengiriman'])
+            ->make(true);
+    }
     
 
 

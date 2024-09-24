@@ -22,7 +22,7 @@
                         <button type="button" class="btn btn-pill btn-info btn-air-info btn-info-gradien">Penerimaan Gizi <h5 class="mt-2">{{ $penerimaangizi->count() }}</h5></button>
                     </a>
                         <button type="button" class="btn btn-pill btn-warning btn-air-warning btn-warning-gradien">TETAP SENYUM <h5 class="mt-2"><i class="icofont icofont-emo-simple-smile"></i></h5></button>
-                        <!-- <button type="button" class="btn btn-pill btn-danger btn-air-danger btn-danger-gradien"><h5 class="mt-2"></h5></button> -->
+                        
                 </div>
 
             
@@ -30,29 +30,92 @@
             </div>
             
         </div>
-
         <div class="card">
-                <div class="card-header">
-                    <h4 class="mb-0">Chart  Sosial</h4>
+            <div class="mb-3 row g-3">
+                <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
+                <div class="col-xl-5 col-sm-3">
+                    <input type="text" id="bulan_tahun" name='bulan_tahun' class="datepicker-here form-control digits" type="text" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy"  value="{{ date('m-Y') }}" required>   
                 </div>
-                <div class="card-body mb-0">
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div id="barSosial" class="apex-charts"></div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div id="barSaldoSosial" class="apex-charts"></div>
+                <div class="col-xl-4 col-sm-3">
+                    <button id="prosesButton" class="btn btn-primary">Proses</button>
+                </div>
+            </div>
+            <div class="card-header">
+                <h4 class="mb-0">Chart  MUTU</h4>
+            </div>
+            <div class="card-body mb-0">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div style="height: 350px">
+                            <div id="line-penilaian-indikator" class="apex-charts">
+                            </div>
                         </div>
                     </div>
-                </div>  
+                </div>
+            </div>  
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">RATA-RATA PENILAIAN MUTU PER UNIT</h4>
             </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <button class="btn btn-light btn-refresh">Refresh</button>
+                        <div class="table-responsive">
+                            <table id="tableMain" class="display">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>UNIT</th>
+                                        <th>Nama Indikator</th>
+                                        <th style="width: 120px;text-align: center;">Nilai</th>
+                                        <th>Progress</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>UNIT</th>
+                                        <th>Nama Indikator</th>
+                                        <th>Nilai</th>
+                                        <th>Progress</th>
+                                    </tr>
+                                </tfoot>    
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Chart  Sosial</h4>
+            </div>
+            <div class="card-body mb-0">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div id="barSosial" class="apex-charts"></div>
+                        </div>
+                    <div class="col-sm-6">
+                        <div id="barSaldoSosial" class="apex-charts"></div>
+                    </div>
+                </div>
+            </div>  
+        </div>
         <!-- end container-fluid -->
     </div>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.28.3/dist/apexcharts.min.js"></script>
-
-
-<script src="{{  asset('/js/coba.js?v=') . rand(1,9) }}"></script>
-
+   
 @endsection
+
+@push('script-default')
+        <script src="{{ asset('/theme/cuba/assets/js/jquery-3.6.0.min.js') }}"></script>
+        <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ asset('/theme/cuba/assets/js/chart/apexcharts.min.js') }}"></script>
+        <script src="{{ asset('/theme/cuba/assets/js/chart/chart.js') }}"></script>
+
+        <script src="{{  asset('/js/home-unit.js?v=') . rand(1,9) }}"></script> 
+@endpush
 

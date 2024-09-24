@@ -206,6 +206,8 @@ Route::group([
 
        Route::get('/barHomeIndikator', [HomeController::class, 'barHomeIndikator']);
        Route::post('/barIndikatorUnit', [HomeController::class, 'barIndikatorUnit']);
+       Route::get('/barHomeIndikatorMasing', [HomeController::class, 'barHomeIndikatorMasing']);
+       Route::post('/barIndikatorUnitMasing', [HomeController::class, 'barIndikatorUnitMasing']);
        Route::get('/formDetail', [HomeController::class, 'formDetail']);
        Route::get('/pieChartMutu', [HomeController::class, 'pieChartMutu']);
        Route::get('/pieChartMutuRendah', [HomeController::class, 'pieChartMutuRendah']);
@@ -2059,7 +2061,7 @@ Route::group([
         Route::get('/previewDataJenis', [RptMutuController::class, 'previewDataJenis']);
         Route::get('/printDataJenis', [RptMutuController::class, 'printDataJenis']);
 
-        Route::get('/barIndikator', [MutuIndikatorController::class, 'barIndikator']);
+        Route::get('/barIndikator', [RptMutuController::class, 'barIndikator']);
         
     });
 

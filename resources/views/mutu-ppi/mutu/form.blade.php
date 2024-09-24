@@ -15,9 +15,11 @@
                 <select class="form-control" name="jenis_id" id="jenis_id">
                     <option value="">-- Pilih Jenis Indikator --</option>
                     @foreach($jenis as $val)
-                        <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['jenis_id']) && $data['jenis_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
+                    <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['jenis_id']) && $data['jenis_id'] == $val->id ? 'selected' : '' }}>
+                    {{ $val->nama }}
+                </option>
                     @endforeach
-                </select>
+                </select> 
             </div>
         </div>
         <div class="col-sm-12">
@@ -100,7 +102,9 @@
                     <div class="input-group mb-3">
                         <select class="form-control" name="tipe_id" id="tipe_id">
                                 @foreach($tipe as $val)
-                            <option value="{{$val->id}}">{{$val->nama}}</option>
+                                <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['tipe_id']) && $data['tipe_id'] == $val->id ? 'selected' : '' }}>
+                                {{ $val->nama }}
+                                </option>
                                 @endforeach
                         </select>
                     </div>
@@ -117,10 +121,10 @@
             <div class="form-group">                           
                 <label><Figc></Figc>Formula</label>
                     <div class="input-group mb-3">
-                        <select name="formula" id="formula" class="form-select " required>
-                            <option value="1">(Numerator / Denominator) x 100%</option>
-                            <option value="2">Numerator</option>                                      
-                        </select>
+                    <select name="formula" id="formula" class="form-select" required>
+                        <option value="1" {{ isset($data['formula']) && $data['formula'] == 1 ? 'selected' : '' }}>(Numerator / Denominator) x 100%</option>
+                        <option value="2" {{ isset($data['formula']) && $data['formula'] == 2 ? 'selected' : '' }}>Numerator</option>                                      
+                    </select>
                     </div>
             </div>
         </div>
@@ -128,17 +132,20 @@
         <div class="form-group">
                 <label><Figc></Figc>Standar</label>
                 <div class="input-group">
-                    <!-- Dropdown Select -->
                     <select name="ukuran" id="ukuran" class="form-select" required>
-                        <option value="">Pilih Ukuran</option>
+                        <option value="" {{ empty(trim($data['ukuran'] ?? '')) ? 'selected' : '' }}>Pilih Ukuran</option>
+                        <option value="<" {{ (isset($data['ukuran']) && trim($data['ukuran']) == '<') ? 'selected' : '' }}><</option>
+                        <option value="<=" {{ (isset($data['ukuran']) && trim($data['ukuran']) == '<=') ? 'selected' : '' }}><=</option>
+                        <option value="=" {{ (isset($data['ukuran']) && trim($data['ukuran']) == '=') ? 'selected' : '' }}>=</option>
+                        <option value=">" {{ (isset($data['ukuran']) && trim($data['ukuran']) == '>') ? 'selected' : '' }}>></option>
+                        <option value=">=" {{ (isset($data['ukuran']) && trim($data['ukuran']) == '>=') ? 'selected' : '' }}>>=</option>
+                        <!-- <option value="">Pilih Ukuran</option>
                         <option value="<"><</option>
                         <option value="<="><=</option>
-                        <option value="=">=</option>
+                        <option value="=" {{ (isset($data['ukuran']) && $data['ukuran'] == '=') ? 'selected' : '' }} >=</option>
                         <option value=">">></option>
-                        <option value=">=">>=</option>                                      
+                        <option value=">=">>=</option>                                       -->
                     </select>
-
-                    <!-- Numeric Input -->
                     <input type="number" class="form-control" name="standar" id="standar" step="0.01" placeholder="Standar" 
                         value="{{ isset($data['standar']) ? $data['standar'] : '' }}" required />
                 </div>
@@ -153,7 +160,7 @@
         </div>
         <div class="col-sm-6">
             <div class="form-group mb-4">
-                <label class="form-label">Pengukuran</label>
+                <label class="form-label">Satuan</label>
                 <input type="text" class="form-control" name="pengukuran" id="pengukuran" placeholder="Pengukuran" value="{{ isset($data['pengukuran']) ? $data['pengukuran'] : '' }}"  required />
             </div>
         </div>
@@ -163,7 +170,7 @@
                 <label class="form-label">Status</label>
                 <select class="form-control" name="stat" id="stat">
                     @foreach($stat as $val)
-                    <option value="{{$val}}" {{ isset($data['stat']) && $data['stat']==$val ? 'selected' : '' }}>{{$val}}</option>
+                    <option value="{{$val}}" {{ isset($data['tipe_id']) && $data['tipe_id']==$val ? 'selected' : '' }}>{{$val}}</option>
                     @endforeach
                 </select>
             </div>
@@ -180,7 +187,7 @@
 </form>
 
 
-<script>
+<script> 
     var selectedUnits = JSON.parse('{!! addslashes(json_encode($selected_units)) !!}');
 </script>
 <script src="{{  asset('/js/mutu-formAdd.js?v=') . rand(1,9) }}"></script>
