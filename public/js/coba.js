@@ -69,12 +69,14 @@ $(function () {
     barTrouble();
     barTroubleBulanan();
     pieTroubleUnit();
-    //barMaintenance();
+    barMaintenance();
     barTroubleData();
     barTroubleBulananData();
     pieTroubleUnitData();
+    //sosial
     barSosial();
     barSaldoSosial();
+    //gizi
     barGiziPembelian();
     barGiziKs();
 
@@ -775,6 +777,124 @@ function pieTroubleUnit() {
 }
 
 
+// function barMaintenance() {
+//     var bulanTahun = $('#bulan_tahun').val();
+
+//     $.ajax({
+//         type: "GET",
+//         url: base_url('home/barMaintenance'),
+//         data: {
+//             '_token': $('meta[name="csrf-token"]').attr('content'), 
+//             'bulan_tahun': bulanTahun
+//         },
+//         beforeSend: function() {
+//             $('#maintenance').html(''); // Optional: Clear chart container
+//         },
+//         success: function(data) {
+//             if (data && data.length > 0) {
+//                 var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+//                 var seriesData = {};
+
+//                 data.forEach(function(item) {
+//                     // Convert bulan and jumlah to numbers
+//                     var monthIndex = parseInt(item.bulan) - 1;  
+//                     var jumlah = parseFloat(item.jumlah); 
+                    
+//                     if (!seriesData[item.nama]) {
+//                         seriesData[item.nama] = Array(12).fill(0); 
+//                     }
+//                     seriesData[item.nama][monthIndex] = jumlah;  
+//                 });
+
+//                 var series = [];
+//                 for (var name in seriesData) {
+//                     series.push({
+//                         name: name,
+//                         data: seriesData[name]
+//                     });
+//                 }
+
+//                 console.log("Series Data:", series); 
+
+//                 var options = {
+//                     chart: {
+//                         height: 350,
+//                         type: 'line',
+//                         toolbar: {
+//                             show: true,
+//                             tools: {
+//                                 download: true,
+//                                 selection: false,
+//                                 zoom: true,
+//                                 zoomin: true,
+//                                 zoomout: true,
+//                                 pan: false,
+//                                 reset: false
+//                             },
+//                         }
+//                     },
+//                     markers: {
+//                         size: 5,
+//                     },
+//                     legend: {
+//                         show: true,
+//                         position: 'top',
+//                     },
+//                     dataLabels: {
+//                         enabled: true,
+//                         formatter: function(val) {
+//                             return val !== 0 ? val.toFixed(2) : '';
+//                         }
+//                     },
+//                     xaxis: {
+//                         categories: categories,
+//                     },
+//                     series: series,
+//                     grid: {
+//                         show: true,
+//                     },
+//                     yaxis: {
+//                         labels: {
+//                             formatter: function(val) {
+//                                 return val.toFixed(2);
+//                             },
+//                         },
+//                     },
+//                     tooltip: {
+//                         enabled: true,
+//                         y: {
+//                             formatter: function(val) {
+//                                 return '' + val.toFixed(2);
+//                             },
+//                             title: {
+//                                 formatter: () => 'Jumlah',
+//                             },
+//                         },
+//                     },
+//                     stroke: {
+//                         curve: 'smooth',
+//                     },
+//                     title: {
+//                         text: 'Grafik Maintenance',
+//                         align: 'center',
+//                     }
+//                 };
+
+//                 var lineChart = new ApexCharts(document.querySelector("#maintenance"), options);
+                
+//                 if (lineChart) { 
+//                     lineChart.destroy(); // Destroy any existing chart instance
+//                 }
+
+//                 lineChart.render();
+//             }
+//         },
+//         error: function(event, textStatus, errorThrown) {
+//             console.error("Error: ", textStatus, errorThrown);
+//         }
+//     });
+// }
+
 function barMaintenance() {
     var bulanTahun = $('#bulan_tahun').val();
 
@@ -782,37 +902,28 @@ function barMaintenance() {
         type: "GET",
         url: base_url('home/barMaintenance'),
         data: {
-            '_token': $('meta[name="csrf-token"]').attr('content'), 
+            '_token': $('meta[name="csrf-token"]').attr('content'),
             'bulan_tahun': bulanTahun
         },
         beforeSend: function() {
-            $('#maintenance').html(''); // Optional: Clear chart container
+            $('#maintenance').html('');
         },
         success: function(data) {
-            if (data && data.length > 0) {
+            if (data) {
+                var seriesData = [];
                 var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                var seriesData = {};
+
+                var nilaiPerBulan = Array(12).fill(0);
 
                 data.forEach(function(item) {
-                    // Convert bulan and jumlah to numbers
-                    var monthIndex = parseInt(item.bulan) - 1;  // Convert to number and adjust index for zero-based array
-                    var jumlah = parseFloat(item.jumlah);  // Convert jumlah to a number
-                    
-                    if (!seriesData[item.nama]) {
-                        seriesData[item.nama] = Array(12).fill(0); 
-                    }
-                    seriesData[item.nama][monthIndex] = jumlah;  // Use numeric value
+                    var monthIndex = parseInt(item.bulan) - 1;
+                    nilaiPerBulan[monthIndex] = parseFloat(item.jumlah);
                 });
 
-                var series = [];
-                for (var name in seriesData) {
-                    series.push({
-                        name: name,
-                        data: seriesData[name]
-                    });
-                }
-
-                console.log("Series Data:", series); // Debugging statement
+                seriesData.push({
+                    name: 'Maintenance',
+                    data: nilaiPerBulan
+                });
 
                 var options = {
                     chart: {
@@ -842,16 +953,22 @@ function barMaintenance() {
                         enabled: true,
                         formatter: function(val) {
                             return val !== 0 ? val.toFixed(2) : '';
-                        }
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
                     },
                     xaxis: {
-                        categories: categories,
+                        categories: categories
                     },
-                    series: series,
+                    series: seriesData,
                     grid: {
                         show: true,
                     },
                     yaxis: {
+                        show: true,
                         labels: {
                             formatter: function(val) {
                                 return val.toFixed(2);
@@ -862,10 +979,10 @@ function barMaintenance() {
                         enabled: true,
                         y: {
                             formatter: function(val) {
-                                return '' + val.toFixed(2);
+                                return val.toFixed(2);
                             },
                             title: {
-                                formatter: () => 'Jumlah',
+                                formatter: () => 'Maintenance',
                             },
                         },
                     },
@@ -873,17 +990,12 @@ function barMaintenance() {
                         curve: 'smooth',
                     },
                     title: {
-                        text: 'Grafik Maintenance',
+                        text: 'Grafik Nilai Indikator Bulanan',
                         align: 'center',
                     }
                 };
 
                 var lineChart = new ApexCharts(document.querySelector("#maintenance"), options);
-                
-                if (lineChart) { 
-                    lineChart.destroy(); // Destroy any existing chart instance
-                }
-
                 lineChart.render();
             }
         },
@@ -892,10 +1004,6 @@ function barMaintenance() {
         }
     });
 }
-
-
-
-
 
 
 function barTroubleData() {
@@ -2036,66 +2144,7 @@ function barTroubleBulananSarpras() {
 }
 
 let pieTroubleUnitSarprasInstance= null;
-// function pieTroubleUnitSarpras() {
-//     var bulanTahun = $('#bulan_tahun').val();
-//     fetch('home/pieTroubleUnitSarpras?bulan_tahun=' + bulanTahun)
-//     .then(response => response.json())
-//     .then(data => {
-//         if (pieTroubleUnitSarprasInstance) {
-//             pieTroubleUnitSarprasInstance.destroy();
-//         }
-//         // Membuat array untuk menyimpan label dan nilai dari data
-//         const labels = data.map(d => d.label);
-//         const values = data.map(d => d.nilai);
-        
-//         // Membuat grafik lingkaran menggunakan Chart.js
-       
 
-//         const ctx = document.getElementById('pieChartSarpras').getContext('2d');
-//         pieTroubleUnitSarprasInstance = new Chart(ctx, {
-//             type: 'pie',
-//             data: {
-//                 labels: labels,
-//                 datasets: [{
-//                     label: 'Jumlah trouble',
-//                     data: values,
-//                     backgroundColor: [
-//                         'rgba(255, 99, 132, 0.2)',
-//                         'rgba(54, 162, 235, 0.2)',
-//                         'rgba(255, 206, 86, 0.2)',
-//                         'rgba(75, 192, 192, 0.2)',
-//                         'rgba(153, 102, 255, 0.2)',
-//                         'rgba(255, 159, 64, 0.2)'
-//                     ],
-//                     borderColor: [
-//                         'rgba(255, 99, 132, 1)',
-//                         'rgba(54, 162, 235, 1)',
-//                         'rgba(255, 206, 86, 1)',
-//                         'rgba(75, 192, 192, 1)',
-//                         'rgba(153, 102, 255, 1)',
-//                         'rgba(255, 159, 64, 1)'
-//                     ],
-//                     borderWidth: 1
-//                 }]
-//             },
-//             options: {
-//                 responsive: true,
-//                 plugins: {
-//                     legend: {
-//                         position: 'top',
-//                     },
-//                     tooltip: {
-//                         callbacks: {
-//                             label: function(tooltipItem) {
-//                                 return tooltipItem.label + ': ' + tooltipItem.raw;
-//                             }
-//                         }
-//                     }
-//                 }
-//             }
-//         });
-//     });
-// }
 
 function pieTroubleUnitSarpras() {
     var bulanTahun = $('#bulan_tahun').val();

@@ -15,18 +15,25 @@ $(function () {
     $(".btn-preview-rekap").click(function () {
         previewDataRekap();
     });
-    // $(".btn-preview-jenis").click(function () {
-    //     previewDataJenis();
-    //     barIndikator();
-    // });
 
     $(".btn-preview-jenis").click(function () {
+        // Show the container
+        $('#container').show();
+        
+        // Call the function to preview data
         previewDataJenis();
+    
+        // Get the selected indicator
         var indikator_jenis = $('#indikator_jenis').val();
+        
+        // Check if an indicator is selected
         if (indikator_jenis !== null && indikator_jenis !== '') {
             barIndikator();
+        } else {
+
         }
     });
+    
 
     $(".btn-excel").click(function () {
         excel();
@@ -476,28 +483,147 @@ function excelJenis() {
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "mutu_jenis.xlsx");
 }
 
+// function barIndikator() {
+//     var tgl_mulai_jenis = $('#tgl_mulai_jenis').val();
+//     var tgl_selesai_jenis = $('#tgl_selesai_jenis').val();
+//     var indikator_jenis = $('#indikator_jenis').val();
+//     var jenis_indikator_jenis = $('#jenis_indikator_jenis').val();
+
+//     var startDate = moment(tgl_mulai_jenis, 'MM-YYYY').startOf('month').format('YYYY-MM-DD');
+//     var endDate = moment(tgl_selesai_jenis, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+
+//     $.ajax({
+//         type: "GET",
+//         url: base_url('rptMutu/barIndikator'),
+//         data: {
+//             '_token': $('meta[name="csrf-token"]').attr('content'),
+//             "tgl_mulai_jenis": startDate,  // Send converted start date
+//             "tgl_selesai_jenis": endDate,  // Send converted end date
+//             "indikator_jenis": indikator_jenis,
+//             "jenis_indikator_jenis": jenis_indikator_jenis
+//         },
+//         beforeSend: function() {
+//             $('#line-penilaian').html('');
+//         },
+//         success: function(data) {
+//             if (data) {
+//                 var seriesData = [];
+//                 var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+//                 var nilaiPerBulan = Array(12).fill(0);
+
+//                 data.forEach(function(item) {
+//                     var monthIndex = parseInt(item.bulan) - 1;
+//                     nilaiPerBulan[monthIndex] = parseFloat(item.avg_hasil);
+//                 });
+
+//                 seriesData.push({
+//                     name: 'Nilai Indikator',
+//                     data: nilaiPerBulan
+//                 });
+
+//                 var options = {
+//                     chart: {
+//                         height: 350,
+//                         type: 'line',
+//                         toolbar: {
+//                             show: true,
+//                             tools: {
+//                                 download: true,
+//                                 selection: false,
+//                                 zoom: true,
+//                                 zoomin: true,
+//                                 zoomout: true,
+//                                 pan: false,
+//                                 reset: false
+//                             },
+//                         }
+//                     },
+//                     markers: {
+//                         size: 5,
+//                     },
+//                     legend: {
+//                         show: true,
+//                         position: 'top',
+//                     },
+//                     dataLabels: {
+//                         enabled: true,
+//                         formatter: function(val) {
+//                             return val !== 0 ? val.toFixed(2) : '';
+//                         },
+//                         background: {
+//                             enabled: true,
+//                             foreColor: '#000',
+//                             borderColor: '#ff0000',
+//                         },
+//                     },
+//                     xaxis: {
+//                         categories: categories
+//                     },
+//                     series: seriesData,
+//                     grid: {
+//                         show: true,
+//                     },
+//                     yaxis: {
+//                         show: true,
+//                         labels: {
+//                             formatter: function(val) {
+//                                 return val.toFixed(2);
+//                             },
+//                         },
+//                     },
+//                     tooltip: {
+//                         enabled: true,
+//                         y: {
+//                             formatter: function(val) {
+//                                 return val.toFixed(2);
+//                             },
+//                             title: {
+//                                 formatter: () => 'Nilai',
+//                             },
+//                         },
+//                     },
+//                     stroke: {
+//                         curve: 'smooth',
+//                     },
+//                     title: {
+//                         text: 'Grafik Nilai Indikator Bulanan',
+//                         align: 'center',
+//                     }
+//                 };
+
+//                 var lineChart = new ApexCharts(document.querySelector("#line-penilaian"), options);
+//                 lineChart.render();
+//             }
+//         },
+//         error: function(event, textStatus, errorThrown) {
+//             console.error("Error: ", textStatus, errorThrown);
+//         }
+//     });
+// }
+
 function barIndikator() {
-    var tgl_mulai_jenis         = $('#tgl_mulai_jenis').val();
-    var tgl_selesai_jenis       = $('#tgl_selesai_jenis').val();
-    var indikator_jenis         = $('#indikator_jenis').val();
-    var jenis_indikator_jenis   =$('#jenis_indikator_jenis').val();
-    // console.log('Tanggal Mulai:', tgl_mulai_jenis);
-    // console.log('Tanggal Selesai:', tgl_selesai_jenis);
-    // console.log('jenis indikator:', indikator_jenis);
-    // console.log('Tanggal indikator jenis:', jenis_indikator_jenis);
+    var tgl_mulai_jenis = $('#tgl_mulai_jenis').val();
+    var tgl_selesai_jenis = $('#tgl_selesai_jenis').val();
+    var indikator_jenis = $('#indikator_jenis').val();
+    var jenis_indikator_jenis = $('#jenis_indikator_jenis').val();
+
+    var startDate = moment(tgl_mulai_jenis, 'MM-YYYY').startOf('month').format('YYYY-MM-DD');
+    var endDate = moment(tgl_selesai_jenis, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
 
     $.ajax({
         type: "GET",
         url: base_url('rptMutu/barIndikator'),
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
-            "tgl_mulai_jenis"       : tgl_mulai_jenis,
-            "tgl_selesai_jenis"     : tgl_selesai_jenis,
-            "indikator_jenis"       : indikator_jenis,
-            "jenis_indikator_jenis" :jenis_indikator_jenis
+            "tgl_mulai_jenis": startDate,  // Send converted start date
+            "tgl_selesai_jenis": endDate,  // Send converted end date
+            "indikator_jenis": indikator_jenis,
+            "jenis_indikator_jenis": jenis_indikator_jenis
         },
         beforeSend: function() {
             $('#line-penilaian').html('');
+            $('#nilai-summary').html(''); // Clear the previous summary if exists
         },
         success: function(data) {
             if (data) {
@@ -505,10 +631,16 @@ function barIndikator() {
                 var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
                 var nilaiPerBulan = Array(12).fill(0);
+                var total_num = 0;
+                var total_denum = 0;
 
                 data.forEach(function(item) {
                     var monthIndex = parseInt(item.bulan) - 1;
                     nilaiPerBulan[monthIndex] = parseFloat(item.avg_hasil);
+                    
+                    // Sum total_num and total_denum
+                    total_num += parseFloat(item.total_num || 0);
+                    total_denum += parseFloat(item.total_denum || 0);
                 });
 
                 seriesData.push({
@@ -588,6 +720,15 @@ function barIndikator() {
 
                 var lineChart = new ApexCharts(document.querySelector("#line-penilaian"), options);
                 lineChart.render();
+
+                // Display total_num and total_denum in a separate div after the chart
+                $('#nilai-summary').html(`
+                    <div class="alert alert-info mt-3">
+                        <strong>Summary:</strong><br>
+                        Total Num: ${total_num.toFixed(2)}<br>
+                        Total Denum: ${total_denum.toFixed(2)}
+                    </div>
+                `);
             }
         },
         error: function(event, textStatus, errorThrown) {
