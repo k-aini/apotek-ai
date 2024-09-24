@@ -164,7 +164,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-sm-12">
-                                    <div id="harian-container" class="col-md-12" style="display: none;">
+                                    <div id="container" class="col-md-12" style="display: none;">
                                         <div style="height: 350px">
                                                 <div id="line-penilaian" class="apex-charts">
                                                 </div>

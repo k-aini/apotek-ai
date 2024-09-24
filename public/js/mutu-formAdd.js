@@ -49,51 +49,10 @@ $(function () {
             });
         }
 
-    // if (typeof selectedUnits !== 'undefined' && selectedUnits.length > 0) {
-    //     $.each(selectedUnits, function(index, value) {
-    //         var option = new Option(value, value, true, true);
-    //         $('#nama_unit').append(option).trigger('change');
-    //     });
-    // }
+    
 });
     
-        // $("#nama_unit").select2({
-        //     placeholder: 'Pilih Unit',
-        //     allowClear: true,
-        //     width: '100%',
-        //     multiple: true,
-        //     dropdownParent: $('#form-modal'),
-        //     ajax: {
-        //         url: base_url('reference/getUnitMutu'),
-        //         type: 'GET',
-        //         dataType: 'json',
-        //         delay: 500,
-        //         data: function (params) {
-        //             var query = {
-        //                 q: params.term,
-        //                 page: params.page || 1,
-        //                 limit: 10
-        //             };
-        //             return query;
-        //         },
-        //         processResults: function (data, params) {
-        //             params.page = params.page || 1;
-        //             return {
-        //                 results: data.results,
-        //                 pagination: {
-        //                     more: (params.page * 10) < data.total_count
-        //                 }
-        //             };
-        //         },
-        //         cache: true
-        //     },
-        //     escapeMarkup: function (markup) {
-        //         return markup;
-        //     }
-        // });
-
-
-
+       
 
 function submit() {
     $("#form_baru").ajaxForm({
