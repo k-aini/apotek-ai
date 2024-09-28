@@ -777,123 +777,6 @@ function pieTroubleUnit() {
 }
 
 
-// function barMaintenance() {
-//     var bulanTahun = $('#bulan_tahun').val();
-
-//     $.ajax({
-//         type: "GET",
-//         url: base_url('home/barMaintenance'),
-//         data: {
-//             '_token': $('meta[name="csrf-token"]').attr('content'), 
-//             'bulan_tahun': bulanTahun
-//         },
-//         beforeSend: function() {
-//             $('#maintenance').html(''); // Optional: Clear chart container
-//         },
-//         success: function(data) {
-//             if (data && data.length > 0) {
-//                 var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-//                 var seriesData = {};
-
-//                 data.forEach(function(item) {
-//                     // Convert bulan and jumlah to numbers
-//                     var monthIndex = parseInt(item.bulan) - 1;  
-//                     var jumlah = parseFloat(item.jumlah); 
-                    
-//                     if (!seriesData[item.nama]) {
-//                         seriesData[item.nama] = Array(12).fill(0); 
-//                     }
-//                     seriesData[item.nama][monthIndex] = jumlah;  
-//                 });
-
-//                 var series = [];
-//                 for (var name in seriesData) {
-//                     series.push({
-//                         name: name,
-//                         data: seriesData[name]
-//                     });
-//                 }
-
-//                 console.log("Series Data:", series); 
-
-//                 var options = {
-//                     chart: {
-//                         height: 350,
-//                         type: 'line',
-//                         toolbar: {
-//                             show: true,
-//                             tools: {
-//                                 download: true,
-//                                 selection: false,
-//                                 zoom: true,
-//                                 zoomin: true,
-//                                 zoomout: true,
-//                                 pan: false,
-//                                 reset: false
-//                             },
-//                         }
-//                     },
-//                     markers: {
-//                         size: 5,
-//                     },
-//                     legend: {
-//                         show: true,
-//                         position: 'top',
-//                     },
-//                     dataLabels: {
-//                         enabled: true,
-//                         formatter: function(val) {
-//                             return val !== 0 ? val.toFixed(2) : '';
-//                         }
-//                     },
-//                     xaxis: {
-//                         categories: categories,
-//                     },
-//                     series: series,
-//                     grid: {
-//                         show: true,
-//                     },
-//                     yaxis: {
-//                         labels: {
-//                             formatter: function(val) {
-//                                 return val.toFixed(2);
-//                             },
-//                         },
-//                     },
-//                     tooltip: {
-//                         enabled: true,
-//                         y: {
-//                             formatter: function(val) {
-//                                 return '' + val.toFixed(2);
-//                             },
-//                             title: {
-//                                 formatter: () => 'Jumlah',
-//                             },
-//                         },
-//                     },
-//                     stroke: {
-//                         curve: 'smooth',
-//                     },
-//                     title: {
-//                         text: 'Grafik Maintenance',
-//                         align: 'center',
-//                     }
-//                 };
-
-//                 var lineChart = new ApexCharts(document.querySelector("#maintenance"), options);
-                
-//                 if (lineChart) { 
-//                     lineChart.destroy(); // Destroy any existing chart instance
-//                 }
-
-//                 lineChart.render();
-//             }
-//         },
-//         error: function(event, textStatus, errorThrown) {
-//             console.error("Error: ", textStatus, errorThrown);
-//         }
-//     });
-// }
 
 function barMaintenance() {
     var bulanTahun = $('#bulan_tahun').val();
@@ -906,23 +789,29 @@ function barMaintenance() {
             'bulan_tahun': bulanTahun
         },
         beforeSend: function() {
-            $('#maintenance').html('');
+            $('#maintenance').html(''); // Clear chart container
         },
         success: function(data) {
             if (data) {
                 var seriesData = [];
                 var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-                var nilaiPerBulan = Array(12).fill(0);
-
+                // Group data by 'nama'
+                var groupedData = {};
                 data.forEach(function(item) {
+                    if (!groupedData[item.nama]) {
+                        groupedData[item.nama] = Array(12).fill(0); // 12 months
+                    }
                     var monthIndex = parseInt(item.bulan) - 1;
-                    nilaiPerBulan[monthIndex] = parseFloat(item.jumlah);
+                    groupedData[item.nama][monthIndex] = parseFloat(item.jumlah);
                 });
 
-                seriesData.push({
-                    name: 'Maintenance',
-                    data: nilaiPerBulan
+                // Push each 'nama' into seriesData
+                Object.keys(groupedData).forEach(function(nama) {
+                    seriesData.push({
+                        name: nama,
+                        data: groupedData[nama]
+                    });
                 });
 
                 var options = {
@@ -963,7 +852,8 @@ function barMaintenance() {
                     xaxis: {
                         categories: categories
                     },
-                    series: seriesData,
+                    series: seriesData, // Multiple lines, one for each 'nama'
+                    colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0', '#546E7A', '#26A69A', '#D10CE8'], // Custom colors
                     grid: {
                         show: true,
                     },
@@ -982,7 +872,9 @@ function barMaintenance() {
                                 return val.toFixed(2);
                             },
                             title: {
-                                formatter: () => 'Maintenance',
+                                formatter: function(seriesName) {
+                                    return seriesName + ' Maintenance';
+                                },
                             },
                         },
                     },

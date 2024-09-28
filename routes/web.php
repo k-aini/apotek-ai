@@ -264,6 +264,7 @@ Route::group([
         Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
         Route::get('/getJenisRapat', [ReferenceController::class, 'getJenisRapat']);
         Route::get('/getUser', [ReferenceController::class, 'getUser']);
+        Route::get('/getUserMutu', [ReferenceController::class, 'getUserMutu']);
         Route::get('/getGizibahan', [ReferenceController::class, 'getGizibahan']);
         Route::get('/getBahanStok', [ReferenceController::class, 'getBahanStok']);
         Route::get('/getGiziMenu', [ReferenceController::class, 'getGiziMenu']);
@@ -1908,6 +1909,8 @@ Route::group([
         Route::get('/formLaporan', [MutuIndikatorController::class, 'formLaporan']);
         Route::get('/formValidasiMutu', [MutuIndikatorController::class, 'formValidasiMutu']);
         Route::get('/formIndikatorvalidasi', [MutuIndikatorController::class, 'formIndikatorvalidasi']);
+        Route::get('/formDokumenPendukung', [MutuIndikatorController::class, 'formDokumenPendukung']);
+        Route::get('/formDokPendukung', [MutuIndikatorController::class, 'formDokPendukung']);
         
 
         Route::get('/printData', [MutuIndikatorController::class, 'printData']);
@@ -1923,6 +1926,8 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [MutuIndikatorController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertIndikator', [MutuIndikatorController::class, 'insertIndikator']);
         Route::middleware('can:Insert')->post('/KirimIndikator', [MutuIndikatorController::class, 'KirimIndikator']);
+        Route::middleware('can:Insert')->post('/insertDokumenPendukung', [MutuIndikatorController::class, 'insertDokumenPendukung']);
+        
         Route::middleware('can:Update')->post('/updateData', [MutuIndikatorController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);
         Route::middleware('can:Update')->post('/insertIndikatorvalidasi', [MutuIndikatorController::class, 'insertIndikatorvalidasi']);
@@ -1940,6 +1945,8 @@ Route::group([
         Route::get('/formEditTindakan', [PpiMasterController::class, 'formEditTindakan']);
         Route::get('/formSubMenu', [PpiMasterController::class, 'formSubMenu']);
         Route::get('/formSubTindakan', [PpiMasterController::class, 'formSubTindakan']);
+       
+        
         Route::post('/tableDetail', [PpiMasterController::class, 'tableDetail']);
         Route::post('/tableDetailTindakan', [PpiMasterController::class, 'tableDetailTindakan']);
         Route::post('/tableMain', [PpiMasterController::class, 'tableMain']);
