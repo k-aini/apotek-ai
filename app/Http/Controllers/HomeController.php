@@ -330,20 +330,19 @@ public function index(){
     {
         try {
             $bulanTahun = $request->input('bulan_tahun');
-
-
+    
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
                 throw new \Exception('Invalid date format.');
             }
-    
             $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-
+    
             $data = DB::select("
-                SELECT COUNT(id) AS jumlah, MONTH(tgl_pengecekan) AS bulan 
+                SELECT COUNT(id) AS jumlah, MONTH(tgl_pengecekan) AS bulan, nama
                 FROM itMaintenance
                 WHERE status = 2 
                 AND YEAR(tgl_pengecekan) = ?
-                GROUP BY MONTH(tgl_pengecekan)",
+                GROUP BY MONTH(tgl_pengecekan), nama
+                ORDER BY nama, MONTH(tgl_pengecekan)",
                 [$date->year]
             );
     
@@ -353,6 +352,7 @@ public function index(){
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+    
     
     
 // Aplikasi
