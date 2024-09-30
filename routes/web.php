@@ -1927,6 +1927,8 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertIndikator', [MutuIndikatorController::class, 'insertIndikator']);
         Route::middleware('can:Insert')->post('/KirimIndikator', [MutuIndikatorController::class, 'KirimIndikator']);
         Route::middleware('can:Insert')->post('/insertDokumenPendukung', [MutuIndikatorController::class, 'insertDokumenPendukung']);
+        Route::middleware('can:Insert')->post('/insertDataValidasi', [MutuIndikatorController::class, 'insertDataValidasi']);
+        
         
         Route::middleware('can:Update')->post('/updateData', [MutuIndikatorController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);

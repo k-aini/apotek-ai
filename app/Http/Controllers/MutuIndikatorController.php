@@ -307,6 +307,8 @@ class MutuIndikatorController extends Controller
         
         
         return view('mutu-ppi.mutu.formValidasiMutu', [
+            'url'               => url('/indikator/insertDataValidasi'),
+            'urlPrint'          => url('/indikator/printDataValidasi'),
             'data'              => $data,
             'bulan'             => $namaBulan,
             'month'             => $bulan,
@@ -1161,6 +1163,7 @@ class MutuIndikatorController extends Controller
             'response' => $this->response,
         ], 200);
     }
+    
 
     public function insertDokumenPendukung(Request $request)
     {
@@ -1249,6 +1252,73 @@ class MutuIndikatorController extends Controller
             $this->message = "Dokumen pendukung berhasil diupload.";
             DB::commit();
 
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function insertValidasi(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            
+          
+            $validator = Validator::make($request->all(), [
+                'jus_val'           => 'required',
+                'met_val'           => 'required',
+                'has_val'           => 'required',
+                'has_ana'           => 'required',
+                'kesimpulan'        => 'required',
+                'ren_tin'           => 'required',
+                'sum_da'            => 'required',
+                'jum_denum'         => 'required'
+            ]);
+            
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => 201,
+                    ],
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+
+                $this->response = MutuKirimIndikator::where('id', $request->idKirim)->update([
+                    'jus_val'           => $request->jus_val,
+                    'met_val'           => $request->met_val,
+                    'has_val'           => $request->has_val,
+                    'has_ana'           => $request->has_ana,
+                    'kesimpulan'        => $request->kesimpulan,
+                    'ren_tin'           => $request->ren_tin,
+                    'sum_da'            => $request->sum_da,
+                    'jum_denum'         => $request->jum_denum,
+                    'val_by'            => Auth::user()->name,
+                    'val_at'            => date('Y-m-d'),
+                    'updated_by'        => Auth::user()->name,
+                    'val_status'        => 1
+                ]);
+                
+            DB::commit();
+
+            $this->message = "Data berhasil disimpan";
+            $this->code = 200;
         } catch (Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
@@ -1564,11 +1634,11 @@ class MutuIndikatorController extends Controller
                         '<li>' .
                             '<a class="dropdown-item"' .
                             ' data-bs-toggle="modal"' .
-                            ' data-title="Verifikasi Mutu : ' . $namaBulan . '"' .
+                            ' data-title="Validasi Mutu : ' . $namaBulan . '"' .
                             ' data-post-id="' . $laporan->id . '"' .
                             ' data-action-url="indikator/formValidasiMutu"' .
                             ' data-bs-target="#form-modal">' .
-                            'Verifikasi Mutu (' . $namaBulan . ')' .
+                            'Validasi Mutu (' . $namaBulan . ')' .
                             '</a>' .
                         '</li>';
                 
@@ -1760,6 +1830,7 @@ class MutuIndikatorController extends Controller
     {
         try {
             $indikator_id = $request->input('id');
+            $id_ind = $request->input('id_ind');
             $bulanTahun = $request->input('bulan_tahun');
     
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
@@ -1780,12 +1851,13 @@ class MutuIndikatorController extends Controller
             mutuTrnIndikator
         WHERE
             mutuTrnIndikator.indikator_id = ?
+            AND mutuTrnIndikator. indikator_unit_id = ?
             AND YEAR(mutuTrnIndikator.tgl_tran) = ?
         GROUP BY
             MONTH(mutuTrnIndikator.tgl_tran), YEAR(mutuTrnIndikator.tgl_tran)
         ORDER BY
             bulan
-            ", [$indikator_id, $date->year]);
+            ", [$indikator_id,$id_ind, $date->year]);
             }
             else{
                 $data = DB::select("
@@ -1798,12 +1870,13 @@ class MutuIndikatorController extends Controller
                     mutuTrnIndikator
                 WHERE
                     mutuTrnIndikator.indikator_id = ?
+                    AND mutuTrnIndikator. indikator_unit_id = ?
                     AND YEAR(mutuTrnIndikator.tgl_tran) = ?
                 GROUP BY
                     MONTH(mutuTrnIndikator.tgl_tran), YEAR(mutuTrnIndikator.tgl_tran)
                 ORDER BY
                     bulan
-            ", [$indikator_id, $date->year]);
+            ", [$indikator_id,$id_ind, $date->year]);
                 
             }
     
