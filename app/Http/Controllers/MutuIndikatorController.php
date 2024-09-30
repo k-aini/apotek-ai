@@ -123,7 +123,7 @@ class MutuIndikatorController extends Controller
         $data2 = MutuIndikatorUnit::with(['indikator','unit','indikator.jenis'])
                             ->where('id', $request->id)->first();
 
-        $data = MutuIndikator::with(['jenis','mutuunit','tipe'])
+        $data = MutuIndikator::with(['jenis','mutuunit','tipe']) 
                             ->where('id', $data2->indikator_id)->first();
 
         return view('mutu-ppi.mutu.formIndikator', [
