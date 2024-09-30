@@ -556,7 +556,8 @@ function barIndikatorBulanan() {
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
             'id': indikator_id,  
-            'bulan_tahun': bulanTahun
+            'bulan_tahun': bulanTahun,
+            'id_ind': id_ind
         },
         beforeSend: function() {
             $('#line-penilaian-unit-bulanan').html('');
