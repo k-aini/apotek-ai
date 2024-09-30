@@ -12,7 +12,7 @@
                         <input type="hidden" name="idedit" id="idedit" value="">
                         <input type="hidden" name="jenis_id" id="jenis_id" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
                         <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                        <input type="hidden" name="unit_id" id="unit_id" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
+                        <input type="text" name="unit_id" id="unit_id" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
                         <input type="hidden" name="standar" id="standar" value="{{ isset($data['standar']) ? $data['standar'] : '' }}">
                         <input type="hidden" name="formula" id="formula" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
 
@@ -136,7 +136,7 @@
                         <input type="hidden" name="id_ind2" id="id_ind2" value="{{ isset($data2['id']) ? $data2['id'] : '' }}">
                         <input type="hidden" name="jenis_id2" id="jenis_id2" value="{{ isset($data['jenis_id']) ? $data['jenis_id'] : '' }}">
                         <input type="hidden" name="nama2" id="nama2" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
-                        <input type="hidden" name="unit_id2" id="unit_id2" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
+                        <input type="text" name="unit_id2" id="unit_id2" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
                         <input type="hidden" id="bulan_tahun_kirim" type="text"  name="bulan_tahun_kirim" required>
                         <input type="hidden" name="formula2" id="formula2" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
                 <div class="additional-fields">

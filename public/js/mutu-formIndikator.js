@@ -83,7 +83,7 @@ $(function () {
             data: function (params) { 
                 var query = {
                     q: params.term,
-                    unit_id: $('#unit_id').val(), 
+                    unit_id: $('#unit_id2').val(), 
                     page: params.page || 1,
                     limit: 10,
                     
