@@ -22,13 +22,12 @@
             font-weight: bold;
         }
         .signature-section td {
-            height: 60px; /* Space for signatures */
+            height: 60px; 
         }
         .table-container {
             overflow-x: auto; 
         }
 
-        /* Remove border for specific table */
         .no-border, .no-border th, .no-border td {
             border: none;
         }
@@ -57,10 +56,10 @@
                             </tr>
                             <tr>
                                 <td>DENOMINATOR</td>
-                                <td>{{$dataIndikator->denum}}</td>
+                                <td>{{$dataIndikator->denum}}</td> 
                             </tr>
                             <tr>
-                                <td>SUMBER DATA</td>
+                                <td>SUMBER DATA VALIDASI</td>
                                 <td>{{$data->indikator->sumber_data}}</td>
                             </tr>
                             <tr>
@@ -68,32 +67,32 @@
                                 <td>{{$data->capaian}}</td>
                             </tr>
                             <tr>
-                                <td>TARGET CAPAIAN</td>
-                                <td>{{$dataIndikator->ukuran.''.$dataIndikator->standar}}</td>
+                                <td>JUMLAH DENOMINATOR</td>
+                                <td><input type="text" name="jum_denum" value="" placeholder="Jumlah Denumerator" id="jum_denum" autofocus="" class="form-control" required/></td>
                             </tr>
                             <tr>
-                                <td>JUSTIFIKASI PERLU VALIDASI</td>
-                                <td>{{$data->jenis->nama}}</td>
+                                <td>JUSTIFIKASI UNTUK VALIDASI</td>
+                                <td><input type="text" name="jus_val" value="" placeholder="JUSTIFIKASI UNTUK VALIDASI" id="jus_val" class="form-control" required /></td>
                             </tr>
-                            <tr>
+                            <tr> 
                                 <td>METODE VALIDASI</td>
-                                <td>{{$dataIndikator->metode_pengumpulan}}</td>
+                                <td><input type="text" name="met_val" value="" placeholder="METODE VALIDASI" id="met_val" class="form-control" required /></td>
                             </tr>
                             <tr>
                                 <td>HASIL VALIDASI</td>
-                                <td>{{$data->indikator->dimensi}}</td>
+                                <td><textarea name="has_val" cols="40" rows="10" placeholder="HASIL VALIDASI" id="has_val" class="form-control" required  style="resize: vertical;height: 50px;min-height: 50px;"></textarea></td>
                             </tr>
                             <tr>
                                 <td>HASIL ANALISA</td>
-                                <td>{{$data->indikator->dimensi}}</td>
+                                <td><textarea name="has_ana" cols="40" rows="10" placeholder="HASIL ANALISA" id="has_ana" class="form-control" required autofocus="" style="resize: vertical;height: 50px;min-height: 50px;"></textarea></td>
                             </tr>
                             <tr>
                                 <td>KESIMPULAN</td>
-                                <td>{{$data->masalah}}</td>
+                                <td><textarea name="kesimpulan" cols="40" rows="10" placeholder="KESIMPULAN" id="kesimpulan" class="form-control" required autofocus="" style="resize: vertical;height: 50px;min-height: 50px;"></textarea></td>
                             </tr>
                             <tr>
                                 <td>RENCANA TINDAK LANJUT</td>
-                                <td>{{$data->langkah}}</td>
+                                <td><textarea name="ren_tin" cols="40" rows="10" placeholder="RENCANA TINDAK LANJUT" id="ren_tin" class="form-control" required autofocus="" style="resize: vertical;height: 50px;min-height: 50px;"></textarea></td>
                             </tr>
                         </tbody>
                     </table>
@@ -126,7 +125,7 @@
                     </tr>
                 </tbody>
             </table>
-
+            <button type="submit" class="btn btn-success btn-kirim">Kirim</button>
             <button type="submit" class="btn btn-danger btn-print">Cetak</button>
         </div>
     </form>

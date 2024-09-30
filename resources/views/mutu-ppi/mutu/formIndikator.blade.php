@@ -17,7 +17,7 @@
                         <input type="hidden" name="formula" id="formula" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
 
                         <div class="col-sm-12">
-                            <h6>Unit : {{$data2->unit['nama']}}</h6>
+                            <h6>Unit : {{$data2->unit['nama']}}</h6> 
                             <table class="table table-hover">
                                 <tr>
                                     <td style="width: 135px;"> Jenis Indikator</td>
