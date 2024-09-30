@@ -432,6 +432,7 @@ function barIndikator() {
 
 function barIndikatorMingguan() {
     var indikator_id = $('#id').val();
+    var id_ind = $('#id_ind').val();
     var bulanTahun = $('#bulan_tahun').val();
 
     $.ajax({
@@ -546,6 +547,7 @@ function barIndikatorMingguan() {
 
 function barIndikatorBulanan() {
     var indikator_id = $('#id').val();
+    var id_ind = $('#id_ind').val();
     var bulanTahun = $('#bulan_tahun').val();
 
     $.ajax({
