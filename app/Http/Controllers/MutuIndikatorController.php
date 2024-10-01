@@ -1267,9 +1267,10 @@ class MutuIndikatorController extends Controller
         ], 200);
     }
 
-    public function insertValidasi(Request $request)
+    public function insertDataValidasi(Request $request)
     {
         try {
+            //dd($request->id);
             if (!$request->ajax()) {
                 return redirect('');
             }
@@ -1300,7 +1301,7 @@ class MutuIndikatorController extends Controller
 
             DB::beginTransaction();
 
-                $this->response = MutuKirimIndikator::where('id', $request->idKirim)->update([
+                $this->response = MutuKirimIndikator::where('id', $request->id)->update([
                     'jus_val'           => $request->jus_val,
                     'met_val'           => $request->met_val,
                     'has_val'           => $request->has_val,
@@ -1830,7 +1831,7 @@ class MutuIndikatorController extends Controller
     {
         try {
             $indikator_id = $request->input('id');
-            $id_ind = $request->input('id_ind');
+            $id_ind     = $request->input('id_ind');
             $bulanTahun = $request->input('bulan_tahun');
     
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
