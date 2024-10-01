@@ -2065,7 +2065,8 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
         // Base query for counting total results
-        $num_data = DB::table('users')->select(['id']);
+        $num_data = DB::table('users')->select(['id'])
+                        ->where('is_active',1) ;
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id); 
@@ -2085,7 +2086,8 @@ class ReferenceController extends Controller
         $total_count = $num_data->count();
 
         // Query to get the actual data
-        $row_data = DB::table('users')->select('*');
+        $row_data = DB::table('users')->select('*')
+        ->where('is_active',1);
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);
@@ -2096,11 +2098,7 @@ class ReferenceController extends Controller
                     $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
                 }
-                if ($unit_id == 7 || $unit_id == 8) {
-                    $query->whereIn('unit_mutu', [7, 8]);
-                } else {
                     $query->where('unit_mutu', $unit_id);
-                }
             });
         }
 
