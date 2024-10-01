@@ -298,7 +298,7 @@
                                                     {{ number_format($average, 0) }}
                                                 </td>
                                             </tr>
-                                        @endforeach
+                                        @endforeach 
                                     </tbody>
                                 </table>
                                 
