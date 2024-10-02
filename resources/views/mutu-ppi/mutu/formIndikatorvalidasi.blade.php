@@ -223,7 +223,7 @@
                             <tr>
                                 <td class="center-text">Penanggungjawab Mutu Unit</td>
                                 <td class="center-text">Ka/PJs Unit kerja</td>
-                                <td class="center-text">Kepala Unit SIM IT</td>
+                                <td class="center-text">Kepala Unit {{$data->unit->nama}}</td>
                             </tr>
                             <tr>
                                 <td></td>

@@ -40,12 +40,15 @@
         action="{{$url}}"
     @elseif($data->val_status == 2)
         action="{{$urlPrint}}"
+    @elseif($data->val_status == 1)
+        action="{{$urlValidasi}}"
     @else
         action="javascript:void(0)" {{-- Prevent form submission --}}
     @endif
     >
     @csrf
     <input type="hidden" class="form-control" name="id" id="id" value="{{$data->id}}" readonly>
+    
 
     <p class="center-text bold">LAPORAN VALIDASI MUTU UNIT {{' '.$data->unit->nama}} <br/>
         RS KELUARGA SEHAT III SEMARANG
@@ -79,7 +82,22 @@
                         </tr>
                         <tr>
                             <td>JUMLAH DENOMINATOR</td>
-                            <td><input @if($data->val_status == 1 || $data->val_status == 2) readonly @endif type="number" name="jum_denum" value="{{ isset($data['jum_denum']) ? $data['jum_denum'] : ''}} " placeholder="Jumlah Denumerator" id="jum_denum" class="form-control" required/></td>
+                            <!-- <td><input @if($data->val_status == 1 || $data->val_status == 2) readonly @endif type="number" name="jum_denum" value="{{ isset($data['jum_denum']) ? $data['jum_denum'] : ''}} " placeholder="Jumlah Denumerator" id="jum_denum" class="form-control" required/></td> -->
+                            <td>
+                                <input 
+                                    @if($data->val_status == 1 || $data->val_status == 2) 
+                                        readonly 
+                                    @endif 
+                                    type="number" 
+                                    name="jum_denum" 
+                                    value="{{ isset($data->jum_denum) ? $data->jum_denum : '' }}" 
+                                    placeholder="Jumlah Denumerator" 
+                                    id="jum_denum" 
+                                    class="form-control" 
+                                    required
+                                />
+                            </td>
+
                         </tr>
                         <tr>
                             <td>JUSTIFIKASI UNTUK VALIDASI</td>
@@ -122,19 +140,20 @@
                     <td style="text-align: right;">Semarang, {{ \Carbon\Carbon::parse($data->created_at)->format('d-m-Y') }}</td>
                 </tr>
                 <tr style="height: 100px;">
-                    @if($data->val_status == 1)
+                    @if($data->val_status == 1||$data->val_status == 2)
                         <td class="center-text">
                             <p>Di kirim </p>
                             <p>Tanggal: {{ \Carbon\Carbon::parse($data->val_at)->format('d-m-Y') }}</p>
                         </td>
                     @endif
+                    
+                    <td></td>
                     @if($data->val_status == 2)
                         <td class="center-text">
                             <p>Sudah Diverifikasi</p>
-                            <p>Tanggal: {{ \Carbon\Carbon::parse($data->validasi_tgl)->format('d-m-Y') }}</p>
+                            <p>Tanggal: {{ \Carbon\Carbon::parse($data->val_pj_at)->format('d-m-Y') }}</p>
                         </td>
                     @endif
-                    <td></td>
                 </tr>
                 <tr>
                     <td>{{$data->penanggungjawab}}</td>
@@ -147,10 +166,15 @@
         @if($data->val_status == 0)
             <button type="submit" class="btn btn-success btn-kirim">Kirim</button>
         @elseif($data->val_status == 1)
-            <center><span class="text-danger" >Belum di validasi Kepala PJ</span></center>
+            @if($data->kepala == Auth::user()->id || Auth::user()->unit == 1)
+                <button type="submit" class="btn btn-secondary btn-verifikasi">Verifikasi</button>
+            @else
+                <center><span class="text-danger">Belum di validasi Kepala PJ</span></center>
+            @endif
         @elseif($data->val_status == 2)
             <button type="submit" class="btn btn-danger btn-print">Cetak</button>
         @endif
+
     </div>
 </form>
 
