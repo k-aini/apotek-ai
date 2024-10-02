@@ -309,6 +309,7 @@ class MutuIndikatorController extends Controller
         return view('mutu-ppi.mutu.formValidasiMutu', [
             'url'               => url('/indikator/insertDataValidasi'),
             'urlPrint'          => url('/indikator/printDataValidasi'),
+            'urlValidasi'       => url('/indikator/insertValidasi'),
             'data'              => $data,
             'bulan'             => $namaBulan,
             'month'             => $bulan,
@@ -539,9 +540,6 @@ class MutuIndikatorController extends Controller
             'year' => $year,   
         ]);
     }
-
-
-    
 
 
     public function insertData(Request $request)
@@ -1335,6 +1333,64 @@ class MutuIndikatorController extends Controller
         ], 200);
     }
 
+    public function insertValidasi(Request $request)
+    {
+        try {
+            //dd($request->id);
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+  
+            $validator = Validator::make($request->all(), [
+                'jus_val'           => 'required',
+                'met_val'           => 'required',
+                'has_val'           => 'required',
+                'has_ana'           => 'required',
+                'kesimpulan'        => 'required',
+                'ren_tin'           => 'required',
+                'sum_da'            => 'required',
+                'jum_denum'         => 'required'
+            ]);
+            
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => 201,
+                    ],
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+
+            $this->response = MutuKirimIndikator::where('id', $request->id)->update([
+                'val_status'                => 2,
+                'val_pj_by'                 => Auth::user()->name,
+                'val_pj_at'                 => date('Y-m-d'),
+                'updated_by'                => Auth::user()->name,
+            ]);
+                
+            DB::commit();
+
+            $this->message = "Data berhasil disimpan";
+            $this->code = 200;
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], 200);
+    }
+
     
 
     public function deleteData(Request $request)
@@ -1473,6 +1529,12 @@ class MutuIndikatorController extends Controller
                     ->orderBy('bulan', 'desc')
                     ->orderBy('tanggal', 'desc')
                     ->first();
+                $laporanValidasi = MutuKirimIndikator::where('indikator_unit_id', $data->id)
+                    ->where('val_status', 1)
+                    ->orderBy('tahun', 'desc')
+                    ->orderBy('bulan', 'desc')
+                    ->orderBy('tanggal', 'desc')
+                    ->first();
             
                 $btn = '<center><div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
           
@@ -1492,10 +1554,31 @@ class MutuIndikatorController extends Controller
                         'data-action-url="indikator/formIndikatorvalidasi" ' .
                         'data-bs-target="#form-modal">' .
                         'Verifikasi Data</button>';
+                    }      
+                }
+
+                if ($laporanValidasi) {
+                    $bulanNames = [
+                        '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+                        '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+                        '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+                    ];
+            
+                    $bulan = $laporanValidasi->bulan;
+                    $namaBulan = $bulanNames[$bulan] ?? $bulan;
+                    if($laporanValidasi->kepala==Auth::user()->id||Auth::user()->unit == 1 || Auth::user()->unit == 82){
+                        $btn .= '<button class="btn btn-secondary btn-sm" data-bs-toggle="modal" ' .
+                        'data-title="Verifikasi Data: ' . $namaBulan . '" ' .
+                        'data-post-id="' . $laporanValidasi->id . '" ' .
+                        'data-action-url="indikator/formValidasiMutu" ' .
+                        'data-bs-target="#form-modal">' .
+                        'Verifikasi Validasi</button>';
                     }
+                    
                     
                    
                 }
+               
                 $btn .= '<button class="btn btn-success btn-sm" data-bs-toggle="modal" ' .
                 'data-title="Dokumen Pendukung Data: ' . $data->indikator->nama . '" ' .
                 'data-post-id="' . $data->id . '" ' .
@@ -1504,22 +1587,13 @@ class MutuIndikatorController extends Controller
                 '<i class="icofont icofont-cloud-upload"></i>'.
                 'Upload Dokumen Pendukung</button>';
             
-                // If user has the required unit, show "Edit" and "Hapus" buttons
+
                  if (Auth::user()->unit == 1 || Auth::user()->unit == 82) {
                     $btn .= '<button class="btn btn-info btn-sm" data-bs-toggle="modal" ' .
                             'data-title="Edit Data: ' . $data->indikator->nama . '" ' .
                             'data-post-id="' . $data->indikator->id . '" ' .
                             'data-action-url="indikator/formEdit" ' .
                             'data-bs-target="#form-modal">Edit</button>';
-                    
-
-                        //     $btn .= '<button class="btn btn-success btn-sm" data-bs-toggle="modal" ' .
-                        // 'data-title="Dokumen Pendukung Data: ' . $data->indikator->nama . '" ' .
-                        // 'data-post-id="' . $data->indikator->id . '" ' .
-                        // 'data-action-url="indikator/formDokumenPendukung" ' .
-                        // 'data-bs-target="#form-modal">' .
-                        // '<i class="icofont icofont-cloud-upload"></i> ' .
-                        // 'Upload Dokumen Pendukung</button>';
                     
                     $btn .= '<a onclick="deleteData(\'' . $data->id . '\', \'' . $data->indikator->id . '\', \'' . $data->unit_id . '\');" ' .
                             'class="btn btn-danger btn-sm" style="color:white;">' .
@@ -1561,48 +1635,7 @@ class MutuIndikatorController extends Controller
                     ->orderBy('tanggal', 'desc') // Then prioritize the latest date within the month
                     ->first();
             
-                // if ($laporan) {
-                //     $bulanNames = [
-                //         '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
-                //         '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
-                //         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
-                //     ];
-            
-                //     $bulan = $laporan->bulan;
-                //     $namaBulan = $bulanNames[$bulan] ?? $bulan; 
-            
-                //     // Create dropdown button with options for Laporan and Validasi Mutu
-                //     $ket = '<center>' .
-                //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                //         '<button type="button" class="btn btn-primary dropdown-toggle btn-sm" data-bs-toggle="dropdown" aria-expanded="false">' .
-                //         '<i class="icofont icofont-read-book"></i>'.
-                //         ' Laporan' .
-                //         '</button>' .
-                //         '<ul class="dropdown-menu">' .
-                //         '<li>' .
-                //             '<a class="dropdown-item"' .
-                //             ' data-bs-toggle="modal"' .
-                //             ' data-title="Laporan : ' . $namaBulan . '"' .
-                //             ' data-post-id="' . $laporan->id . '"' .
-                //             ' data-action-url="indikator/formLaporan"' .
-                //             ' data-bs-target="#form-modal">' .
-                //             'Laporan (' . $namaBulan . ')' .
-                //             '</a>' .
-                //         '</li>' .
-                //         '<li>' .
-                //             '<a class="dropdown-item"' .
-                //             ' data-bs-toggle="modal"' .
-                //             ' data-title="Verifikasi Mutu : ' . $namaBulan . '"' .
-                //             ' data-post-id="' . $laporan->id . '"' .
-                //             ' data-action-url="indikator/formValidasiMutu"' .
-                //             ' data-bs-target="#form-modal">' .
-                //             'Verifikasi Mutu (' . $namaBulan . ')' .
-                //             '</a>' .
-                //         '</li>' .
-                //         '</ul>' .
-                //         '</div>' .
-                //         '</center>';
-                // }
+             
 
                 if ($laporan) {
                     $bulanNames = [
