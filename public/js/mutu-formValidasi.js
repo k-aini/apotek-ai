@@ -14,6 +14,8 @@ $(function () {
     $(".btn-submit").click(function () {
         submit();
     });
+    
+    
 
     $('#bulan_tahun').datepicker({
         language: 'en',
@@ -173,14 +175,16 @@ function barIndikator() {
 function barIndikatorBulanan() {
     var indikator_id = $('#id').val();
     var bulanTahun = $('#bulan_tahun').val();
+    var id_ind                  = $('#id_ind').val();
 
     $.ajax({
         type: "GET",
         url: base_url('indikator/barIndikatorBulanan'),
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
-            'id': indikator_id,  
-            'bulan_tahun': bulanTahun
+            'id'                : indikator_id,  
+            'bulan_tahun'       : bulanTahun,
+            'id_ind'            : id_ind
         },
         beforeSend: function() {
             $('#line-penilaian-unit-bulanan').html('');
@@ -309,6 +313,8 @@ function submit() {
         }
     });
 }
+
+
 
 
 
