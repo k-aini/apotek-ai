@@ -12,11 +12,31 @@ var chartBarIndikator;
 
 $(function () {
     $(".btn-submit").click(function () {
-        submit();
+        var id = $(this).data('id'); 
+        Verifikasi(id); 
+    });
+    
+    $(".btn-batal-kirim").click(function () {
+        var id = $(this).data('id'); 
+        var bulan = $(this).data('bulan');
+        var tahun = $(this).data('tahun');
+        var id_ind = $(this).data('id_ind');
+        batalKirim(id,bulan,tahun,id_ind); 
+    });
+    
+    $(".btn-edit").click(function () {
+        var id      = $(this).data('id');
+        var doo     = $(this).data('do');
+        var action  = $(this).data('action');
+        var plan    = $(this).data('plan');
+        var cek     = $(this).data('cek');
+        var langkah = $(this).data('langkah');
+        var masalah = $(this).data('masalah');
+        var upaya   = $(this).data('upaya');
+        submit(id, doo, action, plan, cek, langkah, masalah, upaya);  
     });
     
     
-
     $('#bulan_tahun').datepicker({
         language: 'en',
         minView: 'months',
@@ -287,32 +307,263 @@ function barIndikatorBulanan() {
 }
 
 
-function submit() {
-    $("#form_validasi").ajaxForm({
-        type: "POST",
-        url: $("#form_validasi").attr('action'),
-        data: {
-            "request": true
-        },
-        beforeSend: function (result) {
-            disabled();
-        },
-        success: function (obj) {
-            enabled();
-            if (obj.metadata.code === 200) {
-                toastbs(obj.metadata.message, 'Berhasil', 'success');
-                tableMain.ajax.reload();
-                $('#form_validasi').modal("hide");
-            } else {
-                toastbs(obj.metadata.message, 'Kesalahan', 'error');
-            }
-        },
-        error: function (event, textStatus, errorThrown) {
-            enabled();
-            pharseError(event, errorThrown);
+// function submit() {
+    
+//     $("#form_validasi").ajaxForm({
+        
+//         type: "POST",
+//         url: $("#form_validasi").attr('action'),
+//         data: {
+//             "request": true
+//         },
+        
+//         beforeSend: function (result) {
+//             console.log("Sending request...");
+//             disabled();
+//         },
+//         success: function (obj) {
+//             console.log("Success: ", obj);
+//             enabled();
+//             if (obj.metadata.code === 200) {
+//                 toastbs(obj.metadata.message, 'Berhasil', 'success');
+//                 tableMain.ajax.reload();
+//                 $('#form_validasi').modal("hide");
+//             } else {
+//                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
+//             }
+//         },
+//         error: function (event, textStatus, errorThrown) {
+//             console.log("Error: ", errorThrown);
+//             enabled();
+//             pharseError(event, errorThrown);
+//         }
+//     });
+// }
+
+function submit(id,doo,action,plan,cek,langkah,masalah,upaya) {
+    plan = document.getElementById('plan').value; 
+    doo = document.getElementById('do').value;     
+    action = document.getElementById('action').value; 
+    cek = document.getElementById('cek').value;       
+    langkah = document.getElementById('langkah').value; 
+    masalah = document.getElementById('masalah').value; 
+    upaya = document.getElementById('upaya').value; 
+    swal({
+        title: "Konfirmasi Edit",
+        text: "Data yang dibatalkan, tidak dapat dikembalikan, Unit terkait harus input ulang PDCA!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('indikator/editKirimKaru'),
+                data: {
+                    "id"        : id,
+                    "do"        :doo,
+                    "action"    :action,
+                    "plan"      :plan,
+                    "cek"       :cek,
+                    "langkah"   :langkah,
+                    "masalah"   :masalah,
+                    "upaya"     :upaya,
+                    "stat": "Batal Kirim",
+                    '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        $('#do').val(obj.data.do);
+                        $('#action').val(obj.data.action);
+                        $('#plan').val(obj.data.plan);
+                        $('#cek').val(obj.data.cek);
+                        $('#langkah').val(obj.data.langkah);
+                        $('#masalah').val(obj.data.masalah);
+                        $('#upaya').val(obj.data.upaya);
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
         }
     });
 }
+
+
+function batalKirim(id,bulan,tahun,id_ind) {
+    swal({
+        title: "Konfirmasi Batal Kirim",
+        text: "Data yang dibatalkan, tidak dapat dikembalikan, Unit terkait harus input ulang PDCA!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('indikator/batalKirimKaru'),
+                data: {
+                    "id": id,
+                    "bulan": bulan, 
+                    "tahun": tahun,
+                    "id_ind": id_ind,
+                    "stat": "Batal Kirim",
+                    '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        tableMain.ajax.reload();
+                        $('#form_validasi').modal("hide");
+                        $('#form-modal').modal("hide");
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
+function Verifikasi(id) {
+    swal({
+        title: "Konfirmasi Verifikasi",
+        text: "Sebelum Klik Verifikasi, Mohon di cek dengan teliti?",
+        icon: "success",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('indikator/insertIndikatorvalidasi'),
+                data: {
+                    "id": id,
+                    "stat": "Verifikasi",
+                    '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        tableMain.ajax.reload();
+                        $('#form_validasi').modal("hide");
+                        $('#form-modal').modal("hide");
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
+
+
+// function submit() {
+//     $("#form_validasi").ajaxForm({
+//         type: "POST",
+//         url: $("#form_validasi").attr('action'),
+//         data: {
+//             "request": true
+//         },
+//         beforeSend: function (result) {
+//             disabled();
+//         },
+//         success: function (obj) {
+//             enabled();
+//             if (obj.metadata.code === 200) {
+//                 toastbs(obj.metadata.message, 'Berhasil', 'success');
+//                 tableMain.ajax.reload();
+//                 $('#form_validasi').modal("hide");
+//             } else {
+//                 toastbs(obj.metadata.message, 'Kesalahan', 'error');
+//             }
+//         },
+//         error: function (event, textStatus, errorThrown) {
+//             enabled();
+//             pharseError(event, errorThrown);
+//         }
+//     });
+// }
+
+
+// function batalKirim(id) {
+//     swal({
+//         title: "Konfirmasi Batal Kirim",
+//         text: "Data yang dibatalkan, tidak dapat dikembalikan, Unit terkait harus input ulang PDCA!",
+//         icon: "warning",
+//         buttons: true,
+//         dangerMode: true,
+//     }).then((result) => {
+//         if (result) {
+//             $.ajax({
+//                 type: "POST",
+//                 url: base_url('indikator/batalKirimKaru'),
+//                 data: {
+//                     "id": id
+//                     , "stat": "Batal Kirim"
+//                     , '_token': $('meta[name="csrf-token"]').attr('content')
+//                 },
+//                 success: function (obj) {
+//                     if (obj.metadata.code === 200) {
+//                         $('#form_modal').modal("hide");
+//                         toastbs(obj.metadata.message, 'Berhasil', 'success');
+//                     } else {
+//                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
+//                     }
+//                 },
+//                 error: function (event, textStatus, errorThrown) {
+//                     pharseError(event, errorThrown);
+//                 }
+//             });
+//         }
+//     });
+// }
+
+
+// function Verifikasi(id) {
+//     swal({
+//         title: "Konfirmasi Verifikasi",
+//         text: "Sebelum Klik Verifikasi, Mohon di cek dengan teliti?",
+//         icon: "success",
+//         buttons: true,
+//         dangerMode: true,
+//     }).then((result) => {
+//         if (result) {
+//             $.ajax({
+//                 type: "POST",
+//                 url: base_url('indikator/insertIndikatorvalidasi'),
+//                 data: {
+//                     "id": id
+//                     , "stat": "Batal Kirim"
+//                     , '_token': $('meta[name="csrf-token"]').attr('content')
+//                 },
+//                 success: function (obj) {
+//                     if (obj.metadata.code === 200) {
+//                         $('#form_modal').modal("hide");
+//                         toastbs(obj.metadata.message, 'Berhasil', 'success');
+//                     } else {
+//                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
+//                     }
+//                 },
+//                 error: function (event, textStatus, errorThrown) {
+//                     pharseError(event, errorThrown);
+//                 }
+//             });
+//         }
+//     });
+// }
 
 
 
