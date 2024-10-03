@@ -149,14 +149,14 @@
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                <label class="form-label">CHECK </label>
-                                <textarea rows="12" class="form-control" name="check" id="check" placeholder="Check" required>{{ isset($data['check']) ? $data['check'] : '' }}</textarea>
+                                <label class="form-label">DO</label>
+                                <textarea rows="12" class="form-control" placeholder="Do" name="do" id="do" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                <label class="form-label">DO</label>
-                                <textarea rows="12" class="form-control" placeholder="Do" name="do" id="do" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
+                                <label class="form-label">CHECK </label>
+                                <textarea rows="12" class="form-control" name="check" id="check" placeholder="Check" required>{{ isset($data['check']) ? $data['check'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
@@ -197,9 +197,14 @@
                         </div>
                         <div class="col-12">
                             <div class="form-group center">
-                                <center><button type="submit" class="btn btn-primary btn-sm btn-kirimIndikator">
+                                <center>
+                                    <button type="submit" class="btn btn-primary btn-sm btn-kirimIndikator">
                                     Kirim Indikator
-                                </button></center>
+                                    </button>
+                                    <!-- <button type="submit" class="btn btn-info btn-sm btn-simpan">
+                                    simpan sementara Indikator
+                                    </button> -->
+                                </center>
                             </div>
                         </div>
                     </div>
