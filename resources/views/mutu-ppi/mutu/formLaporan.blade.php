@@ -131,8 +131,8 @@
                                         <td>{{ $pemantauan['month_year'] }}</td>
                                         <td>{{ $pemantauan['target'] ?? 'No target' }}</td>
                                         <td>{{ isset($pemantauan['capaian']) ? number_format($pemantauan['capaian'], 2) : 'No data' }}</td>
-                                        <td>{{ $pemantauan['numerator'] }}</td>
-                                        <td>{{ $pemantauan['denumerator'] }}</td>
+                                        <td>{{ $data['total_num'] }}</td>
+                                        <td>{{ $data['total_denum'] }}</td>
                                     </tr>
                                 @endforeach
 
@@ -225,7 +225,12 @@
                                 <td class="center-text">Kepala Unit {{$data->unit->nama}}</td>
                             </tr>
                                 <tr>
-                                    <td></td>
+                                
+                                    <td class="center-text">
+                                        <p>Sudah Dikirim</p>
+                                        <p>Tanggal: {{ \Carbon\Carbon::parse($data->tanggal)->format('d-m-Y') }}</p>
+                                    </td>
+                                
                                     <td></td>
                                     @if($data->validasi_pj == 1)
                                     <td class="center-text">
@@ -250,7 +255,7 @@
                     <div class="card-body mb-0">
                         <div class="row">
                             <div class="table-container">
-                                <table class="table table-bordered">
+                                <!-- <table class="table table-bordered">
                                     <thead>
                                         <tr>
                                             <th>No.</th>
@@ -300,7 +305,7 @@
                                             </tr>
                                         @endforeach 
                                     </tbody>
-                                </table>
+                                </table> -->
                                 
                             </div>
                             <button type="submit" class="btn btn-danger btn-print">Cetak</button>

@@ -129,6 +129,7 @@ class MutuIndikatorController extends Controller
         return view('mutu-ppi.mutu.formIndikator', [
             'url'               => url('/indikator/insertIndikator'),
             'urlkirim'          => url('/indikator/KirimIndikator'),
+            'urlsimpan'         => url('/indikator/SimpanIndikator'),
             'stat'              => $this->stat,
             'data'              => $data,
             'data2'             => $data2,
@@ -170,6 +171,7 @@ class MutuIndikatorController extends Controller
                     })
                     ->get();
         $daysInMonth = cal_days_in_month(CAL_GREGORIAN, (int)$bulan, (int)$tahun);
+       
         $pemantauan = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
                                     ->whereYear('tgl_tran', $tahun)
                                     ->whereMonth('tgl_tran', $bulan)
@@ -272,7 +274,8 @@ class MutuIndikatorController extends Controller
             }
 
         return view('mutu-ppi.mutu.formIndikatorvalidasi', [
-            'url'               => url('/indikator/insertIndikatorvalidasi'),
+            'url'               => url('/indikator/editKirimKaru'),
+            // 'url'               => url('/indikator/insertIndikatorvalidasi'),
             'data'              => $data,
             'bulan'             => $namaBulan,
             'daysInMonth'       => $daysInMonth,
@@ -823,8 +826,15 @@ class MutuIndikatorController extends Controller
            
             $ukuran = trim($cek->ukuran); 
            if($cek->formula==1){
-            $hitung=($request->num/$request->denum)*100;
-            $denum=$request->denum;
+                if($request->denum==0){
+                    $hitung=0;
+                    $denum=$request->denum;
+                }
+                else{
+                    $hitung=($request->num/$request->denum)*100;
+                    $denum=$request->denum;
+                }
+            
            }
            else{
             $hitung=$request->num;
@@ -845,7 +855,9 @@ class MutuIndikatorController extends Controller
             }
 
             DB::beginTransaction();
-            $standarValue = preg_replace('/[^0-9]/', '', $request->standar);
+            $standarValue = preg_replace('/[^0-9.]/', '', $request->standar);
+            $standarValue = rtrim(rtrim($standarValue, '0'), '.');
+            //dd($standarValue);
             if ($request->idedit) {
                 // Update existing record
                 $this->response = MutuTrnIndikator::where('id', $request->idedit)->update([
@@ -994,7 +1006,7 @@ class MutuIndikatorController extends Controller
             
             
 
-            $carilaporan = MutuKirimIndikator::where('indikator_id', $request->id2)
+        $carilaporan = MutuKirimIndikator::where('indikator_id', $request->id2)
             ->where('indikator_unit_id', $request->id_ind2)
             ->where('bulan', $parts[1])
             ->where('tahun', $parts[2])
@@ -1004,7 +1016,7 @@ class MutuIndikatorController extends Controller
             // If data exists, return a warning message
             return response()->json([
                 'metadata' => [
-                    'message' => 'Untuk bulan tersebut sudah diisi.',
+                    'message' => 'Untuk bulan tersebut sudah diisi, dan dikirim.',
                     'code' => 201,
                 ],
             ], 200);
@@ -1055,7 +1067,43 @@ class MutuIndikatorController extends Controller
             }
           
             DB::beginTransaction();
-            
+            // $CariData = MutuKirimIndikator::where('indikator_id', $request->id2)
+            // ->where('indikator_unit_id', $request->id_ind2)
+            // ->where('bulan', $parts[1])
+            // ->where('tahun', $parts[2])
+            // ->where ('validasi_by',0)
+            // ->first();
+            // if ($CariData) {
+                // MutuKirimIndikator::where('indikator_id', $request->id2)
+                //                     ->where('indikator_unit_id', $request->id_ind2)
+                //                     ->where('bulan', $parts[1])
+                //                     ->where('tahun', $parts[2])
+                //                     ->where ('validasi_by',0)
+                //                     ->update([
+                //                             'tanggal'           =>$tgl, 
+                //                             'unit_id'           =>$request->unit_id2,
+                //                             'plann'             =>$request->plann, 
+                //                             'cek'               =>$request->check, 
+                //                             'action'            =>$request->action, 
+                //                             'do'                =>$request->do, 
+                //                             'masalah'           =>$request->masalah,
+                //                             'langkah'           =>$request->langkah, 
+                //                             'upaya'             =>$request->upaya, 
+                //                             'penanggungjawab'   =>$request->penanggungjawab, 
+                //                             'kepala'            =>$request->kepala, 
+                //                             'bulan'             =>$parts[1], 
+                //                             'tahun'             =>$inputYear,
+                //                             'indikator_unit_id' =>$request->id_ind2, 
+                //                             'indikator_id'      =>$request->id2, 
+                //                             'jenis_id'          =>$request->jenis_id2,
+                //                             'total_num'         =>$num,
+                //                             'total_denum'       =>$denum,
+                //                             'capaian'           =>$capaian,
+                //                             'telat'             =>$ltelat,
+                //                             'created_by'        => Auth::user()->name,
+                // ]);
+
+            // } else{
                 MutuKirimIndikator::create([
                     
                     'tanggal'           =>$tgl, 
@@ -1080,12 +1128,88 @@ class MutuIndikatorController extends Controller
                     'telat'             =>$ltelat,
                     'created_by'        => Auth::user()->name,
                 ]);
+            // }
+                
                 $this->response = MutuTrnIndikator::where('indikator_unit_id', $request->id_ind2)
                                                     ->whereMonth('tgl_tran', $parts[1])
                                                     ->whereYear('tgl_tran', $parts[2])
                                                     ->update([
                                                             'kirim'              =>1
                 ]);
+
+            DB::commit();
+
+            $this->message = "Data berhasil disimpan";
+            $this->code = 200;
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], 200);
+    }
+
+    public function editKirimKaru(Request $request)
+    {
+       //dd($request->all()); 
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+    
+        
+            $validator = Validator::make($request->all(), [
+                'plan'              => 'required',
+                'cek'               => 'required',
+                'do'                => 'required',
+                'action'            => 'required',
+                'langkah'           => 'required',
+                'masalah'           => 'required',
+                'upaya'             => 'required',
+            ]);
+    
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => 201,
+                    ],
+                    'response' => $errors,
+                ], 200);
+            }
+            
+          
+            DB::beginTransaction();
+            if (MutuKirimIndikator::where('id', $request->id)->exists()) {
+                MutuKirimIndikator::where('id', $request->id)
+                    ->update([
+                        'plann'      => $request->plan, 
+                        'cek'        => $request->cek, 
+                        'action'     => $request->action, 
+                        'do'         => $request->do, 
+                        'masalah'    => $request->masalah,
+                        'langkah'    => $request->langkah, 
+                        'upaya'      => $request->upaya, 
+                        'updated_by' => Auth::user()->name,
+                    ]);
+    
+                // If the update was successful
+                DB::commit();
+                $this->message = "Data berhasil disimpan";
+                $this->code = 200;
+            } else {
+                DB::rollBack();
+                $this->message = "Data tidak ditemukan.";
+                $this->code = 404;
+            }
 
             DB::commit();
 
@@ -1116,11 +1240,7 @@ class MutuIndikatorController extends Controller
             
           
             $validator = Validator::make($request->all(), [
-                'id_ind'        => 'required',
                 'id'            => 'required',
-                'bulan_tahun'   => 'required',
-                'formula'       => 'required',
-                'idKirim'       => 'required'
             ]);
             
             if ($validator->fails()) {
@@ -1136,7 +1256,7 @@ class MutuIndikatorController extends Controller
 
             DB::beginTransaction();
 
-                $this->response = MutuKirimIndikator::where('id', $request->idKirim)->update([
+                $this->response = MutuKirimIndikator::where('id', $request->id)->update([
                     'validasi_pj'               => 1,
                     'validasi_by'               => Auth::user()->name,
                     'validasi_tgl'              => date('Y-m-d'),
@@ -1391,6 +1511,60 @@ class MutuIndikatorController extends Controller
         ], 200);
     }
 
+    
+    public function batalKirimKaru(Request $request)
+    {
+        //dd($request->all());
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            
+
+            $validator = Validator::make($request->all(), [
+                'id'            => 'required',
+            ]);
+            
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => 201,
+                    ],
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+
+                $this->response = MutuKirimIndikator::where('id', $request->id)->delete();
+
+                $this->response = MutuTrnIndikator::where('indikator_unit_id', $request->id_ind)
+                ->whereMonth('tgl_tran', $request->bulan)
+                ->whereYear('tgl_tran', $request->tahun)
+                ->update([
+                        'kirim'              =>0
+                        ]);
+                
+            DB::commit();
+
+            $this->message = "Data berhasil disimpan";
+            $this->code = 200;
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], 200);
+    }
     
 
     public function deleteData(Request $request)
