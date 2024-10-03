@@ -20,6 +20,9 @@ $(function () {
     $(".btn-kirimIndikator").click(function () {
         kirimIndikator();
     });
+    $(".btn-simpan").click(function () {
+        simpanIndikator();
+    });
     $('.btn-kirim').click(function() {
         $('.additional-fields').toggle();
     });
@@ -169,6 +172,30 @@ function kirimIndikator() {
             "request": true
         },
         beforeSend: function (result) {
+            disabled();
+        },
+        success: function (obj) {
+            enabled();
+            if (obj.metadata.code === 200) {
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                tableMain.ajax.reload();
+                $('#form-modal').modal("hide");
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function simpanIndikator() {
+    $("#form_kirim").ajaxForm({
+        type: "POST",
+        url: "{{$urlsimpan}}", 
+        beforeSend: function () {
             disabled();
         },
         success: function (obj) {

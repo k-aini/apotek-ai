@@ -132,8 +132,8 @@
                                         <td>{{ $pemantauan['month_year'] }}</td>
                                         <td>{{ $pemantauan['target'] ?? 'No target' }}</td>
                                         <td>{{ isset($pemantauan['capaian']) ? number_format($pemantauan['capaian'], 2) : 'No data' }}</td>
-                                        <td>{{ $pemantauan['numerator'] }}</td>
-                                        <td>{{ $pemantauan['denumerator'] }}</td>
+                                        <td>{{ $data['total_num'] }}</td>
+                                        <td>{{ $data['total_denum'] }}</td>
                                     </tr>
                                 @endforeach
 
@@ -188,30 +188,30 @@
                                 <td class="bold">CHECK</td>
                             </tr>
                             <tr>
-                                <td>{{$data->plann}}</td>
-                                <td>{{$data->cek}}</td>
+                                <td><textarea  name="plan" cols="50" rows="20"  id="plan" class="form-control" required style="resize: vertical; height: 300px; min-height: 300px;">{{$data->plann}}</textarea></td>
+                                <td><textarea  name="cek" cols="50" rows="20"  id="cek" class="form-control" required style="resize: vertical; height: 300px; min-height: 300px;">{{$data->cek}}</textarea></td>
                             </tr>
                             <tr>
                                 <td class="bold">DO</td>
                                 <td class="bold">ACTION/ACT</td>
                             </tr>
                             <tr>
-                                <td>{{$data->do}}</td>
-                                <td>{{$data->action}}</td>
+                                <td><textarea  name="do" cols="50" rows="20"  id="do" class="form-control" required style="resize: vertical; height: 300px; min-height: 300px;">{{$data->do}}</textarea></td>
+                                <td><textarea  name="action" cols="50" rows="20"  id="action" class="form-control" required style="resize: vertical; height: 300px; min-height: 300px;">{{$data->action}}</textarea></td>
                             </tr>
                             <tr>
                                 <td class="bold">LANGKAH KERJA UNTUK MENCAPAI TARGET</td>
                                 <td class="bold">MASALAH DAN ANALISA MASALAH</td>
                             </tr>
                             <tr>
-                                <td>{{$data->langkah}}</td>
-                                <td>{{$data->masalah}}</td>
+                                <td><textarea  name="langkah" cols="50" rows="20"  id="langkah" class="form-control" required style="resize: vertical; height: 300px; min-height: 300px;">{{$data->langkah}}</textarea></td>
+                                <td><textarea  name="masalah" cols="50" rows="20"  id="masalah" class="form-control" required style="resize: vertical; height: 300px; min-height: 300px;">{{$data->masalah}}</textarea></td>
                             </tr>
                             <tr>
                                 <td colspan="2" class="bold" align="center">UPAYA PERBAIKAN</td>
                             </tr>
                             <tr>
-                                <td colspan="2">{{$data->upaya}}</td>
+                                <td colspan="2"><textarea  name="upaya" cols="50" rows="20"  id="upaya" class="form-control" required style="resize: vertical; height: 300px; min-height: 300px;">{{$data->upaya}}</textarea></td>
                             </tr>
                         </tbody>
                     </table>
@@ -226,7 +226,10 @@
                                 <td class="center-text">Kepala Unit {{$data->unit->nama}}</td>
                             </tr>
                             <tr>
-                                <td></td>
+                                <td class="center-text">
+                                        <p>Sudah Dikirim</p>
+                                        <p>Tanggal: {{ \Carbon\Carbon::parse($data->tanggal)->format('d-m-Y') }}</p>
+                                </td>
                                 <td>&nbsp;</td>
                                 <td></td>
                             </tr>
@@ -238,7 +241,7 @@
                         </tbody>
                     </table>
 
-                    <p class="center-text bold">SENSUS HARIAN INDIKATOR MUTU UNIT</p>
+                    <!-- <p class="center-text bold">SENSUS HARIAN INDIKATOR MUTU UNIT</p>
                     <div class="card">
                     <div class="card-header">
                         <h4 class="mb-0"><center>MUTU UNIT {{$sensus->first()->indikatorUnit->nama}}</center></h4>
@@ -298,8 +301,26 @@
                                     </tbody>
                                 </table>
                                 
-                            </div>
-                            <button type="submit" class="btn btn-danger btn-submit">Validasi</button>
+                            </div> -->
+                            <center>
+                            <button type="button" class="btn btn-primary btn-edit" 
+                                data-id="{{$data->id}}"
+                                data-do="doValue" 
+                                data-action="actionValue" 
+                                data-plan="planValue" 
+                                data-cek="cekValue" 
+                                data-langkah="langkahValue" 
+                                data-masalah="masalahValue" 
+                                data-upaya="upayaValue"
+                            > <i class="icofont icofont-edit"></i> Edit Data</button>
+                                <button type="button" class="btn btn-info btn-submit" data-id="{{$data->id}}"><i class="icofont icofont-check"></i> Verifikasi</button>
+                                <button type="button" class="btn btn-danger btn-batal-kirim" 
+                                    data-id="{{$data->id}}"
+                                    data-bulan="{{$data->bulan}}"
+                                    data-tahun="{{$data->tahun}}"
+                                    data-id_ind="{{$data->indikator_unit_id}}"><i class="icofont icofont-exit"></i> Batal Kirim
+                                </button>
+                            </center>
 
                         </div>
                     </div>
