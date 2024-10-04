@@ -857,9 +857,8 @@ class MutuIndikatorController extends Controller
             DB::beginTransaction();
             $standarValue = preg_replace('/[^0-9.]/', '', $request->standar);
             $standarValue = rtrim(rtrim($standarValue, '0'), '.');
-            //dd($standarValue);
+        
             if ($request->idedit) {
-                // Update existing record
                 $this->response = MutuTrnIndikator::where('id', $request->idedit)->update([
                     'tgl_tran'          =>$tgl, 
                     'keterangan'        =>$request->keterangan, 
@@ -1286,15 +1285,13 @@ class MutuIndikatorController extends Controller
     public function insertDokumenPendukung(Request $request)
     {
         try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
+            
 
             // Validator for multiple files
             $validator = Validator::make($request->all(), [
                 'dok_pendukung_by' => 'required|string',
                 'bulan_tahun'      => 'required',
-                'document.*'       => 'file|mimes:pdf', // Multiple file validation
+                'document.*'       => 'file|mimes:pdf', 
                 'id'               => 'required',
             ]);
 
@@ -1313,7 +1310,9 @@ class MutuIndikatorController extends Controller
             DB::beginTransaction();
             $bulanTahun = $request->bulan_tahun;
             $date = Carbon::createFromFormat('m-Y', $bulanTahun);
-
+            $monthTwoDigits = $date->format('m');
+            
+            //dd($request->id,$request->bulan_tahun,$date->month);
             // Check if data exists in MutuKirimIndikator for the specified month and year
             $laporan = MutuKirimIndikator::where('indikator_unit_id', $request->id)
                 ->whereMonth('tanggal', $date->month)

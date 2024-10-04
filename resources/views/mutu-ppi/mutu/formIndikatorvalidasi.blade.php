@@ -318,7 +318,8 @@
                                     data-id="{{$data->id}}"
                                     data-bulan="{{$data->bulan}}"
                                     data-tahun="{{$data->tahun}}"
-                                    data-id_ind="{{$data->indikator_unit_id}}"><i class="icofont icofont-exit"></i> Batal Kirim
+                                    data-id_ind="{{$data->indikator_unit_id}}">
+                                    <i class="icofont icofont-exit"></i> Batal Kirim
                                 </button>
                             </center>
 
