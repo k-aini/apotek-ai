@@ -4,6 +4,16 @@ $(function () {
     });
   
     $('#tindak_lanjut').summernote();
+
+    $('#bulan_tahun').datepicker({
+        language: 'en',
+        minView: 'months',
+        view: 'months',
+        dateFormat: 'mm-yyyy',
+        onSelect: function(formattedDate, date, inst) {
+            $('#bulan_tahun').val(formattedDate); 
+        }
+    });
 });
 
 
@@ -21,7 +31,7 @@ function submit() {
         beforeSend: function () {
             disabled();
         },
-        success: function (response) {
+        success: function (response) { 
             enabled();
             if (response.metadata.code === 200) {
                 toastbs(response.metadata.message, 'Berhasil', 'success');
