@@ -7,8 +7,8 @@
             <div class="form-group mb-12">
             <label class="form-label">Bulan</label>
                     <input type="text" id="bulan_tahun" class="datepicker-here form-control digits" type="text" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_tahun" value="{{ date('m-Y') }}" required>
-                
-            </div>
+                    
+            </div> 
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-12">
@@ -47,4 +47,4 @@
         </div>
 </form>
 
-<script src="{{ asset('/js/mutu-uploadPendukung-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{ asset('/js/mutu-uploadPendukung-form.js?v=') . rand(1,99) }}"></script>
