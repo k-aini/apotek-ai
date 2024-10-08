@@ -491,7 +491,7 @@ function previewDataJenis() {
 
 function previewDataUnit(){ 
     var indikator               = $('#indikator').val();
-    var unit                    = $('#unit').val();
+    var unit_unit                    = $('#unit_unit').val();
     var jenis_indikator_unit    =$('#jenis_indikator_unit').val();
   
     $.ajax({
@@ -499,7 +499,7 @@ function previewDataUnit(){
         url: base_url('rptMutu/previewDataUnit'), 
         data: {
             "indikator"             : indikator, 
-            "unit"                  : unit ,
+            "unit_unit"             : unit_unit ,
             "jenis_indikator_unit"  :jenis_indikator_unit
         },
         success: function (obj) {
@@ -867,7 +867,6 @@ function barIndikator() {
 
 
 function excelUnit() {
-    // Get the table from the preview
     var table = document.querySelector(".preview-data-unit table");
 
     if (!table) {
@@ -897,5 +896,5 @@ function excelUnit() {
     }
 
     // Save the Excel file using FileSaver.js
-    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "mutu_jenis.xlsx");
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "laporan_mutu.xlsx");
 }
