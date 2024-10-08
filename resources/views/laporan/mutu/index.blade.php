@@ -183,7 +183,11 @@
                                         <div class="form-group">                            
                                             <label>Unit</label>
                                             <div class="input-group mb-3">
-                                                <select name="unit_unit" id="unit_unit" class="form-select " ></select>                    
+                                                @if(Auth::user()->unit == 1 || Auth::user()->unit == 82)
+                                                    <select name="unit_unit" id="unit_unit" class="form-select"></select>
+                                                @else
+                                                    <input type="hidden" name="unit_unit" value="{{ Auth::user()->unit_mutu }}">
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
