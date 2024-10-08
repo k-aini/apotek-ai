@@ -341,6 +341,21 @@ class MutuIndikatorController extends Controller
         ]);
     }
 
+    public function formBatalKirim(Request $request) 
+    {
+        //dd($request->id);
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+        ->where('indikator_unit_id', $request->id)->first();
+
+            return view('mutu-ppi.mutu.formBatalKirim', [
+                'url'       => url('/indikator/batalKirimPdca'),
+                'data'      =>$data
+        ]);
+    }
+
    
     public function printData(Request $request){
         //dd($request->idKirim);
@@ -1229,6 +1244,69 @@ class MutuIndikatorController extends Controller
         ], 200);
     }
 
+    public function batalKirimPdca(Request $request)
+    {
+      // dd($request->all()); 
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+    
+        
+            $validator = Validator::make($request->all(), [
+                'id'              => 'required',
+                'id2'               => 'required',
+            ]);
+    
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => 201,
+                    ],
+                    'response' => $errors,
+                ], 200);
+            }
+            
+          
+            DB::beginTransaction();
+            if (MutuKirimIndikator::where('id', $request->id)->exists()) {
+                MutuKirimIndikator::where('id', $request->id)
+                    ->update([
+                        'validasi_pj'               => 0,
+                        'updated_by' => Auth::user()->name,
+                    ]);
+    
+                // If the update was successful
+                DB::commit();
+                $this->message = "Data berhasil disimpan";
+                $this->code = 200;
+            } else {
+                DB::rollBack();
+                $this->message = "Data tidak ditemukan.";
+                $this->code = 404;
+            }
+
+            DB::commit();
+
+            $this->message = "Data berhasil disimpan";
+            $this->code = 200;
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], 200);
+    }
+
     public function insertIndikatorvalidasi(Request $request)
     {
         try {
@@ -1762,6 +1840,14 @@ class MutuIndikatorController extends Controller
             
 
                  if (Auth::user()->unit == 1 || Auth::user()->unit == 82) {
+                    $btn .= '<button class="btn btn-warning btn-sm" data-bs-toggle="modal" ' .
+                        'data-title="Batak Kirim Data: ' . $data->indikator->nama . '" ' .
+                        'data-post-id="' . $data->id . '" ' .
+                        'data-action-url="indikator/formBatalKirim" ' .
+                        'data-bs-target="#form-modal">' .
+                        '<i class="icofont icofont-error"></i>'.
+                        'Batal Kirim</button>';
+
                     $btn .= '<button class="btn btn-info btn-sm" data-bs-toggle="modal" ' .
                             'data-title="Edit Data: ' . $data->indikator->nama . '" ' .
                             'data-post-id="' . $data->indikator->id . '" ' .
@@ -1902,7 +1988,6 @@ class MutuIndikatorController extends Controller
        
 
        $table = MutuTrnIndikator::where('MutuTrnIndikator.indikator_unit_id', $request->id)
-            // ->where('MutuIndikator.unit_id', $request->unit)
             ->whereMonth('MutuTrnIndikator.tgl_tran', $month)
             ->whereYear('MutuTrnIndikator.tgl_tran', $year)
             ->with(['indikator', 'user','indikatorUnit'])
@@ -1968,6 +2053,33 @@ class MutuIndikatorController extends Controller
                 return $btn;
             })
             ->rawColumns(['btn','hasil'])
+            ->make(true);
+    }
+
+    public function tableBatalKirim(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $table = MutuKirimIndikator::with(['jenis','mutuunit', 'unit','tipe', 'indikator','user'])
+        ->where('indikator_unit_id', $request->id)
+        ->where('validasi_pj',1)
+        ->select([
+            '*',
+        ]);
+        return DataTables::of($table)
+            ->addColumn('btn', function ($table) {
+                $btn = '<center>' .
+                '<a onclick="batalKirimPdca(\'' . $table->id . '\',\''.$table->indikator_unit_id.'\')" class="btn btn-sm btn-success" title="Klik Untuk Batal Kirim" <center><i class="icofont icofont-broken"></i> BATAL KIRIM</center></a>'.
+                    // '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    // '</i><button class="btn btn-danger btn-sm btn-delete-detail">' .
+                    // '<i class="icofont icofont-broken">BATAL KIRIM' .
+                    // '</button>' .
+                    // '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
             ->make(true);
     }
 

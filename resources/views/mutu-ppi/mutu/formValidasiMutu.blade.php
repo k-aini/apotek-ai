@@ -156,7 +156,11 @@
                     @endif
                 </tr>
                 <tr>
-                    <td>{{$data->penanggungjawab}}</td>
+                    @if($data->val_status == 1 || $data->val_status == 2)
+                        <td class="center-text">{{ $data->val_by }}</td>
+                    @else
+                        <td>{{ Auth::user()->name }}</td>
+                    @endif
                     <td></td>
                     <td style="text-align: right;">{{$data->user->name}}</td> 
                 </tr>
