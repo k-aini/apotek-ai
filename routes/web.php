@@ -1902,6 +1902,7 @@ Route::group([
         Route::get('/', [MutuIndikatorController::class, 'index'])->name('mutuJenis.index');
         Route::get('/mutuUnit/{id}', [MutuIndikatorController::class, 'mutuUnit']);
         Route::post('/tableMain', [MutuIndikatorController::class, 'tableMain']);
+        Route::post('/tableBatalKirim', [MutuIndikatorController::class, 'tableBatalKirim']);
         Route::get('/formAdd', [MutuIndikatorController::class, 'formAdd']);
         Route::get('/formEdit', [MutuIndikatorController::class, 'formEdit']);
         Route::get('/formIndikator', [MutuIndikatorController::class, 'formIndikator']);
@@ -1911,6 +1912,7 @@ Route::group([
         Route::get('/formIndikatorvalidasi', [MutuIndikatorController::class, 'formIndikatorvalidasi']);
         Route::get('/formDokumenPendukung', [MutuIndikatorController::class, 'formDokumenPendukung']);
         Route::get('/formDokPendukung', [MutuIndikatorController::class, 'formDokPendukung']);
+        Route::get('/formBatalKirim', [MutuIndikatorController::class, 'formBatalKirim']);
         
 
         Route::get('/printData', [MutuIndikatorController::class, 'printData']);
@@ -1935,6 +1937,7 @@ Route::group([
         Route::middleware('can:Update')->post('/batalKirimKaru', [MutuIndikatorController::class, 'batalKirimKaru']);
         Route::middleware('can:Update')->post('/insertIndikatorvalidasi', [MutuIndikatorController::class, 'insertIndikatorvalidasi']);
         Route::middleware('can:Update')->post('/editKirimKaru', [MutuIndikatorController::class, 'editKirimKaru']);
+        Route::middleware('can:Update')->post('/batalKirimPdca', [MutuIndikatorController::class, 'batalKirimPdca']);
 
         Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteDetail', [MutuIndikatorController::class, 'deleteDetail']);
@@ -2068,8 +2071,13 @@ Route::group([
         Route::get('/previewData', [RptMutuController::class, 'previewData']);
         Route::get('/printData', [RptMutuController::class, 'printData']);
 
+        Route::get('/previewDataUnit', [RptMutuController::class, 'previewDataUnit']);
+        Route::get('/printDataUnit', [RptMutuController::class, 'printDataUnit']);
+        Route::get('/formEdit', [RptMutuController::class, 'formEdit']);
+
         Route::get('/previewDataRekap', [RptMutuController::class, 'previewDataRekap']);
         Route::get('/printDataRekap', [RptMutuController::class, 'printDataRekap']);
+        
 
         Route::get('/previewDataJenis', [RptMutuController::class, 'previewDataJenis']);
         Route::get('/printDataJenis', [RptMutuController::class, 'printDataJenis']);

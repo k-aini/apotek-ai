@@ -77,6 +77,93 @@ class RptMutuController extends Controller
         ]);
     }
 
+    public function previewDataUnit(Request $request){
+        $data = $this->getDataUnit($request);
+
+
+
+        return view('laporan.mutu.pdf-unit', [
+            'data'                  => $data,
+        ]);
+    }
+
+    public function formEdit(Request $request)
+    {
+        
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        // Retrieve the data for the specific 'id'
+        $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
+                    ->where('id', $request->id)->first();
+
+        //dd( $data->unit_id);
+        if (!$data) {
+            return redirect()->back()->withErrors('Data not found.');
+        }
+
+        $bulan = $data->bulan;
+        $tahun = $data->tahun;
+
+        $bulanNames = [
+            '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+        ];
+        $namaBulan = $bulanNames[$bulan] ?? $bulan;
+        $unit_id = $data->unit_id; 
+
+        $sensus = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
+                    ->whereMonth('tgl_tran', $bulan)
+                    ->whereYear('tgl_tran', $tahun)
+                    ->whereHas('indikatorUnit', function($query) use ($unit_id) {
+                        $query->where('unit_id', $unit_id);
+                    })
+                    ->get();
+        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, (int)$bulan, (int)$tahun);
+       
+        $pemantauan = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
+                                    ->whereYear('tgl_tran', $tahun)
+                                    ->whereMonth('tgl_tran', $bulan)
+                                    ->whereHas('indikatorUnit', function($query) use ($unit_id) {
+                                        $query->where('unit_id', $unit_id);
+                                    })
+                                    ->get()
+                                    ->groupBy(function($date) {
+                                        return Carbon::parse($date->tgl_tran)->format('F Y'); // Group by "January 2024"
+                                    });
+
+        $aggregatedData = [];
+            foreach ($pemantauan as $monthYear => $groupedData) {
+                $firstRecord = $groupedData->first(); 
+            
+                if ($firstRecord && isset($firstRecord->indikator)) {
+                    $aggregatedData[] = [
+                        'month_year' => $monthYear,
+                        'target' => $firstRecord->indikator->ukuran . ' ' . $firstRecord->indikator->standar,
+                        'capaian' => $groupedData->avg('hasil'),
+                        'numerator' => $groupedData->sum('num'),
+                        'denumerator' => $groupedData->sum('denum'),
+                    ];
+                }
+                
+            }
+          // dd($aggregatedData);
+
+
+
+        return view('laporan.mutu.form-unit', [
+            'data'              => $data,
+            'bulan'             => $namaBulan,
+            'daysInMonth'       => $daysInMonth,
+            'month'             => $bulan,
+            'year'              => $tahun,
+            'sensus'            => $sensus,
+            'aggregatedData'    => $aggregatedData
+        ]);
+    }
+
  
 
     public function printData(Request $request) {
@@ -214,6 +301,45 @@ class RptMutuController extends Controller
             'data' => $data,
             'tgl_mulai_rekap'   => $request->tgl_mulai_rekap,
             'tgl_selesai_rekap' => $request->tgl_selesai_rekap,
+        ]));
+    
+        $mpdf->Output();
+    }
+
+    public function printDataUnit(Request $request) {
+        $data = $this->getDataUnit($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new \Mpdf\Mpdf([
+            'tempDir' => storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+    
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+    
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+    
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+    
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.mutu.pdf-unit', [
+            'data' => $data,
         ]));
     
         $mpdf->Output();
@@ -388,6 +514,32 @@ class RptMutuController extends Controller
     
         // Execute the query
         $data = DB::select($query, $parameters);
+    
+        return $data;
+    }
+
+
+    private function getDataUnit(Request $request) {
+    
+        
+        $indikator = $request->indikator;
+        $unit_id = $request->unit;
+        $jenis_indikator_unit = $request->jenis_indikator_unit;
+
+        $query =  MutuKirimIndikator::with(['jenis','mutuunit', 'unit','tipe', 'indikator','user'])
+                                    ->where('validasi_pj',1)                                
+                                    ->select(['*',]);
+        if (!empty($unit_id)) {
+            $query->where('unit_id',  $unit_id);
+        }
+        if (!empty($indikator)) {
+            $query->where('indikator_id', $indikator);
+        }
+        if (!empty($jenis_indikator_unit)) {
+            $query->where('indikator.jenis_id', $jenis_indikator_unit);
+        }
+    
+        $data = $query->get();
     
         return $data;
     }
@@ -577,21 +729,6 @@ class RptMutuController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-              
-    
-
-   
-
 
 
 
