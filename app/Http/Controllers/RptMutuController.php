@@ -523,7 +523,7 @@ class RptMutuController extends Controller
     
         
         $indikator = $request->indikator;
-        $unit_id = $request->unit;
+        $unit_id = $request->unit_unit;
         $jenis_indikator_unit = $request->jenis_indikator_unit;
 
         $query =  MutuKirimIndikator::with(['jenis','mutuunit', 'unit','tipe', 'indikator','user'])
@@ -536,7 +536,7 @@ class RptMutuController extends Controller
             $query->where('indikator_id', $indikator);
         }
         if (!empty($jenis_indikator_unit)) {
-            $query->where('indikator.jenis_id', $jenis_indikator_unit);
+            $query->where('jenis_id', $jenis_indikator_unit);
         }
     
         $data = $query->get();
