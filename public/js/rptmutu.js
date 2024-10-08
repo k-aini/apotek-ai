@@ -33,6 +33,10 @@ $(function () {
 
         }
     });
+
+    $(".btn-preview-unit").click(function () {
+        previewDataUnit();
+    });
     
 
     $(".btn-excel").click(function () {
@@ -44,6 +48,9 @@ $(function () {
     });
     $(".btn-excel-rekap").click(function () {
         excelJenis();
+    });
+    $(".btn-excel-unit").click(function () {
+        excelUnit();
     });
     
 
@@ -169,6 +176,39 @@ $(function () {
         }
     });
 
+    $("#indikator_unit").select2({
+        placeholder: 'Pilih Indikator',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getIndikator'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
     $("#jenis_indikator").select2({
         placeholder: 'Pilih Tindakan',
         allowClear: true,
@@ -202,6 +242,38 @@ $(function () {
         }
     });
     $("#jenis_indikator_jenis").select2({
+        placeholder: 'Pilih Tindakan',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getIndikatorJenis'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+    $("#jenis_indikator_unit").select2({
         placeholder: 'Pilih Tindakan',
         allowClear: true,
         width: '100%',
@@ -268,6 +340,39 @@ $(function () {
     });
 
     $("#unit_rekap").select2({
+        placeholder: 'Pilih Unit',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getMutuUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#unit_unit").select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
         width: '100%',
@@ -380,6 +485,29 @@ function previewDataJenis() {
         },
         error: function (event, textStatus, errorThrown) {
             console.log('Error:', errorThrown);
+        }
+    });
+}
+
+function previewDataUnit(){ 
+    var indikator               = $('#indikator').val();
+    var unit                    = $('#unit').val();
+    var jenis_indikator_unit    =$('#jenis_indikator_unit').val();
+  
+    $.ajax({
+        type: "GET",
+        url: base_url('rptMutu/previewDataUnit'), 
+        data: {
+            "indikator"             : indikator, 
+            "unit"                  : unit ,
+            "jenis_indikator_unit"  :jenis_indikator_unit
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data-unit').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            console.error('Error: ', errorThrown);
         }
     });
 }
@@ -735,4 +863,39 @@ function barIndikator() {
             console.error("Error: ", textStatus, errorThrown);
         }
     });
+}
+
+
+function excelUnit() {
+    // Get the table from the preview
+    var table = document.querySelector(".preview-data-unit table");
+
+    if (!table) {
+        alert('No data available to download.');
+        return;
+    }
+
+    // Create a new workbook
+    var wb = XLSX.utils.book_new();
+
+    // Convert the HTML table to a worksheet
+    var ws = XLSX.utils.table_to_sheet(table);
+
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(wb, ws, "Jenis Data");
+
+    // Create Excel file and trigger download
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+
+    // Save the Excel file using FileSaver.js
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "mutu_jenis.xlsx");
 }

@@ -19,7 +19,8 @@
                 <ul class="nav nav-pills" id="pills-icontab" role="tablist">
                     <li class="nav-item"><a class="nav-link active" id="pills-iconhome-tab" data-bs-toggle="pill" href="#pills-iconhome" role="tab" aria-controls="pills-iconhome" aria-selected="true"><i class="icofont icofont-stethoscope-alt"></i>Laporan Nilai </a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-iconprocuci-tab" data-bs-toggle="pill" href="#pills-iconprocuci" role="tab" aria-controls="pills-iconprocuci" aria-selected="false"><i class="icofont icofont-unity-hand"></i></i>Laporan Rekap</a></li> 
-                    <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-injection-syringe"></i>Laporan Jenis</a></li>       
+                    <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-injection-syringe"></i>Laporan Jenis</a></li>
+                    <li class="nav-item"><a class="nav-link" id="pills-iconunit-tab" data-bs-toggle="pill" href="#pills-iconunit " role="tab" aria-controls="pills-iconunit" aria-selected="false"><i class="icofont icofont-tree-alt"></i>Laporan  Mutu Unit</a></li>       
                 </ul>
             </div>
             <div class="card-body megaoptions-border-space-sm">
@@ -173,7 +174,53 @@
                                 </div>
                             </div>
                         </form>
-                    </div>    
+                    </div> 
+                    <div class="tab-pane fade" id="pills-iconunit" role="tabpanel" aria-labelledby="pills-iconunit-tab">
+                        <form name="form_print_unit" id="form_print_unit" autocomplete="off"  method="GET" action="">
+                            <div class="row">
+                                <div class="form-group"> 
+                                    <div class="col-sm-12">                        
+                                        <div class="form-group">                            
+                                            <label>Unit</label>
+                                            <div class="input-group mb-3">
+                                                <select name="unit_unit" id="unit_unit" class="form-select " ></select>                    
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group">                           
+                                            <label>Indikator</label>
+                                            <div class="input-group mb-3">
+                                                <select name="indikator_unit" id="indikator_unit" class="form-select"></select> 
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group">                           
+                                            <label>Jenis Indikator</label>
+                                                <div class="input-group mb-3">
+                                                    <select name="jenis_indikator_unit" id="jenis_indikator_unit" class="form-select"></select> 
+                                                </div>
+                                        </div>
+                                    </div>
+                                </div>  
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">                        
+                                    <div class="form-group"> 
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-unit">Preview</button>
+                                            <button type="submit" class="btn btn-danger btn-print-unit">Cetak</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-unit">Download Excel</button>
+                                        </div> 
+                                    </div>
+                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-unit table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>   
             </div>
         </div>           
      </div>

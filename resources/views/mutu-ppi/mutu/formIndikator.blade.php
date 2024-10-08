@@ -129,7 +129,7 @@
                     </div>
                 </div>
             </div>
-            <form name="form_kirim" id="form_kirim" autocomplete="off" method="POST" action="{{$urlkirim}}">
+            <form name="form_kirim" id="form_kirim" autocomplete="on" method="POST" action="{{$urlkirim}}">
             @csrf
                         <input type="hidden" class="form-control" name="frekuensi" id="frekuensi" value="{{ isset($data['frekuensi']) ? $data['frekuensi'] : '' }}" readonly>
                         <input type="hidden" name="id2" id="id2" value="{{ isset($data['id']) ? $data['id'] : '' }}">
@@ -144,7 +144,7 @@
                         <div class="col-sm-12">
                             <div class="form-group mb-6">
                                 <label class="form-label">PLAN </label>
-                                <textarea rows="12" class="form-control" placeholder="Plan" name="plann" id="plann" required>{{ isset($data['plan']) ? $data['plan'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" name="plann" id="plann" required>{{ isset($data['plan']) ? $data['plan'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
