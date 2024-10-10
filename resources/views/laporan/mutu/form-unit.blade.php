@@ -254,59 +254,7 @@
                     </div>
                     <div class="card-body mb-0">
                         <div class="row">
-                            <div class="table-container">
-                                <!-- <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>No.</th>
-                                            <th>Indikator</th>
-                                            <th>Jenis</th>
-                                            <th>Standar</th>
-                                            @for ($day = 1; $day <= $daysInMonth; $day++)
-                                                <th>{{ str_pad($day, 2, '0', STR_PAD_LEFT) }}</th>
-                                            @endfor
-                                            <th>AVG</th> 
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($sensus->groupBy('indikator.id') as $index => $groupedData)
-                                            @php
-                                                $totalValues = 0;
-                                                $countValues = 0;
-                                            @endphp
-                                            <tr>
-                                                <td>{{ $loop->iteration }}</td>
-                                                <td>{{ $groupedData->first()->indikator->nama }}</td>
-                                                <td>{{ $groupedData->first()->indikator->jenis->nama }}</td>
-                                                <td>{{ $groupedData->first()->indikator->standar }}</td>
-                                                @for ($day = 1; $day <= $daysInMonth; $day++)
-                                                    @php
-                                                        // Get data for the specific day
-                                                        $dayData = $groupedData->firstWhere('tgl_tran', $year . '-' . $month . '-' . str_pad($day, 2, '0', STR_PAD_LEFT));
-
-                                                        // Check if $dayData exists and denum is not zero to prevent division by zero
-                                                        $value = ($dayData && $dayData->denum != 0) ? ($dayData->num / $dayData->denum) * 100 : 0;
-
-                                                        // Accumulate the total value and count only if there's a valid value
-                                                        if ($value > 0) {
-                                                            $totalValues += $value;
-                                                            $countValues++;
-                                                        }
-                                                    @endphp
-                                                    <td>{{ number_format($value, 0) }}</td>
-                                                @endfor
-
-                                                <td>
-                                                    @php
-                                                        $average = $countValues ? $totalValues / $countValues : 0;
-                                                    @endphp
-                                                    {{ number_format($average, 0) }}
-                                                </td>
-                                            </tr>
-                                        @endforeach 
-                                    </tbody>
-                                </table> -->
-                                
+                            <div class="table-container"> 
                             </div>
                             <button type="submit" class="btn btn-danger btn-print">Cetak</button>
 

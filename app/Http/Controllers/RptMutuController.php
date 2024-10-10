@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Mpdf\Mpdf;
+use Yajra\DataTables\DataTables;
 
 class RptMutuController extends Controller
 {
@@ -545,95 +546,6 @@ class RptMutuController extends Controller
     }
     
 
-    // public function barIndikator(Request $request)
-    //     {
-    //         try {
-    //             $tgl_mulai_jenis        = $request->input('tgl_mulai_jenis');
-    //             $tgl_selesai_jenis      = $request->input('tgl_selesai_jenis');
-    //             $indikator_jenis        = $request->input('indikator_jenis');
-    //             $jenis_indikator_jenis  = $request->input('jenis_indikator_jenis');
-
-
-    //             $tgl_mulai_jenis    = Carbon::createFromFormat('d-m-Y', '01-' . $tgl_mulai_jenis)->startOfDay(); 
-    //             $tgl_selesai_jenis  = Carbon::createFromFormat('d-m-Y', '01-' . $tgl_selesai_jenis)->endOfMonth()->endOfDay(); 
-            
-    //             $query = "
-    //                 SELECT 
-    //                     dkk.bulan, 
-    //                     dkk.tahun,
-    //                     dkk.indikator_id, 
-    //                     dkk.jenis_id,
-    //                     dj.nama AS nama_jenis, 
-    //                     di.nama AS indikator_nama,
-    //                     STUFF((SELECT ', ' + du.nama
-    //                         FROM dbo.mutuUnit du
-    //                         INNER JOIN dbo.mutuKirimIndikator dkk2 ON du.id = dkk2.unit_id
-    //                         WHERE dkk2.indikator_id = dkk.indikator_id
-    //                         AND dkk2.bulan = dkk.bulan
-    //                         AND dkk2.tahun = dkk.tahun
-    //                         AND dkk2.jenis_id = dkk.jenis_id
-    //                         FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS nama_unit,
-    //                     di.formula, 
-    //                     SUM(dti.num) AS total_num, 
-    //                     SUM(dti.denum) AS total_denum,
-    //                     CASE 
-    //                         WHEN di.formula = 1 THEN 
-    //                             CASE 
-    //                                 WHEN SUM(dti.denum) > 0 THEN 
-    //                                     (SUM(dti.num) / CAST(SUM(dti.denum) AS FLOAT)) * 100
-    //                                 ELSE 
-    //                                     0
-    //                             END
-    //                         WHEN di.formula = 2 THEN 
-    //                             SUM(dti.num)
-    //                         ELSE 
-    //                             0
-    //                     END AS avg_hasil
-    //                 FROM 
-    //                     dbo.mutuKirimIndikator dkk
-    //                 INNER JOIN
-    //                     dbo.mutuUnit du ON dkk.unit_id = du.id 
-    //                 INNER JOIN
-    //                     dbo.mutuIndikator di ON dkk.indikator_id = di.id 
-    //                 INNER JOIN
-    //                     dbo.mutuJenis dj ON dkk.jenis_id = dj.id 
-    //                 INNER JOIN
-    //                     dbo.mutuTrnIndikator dti ON dkk.indikator_unit_id = dti.indikator_unit_id
-    //                 WHERE 
-    //                     CAST(dkk.tanggal AS DATE) BETWEEN ? AND ?";
-
-    //             // Parameters for the query
-    //             $parameters = [$tgl_mulai_jenis, $tgl_selesai_jenis];
-
-    //             // Add optional filters for indikator_jenis and jenis_indikator_jenis
-    //             if (!empty($indikator_jenis)) {
-    //                 $query .= " AND dkk.indikator_id = ?";
-    //                 $parameters[] = $indikator_jenis;
-    //             }
-                
-    //             if (!empty($jenis_indikator_jenis)) {
-    //                 $query .= " AND dkk.jenis_id = ?";
-    //                 $parameters[] = $jenis_indikator_jenis;
-    //             }
-    //             $query .= "GROUP BY 
-    //                 dkk.bulan, 
-    //                 dkk.tahun, 
-    //                 dj.nama, 
-    //                 di.nama,
-    //                 di.formula,
-    //                 dkk.indikator_id,
-    //                 dkk.jenis_id";
-    //             $data = DB::select($query, $parameters);
-
-    //             // Return the result as JSON
-    //             return response()->json($data);
-
-    //         } catch (\Exception $e) {
-    //             // Return error message
-    //             return response()->json(['error' => $e->getMessage()], 500);
-    //         }
-    // }
-
 
     public function barIndikator(Request $request)
     {
@@ -729,6 +641,93 @@ class RptMutuController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    public function tableMain(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+
+        $data = MutuKirimIndikator::with(['jenis', 'mutuunit', 'unit', 'tipe', 'indikator', 'user'])
+                ->where('validasi_pj', 1);
+
+            if ($request->unit_unit) {
+                $data->where('unit_id', $request->unit_unit);
+            }
+
+            if ($request->indikator_unit) {
+                $data->where('indikator_id', $request->indikator_unit);
+            }
+
+            if ($request->jenis_indikator_unit) {
+                $data->where('jenis_id', $request->jenis_indikator_unit);
+            }
+
+        return DataTables::of($data)
+            ->addColumn('ket', function ($data) {
+                $ket = 'Belum ada Laporan';
+
+                $bulanNames = [
+                    '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+                    '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+                    '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+                ];
+
+                $bulan = $data->bulan;
+                $namaBulan = $bulanNames[$bulan] ?? $bulan;
+
+                $ket = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button type="button" class="btn btn-primary dropdown-toggle btn-sm" data-bs-toggle="dropdown" aria-expanded="false">' .
+                            '<i class="icofont icofont-read-book"></i> Laporan' .
+                        '</button>' .
+                        '<ul class="dropdown-menu">' .
+                            '<li>' .
+                                '<a class="dropdown-item" data-bs-toggle="modal" data-title="Laporan : ' . $namaBulan . '"' .
+                                ' data-post-id="' . $data->id . '" data-action-url="indikator/formLaporan" data-bs-target="#form-modal">' .
+                                'Laporan (' . $namaBulan . ')</a>' .
+                            '</li>' .
+                            '<li>' .
+                                '<a class="dropdown-item" data-bs-toggle="modal" data-title="Validasi Mutu : ' . $namaBulan . '"' .
+                                ' data-post-id="' . $data->id . '" data-action-url="indikator/formValidasiMutu" data-bs-target="#form-modal">' .
+                                'Validasi Mutu (' . $namaBulan . ')</a>' .
+                            '</li>' ;
+                        if ($data->dok_pendukung !== null) {
+                                $documents = json_decode($data->dok_pendukung, true);
+                                $ket .= '<li>';
+                                foreach ($documents as $document) {
+                                    $fileUrl = asset('storage/mutuPendukung/' . $document); 
+                                    $ket .= '<a class="dropdown-item" href="' . $fileUrl . '" target="_blank">' . 
+                                                'Download Dokumen (' . $document . ')' . 
+                                            '</a><br>'; 
+                                }
+                                $ket .= '</li>';
+                        }
+                        '</ul>' .
+                    '</div>' .
+                '</center>';
+
+                return $ket;
+            })
+            ->addColumn('namaBulan', function ($data) {
+                $bulanNames = [
+                    '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+                    '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+                    '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+                ];
+
+                $bulan = $data->bulan;
+                $namaBulan = $bulanNames[$bulan] ?? $bulan;
+
+                $ket =  $namaBulan ;
+
+                return $ket;
+            })
+            ->rawColumns(['ket','namaBulan'])
+            ->make(true);
+    }
+
 
 
 

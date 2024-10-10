@@ -150,43 +150,43 @@
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">DO</label>
-                                <textarea rows="12" class="form-control" placeholder="Do" name="do" id="do" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Do" name="do" id="do" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">CHECK </label>
-                                <textarea rows="12" class="form-control" name="check" id="check" placeholder="Check" required>{{ isset($data['check']) ? $data['check'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" name="check" id="check" placeholder="Check" required>{{ isset($data['check']) ? $data['check'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">ACTION/ACT</label>
-                                <textarea rows="12" class="form-control" placeholder="Action/ACT" name="action" id="action" required>{{ isset($data['action']) ? $data['action'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="action" id="action" required>{{ isset($data['action']) ? $data['action'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">LANGKAH KERJA UNTUK MENCAPAI TARGET</label>
-                                <textarea rows="12" class="form-control" placeholder="Langkah" name="langkah" id="langkah" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Langkah" name="langkah" id="langkah" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">MASALAH DAN ANALISA MASALAH</label>
-                                <textarea rows="12" class="form-control" placeholder="Action/ACT" name="masalah" id="masalah" required>{{ isset($data['masalah']) ? $data['masalah'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="masalah" id="masalah" required>{{ isset($data['masalah']) ? $data['masalah'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">UPAYA PERBAIKAN</label>
-                                <textarea rows="12" class="form-control" placeholder="Action/ACT" name="upaya" id="upaya" required>{{ isset($data['upaya']) ? $data['upaya'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="upaya" id="upaya" required>{{ isset($data['upaya']) ? $data['upaya'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Penanggungjawab Mutu Unit</label>
-                                <input rows="1" class="form-control" value="{{ Auth::user()->name }}" name="penanggungjawab" id="penanggungjawab" required readonly>
+                                <input rows="1" class="form-control"  value="{{ Auth::user()->name }}" name="penanggungjawab" id="penanggungjawab" required readonly>
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -201,9 +201,6 @@
                                     <button type="submit" class="btn btn-primary btn-sm btn-kirimIndikator">
                                     Kirim Indikator
                                     </button>
-                                    <!-- <button type="submit" class="btn btn-info btn-sm btn-simpan">
-                                    simpan sementara Indikator
-                                    </button> -->
                                 </center>
                             </div>
                         </div>
