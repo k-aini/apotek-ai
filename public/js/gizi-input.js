@@ -72,6 +72,7 @@ $(function () {
     });
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
+        tableMain2.ajax.reload();
     });
 
     $(".btn-submit-inputgizibahan").click(function () {
