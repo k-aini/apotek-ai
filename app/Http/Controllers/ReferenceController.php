@@ -2236,7 +2236,6 @@ class ReferenceController extends Controller
         } else {
             $row_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
-                    //->orWhereRaw("lower(kode) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
             });
         }
@@ -2263,10 +2262,10 @@ class ReferenceController extends Controller
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
-                'id'            => $value->id,
-                'gizibahan_id'  =>$value->gizibahan_id,
-                'nama'          =>$value->nama,
-                'text'          => $value->id . ' - ' . $value->nama,
+                'id'                    => $value->id,
+                'gizibahan_id'          =>$value->gizibahan_id,
+                'nama'                  =>$value->nama,
+                'text'                  => $value->id . ' - ' . $value->nama,
             );
         }
         return $res_array;

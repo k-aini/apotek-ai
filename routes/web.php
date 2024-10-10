@@ -1135,6 +1135,7 @@ Route::group([
     ], function () {
         Route::get('/', [GiziInputBahanController::class, 'index']);
         Route::post('/tableMain', [GiziInputBahanController::class, 'tableMain']);
+        Route::post('/tableMain2', [GiziInputBahanController::class, 'tableMain2']);
         Route::post('/tableValidasi', [GiziInputBahanController::class, 'tableValidasi']);
         Route::post('/tableListBahanGizi', [GiziInputBahanController::class, 'tableListBahanGizi']);
         // Route::get('/formAdd', [GiziInputBahanController::class, 'formAdd']);
@@ -1145,7 +1146,9 @@ Route::group([
 
         Route::middleware('can:Insert')->post('/insertData', [GiziInputBahanController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [GiziInputBahanController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/editData', [GiziInputBahanController::class, 'editData']);
         Route::middleware('can:Delete')->post('/deleteData', [GiziInputBahanController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteDataEdit', [GiziInputBahanController::class, 'deleteDataEdit']);
     });
 
 
@@ -2068,6 +2071,8 @@ Route::group([
         'prefix' => 'rptMutu',
     ], function () {
         Route::get('/', [RptMutuController::class, 'index']);
+        Route::post('/tableMain', [RptMutuController::class, 'tableMain']);
+
         Route::get('/previewData', [RptMutuController::class, 'previewData']);
         Route::get('/printData', [RptMutuController::class, 'printData']);
 

@@ -1742,7 +1742,7 @@ class MutuIndikatorController extends Controller
                 ]
             ]);
         }
-    }
+    } 
 
     
     public function tableMain(Request $request)
@@ -1934,19 +1934,6 @@ class MutuIndikatorController extends Controller
                             'Validasi Mutu (' . $namaBulan . ')' .
                             '</a>' .
                         '</li>';
-                
-                    // if ($laporan->dok_pendukung !== null) {
-                    //     $ket .= '<li>' .
-                    //         '<a class="dropdown-item"' .
-                    //         ' data-bs-toggle="modal"' .
-                    //         ' data-title="Dokumen Pendukung Mutu : ' . $namaBulan . '"' . 
-                    //         ' data-post-id="' . $laporan->id . '"' .
-                    //         ' data-action-url="indikator/formDokPendukung"' . 
-                    //         ' data-bs-target="#form-modal">' .
-                    //         'Dokumen Pendukung (' . $namaBulan . ')' . 
-                    //         '</a>' .
-                    //     '</li>';
-                    // }
                     if ($laporan->dok_pendukung !== null) {
                         $documents = json_decode($laporan->dok_pendukung, true);
                         $ket .= '<li>';
