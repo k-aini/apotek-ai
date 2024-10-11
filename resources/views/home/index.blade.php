@@ -204,7 +204,7 @@
                 </div>  
             </div>
 
-            <div class="card">
+            <div class="card"> 
                 <div class="card-header">
                     <h4 class="mb-0">RATA-RATA PENILAIAN MUTU PER UNIT</h4>
                 </div>

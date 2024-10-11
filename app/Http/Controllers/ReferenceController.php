@@ -1799,45 +1799,50 @@ class ReferenceController extends Controller
     //     }
     //     return $res_array;
     // }
-
     public function getLogistikformutasi(Request $request)
     {
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
-        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $limit = (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
         $offset = ($page - 1) * $limit;
         $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)
-                    ->first();       
-            $num_data = DB::table('baranglogistik')
-                        ->select(['brgId'])
-                        ->where('brgStok', '>', 0);       
+        $group = Groups::where('id', $user->group_id)->first();
+        
+        $num_data = DB::table('baranglogistik')
+                        ->select(['baranglogistik.brgId'])
+                        ->where('baranglogistik.brgStok', '>', 0);       
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('brgId', $request->id);
+            $num_data->where('baranglogistik.brgId', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+                $query->WhereRaw("LOWER(CAST(baranglogistik.brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
 
-       
-        $row_data = DB::table('baranglogistik')->select('*')
-                    ->where('brgStok', '>', 0);
+        $row_data = DB::table('baranglogistik')
+                        ->select('baranglogistik.*', 'logistik_masuk.brgHarga as harga')
+                        ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn 
+                                            FROM logistik_masuk) as logistik_masuk'), 
+                                function($join) {
+                                    $join->on('logistik_masuk.brgKode', '=', 'baranglogistik.brgKode')
+                                        ->where('logistik_masuk.rn', '=', 1); // Hanya ambil yang paling terbaru
+                                })
+                        ->where('baranglogistik.brgStok', '>', 0);
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('brgId', $request->id);
+            $row_data->where('baranglogistik.brgId', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+                $query->WhereRaw("LOWER(CAST(baranglogistik.brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
             });
         }
 
-        $row_data->orderBy('brgId', 'ASC');
+        $row_data->orderBy('baranglogistik.brgId', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -1845,6 +1850,7 @@ class ReferenceController extends Controller
             $d_arr = $this->pharseLogistikformutasi($items);
             $incomplete_results = true;
         }
+        
         $data = array(
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
@@ -1853,6 +1859,63 @@ class ReferenceController extends Controller
 
         return json_encode($data);
     }
+
+
+    // public function getLogistikformutasi(Request $request)
+    // {
+    //     $d_arr = [];
+    //     $incomplete_results = false;
+    //     $q = (isset($request->q)) ? $request->q : '';
+    //     $limit =  (isset($request->limit)) ? $request->limit : '5';
+    //     $page = (isset($request->page)) ? $request->page : '1';
+
+    //     $offset = ($page - 1) * $limit;
+    //     $user = Auth::user();
+    //     $group = Groups::where('id', $user->group_id)
+    //                 ->first();       
+    //         $num_data = DB::table('baranglogistik')
+    //                     ->select(['brgId'])
+    //                     ->where('brgStok', '>', 0);       
+
+    //     if (isset($request->id) && $request->id) {
+    //         $num_data->where('brgId', $request->id);
+    //     } else {
+    //         $num_data->where(function ($query) use ($q) {
+    //             $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+    //     $total_count = $num_data->count();
+
+       
+    //     $row_data = DB::table('baranglogistik')->select('*')
+    //                 ->where('brgStok', '>', 0);
+
+    //     if (isset($request->id) && $request->id) {
+    //         $row_data->where('brgId', $request->id);
+    //     } else {
+    //         $row_data->where(function ($query) use ($q) {
+    //             $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
+    //         });
+    //     }
+
+    //     $row_data->orderBy('brgId', 'ASC');
+    //     $row_data->offset($offset)->limit($limit);
+
+    //     $items = $row_data->get();
+    //     if (count($items) > 0) {
+    //         $d_arr = $this->pharseLogistikformutasi($items);
+    //         $incomplete_results = true;
+    //     }
+    //     $data = array(
+    //         'total_count' => $total_count,
+    //         'incomplete_results' => $incomplete_results,
+    //         'results' => $d_arr,
+    //     );
+
+    //     return json_encode($data);
+    // }
+
+    
 
     protected function pharseLogistikformutasi($items)
     {
@@ -1863,6 +1926,7 @@ class ReferenceController extends Controller
                 'text'      => $value->brgNama . ' - ' . $value->brgMerk . ' - ' . $value->brgTipe . ' - Stock=' . $value->brgStok,
                 'name'      => $value->brgNama,
                 'kode'      => $value->brgKode,
+                'harga'     => $value->harga,
                 'brgStok'   => $value->brgStok,
                 'qty'       => $value->qty,
             );
