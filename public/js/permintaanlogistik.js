@@ -87,6 +87,7 @@ $(function () {
             {"data": "nama"},
             {"data": "qty"},
             {"data": "qty_approval"},
+            {"data": "stockunit"},
             {"data": "spesifikasi"},
             {"data": "status_barang"},
             {"data": "keterangan"},   
@@ -185,7 +186,7 @@ $(function () {
         }
 
 
-        var hargaBarang = (harga  * qty);
+        var hargaBarang = (harga  * qty); 
         var hargaSatuan = (harga );
 
 
