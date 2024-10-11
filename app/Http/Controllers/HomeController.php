@@ -686,6 +686,7 @@ public function index(){
                         dbo.mutuKirimIndikator.bulan, 
                         dbo.mutuKirimIndikator.tahun, 
                         dbo.mutuUnit.id as unit_id,
+                        dbo.mutuKirimIndikator.validasi_pj,
                         CASE 
                             WHEN MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ? THEN 0
                             ELSE 1
@@ -693,10 +694,10 @@ public function index(){
                 FROM dbo.mutuKirimIndikator 
                 INNER JOIN dbo.mutuIndikator ON dbo.mutuKirimIndikator.indikator_id = dbo.mutuIndikator.id 
                 RIGHT OUTER JOIN dbo.mutuUnit ON dbo.mutuKirimIndikator.unit_id = dbo.mutuUnit.id
-                WHERE 
+                WHERE (
                     (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
                     OR (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
-                    OR dbo.mutuKirimIndikator.tanggal IS NULL;
+                    OR dbo.mutuKirimIndikator.tanggal IS NULL);
             ", [$month, $year, $month, $year, $month - 1, $year]);
 
 
@@ -889,6 +890,7 @@ public function index(){
                 dbo.mutuKirimIndikator.bulan, 
                 dbo.mutuKirimIndikator.tahun, 
                 dbo.mutuUnit.id AS unit_id,
+                dbo.mutuKirimIndikator.validasi_pj,
                 CASE 
                     WHEN MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ? THEN 0
                     ELSE 1
@@ -938,7 +940,7 @@ public function index(){
             
             ->rawColumns(['pengiriman'])
             ->make(true);
-    }
+    } 
     
 
 

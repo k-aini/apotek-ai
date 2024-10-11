@@ -119,6 +119,8 @@ function initializeTableDetail() {
                 "render": function(data, type, row) {
                     if (row.is_previous_month == 1) {
                         return '';
+                    } else if (row.is_previous_month == 0&& row.validasi_pj==0) {
+                        return 'Progress';
                     } else if (data === null || data === "") {
                         return '<button class="btn btn-success btn-sm">Tepat Waktu</button>';
                     } else {
@@ -133,8 +135,10 @@ function initializeTableDetail() {
                         return '<button class="btn btn-warning btn-sm">BELUM MENGIRIM</button>';
                     } else if (data === null) {
                         return '<button class="btn btn-warning btn-sm">BELUM MENGIRIM</button>';
-                    } else if (data == 1) {
-                        return '<button class="btn btn-danger btn-sm">Telat</button>';
+                    } else if (data == 1&&ow.validasi_pj==1) {
+                        return '<button class="btn btn-danger btn-sm">TELAT</button>';
+                    } else if (data == 1&&row.validasi_pj==0) {
+                        return '<button class="btn btn-warning btn-sm">PROGRESS</button>';
                     } else {
                         return '<button class="btn btn-success btn-sm">Tepat Waktu</button>';
                     }

@@ -26,7 +26,7 @@
                                 </select>
                                 <input type="hidden"  class="form-control" name="id_masuk" id="id_masuk"  />
                                 <input type="hidden"  class="form-control" name="barang_id" id="barang_id"  />
-                                <input type="hidden"  class="form-control" name="kodeBarang" id="kodeBarang"  />
+                                <input type="hidden"  class="form-control" name="kodeBarang" id="kodeBarang"  /> 
                                 <input type="hidden"  class="form-control" name="nmBarang" id="nmBarang"  />
                                 <input type="hidden"  class="form-control" name="harga" id="harga"  />
                                 <input type="hidden"  class="form-control" name="brgStok" id="brgStok"  />
@@ -84,6 +84,7 @@
                                 <th>Nama Barang</th>
                                 <th>jumlah</th>
                                 <th>jumlah ACC</th>
+                                <th>T.Diterima</th>
                                 <th>Spesifikasi</th>
                                 <th>Status Barang</th>   
                                 <th >Status</th>
@@ -98,6 +99,7 @@
                                 <th>Nama Barang</th>
                                 <th>jumlah</th>
                                 <th>jumlah ACC</th>
+                                <th>T.Diterima</th>
                                 <th>Spesifikasi</th>
                                 <th>Status Barang</th>
                                 <th>Status</th>
