@@ -697,7 +697,7 @@ class PermintaanLogistikController extends Controller
                 if ($cekstock->isEmpty()) {
                     $stockunit = ''; 
                 } else {
-                    $stockunit = $cekstock->sum('qty');
+                    $stockunit = $cekstock->sum('qty_sisa'); 
                 }
             
                 return $stockunit;

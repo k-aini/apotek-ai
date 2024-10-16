@@ -79,8 +79,6 @@ $(function () {
         var data = tableDetail.row($(this).parents('tr')).data();
         deleteDetail(data.id);
     });
-    
-
 
 });
 
