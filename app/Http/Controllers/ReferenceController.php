@@ -101,6 +101,103 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    public function getLogistikUnit(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit = (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+        $num_data = DB::table('logistik_keluar')
+            ->join('baranglogistik', 'logistik_keluar.brgKode', '=', 'baranglogistik.brgKode')
+            ->join('barang_unit', 'logistik_keluar.unitTujuan', '=', 'barang_unit.id')
+            ->where('logistik_keluar.approval', '=', 3)
+            ->where('logistik_keluar.qty_sisa', '>', 0);
+
+        $user = Auth::user();
+        if ($user->group_id != 1 && $user->group_id != 5 && $user->group_id != 6) {
+            $num_data->where('logistik_keluar.unitTujuan', '=', Auth::user()->unit);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('logistik_keluar.brgKode', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(logistik_keluar.brgKode) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(barang_unit.nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(baranglogistik.brgNama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+
+        $row_data = DB::table('logistik_keluar')
+            ->select(
+                'logistik_keluar.brgKode',
+                DB::raw('SUM(logistik_keluar.qty_sisa) AS qty'),
+                'logistik_keluar.unitTujuan',
+                'baranglogistik.brgNama',
+                'barang_unit.nama AS nama_unit'
+            )
+            ->join('baranglogistik', 'logistik_keluar.brgKode', '=', 'baranglogistik.brgKode')
+            ->join('barang_unit', 'logistik_keluar.unitTujuan', '=', 'barang_unit.id')
+            ->where('logistik_keluar.approval', '=', 3)
+            ->where('logistik_keluar.qty_sisa', '>', 0)
+            ->groupBy('logistik_keluar.brgKode', 'logistik_keluar.unitTujuan', 'baranglogistik.brgNama', 'barang_unit.nama');
+
+        if ($user->group_id != 1 && $user->group_id != 5 && $user->group_id != 6) {
+            $row_data->where('logistik_keluar.unitTujuan', '=', Auth::user()->unit);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('logistik_keluar.brgKode', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(logistik_keluar.brgKode) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(barang_unit.nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(baranglogistik.brgNama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('logistik_keluar.brgKode', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+
+        if (count($items) > 0) {
+            $d_arr = $this->pharseLogistikUnit($items);
+            $incomplete_results = true;
+        }
+
+        $data = [
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ];
+
+        return json_encode($data);
+    }
+
+    protected function pharseLogistikUnit($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = [
+                'id'                => $value->brgKode,
+                'qty'               => $value->qty,
+                'brgKode'           => $value->brgKode,
+                'unit_id'           => $value->unitTujuan,
+                'nmBarang'          => $value->brgNama,
+                'text'              => $value->nama_unit . ' - ' . $value->brgNama . ' - stok = ' . $value->qty,
+            ];
+        }
+        return $res_array;
+    }
+
+
+
 
     public function getIcd9(Request $request)
     {

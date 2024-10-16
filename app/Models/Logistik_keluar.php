@@ -15,6 +15,7 @@ class Logistik_keluar extends Model
         'idMutasi',
         'brgKode',
         'qty',
+        'qty_sisa',
         'status',
         'unitAwal',
         'unitTujuan',
