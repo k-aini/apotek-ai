@@ -24,7 +24,6 @@ use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\RptKunjunganController;
 use App\Http\Controllers\RptAsetController;
-use App\Http\Controllers\RptLogistikController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\RptGiziController;
@@ -37,18 +36,23 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\KoreksiasetController;
 use App\Http\Controllers\PemusnahanAsetController;
-use App\Http\Controllers\InputlogistikController;
+
+
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
-use App\Http\Controllers\MutasiinLogistikController;
 use App\Http\Controllers\PenempatanruanganController;
-use App\Http\Controllers\PenempatanLogistikController;
-use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
-use App\Http\Controllers\ApprovalmutasiLogistikController;
 use App\Http\Controllers\FormPinjamController;
 use App\Http\Controllers\FormKembaliController;
+
+use App\Http\Controllers\ApprovalmutasiLogistikController;
+use App\Http\Controllers\PenempatanLogistikController;
+use App\Http\Controllers\MutasioutLogistikController;
+use App\Http\Controllers\MutasiinLogistikController;
+use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\PermintaanLogistikController;
+use App\Http\Controllers\LogistikPakaiController;
+use App\Http\Controllers\RptLogistikController;
 
 use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\PesanMakananController;
@@ -262,6 +266,9 @@ Route::group([
         Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
         Route::get('/getLogistikformutasi', [ReferenceController::class, 'getLogistikformutasi']);
         Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
+        //untuk mencari stock yang tersisa di unit
+        Route::get('/getLogistikUnit', [ReferenceController::class, 'getLogistikUnit']); 
+        
         Route::get('/getJenisRapat', [ReferenceController::class, 'getJenisRapat']);
         Route::get('/getUser', [ReferenceController::class, 'getUser']);
         Route::get('/getUserMutu', [ReferenceController::class, 'getUserMutu']);
@@ -2089,6 +2096,20 @@ Route::group([
 
         Route::get('/barIndikator', [RptMutuController::class, 'barIndikator']);
         
+    });
+
+    Route::group([
+        'prefix' => 'bhphabis',
+    ], function () {
+        Route::get('/', [LogistikPakaiController::class, 'index']);
+        Route::post('/tableMain', [LogistikPakaiController::class, 'tableMain']);
+        Route::get('/formAdd', [LogistikPakaiController::class, 'formAdd']);
+        Route::get('/formEdit', [LogistikPakaiController::class, 'formEdit']);
+
+        Route::middleware('can:Insert')->post('/insertQty', [LogistikPakaiController::class, 'insertQty']);   
+        Route::middleware('can:Update')->post('/updateData', [LogistikPakaiController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/approvalData', [LogistikPakaiController::class, 'approvalData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [LogistikPakaiController::class, 'deleteData']);
     });
 
 });
