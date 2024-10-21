@@ -558,7 +558,6 @@ class GiziInputBahanController extends Controller
             
         })
 
-
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -567,10 +566,7 @@ class GiziInputBahanController extends Controller
                 '</button>' .
                 '<a onclick="deleteData(\'' . $data->idb . '\', \'' . $data->gizibahan_sub_id . '\', \'' . $data->qty . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
                 '</div>';
-                    '</center>';
-
-
-                    
+                    '</center>';    
                 return $btn;
             })
             ->rawColumns(['image','status','btn'])
