@@ -8,8 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Logistik_keluar_detail;
-use App\Models\Inputlogistik;
-use App\Models\Logistik_masuk;
 
 use App\Models\User;
 use App\Models\Groups;
@@ -63,241 +61,8 @@ class LogistikPakaiController extends Controller
         ]);
     }
 
-    // public function formEdit(Request $request)
-    // {
-    //     if (!$request->ajax()) {
-    //         return redirect('');
-    //     }
-    //     // $data = VwInputlogistik::where('id_masuk', $request->id)->first();
-    //     $data = VwInputlogistik::where('id_masuk', $request->id)->first();
-    //     $data2 = Inputlogistik::where('brgId', $request->id2)->first();
-    //     return view('logistik.logistikpakai.form', [
-    //         'url' => url('/bhphabis/updateData'),
-    //         'data' => $data,
-    //         'data2' => $data2,
-    //         'editdata' => 1,
-    //     ]);
-    // }
-
-    // public function formEdit2(Request $request)
-    // {
-    //     if (!$request->ajax()) {
-    //         return redirect('');
-    //     }
-    //     // $data = VwInputlogistik::where('id_masuk', $request->id)->first();
-    //     $data = VwInputlogistik::where('id_masuk', $request->id)->first();
-    //     $data2 = Inputlogistik::where('brgId', $request->id2)->first();
-    //     return view('logistik.logistikpakai.form2', [
-    //         'url' => url('/bhphabis/updateData'),
-    //         'data' => $data,
-    //         'data2' => $data2,
-    //         'editdata' => 1,
-    //     ]);
-    // }
-
-    public function formValidasi(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        $data =Logistik_keluar_detail::where('brgValidasi', '=', 0)->get();
-        return view('logistik.logistikpakai.validasi', [
-            'url' => url('/bhphabis/validasiData'),
-        ]);
-    }
-
-    // public function listLogistik(Request $request)
-    // {
-    //     if (!$request->ajax()) {
-    //         return redirect('');
-    //     }
-    //     $data = VwInputlogistik::where('brgValidasi', '=', 0)->get();
-    //     return view('logistik.logistikpakai.formListLogistik', [
-    //         'url' => url('/bhphabis/formEdit'),
-    //     ]);
-    // }
-
-    public function insertData(Request $request) 
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'brgJenis'          => 'required',
-                'unit'              => 'required',
-                'brgTerima'         => 'required',
-                'brgNama' => 'required|string|unique:baranglogistik,brgNama,NULL,id,brgMerk,' . request('brgMerk'),
-
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',               
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
-                'brgStok'           => 'required',
-                'brgKode'           => 'required|string|unique:baranglogistik',
-
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-            $brgTerima1 = $request->brgTerima;
-
-            $parts = explode('-', $brgTerima1);
-            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-
-
-            $this->response = Inputlogistik::create([
-                'brgKode'                   => $request->brgKode,
-                'brgNama'                   => $request->brgNama,               
-                'brgMerk'                   => $request->brgMerk,
-                'brgTipe'                   => $request->brgTipe,
-                'brgSN'                     => $request->brgSN,
-                'brgStok'                   => 0,
-                'brgSatuan'                 => $request->brgSatuan,
-                'brgJenis'                  => $request->brgJenis,
-                'brgUnit'                   => 0,
-                'created_by'                => Auth::user()->username, 
-            ]);
-
-            $this->response = Logistik_masuk::create([
-                'brgKode'                   => $request->brgKode,
-                'brgTanggalTerima'          => $tgl,
-                'qty'                       =>  $request->brgStok,
-                'qty_sisa'                  => $request->brgStok,
-                'brgGaransi'                => $request->brgGaransi,
-                'brgSupp'                   => $request->brgSupp,
-                'brgHarga'                  => $request->brgHarga,
-                'total_harga'               => ($request->brgHarga*$request->brgStok),
-                'brgValidasi'               => 0,
-                'created_by'                => Auth::user()->username,
-            ]);
-
-            $this->message = "Data berhasil disimpan";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
-    public function updateData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'brgJenis'          => 'required',
-                'unit'              => 'required',
-                'brgTerima'         => 'required',
-                'brgNama'           => 'required',
-                'brgMerk'           => 'required',
-                'brgTipe'           => 'required',
-                'brgSN'             => 'required',
-                'brgGaransi'        => 'required',
-                'brgHarga'          => 'required',               
-                'brgSupp'           => 'required',
-                'brgKode'           => 'required',
-                'brgStok'           => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-
-            $brgTerima1 = $request->brgTerima;
-                        $parts = explode('-', $brgTerima1);
-                        if (count($parts) === 3) {
-                            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-                            if ($tgl !== false) {
-                                
-                            } else {
-                                
-                                $tgl = $request->brgTerima; 
-                                // ...
-                            }
-                        } else {
-                            $tgl = $request->brgTerima; 
-                            
-                        }
-
-            $this->response = Inputlogistik::where('brgId', '=', $request->brgId)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgNama'                  => $request->brgNama,               
-                'brgMerk'                  => $request->brgMerk,
-                'brgTipe'                  => $request->brgTipe,
-                'brgSN'                    => $request->brgSN,
-                'brgSatuan'                => $request->brgSatuan,
-                'brgJenis'                 => $request->brgJenis,
-                'brgUnit'                  => 0,
-                'created_by'               => Auth::user()->username,
-            ]);
-
-            $this->response = Logistik_masuk::where('id', '=', $request->id_masuk)->update([
-                'brgKode'                  => $request->brgKode,
-                'brgTanggalTerima'         => $tgl,
-                'qty'                      =>  $request->brgStok,
-                'qty_sisa'                 =>  $request->brgStok,
-                'brgGaransi'               => $request->brgGaransi,
-                'brgSupp'                  => $request->brgSupp,
-                'brgHarga'                 => $request->brgHarga,
-                'total_harga'             => ($request->brgStok*$request->brgHarga),
-                'brgValidasi'              => 0,
-                'created_by'               => Auth::user()->username,
-            ]);
-
-            $this->message = "Data berhasil diupdate";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    }
-
+  
+  
     public function approvalData(Request $request) 
     {
         try {
@@ -447,73 +212,7 @@ class LogistikPakaiController extends Controller
         ], $this->code);
     }
 
-    public function validasiData(Request $request)
-    {
-        try {
-            if (!$request->ajax()) {
-                return redirect('');
-            }
-            $validator = Validator::make($request->all(), [
-                'id' => 'required',
 
-            ]);
-
-            if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
-                $this->code = 202;
-                return response()->json([
-                    'metadata' => array(
-                        'message' => errorValidasi($validator->errors()),
-                        'code' => $this->code,
-                    ),
-                    'response' => $errors,
-                ], $this->code);
-            }
-            DB::beginTransaction();
-
-
-            //update validasi logistik masuk
-            $this->response = Logistik_masuk::where('id', '=', $request->id2)->update([
-                'brgValidasi' => 1,
-                'updated_by'  => Auth::user()->username,
-            ]);
-   
-            //update stock di tabel logistik
-                    $datastocklama = Inputlogistik::select('brgStok','qty')
-                    ->whereRaw(" brgId  ='".$request->id."'")
-                    ->first();
-                   // $a=$datastocklama;
-            $datastockmasuk = Logistik_masuk::select('qty')
-                    ->whereRaw(" id  ='".$request->id2."'")
-                    ->first(); 
-            
-                    $datastockbaru = $datastocklama->brgStok + $datastockmasuk->qty;
-                    $dataqtybaru   = $datastocklama->qty+$datastockmasuk->qty;
-
-            $this->response = Inputlogistik::where('brgId', '=', $request->id)->update([
-                'qty'           => $dataqtybaru,
-                'brgStok'       => $datastockbaru ,
-                'updated_by'    => Auth::user()->username,
-            ]);
-
-
-            $this->message = "Data berhasil divalidasi";
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            $this->message = errorMessage($e->getMessage());
-            $this->code = 202;
-        }
-
-
-        return response()->json([
-            'metadata' => array(
-                'message' => $this->message,
-                'code' => $this->code,
-            ),
-            'response' => $this->response,
-        ], $this->code);
-    } 
 
     public function tableMain(Request $request)
     {
@@ -564,13 +263,9 @@ class LogistikPakaiController extends Controller
                             '<center><i class="icofont icofont-trash"></i> Delete</center></a>';
 
                     if($data->approval == 0) {
-                        $btn .= '<a onclick="clickedit(event)" class="btn btn-sm btn-success" style="margin-right: 10px;"' .
-                            ' data-bs-toggle="modal"' .
-                            ' data-title="Edit Data"' .
-                            ' data-post-id="' . $data->id . '"' .
-                            ' data-post-id2="' . $data->brgKode . '"' .
-                            ' data-action-url="bhphabis/formEdit"' .
-                            ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i>Edit</center></a>' .
+                        $btn .= '<button class="btn btn-info btn-sm btn-edit">' .
+                                '<i class="icofont icofont-ui-edit"></i>Edit' .
+                                '</button>' .
                             '<a onclick="Approval(\'' . $data->id . '\', \'' . $data->brgKode . '\');" class="btn btn-sm btn-primary">' .
                                 '<center><i class="icofont icofont-check"></i> Approval</center></a>';
                     }
@@ -634,43 +329,11 @@ class LogistikPakaiController extends Controller
             ->make(true);
     }
 
-    // public function tableListLogistik(Request $request)
-    // {
-    //     if (!$request->ajax()) {
-    //         return redirect('');
-    //     }
-
-
-    //     $data = VwInputlogistik::where('brgValidasi', '=', 1)
-    //             ->with(['jenis', 'unit', 'supplier','logistik_masuk'])
-    //             ->get();
-
-    //     return DataTables::of($data)
-       
-    //         ->addColumn('checkbox', function ($data) {
-    //             $user = Auth::user();
-    //             if($user->group_id == 1 ){
-    //                 $checkbox = '<center>' .
-    //                             '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"'.
-    //                             ' data-bs-toggle="modal"' .
-    //                             ' data-title="Edit Data"' .
-    //                             ' data-post-id="' . $data->id_masuk . '"' . 
-    //                             ' data-post-id2="' . $data->brgId . '"' .   
-    //                             ' data-action-url="bhphabis/formEdit2"' .
-    //                             ' data-bs-target="#form-modal2"><center><i class="icofont icofont-edit"></i>'.
-    //                             '</center>';
-    //              }else{
-    //                 $checkbox='';
-    //         }
-    //             return $checkbox;
-    //         })
-    //         ->rawColumns(['checkbox'])
-    //         ->make(true);
-    // }
 
 
     public function insertQty(Request $request)
     {
+        
         try {
             if (!$request->ajax()) {
                 return redirect('');
@@ -698,22 +361,49 @@ class LogistikPakaiController extends Controller
             DB::beginTransaction();
 
             $brgTerima1 = $request->tanggal;
-            $parts = explode('-', $brgTerima1);
-            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-            if($request->tanggalKejadian==NULL){
-                $tglkejadian=NULL;
-            }
-            else{
-                $tglkejadian1 = $request->tanggalKejadian;
-                $parts = explode('-', $tglkejadian1);
+
+            $tgl = date_create_from_format('Y-m-d', $brgTerima1);
+            if ($tgl && $tgl->format('Y-m-d') === $brgTerima1) {
+                $formattedTgl = $brgTerima1;
+            } else {
+                $parts = explode('-', $brgTerima1);
                 $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                $tglkejadian = date_create_from_format('Y-m-d', $formattedTgl);
+                $tgl = date_create_from_format('Y-m-d', $formattedTgl);
             }
-           // dd($tgl,$tglkejadian);
+            
+            if ($request->tanggalKejadian == NULL) {
+                $tglkejadian = NULL;
+            } else {
+                $tglkejadian1 = $request->tanggalKejadian;
+                $tglkejadian = date_create_from_format('Y-m-d', $tglkejadian1);
+                if ($tglkejadian && $tglkejadian->format('Y-m-d') === $tglkejadian1) {
+                    $formattedTglKejadian = $tglkejadian1;
+                } else {
+                    $parts = explode('-', $tglkejadian1);
+                    $formattedTglKejadian = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                    $tglkejadian = date_create_from_format('Y-m-d', $formattedTglKejadian);
+                }
+            }
+            
+            //dd($tgl,$tglkejadian);
             
 
-
+        if($request->id){
+            $this->response = Logistik_keluar_detail::where('id', '=', $request->id)->update([
+                'nmBarang'          => $request->nmBarang,
+                'tanggal'           => $tgl,
+                'brgKode'           => $request->brgKode,
+                'qty'               => $request->qtyHabis,  
+                'unit_id'           => $request->unit_id,
+                'kondisi'           => $request->kondisi,
+                'approval'          => 0,
+                'status'            => 0,
+                'tgl_kejadian'      => $tglkejadian,
+                'keterangan'        => $request->kejadian,
+                'updated_by'        =>  Auth::user()->name,
+            ]);
+        }
+        else{
             $this->response = Logistik_keluar_detail::create([
                 'nmBarang'          => $request->nmBarang,
                 'tanggal'           => $tgl,
@@ -727,36 +417,8 @@ class LogistikPakaiController extends Controller
                 'keterangan'        => $request->kejadian,
                 'created_by'       =>  Auth::user()->name,
             ]);
-
-                    // foreach (Logistik_keluar::where('brgKode', '=', $request->mbBrgKodeMutasi)
-                    //                         ->where('unit_id',$request->unit_id)
-                    //                         ->where('qty_sisa', '>', 0)
-                    //                         ->orderBy('tgl_mutasi', 'asc')
-                    //                         ->get() as $pembelian) {
-
-                    //         $sisa_takaran = $request->qty;           
-                    //         $jumlah_pemakaian = min($sisa_takaran, $pembelian->qty_sisa);
-
-                    //                 $this->response = Logistik_keluar_detail::create([
-                    //                     'id_masuk'          => $pembelian->id,
-                    //                     'tanggal'           => $tgl,
-                    //                     'brgKode'           => $request->brgKode,
-                    //                     'qty'               => $jumlah_pemakaian,  
-                    //                     'unit_id'           => $request->unit_id,
-                    //                     'kondisi'           => $request->kondisi,
-                    //                     'approval'          => 0,
-                    //                     'status'            => 0,
-                    //                     'tgl_kejadian'      => $tglkejadian,
-                    //                     'keterangan'        => $request->kejadian,
-                    //                     'created_by'       =>  Auth::user()->name,
-                    //                 ]);
-                    //                 $pembelian->update(['qty_sisa' => $pembelian->qty_sisa - $jumlah_pemakaian]);
-                    //                 $cekStock->update(['stock' => $cekStock->stock - $jumlah_pemakaian]);
-                    //                 $sisa_takaran -= $jumlah_pemakaian;
-                    //                 if ($sisa_takaran <= 0) {
-                    //                     break;
-                    //                 }
-                    // }
+        }
+            
 
 
 

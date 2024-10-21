@@ -13,10 +13,11 @@ $(function () {
 
         if (qtyHabis > qty) {
             alert('Jumlah barang yang diinput melebihi stok');
-            this.value = qty;
+            this.value = qty; 
         }
     });
-
+    // Listen to changes on the kondisi dropdown and toggle fields accordingly
+    document.getElementById('kondisi').addEventListener('change', toggleKejadianFields);
 
     function toggleKejadianFields() {
         var kondisi = document.getElementById('kondisi').value;
@@ -101,6 +102,29 @@ $(function () {
             //}
         });
     });
+
+    $('#tableMain tbody').on('click', 'button.btn-edit', function () {
+
+        $('html, body').animate({
+            scrollTop: 0
+        }, 500);
+
+        var data = tableMain.row($(this).parents('tr')).data();
+        $("#id").val(data.id);
+        $("#brgKode").val(data.brgKode);
+        $("#nmBarang").val(data.nmBarang);
+        $("#unit_id").val(data.unit_id);
+        $("#qtyHabis").val(data.qty);
+        $("#tanggal").val(data.tanggal);
+
+        getLogistik(data.brgKode,data.unit_id);
+        
+        $("#kondisi").val(data.kondisi).change();
+        toggleKejadianFields();
+        $("#tanggalKejadian").val(data. tgl_kejadian);
+        $("#kejadian").val(data.keterangan);
+         
+    });
 });
 
 
@@ -146,6 +170,81 @@ $('#logistik_id').on('select2:select', function (e) {
         $('#nmBarang').val(e.params.data.nmBarang);
         $('#unit_id').val(e.params.data.unit_id);   
 });
+
+// function getLogistik(id,unit_id) {
+//     if (id,unit_id) {
+//         var brgKode = $('#brgKode');
+//         var unit_id = $('#unit_id');
+//         $.ajax({
+//             url: base_url('reference/getLogistikUnit'),
+//             type: 'GET',
+//             dataType: 'json',
+//             delay: 250,
+//             data: {
+//                 id      :id,
+//                 unit_id :unit_id
+//             },
+//             beforeSend: function () {
+
+//             },
+//         }).then(function (data) {
+//             $.each(data.results, function (i, val) {
+//                 var option = new Option(val.text, val.id, true, true);
+//                 gizibahan_sub_id.append(option).trigger('change');
+//             });
+
+//             gizibahan_sub_id.trigger({
+//                 type: 'change.select2',
+//                 params: {
+//                     data: data
+//                 }
+//             });
+//         });
+//     }
+// }
+
+$('#tableMain tbody').on('click', 'button.btn-edit', function () {
+    // Capture data and pass it to getLogistik
+    var data = $(this).data(); // Assuming your button contains data attributes like data-brgkode, data-unit_id
+    getLogistik(data.brgKode, data.unit_id);
+});
+
+function getLogistik(id, unit_id) {
+    if (id && unit_id) {
+        $.ajax({
+            url: base_url('reference/getLogistikUnit'),
+            type: 'GET',
+            dataType: 'json',
+            data: {
+                id: id,
+                unit_id: unit_id
+            },
+            beforeSend: function () {
+            },
+            success: function (data) {
+                var logistik_id = $('#logistik_id');
+                logistik_id.empty(); 
+
+                $.each(data.results, function (i, val) {
+                    var option = new Option(val.text, val.id, true, true);
+                    logistik_id.append(option).trigger('change');
+                    $('#qty').val(val.qty);
+                });
+
+                logistik_id.trigger({
+                    type: 'change.select2',
+                    params: {
+                        data: data
+                    }
+                });
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching data:', error);
+            }
+        });
+    }
+}
+
 
 
 function clickedit(event){

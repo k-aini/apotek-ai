@@ -103,7 +103,7 @@ class ReferenceController extends Controller
 
     public function getLogistikUnit(Request $request)
     {
-        $d_arr = [];
+        $d_arr = []; 
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
         $limit = (isset($request->limit)) ? $request->limit : '5';
@@ -122,13 +122,15 @@ class ReferenceController extends Controller
             $num_data->where('logistik_keluar.unitTujuan', '=', Auth::user()->unit);
         }
 
-        if (isset($request->id) && $request->id) {
-            $num_data->where('logistik_keluar.brgKode', $request->id);
+        if (isset($request->id) && isset($request->unit_id)) {
+            $num_data->where('logistik_keluar.brgKode', '=', $request->id)
+                     ->where('logistik_keluar.unitTujuan', '=', $request->unit_id);
         } else {
+            // Jika parameter tidak lengkap, pencarian menggunakan query
             $num_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(logistik_keluar.brgKode) like '%" . strtolower($q) . "%'")
-                ->orWhereRaw("lower(barang_unit.nama) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(baranglogistik.brgNama) like '%" . strtolower($q) . "%'");
+                      ->orWhereRaw("lower(barang_unit.nama) like '%" . strtolower($q) . "%'")
+                      ->orWhereRaw("lower(baranglogistik.brgNama) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
@@ -151,13 +153,15 @@ class ReferenceController extends Controller
             $row_data->where('logistik_keluar.unitTujuan', '=', Auth::user()->unit);
         }
 
-        if (isset($request->id) && $request->id) {
-            $row_data->where('logistik_keluar.brgKode', $request->id);
+        if (isset($request->id) && isset($request->unit_id)) {
+            $row_data->where('logistik_keluar.brgKode', '=', $request->id)
+                     ->where('logistik_keluar.unitTujuan', '=', $request->unit_id);
         } else {
+            // Jika parameter tidak lengkap, pencarian menggunakan query
             $row_data->where(function ($query) use ($q) {
                 $query->whereRaw("lower(logistik_keluar.brgKode) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(barang_unit.nama) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(baranglogistik.brgNama) like '%" . strtolower($q) . "%'");
+                      ->orWhereRaw("lower(barang_unit.nama) like '%" . strtolower($q) . "%'")
+                      ->orWhereRaw("lower(baranglogistik.brgNama) like '%" . strtolower($q) . "%'");
             });
         }
 
@@ -172,9 +176,9 @@ class ReferenceController extends Controller
         }
 
         $data = [
-            'total_count' => $total_count,
-            'incomplete_results' => $incomplete_results,
-            'results' => $d_arr,
+            'total_count'           => $total_count,
+            'incomplete_results'    => $incomplete_results,
+            'results'               => $d_arr,
         ];
 
         return json_encode($data);
