@@ -12,6 +12,10 @@ $(function () {
     $(".btn-preview-stock").click(function () {
         previewDataStock();
     });
+
+    $(".btn-preview-bhp").click(function () {
+        previewDataBhp();
+    });
     
     $(".btn-print").click(function () {
         
@@ -20,6 +24,10 @@ $(function () {
         
     });
     $(".btn-print-stock").click(function () {
+        
+    });
+
+    $(".btn-print-bhp").click(function () {
         
     });
 
@@ -47,6 +55,12 @@ $(function () {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
+
+    $('.btn-bhp').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+
     $("#previewunit").select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
@@ -141,6 +155,27 @@ function previewDataStock(){
         success: function (obj) {
             console.log(obj);
             $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataBhp(){
+    var tgl_mulai = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('Rptlogistik/previewDataBhp'), 
+        data: {
+            "tgl_mulai": tgl_mulai
+            , "tgl_selesai": tgl_selesai
+
+        },
+        success: function (obj) {
+            $('.preview-data').html(obj);
+            
         },
         error: function (event, textStatus, errorThrown) {
             pharseError(event, errorThrown);
