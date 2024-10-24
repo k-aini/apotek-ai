@@ -1106,7 +1106,7 @@ class PpiController extends Controller
             return redirect('');
         }
         $user = Auth::user();
-        if($user->unit == 1 || $user->unit == 70){
+        if($user->unit == 1 || $user->unit == 70||Auth::user()->group_id == 14||Auth::user()->group_id == 11){
             if($request->unit_id==''){
                 $data = '';
     
@@ -1177,7 +1177,7 @@ class PpiController extends Controller
         $date = Carbon::createFromFormat('m-Y', $request->tgl);
         $month = $date->month;
         $year = $date->year;
-        if( Auth::user()->unit==1||Auth::user()->unit=70){
+        if( Auth::user()->unit==1||Auth::user()->unit=70||Auth::user()->group_id == 14||Auth::user()->group_id == 11){
             if($request->unit_id==''){
                 $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
                         ->whereMonth('tanggal', $month)

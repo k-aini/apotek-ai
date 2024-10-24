@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\BarangJenis;
 use App\Models\BarangKategori;
+use App\Models\BarangRak;
 use App\Models\BarangSatuan;
 use App\Models\Supplier;
 use App\Models\RapatJenis;
@@ -1270,6 +1271,80 @@ class ReferenceController extends Controller
         return $res_array;
     }
 
+    public function getUnitPpi(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = DB::table('barang_unit')->select(['id']);
+        if (Auth::user()->group_id == 14) {
+            $num_data->whereIn('id', [38, 11, 12, 37,54,55,17, 7]);
+        } elseif (Auth::user()->group_id == 11) {
+            $num_data->whereIn('id', [1, 23, 5,6,36]);
+        }
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::table('barang_unit')->select('*');
+        if (Auth::user()->group_id == 14) {
+            $row_data->whereIn('id', [38, 11, 12, 37,54,55,17, 7]);
+        } elseif (Auth::user()->group_id == 11) {
+            $row_data->whereIn('id', [1, 23, 5,6,36]);
+        }
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseUnitPpi($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    
+
+    protected function pharseUnitPpi($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama,
+                'name' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
     public function getUnitLinen(Request $request)
     {
         $d_arr = [];
@@ -1926,8 +2001,8 @@ class ReferenceController extends Controller
         $total_count = $num_data->count();
 
         $row_data = DB::table('baranglogistik')
-                        ->select('baranglogistik.*', 'logistik_masuk.brgHarga as harga')
-                        ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn 
+                        ->select('baranglogistik.*', 'logistik_masuk.brgHarga as harga','logistik_masuk.rak_id')
+                        ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima,rak_id, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn 
                                             FROM logistik_masuk) as logistik_masuk'), 
                                 function($join) {
                                     $join->on('logistik_masuk.brgKode', '=', 'baranglogistik.brgKode')
@@ -1961,70 +2036,14 @@ class ReferenceController extends Controller
         return json_encode($data);
     }
 
-
-    // public function getLogistikformutasi(Request $request)
-    // {
-    //     $d_arr = [];
-    //     $incomplete_results = false;
-    //     $q = (isset($request->q)) ? $request->q : '';
-    //     $limit =  (isset($request->limit)) ? $request->limit : '5';
-    //     $page = (isset($request->page)) ? $request->page : '1';
-
-    //     $offset = ($page - 1) * $limit;
-    //     $user = Auth::user();
-    //     $group = Groups::where('id', $user->group_id)
-    //                 ->first();       
-    //         $num_data = DB::table('baranglogistik')
-    //                     ->select(['brgId'])
-    //                     ->where('brgStok', '>', 0);       
-
-    //     if (isset($request->id) && $request->id) {
-    //         $num_data->where('brgId', $request->id);
-    //     } else {
-    //         $num_data->where(function ($query) use ($q) {
-    //             $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
-    //         });
-    //     }
-    //     $total_count = $num_data->count();
-
-       
-    //     $row_data = DB::table('baranglogistik')->select('*')
-    //                 ->where('brgStok', '>', 0);
-
-    //     if (isset($request->id) && $request->id) {
-    //         $row_data->where('brgId', $request->id);
-    //     } else {
-    //         $row_data->where(function ($query) use ($q) {
-    //             $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
-    //         });
-    //     }
-
-    //     $row_data->orderBy('brgId', 'ASC');
-    //     $row_data->offset($offset)->limit($limit);
-
-    //     $items = $row_data->get();
-    //     if (count($items) > 0) {
-    //         $d_arr = $this->pharseLogistikformutasi($items);
-    //         $incomplete_results = true;
-    //     }
-    //     $data = array(
-    //         'total_count' => $total_count,
-    //         'incomplete_results' => $incomplete_results,
-    //         'results' => $d_arr,
-    //     );
-
-    //     return json_encode($data);
-    // }
-
-    
-
     protected function pharseLogistikformutasi($items)
     {
         $res_array = [];
         foreach ($items as $value) {
             $res_array[] = array(
                 'id'        => $value->brgId,
-                'text'      => $value->brgNama . ' - ' . $value->brgMerk . ' - ' . $value->brgTipe . ' - Stock=' . $value->brgStok,
+                'rak_id'    => $value->rak_id,
+                'text'      => $value->brgNama . ' - ' . $value->brgMerk . ' - ' . $value->brgTipe . ' - Stock=' . $value->brgStok. ' - Rak=' . $value->rak_id,
                 'name'      => $value->brgNama,
                 'kode'      => $value->brgKode,
                 'harga'     => $value->harga,
@@ -4972,7 +4991,11 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
             $num_data = MutuUnit::select(['id']);
-
+            if (Auth::user()->group_id == 14) {
+                $num_data->whereIn('id', [11, 12, 13, 14, 15]);
+            } elseif (Auth::user()->group_id == 11) {
+                $num_data->whereIn('id', [19, 16, 18]);
+            }
             if (isset($request->id) && $request->id) {
                 $num_data->where('id', $request->id);
             } else {
@@ -4983,6 +5006,11 @@ class ReferenceController extends Controller
             }
             $total_count = $num_data->count();
             $row_data = MutuUnit::select('*');
+            if (Auth::user()->group_id == 14) {
+                $row_data->whereIn('id', [11, 12, 13, 14, 15]);
+            } elseif (Auth::user()->group_id == 11) {
+                $row_data->whereIn('id', [19, 16, 18]);
+            }
 
             if (isset($request->id) && $request->id) {
                 $row_data->where('id', $request->id);
@@ -5018,6 +5046,71 @@ class ReferenceController extends Controller
                 'id' => $value->id,
                 'text' => $value->nama,
                 'nama' => $value->nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getRak(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+
+
+        $num_data = BarangRak::select(['id']);
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('id', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = BarangRak::select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('id', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('nama', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseRak($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseRak($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'         => $value->id,
+                'text'      => $value->id . ' - ' . $value->nama,
+                'nama'      => $value->nama,
             );
         }
         return $res_array;
