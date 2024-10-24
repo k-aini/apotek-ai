@@ -43,7 +43,6 @@ class InputlogistikController extends Controller
 
         return view('logistik.inputlogistik.index', [
             'validasi' => $validasi,
-
             'url2' => url('/inputlogistik/insertQty'),
 
         ]);
@@ -62,7 +61,7 @@ class InputlogistikController extends Controller
         ]);
     }
 
-    public function formEdit(Request $request)
+    public function formEdit(Request $request) 
     {
         if (!$request->ajax()) {
             return redirect('');
@@ -276,6 +275,7 @@ class InputlogistikController extends Controller
                 'brgHarga'                 => $request->brgHarga,
                 'total_harga'             => ($request->brgStok*$request->brgHarga),
                 'brgValidasi'              => 0,
+                'rak_id'                   => $request->rak_id_edit,
                 'created_by'               => Auth::user()->username,
             ]);
 
@@ -413,13 +413,13 @@ class InputlogistikController extends Controller
         }
 
        
-         $data = VwInputlogistik::select('id_masuk','brgId','brgvalidasi','nama','brgKode','brgNama','brgMerk','brgTipe',
+         $data = VwInputlogistik::select('id_masuk','brgId','brgvalidasi','nama','brgKode','brgNama','brgMerk','brgTipe','rak_nama',
                         DB::raw('SUM(brgStok) as brgStok'),'image', 
                         DB::raw('SUM(brgHarga) as brgHarga'),
                         DB::raw('SUM(qty) as qty')) 
                         ->where('brgValidasi', '=', 0)
                         ->with(['jenis', 'unit', 'supplier', 'logistik_masuk'])
-                        ->groupBy('id_masuk','brgId','brgKode', 'brgvalidasi','nama','brgNama','brgMerk','brgTipe','image'); 
+                        ->groupBy('id_masuk','brgId','brgKode', 'brgvalidasi','nama','brgNama','brgMerk','brgTipe','image','rak_nama'); 
      
         return DataTables::of($data) 
 
@@ -547,6 +547,7 @@ class InputlogistikController extends Controller
                 'brgTanggalTerima'  => 'required',
                 'garansi'           => 'required',
                 'supplier'          => 'required',
+                'rak_id'            => 'required',
                 
             ]);
 
@@ -578,6 +579,7 @@ class InputlogistikController extends Controller
                         'brgSupp'                => $request->supplier,
                         'brgHarga'               => $request->brgHarga,
                         'total_harga'            => ($request->brgHarga*$request->qty),
+                        'rak_id'                 => $request->rak_id,
                         'brgValidasi'            => 0,
                         'created_by'             => Auth::user()->username,
                     ]);

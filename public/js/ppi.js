@@ -21,7 +21,7 @@ $(function () {
         allowClear: true,
         width: 'resolve',
         ajax: {
-            url: base_url('reference/getUnit'),
+            url: base_url('reference/getUnitPpi'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -60,7 +60,7 @@ $(function () {
         allowClear: true,
         width: 'resolve',
         ajax: {
-            url: base_url('reference/getUnit'),
+            url: base_url('reference/getUnitPpi'),
             type: 'GET',
             dataType: 'json',
             delay: 500,

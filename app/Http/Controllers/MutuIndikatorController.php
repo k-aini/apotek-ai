@@ -47,7 +47,15 @@ class MutuIndikatorController extends Controller
     public function index()
     {
         $user   = Auth::user();
-        $unit   = ($user->unit == 1 || $user->unit == 82) ? MutuUnit::all() : $user->unit;
+        if (Auth::user()->group_id == 14) {
+            $unit = MutuUnit::whereIn('id', [11, 12, 13, 14, 15])->get();
+        } elseif (Auth::user()->group_id == 11) {
+            $unit = MutuUnit::whereIn('id', [19, 16, 18])->get();
+        } else {
+            $unit = ($user->unit == 1 || $user->unit == 82) ? MutuUnit::all() : $user->unit;
+        }
+
+        // $unit   = ($user->unit == 1 || $user->unit == 82) ? MutuUnit::all() : $user->unit;
         $jenis  = MutuJenis::all() ;
         if($user->unit == 1 ||  $user->unit == 82 ){ 
             $akses = 1;
