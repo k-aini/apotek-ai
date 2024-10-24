@@ -63,7 +63,7 @@
                             </div>
                          </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <div class="form-group mb-3">
                                 <label class="form-label">Supplier</label>
                                 <input type="hidden" id="supplier_hidden" value="{{ isset($data['brgSupp']) ? $data['brgSupp'] : '' }}">
@@ -72,12 +72,19 @@
                         </div>
                         
                         
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                              <div class="form-group mb-3">
                                 <label class="form-label">Tanggal terima</label>
                                 <input type="text" class="form-control calendar" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
                              </div>
-                        </div>          
+                        </div> 
+                        
+                        <div class="col-sm-3">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Letak Rak</label>
+                                <select name="rak_id" id="rak_id" class="form-select "></select>
+                            </div>
+                        </div>
 
 
                     </div>
@@ -105,10 +112,9 @@
                                 <th style="width: 100px;text-align: center;">Tipe</th>
                                 <th style="width: 100px;text-align: center;">Qty</th>
                                 <th style="width: 100px;text-align: center;">Qty blm Val</th>
-
+                                <th style="width: 100px;text-align: center;">Letak Rak</th>
                                 <th style="width: 100px;text-align: center;">Gambar</th>
                                 <th style="width: 100px;text-align: center;">Status</th>
-
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
@@ -121,7 +127,7 @@
                                 <th>Tipe</th>
                                 <th>Qty</th>
                                 <th>Qty blm Val</th>
-
+                                <th>Letak Rak</th>
                                 <th>Gambar</th>
                                 <th>Status</th>
 

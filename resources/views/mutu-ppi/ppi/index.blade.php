@@ -52,19 +52,17 @@
                                     <div class="mb-3">
                                         <label class="form-label">Unit<small>(wajib)</small></label>
 
-                                        @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
+                                        @if (Auth::user()->unit == 1||Auth::user()->unit == 70||Auth::user()->group_id == 14||Auth::user()->group_id == 11)
                                             <select class="form-control" name="unit_id" id="unit_id">
                                                 <option value="">-- Pilih Unit --</option>
-                                                @foreach($unit as $val)
-                                                    <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['unit_id']) && $data['unit_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
-                                                @endforeach
+                                               
                                             </select>
                                         @else
                                             <input type="hidden" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit }}" readonly  />
                                             <input type="text" class="form-control" name="unit_nama" id="unit_nama" value="{{ Auth::user()->unit_name}}" readonly  />
                                         @endif
                                     </div>
-                                </div>
+                                </div> 
                             </form>
                             <div class="table-responsive">
                                 <table id="tableMain" class="display">
@@ -112,12 +110,10 @@
                                     <div class="col-sm-4">
                                         <div class="mb-3">
                                             <label class="form-label">Unit<small>(wajib)</small></label>
-                                            @if (Auth::user()->unit == 1||Auth::user()->unit == 70)
+                                            @if (Auth::user()->unit == 1||Auth::user()->unit == 70||Auth::user()->group_id == 14||Auth::user()->group_id == 11)
                                                 <select class="form-control" name="unit_id_sejam" id="unit_id_sejam">
                                                     <option value="">-- Pilih Unit --</option>
-                                                    @foreach($unit as $val)
-                                                        <option id="option-{{ $val->id }}" value="{{ $val->id }}" {{ isset($data['unit_id']) && $data['unit_id'] == $val->id ? 'selected' : '' }}>{{ $val->nama }}</option>
-                                                    @endforeach
+                                                    
                                                 </select>
                                             @else
                                                 <input type="text" class="form-control" name="unit_id_sejam" id="unit_id_sejam" value="{{ Auth::user()->unit }}" readonly required />

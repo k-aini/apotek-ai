@@ -21,7 +21,8 @@ class Logistik_masuk extends Model
         'total_harga',
         'created_by',
         'updated_by',
-        'id_masuk'
+        'id_masuk',
+        'rak_id'
     ];
 
     public function jenis()
@@ -42,5 +43,9 @@ class Logistik_masuk extends Model
     public function inputlogistik()
     {
         return $this->hasOne('App\Models\Inputlogistik', 'brgkode', 'brgkode');
+    }
+    public function rak()
+    {
+        return $this->hasOne('App\Models\BarangRak', 'id', 'rak_id');
     }
 }
