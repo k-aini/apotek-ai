@@ -302,12 +302,14 @@ Route::group([
         Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
         Route::get('/getPpiPetugas', [ReferenceController::class, 'getPpiPetugas']);
         Route::get('/getPpiTindakanKepatuhan', [ReferenceController::class, 'getPpiTindakanKepatuhan']);
+        Route::get('/getUnitPpi', [ReferenceController::class, 'getUnitPpi']);
 
         Route::get('/getIndikator', [ReferenceController::class, 'getIndikator']);
         Route::get('/getIndikatorJenis', [ReferenceController::class, 'getIndikatorJenis']);
         Route::get('/getMutuUnit', [ReferenceController::class, 'getMutuUnit']);
 
         Route::get('/getUnitMutu', [ReferenceController::class, 'getUnitMutu']);
+        Route::get('/getRak', [ReferenceController::class, 'getRak']);
         
     });
 
@@ -528,11 +530,16 @@ Route::group([
     ], function () {
         Route::get('/', [BarangSatuanController::class, 'index']);
         Route::post('/tableMain', [BarangSatuanController::class, 'tableMain']);
+        Route::post('/tableMainRak', [BarangSatuanController::class, 'tableMainRak']);
         Route::get('/formAdd', [BarangSatuanController::class, 'formAdd']);
         Route::get('/formEdit', [BarangSatuanController::class, 'formEdit']);
+        Route::get('/formAddRak', [BarangSatuanController::class, 'formAddRak']);
         Route::middleware('can:Insert')->post('/insertData', [BarangSatuanController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [BarangSatuanController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [BarangSatuanController::class, 'deleteData']);
+        Route::middleware('can:Insert')->post('/insertDataRak', [BarangSatuanController::class, 'insertDataRak']);
+        Route::middleware('can:Update')->post('/updateDataRak', [BarangSatuanController::class, 'updateDataRak']);
+        Route::middleware('can:Delete')->post('/deleteDataRak', [BarangSatuanController::class, 'deleteDataRak']);
     });
 
     // Route untuk modul barang-kategori

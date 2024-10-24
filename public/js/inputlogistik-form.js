@@ -156,11 +156,48 @@ $(function () {
         }
     });
 
+    $("#rak_id_edit").select2({
+        placeholder: 'Pilih Rak',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getRak'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
     if(brgSatuan){
         getbrgSatuan(brgSatuan);
     }
     if(brgSupp){
         getbrgSupp(brgSupp);
+    }
+    if(rak_id_edit){
+        getRak(rak_id_edit);
     }
 
  
@@ -353,6 +390,34 @@ function getbrgSupp(id){
  
             // manually trigger the `select2:select` event
             icd9.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
+}
+
+function getRak(id){
+    if (id) {
+        var rak_id = $('#rak_id_edit');
+        $.ajax({
+            url: base_url('reference/getRak'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+            },
+        }).then(function (data) {
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                rak_id.append(option).trigger('change');
+            });
+            rak_id.trigger({
                 type: 'change.select2',
                 params: {
                     data: data

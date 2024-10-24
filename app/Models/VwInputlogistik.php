@@ -34,6 +34,8 @@ class VwInputlogistik extends Model
         'nama',
         'qty_sisa',
         'id_masuk',
+        'rak_id',
+        'rak_nama',
         
     ];
 
