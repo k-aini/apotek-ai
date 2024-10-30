@@ -51,7 +51,7 @@ $(function () {
         var url = $(this).data('action-url');
         window.location.href = url;
       });
-      $('.btn-stock').click(function() {
+    $('.btn-stock').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });

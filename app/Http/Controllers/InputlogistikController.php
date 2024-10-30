@@ -115,6 +115,25 @@ class InputlogistikController extends Controller
         ]);
     }
 
+    public function listRak(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        return view('logistik.inputlogistik.formListRak', [
+        ]);
+    }
+
+    public function rak(Request $request)
+    {
+        // if (!$request->ajax()) {
+        //     return redirect('');
+        // }
+        return view('logistik.inputlogistik.rak', [
+            'url' => url('/inputlogistik/editRak'),
+        ]);
+    }
+
     public function insertData(Request $request) 
     {
         try {
@@ -297,6 +316,25 @@ class InputlogistikController extends Controller
         ], $this->code);
     }
 
+    public function updateRak(Request $request)
+    {
+        $validated = $request->validate([
+            'id' => 'required|exists:logistik_masuk,id',
+            'rak_id' => 'required|exists:barang_rak,id',
+        ]);
+
+        $logistik = Logistik_masuk::find($request->id);
+        $logistik->rak_id = $request->rak_id;
+        $logistik->updated_by = Auth::user()->username;
+
+        if ($logistik->save()) {
+            return response()->json(['success' => true]);
+        } else {
+            return response()->json(['success' => false]);
+        }
+    }
+
+
     public function deleteData(Request $request)
     {
         try {
@@ -475,6 +513,55 @@ class InputlogistikController extends Controller
             ->make(true);
     }
 
+    public function tableMainRak(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+       
+        $data = DB::table('logistik_masuk')
+                    ->select(
+                        'logistik_masuk.brgKode',
+                        'barang_rak.nama as NamaRak',
+                        'barang_jenis.nama as NamaJenis',
+                        'baranglogistik.brgMerk',
+                        'barang_jenis.image',
+                        'logistik_masuk.qty',
+                        'logistik_masuk.qty_sisa',
+                        'baranglogistik.brgNama',
+                        'logistik_masuk.rak_id',
+                        'logistik_masuk.brgTanggalTerima',
+                        'dbo.logistik_masuk.id'
+                    )
+                    ->leftJoin('baranglogistik', 'baranglogistik.brgKode', '=', 'logistik_masuk.brgKode')
+                    ->join('barang_jenis', 'barang_jenis.id', '=', 'baranglogistik.brgJenis')
+                    ->leftJoin('barang_rak', 'barang_rak.id', '=', 'logistik_masuk.rak_id')
+                    ->whereNull('logistik_masuk.rak_id')
+                    ->where('logistik_masuk.qty_sisa', '>', 0)
+                    ->get();
+        return DataTables::of($data) 
+
+        ->addColumn('image', function ($data) {
+           // $url= asset('storage/'.$data->image);
+           $url = !empty($data->image) ? asset("storage/image/$data->image") : asset("storage/image/image-14.png") ;
+           $image = '<img src="'.$url.'" border="0" width="40" class="img-rounded" align="center" />';
+            return $image;
+        })
+
+       
+        ->addColumn('checkbox', function ($data) {
+            $checkbox = '<center>' .
+                            '<a onclick="RakData(\'' . $data->id . '\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check">Taruh rak</i></center></a>'.
+
+                        '</center>';
+            return $checkbox;
+        })
+        ->rawColumns(['image','checkbox'])
+
+            ->make(true);
+    }
+
    
 
     public function tableValidasi(Request $request)
@@ -491,7 +578,7 @@ class InputlogistikController extends Controller
         return DataTables::of($data)
             ->addColumn('checkbox', function ($data) {
                 $checkbox = '<center>' .
-                                '<a onclick="validasiData(\'' . $data->brgId . '\',\''.$data->id_masuk.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check"></i></center></a>'.
+                                '<a onclick="validasiData(\'' . $data->brgId . '\',\''.$data->id_masuk.'\')" class="btn btn-sm btn-success" title="Klik untuk Validasi" <center><i class="icofont icofont-verification-check">jajal</i></center></a>'.
 
                             '</center>';
                 return $checkbox;
@@ -531,6 +618,45 @@ class InputlogistikController extends Controller
                 return $checkbox;
             })
             ->rawColumns(['checkbox'])
+            ->make(true);
+    }
+
+    public function tableListRak(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+
+        $data = DB::table('logistik_masuk')
+                ->select(
+                    'logistik_masuk.brgKode',
+                    'barang_rak.nama as NamaRak',
+                    'barang_jenis.nama as NamaJenis',
+                    'baranglogistik.brgMerk',
+                    'barang_jenis.image',
+                    DB::raw('SUM(logistik_masuk.qty_sisa) as qty_sisa'),
+                    'baranglogistik.brgNama',
+                    'logistik_masuk.rak_id'
+                )
+                ->leftJoin('baranglogistik', 'baranglogistik.brgKode', '=', 'logistik_masuk.brgKode')
+                ->join('barang_jenis', 'barang_jenis.id', '=', 'baranglogistik.brgJenis')
+                ->leftJoin('barang_rak', 'barang_rak.id', '=', 'logistik_masuk.rak_id')
+                ->whereNotNull('logistik_masuk.rak_id')
+                ->where('logistik_masuk.qty_sisa', '>', 0)
+                ->groupBy(
+                    'logistik_masuk.brgKode',
+                    'barang_rak.nama',
+                    'barang_jenis.nama',
+                    'baranglogistik.brgMerk',
+                    'barang_jenis.image',
+                    'baranglogistik.brgNama',
+                    'logistik_masuk.rak_id'
+                )
+                ->get();
+
+
+        return DataTables::of($data)
             ->make(true);
     }
 
