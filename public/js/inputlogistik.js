@@ -7,6 +7,10 @@ $(function () {
     $(".btn-submit-inputlogistik").click(function () {
         submitDepan();
     });
+    $('.btn-rak').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
 
 
     tableMain = $('#tableMain').DataTable({
