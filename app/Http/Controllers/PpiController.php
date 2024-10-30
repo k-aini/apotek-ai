@@ -737,7 +737,14 @@ class PpiController extends Controller
                         $durasi_detik                       = $detik_akhir - $detik_mulai;
                         $durasi_jam                         = sprintf('%02d:%02d', ($durasi_detik / 3600), ($durasi_detik / 60 % 60));
                     } else {
-                        $durasi_jam = $record->durasi;
+                        if (strpos($record->durasi, ',') !== false) {
+                            // Convert each comma-separated value to HH:MM format
+                            $durasi_jam = implode(',', array_map(function($value) {
+                                return sprintf('%02d:00', $value);
+                            }, explode(',', $record->durasi)));
+                        } else {
+                            $durasi_jam = $record->durasi;
+                        }
                     }
     
                     PpiIdo::create([
