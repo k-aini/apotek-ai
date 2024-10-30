@@ -714,7 +714,11 @@ class PpiController extends Controller
             $tahun = $bulanTahun[1];
     
             if ($request->jenis_ok_ex == 'OK') {
-                $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
+                // $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
+                $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') 
+                AND tanggal IS NOT NULL 
+                AND MONTH(tanggal) = $bulan 
+                AND YEAR(tanggal) = $tahun"));
             } else if ($request->jenis_ok_ex == 'VK') {
                 $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOVK WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
             } else {
