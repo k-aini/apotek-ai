@@ -21,7 +21,6 @@
                     @if($mutasiawal == 1)
                     <button class="btn btn-success" data-bs-toggle="modal" data-title="Mutasi Data" data-post-id="" data-action-url="mutasioutLogistik/formMutasiAwal" data-bs-target="#form-modal">
                         Mutasi Awal
-                    </button>
                     @endif
                 </div>
                 <div class="table-responsive">

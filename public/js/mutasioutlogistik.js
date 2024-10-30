@@ -3,6 +3,7 @@ $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
     });
+    
 
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,

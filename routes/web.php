@@ -757,20 +757,26 @@ Route::group([
         'prefix' => 'inputlogistik',
     ], function () {
         Route::get('/', [InputlogistikController::class, 'index']);
+        Route::get('/rak', [InputlogistikController::class, 'rak']);
         Route::post('/tableMain', [InputlogistikController::class, 'tableMain']);
+        Route::post('/tableMainRak', [InputlogistikController::class, 'tableMainRak']);
         Route::post('/tableValidasi', [InputlogistikController::class, 'tableValidasi']);
         Route::post('/tableListLogistik', [InputlogistikController::class, 'tableListLogistik']);
+        Route::post('/tableListRak', [InputlogistikController::class, 'tableListRak']);
         Route::get('/formAdd', [InputlogistikController::class, 'formAdd']);
         Route::get('/formEdit', [InputlogistikController::class, 'formEdit']);
         Route::get('/formEdit2', [InputlogistikController::class, 'formEdit2']);
         Route::get('/formValidasi', [InputlogistikController::class, 'formValidasi']);
         Route::get('/listLogistik', [InputlogistikController::class, 'listLogistik']);
+        Route::get('/listRak', [InputlogistikController::class, 'listRak']);
         Route::post('/validasiData', [InputlogistikController::class, 'validasiData']);
-        //Route::post('/insertQty', [InputlogistikController::class, 'insertQty']);
+        
 
         Route::middleware('can:Insert')->post('/insertData', [InputlogistikController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertQty', [InputlogistikController::class, 'insertQty']);
         Route::middleware('can:Update')->post('/updateData', [InputlogistikController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/updateRak', [InputlogistikController::class, 'updateRak']);
+        
         Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
     });
 

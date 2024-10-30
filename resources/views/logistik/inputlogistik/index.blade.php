@@ -22,6 +22,9 @@
                     <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="inputlogistik/formValidasi" data-bs-target="#form-modal">
                         Validasi Barang
                     </button>
+                    </button>
+                    <button class="btn btn-secondary btn-rak" data-title="Penempatan Rak"  data-action-url="{{ url('inputlogistik/rak') }}" > 
+                      Penempatan Rak </button>
                    
                     @endif
                 </div>
