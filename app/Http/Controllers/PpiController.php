@@ -815,6 +815,15 @@ class PpiController extends Controller
             // Assuming $data is an array of objects, and using the first element for simplicity
             $record = $data[0];
 
+            if (strpos($record->durasi, ',') !== false) {
+                // Convert each comma-separated value to HH:MM format
+                $durasi_jam = implode(',', array_map(function($value) {
+                    return sprintf('%02d:00', $value);
+                }, explode(',', $record->durasi)));
+            } else {
+                $durasi_jam = $record->durasi;
+            }
+
             $this->response = PpiIdo::create([
                 'asal_data'                 =>'OK',
                 'id_trans'                  => $record->id_trans,
@@ -826,7 +835,7 @@ class PpiController extends Controller
                 'jam_mulai'                 => $record->jam_mulai,
                 'diagnosa'                  => $record->diagnosa,
                 'tindakan'                  => $record->tindakan,
-                'durasi'                    => $record->durasi,
+                'durasi'                    => $durasi_jam,
                 'jam_akhir'                 => $record->jam_akhir,
                 'antibiotik'                => $record->antibiotik,
                 'KLASIFIKASILUKA'           => $record->KLASIFIKASILUKA,
