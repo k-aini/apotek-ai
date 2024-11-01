@@ -212,20 +212,20 @@ class PpiController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'tindakan_id'               => 'required',
-                'petugas'     => [
-                'required',
-                function ($attribute, $value, $fail) use ($tgl,$request) {
-                            $exists = DB::table('ppiTrnNilai')
-                                ->where('penanggung_jawab', $value)
-                                ->where('tanggal', $tgl)
-                                ->where('tindakan_id', $request->tindakan_id)
-                                ->exists();
+                // 'petugas'     => [
+                // 'required',
+                // function ($attribute, $value, $fail) use ($tgl,$request) {
+                //             $exists = DB::table('ppiTrnNilai')
+                //                 ->where('penanggung_jawab', $value)
+                //                 ->where('tanggal', $tgl)
+                //                 ->where('tindakan_id', $request->tindakan_id)
+                //                 ->exists();
 
-                            if ($exists) {
-                                $fail('Petugas yang sama pada tanggal yang sama sudah ada.');
-                            }
-                        },
-                    ],
+                //             if ($exists) {
+                //                 $fail('Petugas yang sama pada tanggal yang sama sudah ada.');
+                //             }
+                //         },
+                //     ],
                 'tgl'                       => 'required',
                 'jabatan'                   => 'required'
             ]);
