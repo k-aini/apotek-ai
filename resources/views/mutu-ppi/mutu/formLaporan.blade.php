@@ -38,6 +38,7 @@
                 <input type="hidden" class="form-control" name="id" id="id" value="{{$data->indikator_id}}" readonly>
                 <input type="hidden" class="form-control" name="idKirim" id="idKirim" value="{{$data->id}}" readonly>
                 <input type="hidden" class="form-control" name="bulan_tahun" id="bulan_tahun" value="{{$data->bulan.'-'.$data->tahun}}" readonly>
+                <input type="hidden" class="form-control" name="id_ind" id="id_ind" value="{{$data->indikator_unit_id}}" readonly>
                 <input type="hidden" name="formula" id="formula" value="{{ $data->indikator->formula }}">
                     <p class="center-text bold">PEMANTAUAN INDIKATOR MUTU UNIT BULAN {{$bulan.' '. $data->tahun}}</p>
                     <div class="row">
@@ -129,9 +130,9 @@
                                     <tr>
                                         <td>{{ $pemantauan['month_year'] }}</td>
                                         <td>{{ $pemantauan['target'] ?? 'No target' }}</td>
-                                        <td>{{ isset($pemantauan['capaian']) ? number_format($pemantauan['capaian'], 2) : 'No data' }}</td>
-                                        <td>{{ $pemantauan['numerator'] }}</td>
-                                        <td>{{ $pemantauan['denumerator'] }}</td>
+                                        <td>{{ isset($data['capaian']) ? number_format($data['capaian'], 2) : 'No data' }}</td>
+                                        <td>{{ $data['total_num'] }}</td>
+                                        <td>{{ $data['total_denum'] }}</td>
                                     </tr>
                                 @endforeach
 
@@ -221,13 +222,23 @@
                             <tr>
                                 <td class="center-text">Penanggungjawab Mutu Unit</td>
                                 <td class="center-text">Ka/PJs Unit kerja</td>
-                                <td class="center-text">Kepala Unit SIM IT</td>
+                                <td class="center-text">Kepala Unit {{$data->unit->nama}}</td>
                             </tr>
-                            <tr>
-                                <td></td>
-                                <td>&nbsp;</td>
-                                <td></td>
-                            </tr>
+                                <tr>
+                                
+                                    <td class="center-text">
+                                        <p>Sudah Dikirim</p>
+                                        <p>Tanggal: {{ \Carbon\Carbon::parse($data->tanggal)->format('d-m-Y') }}</p>
+                                    </td>
+                                
+                                    <td></td>
+                                    @if($data->validasi_pj == 1)
+                                    <td class="center-text">
+                                        <p>Sudah Diverifikasi</p>
+                                        <p>Tanggal: {{ \Carbon\Carbon::parse($data->validasi_tgl)->format('d-m-Y') }}</p>
+                                    </td>
+                                    @endif
+                                </tr>
                             <tr>
                                 <td>{{$data->created_by}}</td>
                                 <td>&nbsp;</td>
@@ -244,7 +255,7 @@
                     <div class="card-body mb-0">
                         <div class="row">
                             <div class="table-container">
-                                <table class="table table-bordered">
+                                <!-- <table class="table table-bordered">
                                     <thead>
                                         <tr>
                                             <th>No.</th>
@@ -292,9 +303,9 @@
                                                     {{ number_format($average, 0) }}
                                                 </td>
                                             </tr>
-                                        @endforeach
+                                        @endforeach 
                                     </tbody>
-                                </table>
+                                </table> -->
                                 
                             </div>
                             <button type="submit" class="btn btn-danger btn-print">Cetak</button>

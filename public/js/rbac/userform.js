@@ -46,14 +46,70 @@ $(function () {
         }
     });
 
+    $("#unitMutu").select2({
+        placeholder: 'Pilih Unit Mutu',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getMutuUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
     getUserGroup();
 });
 
 if($('#editable').val() == 1){
     SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit");
+    SetAutoSelect3("reference/getMutuUnit", $('#unitMutu_hidden').val(), "unitMutu");
 }
 
 function SetAutoSelect2(url, idx, field){
+    $.ajax({
+        type: "GET",
+        url: url,
+        data: ({
+          q: idx
+        }),
+        dataType: "json",
+        success: function(data) {
+            // console.log(data);
+          if (data.results[0].id) {
+            // Set selected
+            var $newOption = $("<option selected='selected'></option>").val(data.results[0].id).text(data.results[0].text);
+            $("#" + field).append($newOption).trigger('change');
+          } else {
+            $('#' + field).val(null).trigger('change');
+          }
+  
+        }
+      });
+}
+function SetAutoSelect3(url, idx, field){
     $.ajax({
         type: "GET",
         url: url,

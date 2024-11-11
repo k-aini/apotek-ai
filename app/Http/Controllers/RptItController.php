@@ -331,7 +331,9 @@ class RptItController extends Controller
         if($request->jenis=='ALL'){
             if($request->unit == ''){
                 $data = ItDailyActivity::with(['DetailBarang','unit','ruangan'])
-                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])  
+                ->orderBy('tanggal')
+                ->orderBy('tindakan_by')   
                 ->get();
             }
             else{

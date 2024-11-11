@@ -85,6 +85,13 @@
                 <input type="text" class="form-control money" name="brgHarga" id="brgHarga" value="{{ isset($data['brgHarga']) ? $data['brgHarga'] : '' }}" required />
             </div>
         </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-6">
+                <label class="form-label">Letak Rak</label>
+                <select name="rak_id_edit" id="rak_id_edit" class="form-select "></select>
+
+            </div>
+        </div>
 
         <div class="col-sm-6">
             <div class="form-group mb-3">
@@ -94,7 +101,7 @@
             </div>
         </div>
         <div class="col-sm-6">
-            <div class="form-group mb-3"> 
+            <div class="form-group mb-3">  
                 <label class="form-label">Kode Barang</label>
                 <input type="text" readonly class="form-control" name="brgKode" id="brgKode" value="{{ isset($data['brgKode']) ? $data['brgKode'] : '' }}" required />
             </div>
@@ -124,6 +131,7 @@
 <script>
      var brgJenis = "{{ isset($data['brgJenis']) ? $data['brgJenis'] : '' }}";
      var brgSatuan = "{{ isset($data['brgSatuan']) ? $data['brgSatuan'] : '' }}";
+     var rak_id_edit = "{{ isset($data['rak_id']) ? $data['rak_id'] : '' }}";
      var brgSupp = "{{ isset($data['brgSupp']) ? $data['brgSupp'] : '' }}";
 </script>
-<script src="{{  asset('/js/inputlogistik-form.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/inputlogistik-form.js?v=') . rand(1,99) }}"></script>

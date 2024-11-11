@@ -20,6 +20,9 @@ $(function () {
     $(".btn-kirimIndikator").click(function () {
         kirimIndikator();
     });
+    $(".btn-simpan").click(function () {
+        simpanIndikator();
+    });
     $('.btn-kirim').click(function() {
         $('.additional-fields').toggle();
     });
@@ -76,14 +79,14 @@ $(function () {
         width: 'resolve',
         dropdownParent: $('#form_kirim'),
         ajax: {
-            url: base_url('reference/getUser'),
+            url: base_url('reference/getUserMutu'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
             data: function (params) { 
                 var query = {
                     q: params.term,
-                    unit_id: $('#unit_id').val(),
+                    unit_id: $('#unit_id2').val(), 
                     page: params.page || 1,
                     limit: 10,
                     
@@ -188,12 +191,161 @@ function kirimIndikator() {
     });
 }
 
+function simpanIndikator() {
+    $("#form_kirim").ajaxForm({
+        type: "POST",
+        url: "{{$urlsimpan}}", 
+        beforeSend: function () {
+            disabled();
+        },
+        success: function (obj) {
+            enabled();
+            if (obj.metadata.code === 200) {
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                tableMain.ajax.reload();
+                $('#form-modal').modal("hide");
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+
+// function barIndikator() {
+//     var indikator_id = $('#id').val();
+//     var id_ind = $('#id_ind').val();
+//     var bulanTahun = $('#bulan_tahun').val();
+
+//    // console.log('Sending request with:', { indikator_id: indikator_id, bulan_tahun: bulanTahun });
+
+//     $.ajax({
+//         type: "GET",
+//         url: base_url('indikator/barIndikator'),
+//         data: {
+//             '_token': $('meta[name="csrf-token"]').attr('content'),
+//             'id'                        : indikator_id,  
+//             'bulan_tahun'               : bulanTahun,
+//             'id_ind'                    :id_ind
+//         },
+//         beforeSend: function() {
+//             $('#line-penilaian-unit').html('');
+//         },
+//         success: function(data) {
+//             //console.log('Received response:', data);
+
+//             if (data) {
+//                 var seriesData = {};
+//                 var categories = [];
+
+//                 for (var i = 1; i <= 31; i++) {
+//                     categories.push(i.toString());
+//                 }
+
+//                 data.forEach(function(item) {
+//                     if (!seriesData[item.indikator_id]) {
+//                         seriesData[item.indikator_id] = {
+//                             name: item.indikator_id,
+//                             data: new Array(31).fill(0),
+//                             color: chartColors[Object.keys(seriesData).length % chartColors.length]
+//                         };
+//                     }
+//                     var tanggal = parseInt(item.hari);
+//                     var index = tanggal - 1;
+//                     seriesData[item.indikator_id].data[index] += parseFloat(item.nilai);
+//                 });
+
+//                 var seriesArray = Object.values(seriesData);
+
+//                 var options = {
+//                     chart: {
+//                         height: 350,
+//                         type: 'line',
+//                         toolbar: {
+//                             show: true,
+//                             tools: {
+//                                 download: true,
+//                                 selection: false,
+//                                 zoom: true,
+//                                 zoomin: true,
+//                                 zoomout: true,
+//                                 pan: false,
+//                                 reset: false
+//                             },
+//                         }
+//                     },
+//                     markers: {
+//                         size: 5,
+//                     },
+//                     legend: {
+//                         show: true,
+//                         position: 'top',
+//                     },
+//                     dataLabels: {
+//                         enabled: true,
+//                         formatter: function(val, opt) {
+//                             return val !== 0 ? val.toFixed(2) : '';
+//                         },
+//                         background: {
+//                             enabled: true,
+//                             foreColor: '#000',
+//                             borderColor: '#ff0000',
+//                         },
+//                     },
+//                     xaxis: {
+//                         categories: categories
+//                     },
+//                     series: seriesArray,
+//                     colors: chartColors,
+//                     grid: {
+//                         show: true,
+//                     },
+//                     yaxis: {
+//                         show: true,
+//                         labels: {
+//                             formatter: function(val, opt) {
+//                                 return val.toFixed(2);
+//                             },
+//                         },
+//                     },
+//                     tooltip: {
+//                         enabled: true,
+//                         y: {
+//                             formatter: function(val, opt) {
+//                                 return val.toFixed(2);
+//                             },
+//                             title: {
+//                                 formatter: (seriesName) => seriesName,
+//                             },
+//                         },
+//                     },
+//                     stroke: {
+//                         curve: 'smooth',
+//                     },
+//                     title: {
+//                         text: 'Grafik Hasil Indikator',
+//                         align: 'center',
+//                     }
+//                 };
+
+//                 var lineChart = new ApexCharts(document.querySelector("#line-penilaian-unit"), options);
+//                 lineChart.render();
+//             }
+//         },
+//         error: function(event, textStatus, errorThrown) {
+//             console.error("Error: ", textStatus, errorThrown);
+//         }
+//     });
+// }
 
 function barIndikator() {
     var indikator_id = $('#id').val();
+    var id_ind = $('#id_ind').val();
     var bulanTahun = $('#bulan_tahun').val();
-
-   // console.log('Sending request with:', { indikator_id: indikator_id, bulan_tahun: bulanTahun });
 
     $.ajax({
         type: "GET",
@@ -201,14 +353,13 @@ function barIndikator() {
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
             'id': indikator_id,  
-            'bulan_tahun': bulanTahun
+            'bulan_tahun': bulanTahun,
+            'id_ind': id_ind
         },
         beforeSend: function() {
             $('#line-penilaian-unit').html('');
         },
         success: function(data) {
-            //console.log('Received response:', data);
-
             if (data) {
                 var seriesData = {};
                 var categories = [];
@@ -257,15 +408,7 @@ function barIndikator() {
                         position: 'top',
                     },
                     dataLabels: {
-                        enabled: true,
-                        formatter: function(val, opt) {
-                            return val !== 0 ? val.toFixed(2) : '';
-                        },
-                        background: {
-                            enabled: true,
-                            foreColor: '#000',
-                            borderColor: '#ff0000',
-                        },
+                        enabled: false  // Disable data labels
                     },
                     xaxis: {
                         categories: categories
@@ -278,7 +421,7 @@ function barIndikator() {
                     yaxis: {
                         show: true,
                         labels: {
-                            formatter: function(val, opt) {
+                            formatter: function(val) {
                                 return val.toFixed(2);
                             },
                         },
@@ -286,7 +429,7 @@ function barIndikator() {
                     tooltip: {
                         enabled: true,
                         y: {
-                            formatter: function(val, opt) {
+                            formatter: function(val) {
                                 return val.toFixed(2);
                             },
                             title: {
@@ -314,9 +457,9 @@ function barIndikator() {
 }
 
 
-
 function barIndikatorMingguan() {
     var indikator_id = $('#id').val();
+    var id_ind = $('#id_ind').val();
     var bulanTahun = $('#bulan_tahun').val();
 
     $.ajax({
@@ -431,6 +574,7 @@ function barIndikatorMingguan() {
 
 function barIndikatorBulanan() {
     var indikator_id = $('#id').val();
+    var id_ind = $('#id_ind').val();
     var bulanTahun = $('#bulan_tahun').val();
 
     $.ajax({
@@ -439,7 +583,8 @@ function barIndikatorBulanan() {
         data: {
             '_token': $('meta[name="csrf-token"]').attr('content'),
             'id': indikator_id,  
-            'bulan_tahun': bulanTahun
+            'bulan_tahun': bulanTahun,
+            'id_ind': id_ind
         },
         beforeSend: function() {
             $('#line-penilaian-unit-bulanan').html('');
@@ -486,15 +631,7 @@ function barIndikatorBulanan() {
                         position: 'top',
                     },
                     dataLabels: {
-                        enabled: true,
-                        formatter: function(val) {
-                            return val !== 0 ? val.toFixed(2) : '';
-                        },
-                        background: {
-                            enabled: true,
-                            foreColor: '#000',
-                            borderColor: '#ff0000',
-                        },
+                        enabled: false  // Disable data labels here
                     },
                     xaxis: {
                         categories: categories
@@ -540,6 +677,7 @@ function barIndikatorBulanan() {
         }
     });
 }
+
 
 
 

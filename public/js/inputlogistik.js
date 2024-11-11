@@ -7,6 +7,10 @@ $(function () {
     $(".btn-submit-inputlogistik").click(function () {
         submitDepan();
     });
+    $('.btn-rak').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
 
 
     tableMain = $('#tableMain').DataTable({
@@ -26,7 +30,8 @@ $(function () {
             {"data": "brgMerk"},
             {"data": "brgTipe"},
             {"data": "brgStok"}, 
-            {"data": "qty"},        
+            {"data": "qty"}, 
+            {"data": "rak_nama"},       
             {"data": "image"},                    
             {"data": "status"},
             {"data": "btn"}
@@ -194,6 +199,41 @@ $("#brgSupp").select2({
         width: '100%',
         ajax: {
             url: base_url('reference/getSupplier'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+
+    $("#rak_id").select2({
+        placeholder: 'Pilih Rak',
+        
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getRak'),
             type: 'GET',
             dataType: 'json',
             delay: 500,

@@ -12,7 +12,7 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 1000], [10, 25, 50, 100, 1000]],
         order: [
             [4, "desc"],
-            [10, "desc"],
+            [11, "desc"],
         ],
         // bProcessing: true,
         // bServerSide: true,

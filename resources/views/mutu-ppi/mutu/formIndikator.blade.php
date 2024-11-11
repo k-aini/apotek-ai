@@ -17,7 +17,7 @@
                         <input type="hidden" name="formula" id="formula" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
 
                         <div class="col-sm-12">
-                            <h6>Unit : {{$data2->unit['nama']}}</h6>
+                            <h6>Unit : {{$data2->unit['nama']}}</h6> 
                             <table class="table table-hover">
                                 <tr>
                                     <td style="width: 135px;"> Jenis Indikator</td>
@@ -129,7 +129,7 @@
                     </div>
                 </div>
             </div>
-            <form name="form_kirim" id="form_kirim" autocomplete="off" method="POST" action="{{$urlkirim}}">
+            <form name="form_kirim" id="form_kirim" autocomplete="on" method="POST" action="{{$urlkirim}}">
             @csrf
                         <input type="hidden" class="form-control" name="frekuensi" id="frekuensi" value="{{ isset($data['frekuensi']) ? $data['frekuensi'] : '' }}" readonly>
                         <input type="hidden" name="id2" id="id2" value="{{ isset($data['id']) ? $data['id'] : '' }}">
@@ -138,54 +138,55 @@
                         <input type="hidden" name="nama2" id="nama2" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
                         <input type="hidden" name="unit_id2" id="unit_id2" value="{{ isset($data2['unit_id']) ? $data2['unit_id'] : '' }}">
                         <input type="hidden" id="bulan_tahun_kirim" type="text"  name="bulan_tahun_kirim" required>
+                        <input type="hidden" name="formula2" id="formula2" value="{{ isset($data['formula']) ? $data['formula'] : '' }}">
                 <div class="additional-fields">
                     <div class="row">
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             <div class="form-group mb-6">
                                 <label class="form-label">PLAN </label>
-                                <textarea rows="2" class="form-control" placeholder="Plan" name="plann" id="plann" required>{{ isset($data['plan']) ? $data['plan'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" name="plann" id="plann" required>{{ isset($data['plan']) ? $data['plan'] : '' }}</textarea>
                             </div>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="form-group mb-3">
-                                <label class="form-label">CHECK </label>
-                                <textarea rows="2" class="form-control" name="check" id="check" placeholder="Check" required>{{ isset($data['check']) ? $data['check'] : '' }}</textarea>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">DO</label>
-                                <textarea rows="2" class="form-control" placeholder="Do" name="do" id="do" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Do" name="do" id="do" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
+                            <div class="form-group mb-3">
+                                <label class="form-label">CHECK </label>
+                                <textarea rows="12" class="form-control" autocomplete="on" name="check" id="check" placeholder="Check" required>{{ isset($data['check']) ? $data['check'] : '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">ACTION/ACT</label>
-                                <textarea rows="2" class="form-control" placeholder="Action/ACT" name="action" id="action" required>{{ isset($data['action']) ? $data['action'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="action" id="action" required>{{ isset($data['action']) ? $data['action'] : '' }}</textarea>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">LANGKAH KERJA UNTUK MENCAPAI TARGET</label>
-                                <textarea rows="2" class="form-control" placeholder="Langkah" name="langkah" id="langkah" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Langkah" name="langkah" id="langkah" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">MASALAH DAN ANALISA MASALAH</label>
-                                <textarea rows="2" class="form-control" placeholder="Action/ACT" name="masalah" id="masalah" required>{{ isset($data['masalah']) ? $data['masalah'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="masalah" id="masalah" required>{{ isset($data['masalah']) ? $data['masalah'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">UPAYA PERBAIKAN</label>
-                                <textarea rows="2" class="form-control" placeholder="Action/ACT" name="upaya" id="upaya" required>{{ isset($data['upaya']) ? $data['upaya'] : '' }}</textarea>
+                                <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="upaya" id="upaya" required>{{ isset($data['upaya']) ? $data['upaya'] : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Penanggungjawab Mutu Unit</label>
-                                <input rows="2" class="form-control" value="{{ Auth::user()->name }}" name="penanggungjawab" id="penanggungjawab" required readonly>
+                                <input rows="1" class="form-control"  value="{{ Auth::user()->name }}" name="penanggungjawab" id="penanggungjawab" required readonly>
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -196,9 +197,11 @@
                         </div>
                         <div class="col-12">
                             <div class="form-group center">
-                                <center><button type="submit" class="btn btn-primary btn-sm btn-kirimIndikator">
+                                <center>
+                                    <button type="submit" class="btn btn-primary btn-sm btn-kirimIndikator">
                                     Kirim Indikator
-                                </button></center>
+                                    </button>
+                                </center>
                             </div>
                         </div>
                     </div>

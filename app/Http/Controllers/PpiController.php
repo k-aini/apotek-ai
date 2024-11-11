@@ -212,20 +212,20 @@ class PpiController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'tindakan_id'               => 'required',
-                'petugas'     => [
-                'required',
-                function ($attribute, $value, $fail) use ($tgl,$request) {
-                            $exists = DB::table('ppiTrnNilai')
-                                ->where('penanggung_jawab', $value)
-                                ->where('tanggal', $tgl)
-                                ->where('tindakan_id', $request->tindakan_id)
-                                ->exists();
+                // 'petugas'     => [
+                // 'required',
+                // function ($attribute, $value, $fail) use ($tgl,$request) {
+                //             $exists = DB::table('ppiTrnNilai')
+                //                 ->where('penanggung_jawab', $value)
+                //                 ->where('tanggal', $tgl)
+                //                 ->where('tindakan_id', $request->tindakan_id)
+                //                 ->exists();
 
-                            if ($exists) {
-                                $fail('Petugas yang sama pada tanggal yang sama sudah ada.');
-                            }
-                        },
-                    ],
+                //             if ($exists) {
+                //                 $fail('Petugas yang sama pada tanggal yang sama sudah ada.');
+                //             }
+                //         },
+                //     ],
                 'tgl'                       => 'required',
                 'jabatan'                   => 'required'
             ]);
@@ -462,6 +462,7 @@ class PpiController extends Controller
                             $exists = DB::table('ppiTrnNilai')
                                 ->where('penanggung_jawab', $value)
                                 ->where('tanggal', $tgl)
+                                ->where('tindakan_id', 0)
                                 ->exists();
 
                             if ($exists) {
@@ -507,7 +508,6 @@ class PpiController extends Controller
                         ,'update_by'           =>Auth::user()->username
                     ]);
                     $this->uploadImage($exist->id, $request);
-
             } 
                     else {
                         if (!empty($request->items)) {
@@ -515,8 +515,6 @@ class PpiController extends Controller
                             if (!is_null($items) && is_array($items)) {
                                 
                                 $groupedItems = [];
-                        
-                                // Mengelompokkan data berdasarkan jenis_id
                                 foreach ($items as $item) {
                                     if (isset($item['jenis_id']) && isset($item['jenis_sub_id']) && isset($item['total_jumlah'])) {
                                         $jenisId = $item['jenis_id'];
@@ -526,8 +524,6 @@ class PpiController extends Controller
                                         $groupedItems[$jenisId][] = $item;
                                     }
                                 }
-                        
-                                // Membuat entri PpiTrnNilaiDetail untuk setiap grup jenis_id
                                 foreach ($groupedItems as $jenisId => $group) {
                                     $ppiTrnNilai = PpiTrnNilai::create([
                                         'kode'                  => now()->format('Ymd-His'),
@@ -718,7 +714,11 @@ class PpiController extends Controller
             $tahun = $bulanTahun[1];
     
             if ($request->jenis_ok_ex == 'OK') {
-                $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
+                // $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
+                $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOOK_HASIL WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') 
+                AND tanggal IS NOT NULL 
+                AND MONTH(tanggal) = $bulan 
+                AND YEAR(tanggal) = $tahun"));
             } else if ($request->jenis_ok_ex == 'VK') {
                 $data = DB::connection('sqlsrv_bill')->select(DB::raw("SELECT * FROM VW_IDOVK WHERE id_trans NOT IN ('".implode("','", $ppiIdo)."') AND MONTH(tanggal) = $bulan AND YEAR(tanggal) = $tahun"));
             } else {
@@ -737,7 +737,14 @@ class PpiController extends Controller
                         $durasi_detik                       = $detik_akhir - $detik_mulai;
                         $durasi_jam                         = sprintf('%02d:%02d', ($durasi_detik / 3600), ($durasi_detik / 60 % 60));
                     } else {
-                        $durasi_jam = $record->durasi;
+                        if (strpos($record->durasi, ',') !== false) {
+                            // Convert each comma-separated value to HH:MM format
+                            $durasi_jam = implode(',', array_map(function($value) {
+                                return sprintf('%02d:00', $value);
+                            }, explode(',', $record->durasi)));
+                        } else {
+                            $durasi_jam = $record->durasi;
+                        }
                     }
     
                     PpiIdo::create([
@@ -808,6 +815,15 @@ class PpiController extends Controller
             // Assuming $data is an array of objects, and using the first element for simplicity
             $record = $data[0];
 
+            if (strpos($record->durasi, ',') !== false) {
+                // Convert each comma-separated value to HH:MM format
+                $durasi_jam = implode(',', array_map(function($value) {
+                    return sprintf('%02d:00', $value);
+                }, explode(',', $record->durasi)));
+            } else {
+                $durasi_jam = $record->durasi;
+            }
+
             $this->response = PpiIdo::create([
                 'asal_data'                 =>'OK',
                 'id_trans'                  => $record->id_trans,
@@ -819,7 +835,7 @@ class PpiController extends Controller
                 'jam_mulai'                 => $record->jam_mulai,
                 'diagnosa'                  => $record->diagnosa,
                 'tindakan'                  => $record->tindakan,
-                'durasi'                    => $record->durasi,
+                'durasi'                    => $durasi_jam,
                 'jam_akhir'                 => $record->jam_akhir,
                 'antibiotik'                => $record->antibiotik,
                 'KLASIFIKASILUKA'           => $record->KLASIFIKASILUKA,
@@ -1110,7 +1126,7 @@ class PpiController extends Controller
             return redirect('');
         }
         $user = Auth::user();
-        if($user->unit == 1 || $user->unit == 70){
+        if($user->unit == 1 || $user->unit == 70||Auth::user()->group_id == 14||Auth::user()->group_id == 11){
             if($request->unit_id==''){
                 $data = '';
     
@@ -1181,7 +1197,7 @@ class PpiController extends Controller
         $date = Carbon::createFromFormat('m-Y', $request->tgl);
         $month = $date->month;
         $year = $date->year;
-        if( Auth::user()->unit==1||Auth::user()->unit=70){
+        if( Auth::user()->unit==1||Auth::user()->unit=70||Auth::user()->group_id == 14||Auth::user()->group_id == 11){
             if($request->unit_id==''){
                 $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
                         ->whereMonth('tanggal', $month)
@@ -1427,8 +1443,8 @@ class PpiController extends Controller
                     ->whereMonth('tanggal', $month)
                     ->whereYear('tanggal', $year)
                     ->join('pegawai', 'ppiTrnNilai.penanggung_jawab', '=', 'pegawai.id')
-                    ->selectRaw('ppiTrnNilai.tanggal, ppiTrnNilai.tindakan_nama, pegawai.nama as penanggung_jawab_nama, SUM(ppiTrnNilai.nilai) as nilai')
-                    ->groupBy('ppiTrnNilai.tanggal', 'ppiTrnNilai.tindakan_nama', 'pegawai.nama')
+                    ->selectRaw('ppiTrnNilai.unit_id ,ppiTrnNilai.penanggung_jawab,ppiTrnNilai.tindakan_id,ppiTrnNilai.tanggal,ppiTrnNilai.jenis_pegawai_id,ppiTrnNilai.keterangan, ppiTrnNilai.tindakan_nama, pegawai.nama as penanggung_jawab_nama, SUM(ppiTrnNilai.nilai) as nilai')
+                    ->groupBy('ppiTrnNilai.unit_id','ppiTrnNilai.penanggung_jawab','ppiTrnNilai.tindakan_id','ppiTrnNilai.tanggal', 'ppiTrnNilai.tindakan_nama', 'pegawai.nama','ppiTrnNilai.keterangan','ppiTrnNilai.jenis_pegawai_id')
                     ->get();
      
 
@@ -1460,9 +1476,9 @@ class PpiController extends Controller
                     } else {
                         $btn = '<center>' .
                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                               '<button class="btn btn-info btn-sm btn-edit-detail">' .
-                               'Edit' .
-                               '</button>' .
+                               '<button class="btn btn-danger btn-sm btn-delete-detail">' .
+                                    'Hapus' .
+                                '</button>' .
                                '</div>' .
                                '</center>';
                     }
@@ -1846,6 +1862,52 @@ class PpiController extends Controller
     }
 
     
+    public function deleteDetail(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        try {
+            //dd($request->tindakan_id,$request->unit_id,$request->tanggal,$request->penanggung_jawab);
+            // Retrieve the indikator record(s)
+            $indikator = PpiTrnNilai::where('tindakan_id', '=', $request->tindakan_id)
+                                    ->where('unit_id', '=', $request->unit_id)
+                                    ->where('tanggal', '=', $request->tanggal)
+                                    ->where('penanggung_jawab', '=', $request->penanggung_jawab)
+                                    ->get();  
+
+            if ($indikator->isEmpty()) {
+                return response()->json([
+                    'metadata' => [
+                        'message' => 'Data tidak ditemukan.',
+                        'code' => 404,
+                    ]
+                ]);
+            }
+
+            foreach ($indikator as $item) {
+                $kode_id = $item->kode_id;
+                ppiTrnNilaiDetail::where('kode_id', '=', $kode_id)->delete();
+                $item->delete();
+            }
+
+            return response()->json([
+                'metadata' => [
+                    'message' => 'Data berhasil dihapus.',
+                    'code' => 200,
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'metadata' => [
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                    'code' => 500,
+                ]
+            ]);
+        }
+    }
 
     
 

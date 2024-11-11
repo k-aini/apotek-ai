@@ -45,7 +45,7 @@
                 </div>
                 <div class="card-body mb-0">
                     <div class="row">
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <div id="barTrouble" class="apex-charts"></div>
                             <table id="tabel-barTrouble" class="table">
                                 <thead>
@@ -61,28 +61,20 @@
                             </table>
 
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <div id="barTroubleBulanan" class="apex-charts"></div>
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3">
                             <canvas id="pieChart" width="400" height="400"></canvas>
+                        </div>
+                        <div class="col-sm-3">
+                            <div id="maintenance" class="apex-charts"></div>
                         </div>
                         
                     </div>
               </div>
             </div>
-            <!-- <div class="card">
-                <div class="card-header">
-                    <h4 class="mb-0">Chart  IT Maintenance</h4>
-                </div>
-                <div class="card-body mb-0">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <canvas id="maintenance"  height="400"></canvas>
-                        </div>
-                    </div>
-              </div>
-            </div> -->
+      
 
             <div class="card">
                 <div class="card-header">
@@ -212,13 +204,13 @@
                 </div>  
             </div>
 
-            <div class="card">
+            <div class="card"> 
                 <div class="card-header">
                     <h4 class="mb-0">RATA-RATA PENILAIAN MUTU PER UNIT</h4>
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <button class="btn btn-light btn-refresh">Refresh</button>
                             <div class="table-responsive">
                                 <table id="tableMain" class="display">
@@ -226,6 +218,7 @@
                                         <tr>
                                             <th>No</th>
                                             <th>UNIT</th>
+                                            <th>Nama Indikator</th>
                                             <th style="width: 120px;text-align: center;">Nilai</th>
                                             <th>Progress</th>
                                         </tr>
@@ -234,6 +227,7 @@
                                         <tr>
                                             <th>No</th>
                                             <th>UNIT</th>
+                                            <th>Nama Indikator</th>
                                             <th>Nilai</th>
                                             <th>Progress</th>
                                         </tr>
@@ -243,22 +237,7 @@
                                 </table>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="card-header">
-                                <h6 class="mb-0">10 TERTINGGI RATA-RATA PENILAIAN MUTU PER UNIT</h6>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-12 mb-4">
-                                    <canvas id="pieChartMutu" width="400" height="400"></canvas>
-                                </div>
-                                <div class="card-header">
-                                    <h6 class="mb-0">10 TERENDAH RATA-RATA PENILAIAN MUTU PER UNIT</h6>
-                                </div>
-                                <div class="col-sm-12">
-                                    <canvas id="pieChartMutuRendah" width="400" height="400"></canvas>
-                                </div>
-                            </div>
-                        </div>
+                        
                     </div>
                 </div>
             </div>
