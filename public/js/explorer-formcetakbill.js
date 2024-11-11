@@ -9,6 +9,7 @@ $(function () {
       }],
       lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
       columns: [
+          {"data": "UPDATERS"},
           {"data": "FTTGL_TRANSAKSI"},
           {"data": "FTNO_TRANSAKSI"},
           {"data": "FTKD_PASIEN"},

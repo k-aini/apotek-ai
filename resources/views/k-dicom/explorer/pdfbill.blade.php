@@ -92,7 +92,7 @@
     <tr>
         <td width="12%">Tanggal Periksa</td>
         <td width="2%">:</td>
-        <td width="20%">{{ date('d-m-Y', strtotime($data[0]->FTTGL_TRANSAKSI)) }} ( {{ date('h:i:s', strtotime($data[0]->UPDATERS)) }} WIB )</td>
+        <td width="20%">{{ date('d-m-Y', strtotime($data[0]->FTTGL_TRANSAKSI)) }} ( {{ date('H:i:s', strtotime($data[0]->UPDATERS)) }} WIB )</td>
         <td width="15%">Halaman</td>
         <td width="2%">:</td>
         <td width="20%">1</td>

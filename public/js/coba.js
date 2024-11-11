@@ -29,7 +29,7 @@ $(function () {
 
     $('#prosesButton').on('click', function() {
         const bulanTahun = $('#bulan_tahun').val();
-       // console.log("Proses button clicked with date: " + bulanTahun);
+        console.log("Proses button clicked with date: " + bulanTahun);
 
         if (typeof tableMain !== 'undefined') {
             tableMain.ajax.reload(null, false);
@@ -69,12 +69,14 @@ $(function () {
     barTrouble();
     barTroubleBulanan();
     pieTroubleUnit();
-    //barMaintenance();
+    barMaintenance();
     barTroubleData();
     barTroubleBulananData();
     pieTroubleUnitData();
+    //sosial
     barSosial();
     barSaldoSosial();
+    //gizi
     barGiziPembelian();
     barGiziKs();
 
@@ -85,20 +87,22 @@ $(function () {
 
     // Mutu
     barHomeIndikator();
-    pieChartMutu();
-    pieChartMutuRendah();
+   // pieChartMutu();
+    //pieChartMutuRendah();
 
 
-    //initializeTableDetail();
+    initializeTableDetail();
 
     
     
 
 });
 
-function initializeTableDetail() {
 
-        tableMain = $('#tableMain').DataTable({
+
+
+function initializeTableDetail() {
+    tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
@@ -107,25 +111,37 @@ function initializeTableDetail() {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "id"},
-            {"data": "unit"},
-            {"data": "nilai_avg"},
+            {"data": "unit_id"},
+            {"data": "nama"},
+            {"data": "nama_indikator"},
             {
-                "data": "nilai_avg",
+                "data": "capaian",
                 "render": function(data, type, row) {
-                    var progressColor;
-                    if (data >= 50) {
-                        progressColor = 'green';
-                    } else if (data >= 25) {
-                        progressColor = 'yellow';
+                    if (row.is_previous_month == 1) {
+                        return '';
+                    } else if (row.is_previous_month == 0&& row.validasi_pj==0) {
+                        return 'Progress';
+                    } else if (data === null || data === "") {
+                        return '<button class="btn btn-success btn-sm">Tepat Waktu</button>';
                     } else {
-                        progressColor = 'red';
+                        return data;
                     }
-                    return '<div style="width: 100%; background-color: lightgray; border-radius: 4px;">' +
-                        '<div style="width: ' + data + '%; background-color: ' + progressColor + '; height: 20px; border-radius: 4px; text-align: center; color: white;">'
-                         +data + '%' +
-                        '</div>' +
-                        '</div>';
+                }
+            },
+            {
+                "data": "telat",
+                "render": function(data, type, row) {
+                    if (row.is_previous_month == 1) {
+                        return '<button class="btn btn-warning btn-sm">BELUM MENGIRIM</button>';
+                    } else if (data === null) {
+                        return '<button class="btn btn-warning btn-sm">BELUM MENGIRIM</button>';
+                    } else if (data == 1&&ow.validasi_pj==1) {
+                        return '<button class="btn btn-danger btn-sm">TELAT</button>';
+                    } else if (data == 1&&row.validasi_pj==0) {
+                        return '<button class="btn btn-warning btn-sm">PROGRESS</button>';
+                    } else {
+                        return '<button class="btn btn-success btn-sm">Tepat Waktu</button>';
+                    }
                 }
             }
         ],
@@ -134,7 +150,6 @@ function initializeTableDetail() {
             url: base_url('home/barIndikatorUnit'),
             method: 'POST',
             data: function(d) {
-                // Ambil nilai bulan_tahun dari input dan tambahkan ke parameter request
                 d.bulan_tahun = $('#bulan_tahun').val();
             },
             headers: {
@@ -142,14 +157,29 @@ function initializeTableDetail() {
             }
         },
         sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
-        oLanguage: datatableLang
+        oLanguage: datatableLang,
+        
+        
+        rowCallback: function(row, data) {
+            if (data.telat === null) {
+                $(row).css('background-color', 'yellow !important'); // Yellow for 'BELUM MENGIRIM'
+            } else if (data.telat == 1) {
+                $(row).css('background-color', 'red !important'); // Red for late submission
+            } else {
+                $(row).css('background-color', 'green !important'); // Green for on-time submission or empty capaian
+            }
+        }
     });
-
-    // $('#bulan_tahun').change(function() {
-    //     tableMain.ajax.reload();
-    //     barTroubleBulanan(); 
-    // });
+    $('#tableMain tfoot th').each(function () {
+        var title = $('#tableMain tfoot th').eq($(this).index()).text();
+        if (title !== "ID") {
+            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
+        } else {
+            $(this).html('');
+        }
+    });
 }
+
 
 
 function barPengeluaran() {
@@ -751,6 +781,7 @@ function pieTroubleUnit() {
 }
 
 
+
 function barMaintenance() {
     var bulanTahun = $('#bulan_tahun').val();
 
@@ -758,37 +789,34 @@ function barMaintenance() {
         type: "GET",
         url: base_url('home/barMaintenance'),
         data: {
-            '_token': $('meta[name="csrf-token"]').attr('content'), 
+            '_token': $('meta[name="csrf-token"]').attr('content'),
             'bulan_tahun': bulanTahun
         },
         beforeSend: function() {
-            $('#maintenance').html(''); // Optional: Clear chart container
+            $('#maintenance').html(''); // Clear chart container
         },
         success: function(data) {
-            if (data && data.length > 0) {
+            if (data) {
+                var seriesData = [];
                 var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                var seriesData = {};
 
+                // Group data by 'nama'
+                var groupedData = {};
                 data.forEach(function(item) {
-                    // Convert bulan and jumlah to numbers
-                    var monthIndex = parseInt(item.bulan) - 1;  // Convert to number and adjust index for zero-based array
-                    var jumlah = parseFloat(item.jumlah);  // Convert jumlah to a number
-                    
-                    if (!seriesData[item.nama]) {
-                        seriesData[item.nama] = Array(12).fill(0); 
+                    if (!groupedData[item.nama]) {
+                        groupedData[item.nama] = Array(12).fill(0); // 12 months
                     }
-                    seriesData[item.nama][monthIndex] = jumlah;  // Use numeric value
+                    var monthIndex = parseInt(item.bulan) - 1;
+                    groupedData[item.nama][monthIndex] = parseFloat(item.jumlah);
                 });
 
-                var series = [];
-                for (var name in seriesData) {
-                    series.push({
-                        name: name,
-                        data: seriesData[name]
+                // Push each 'nama' into seriesData
+                Object.keys(groupedData).forEach(function(nama) {
+                    seriesData.push({
+                        name: nama,
+                        data: groupedData[nama]
                     });
-                }
-
-                console.log("Series Data:", series); // Debugging statement
+                });
 
                 var options = {
                     chart: {
@@ -818,16 +846,23 @@ function barMaintenance() {
                         enabled: true,
                         formatter: function(val) {
                             return val !== 0 ? val.toFixed(2) : '';
-                        }
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
                     },
                     xaxis: {
-                        categories: categories,
+                        categories: categories
                     },
-                    series: series,
+                    series: seriesData, // Multiple lines, one for each 'nama'
+                    colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0', '#546E7A', '#26A69A', '#D10CE8'], // Custom colors
                     grid: {
                         show: true,
                     },
                     yaxis: {
+                        show: true,
                         labels: {
                             formatter: function(val) {
                                 return val.toFixed(2);
@@ -838,10 +873,12 @@ function barMaintenance() {
                         enabled: true,
                         y: {
                             formatter: function(val) {
-                                return '' + val.toFixed(2);
+                                return val.toFixed(2);
                             },
                             title: {
-                                formatter: () => 'Jumlah',
+                                formatter: function(seriesName) {
+                                    return seriesName + ' Maintenance';
+                                },
                             },
                         },
                     },
@@ -849,17 +886,12 @@ function barMaintenance() {
                         curve: 'smooth',
                     },
                     title: {
-                        text: 'Grafik Maintenance',
+                        text: 'Grafik Nilai Indikator Bulanan',
                         align: 'center',
                     }
                 };
 
                 var lineChart = new ApexCharts(document.querySelector("#maintenance"), options);
-                
-                if (lineChart) { 
-                    lineChart.destroy(); // Destroy any existing chart instance
-                }
-
                 lineChart.render();
             }
         },
@@ -868,10 +900,6 @@ function barMaintenance() {
         }
     });
 }
-
-
-
-
 
 
 function barTroubleData() {
@@ -2012,66 +2040,7 @@ function barTroubleBulananSarpras() {
 }
 
 let pieTroubleUnitSarprasInstance= null;
-// function pieTroubleUnitSarpras() {
-//     var bulanTahun = $('#bulan_tahun').val();
-//     fetch('home/pieTroubleUnitSarpras?bulan_tahun=' + bulanTahun)
-//     .then(response => response.json())
-//     .then(data => {
-//         if (pieTroubleUnitSarprasInstance) {
-//             pieTroubleUnitSarprasInstance.destroy();
-//         }
-//         // Membuat array untuk menyimpan label dan nilai dari data
-//         const labels = data.map(d => d.label);
-//         const values = data.map(d => d.nilai);
-        
-//         // Membuat grafik lingkaran menggunakan Chart.js
-       
 
-//         const ctx = document.getElementById('pieChartSarpras').getContext('2d');
-//         pieTroubleUnitSarprasInstance = new Chart(ctx, {
-//             type: 'pie',
-//             data: {
-//                 labels: labels,
-//                 datasets: [{
-//                     label: 'Jumlah trouble',
-//                     data: values,
-//                     backgroundColor: [
-//                         'rgba(255, 99, 132, 0.2)',
-//                         'rgba(54, 162, 235, 0.2)',
-//                         'rgba(255, 206, 86, 0.2)',
-//                         'rgba(75, 192, 192, 0.2)',
-//                         'rgba(153, 102, 255, 0.2)',
-//                         'rgba(255, 159, 64, 0.2)'
-//                     ],
-//                     borderColor: [
-//                         'rgba(255, 99, 132, 1)',
-//                         'rgba(54, 162, 235, 1)',
-//                         'rgba(255, 206, 86, 1)',
-//                         'rgba(75, 192, 192, 1)',
-//                         'rgba(153, 102, 255, 1)',
-//                         'rgba(255, 159, 64, 1)'
-//                     ],
-//                     borderWidth: 1
-//                 }]
-//             },
-//             options: {
-//                 responsive: true,
-//                 plugins: {
-//                     legend: {
-//                         position: 'top',
-//                     },
-//                     tooltip: {
-//                         callbacks: {
-//                             label: function(tooltipItem) {
-//                                 return tooltipItem.label + ': ' + tooltipItem.raw;
-//                             }
-//                         }
-//                     }
-//                 }
-//             }
-//         });
-//     });
-// }
 
 function pieTroubleUnitSarpras() {
     var bulanTahun = $('#bulan_tahun').val();

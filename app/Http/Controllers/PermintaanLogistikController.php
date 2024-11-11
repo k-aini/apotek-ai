@@ -19,7 +19,7 @@ class PermintaanLogistikController extends Controller
 {
     //
     protected $message = 'Data berhasil di proses';
-    protected $code = 200;
+    protected $code = 200; 
     protected $response = array();
 
     public function __construct()
@@ -103,6 +103,7 @@ class PermintaanLogistikController extends Controller
             DB::beginTransaction();
             $bl = LogistikPermintaan::where('permintaan_id', $request->NoPermintaan)
                         ->first();
+           
 
             if ($request->id) {
                 $exist = LogistikPermintaan::where('id', $request->id)->first();
@@ -684,7 +685,24 @@ class PermintaanLogistikController extends Controller
                     ->whereIn('approval', [0, 1, 2, 3,4,5,6]);
         }
         
+        
         return DataTables::of($table)
+
+            ->addColumn('stockunit', function ($data) {
+                $cekstock = Logistik_keluar::where('brgKode', $data->barang_kode)
+                    ->where('unitTujuan', $data->unit)
+                    ->where('approval', 3)
+                    ->get();
+
+                if ($cekstock->isEmpty()) {
+                    $stockunit = ''; 
+                } else {
+                    $stockunit = $cekstock->sum('qty_sisa'); 
+                }
+            
+                return $stockunit;
+            })
+        
             ->addColumn('keterangan', function ($data) {
             
                 if ($data->approval == 0) {
@@ -777,14 +795,6 @@ class PermintaanLogistikController extends Controller
 
                     if ($data->approval == 1 ){
                     $btn = '<center>' .
-                        // 'K.Unit' .
-                        // '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                        // '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
-                        // '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak Admin"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
-                        // '</div>' .
-                        // '</center>' .
-
-                        // '<center>' .
                         'Admin Logistik' .
                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                         '<a onclick="approvedata1(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve Admin"><center><i class="icofont icofont-verification-check"></i></center></a>' .
@@ -1063,7 +1073,7 @@ class PermintaanLogistikController extends Controller
 
             
             
-            ->rawColumns(['qty_approval','btn','keterangan'])
+            ->rawColumns(['qty_approval','btn','keterangan','stockunit'])
             ->make(true);
     }
 

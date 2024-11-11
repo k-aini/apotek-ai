@@ -12,7 +12,7 @@
     
     @foreach($data as $val)
     @php
-        $ido = $val->ido == 0 ? 'IDO' : 'TIDAK';
+        $ido = $val->ido == 0 ? 'TIDAK' : 'IDO';
 
         if ($val->kontrol && $val->kontrol->isNotEmpty()) {
             $kontrols = $val->kontrol->map(function($kontrol, $index) {

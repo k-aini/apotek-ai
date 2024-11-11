@@ -15,7 +15,7 @@ $(function () {
     });
 
     $("#petugas").select2({
-        placeholder: 'Masukkan Nama Tindakan',
+        placeholder: 'Masukkan Nama Petugas',
         allowClear: true,
         width: 'resolve',
         dropdownParent: $('#form-modal'),
@@ -73,7 +73,7 @@ $(function () {
 
     initializeTableDetail();
     barPpiCuci();
-    barPpiApd();
+    barPpiApd(); 
     barPpiTangan(); 
     
 
@@ -579,7 +579,131 @@ function initializeTableDetail() {
         tableDetail.ajax.reload(); 
         barPpiCuci();// Reload DataTables when date is changed
     });
+
+   
+    $('#tableDetail tbody').on('click', 'button.btn-delete-detail', function () {
+        var data = tableDetail.row($(this).parents('tr')).data();
+        var unit_id = data.unit_id;
+        var tanggal = data.tanggal;
+        var tindakan_id = data.tindakan_id;
+        var penanggung_jawab = data.penanggung_jawab;
+
+        deleteDetail(data.unit_id, tanggal, tindakan_id, penanggung_jawab);
+    });
+
+    // $('#tableDetail tbody').on('click', 'button.btn-edit-detail', function () {
+    //     var data = tableDetail.row($(this).parents('tr')).data();
+    //     $("#editable").val(1);
+    //     $("#petugas_hidden").val(data.id);
+    
+    //     $("#keterangan").val(data.keterangan);
+    //     $("#jabatan_id").val(data.jenis_pegawai_id);
+        
+    //     var dateParts = data.tanggal.split('-');
+    //     var formattedDate = dateParts[2] + '-' + dateParts[1] + '-' + dateParts[0];
+    //     $("#tgl").val(formattedDate);
+    
+    //     // Call the SetAutoSelect2 function to populate the select2 dropdown
+    //     SetAutoSelect2("reference/getPpiPetugas", data.penanggung_jawab_nama, "petugas");
+    
+    //     $('#form-modal').modal('show');
+    // });
 }
+
+
+// function SetAutoSelect2(url, id, hiddenFieldId) {
+//     $('#' + hiddenFieldId).val(id);  // Set the hidden field value
+
+//     $('#petugas').select2({
+//         placeholder: 'Masukkan Nama Petugas',
+//         allowClear: true,
+//         width: 'resolve',
+//         dropdownParent: $('#form-modal'),
+//         ajax: {
+//             url: url,  // Pass the dynamic URL
+//             type: 'GET',
+//             dataType: 'json',
+//             delay: 500,
+//             data: function (params) {
+//                 return {
+//                     q: params.term,
+//                     page: params.page || 1,
+//                     limit: 10
+//                 };
+//             },
+//             processResults: function (data, params) {
+//                 params.page = params.page || 1;
+//                 return {
+//                     results: data.results,
+//                     pagination: {
+//                         more: (params.page * 10) < data.total_count
+//                     }
+//                 };
+//             },
+//             cache: true
+//         },
+//         escapeMarkup: function (markup) {
+//             return markup;
+//         },
+//         templateSelection: function (data) {
+//             return data.nama || data.text;  // Display the selected text
+//         }
+//     });
+
+//     // Set pre-selected value when editing
+//     if (id) {
+//         $.ajax({
+//             type: 'GET',
+//             url: url,  // Same URL to fetch the petugas
+//             data: { id: id },  // Fetch using the specific ID
+//             dataType: 'json'
+//         }).then(function (data) {
+//             if (data.results && data.results.length > 0) {
+//                 let selectedOption = new Option(data.results[0].nama, data.results[0].id, true, true);
+//                 $('#petugas').append(selectedOption).trigger('change');  // Add and select the option
+//             }
+//         });
+//     }
+// }
+
+function deleteDetail( unit_id, tanggal, tindakan_id, penanggung_jawab) {
+    swal({
+        title: "Konfirmasi Hapus Indikator",
+        text: "Data yang dihapus, tidak dapat dikembalikan!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('ppi/deleteDetail'),
+                data: {
+                    "unit_id"           :unit_id,
+                    "tanggal"           :tanggal,
+                    "tindakan_id"       :tindakan_id,
+                    "penanggung_jawab"  :penanggung_jawab
+                    , "stat"            : "delete"
+                    , '_token'          : $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        tableDetail.ajax.reload();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
+}
+
+
 
 
 

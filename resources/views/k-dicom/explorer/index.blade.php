@@ -33,7 +33,7 @@
                                 <th>Patient ID</th>
                                 <th>Study Description</th>
                                 <th>Study Date</th>
-                                <th>DPJP</th>
+                                <th>Radiolog</th>
                                 <th>Modalities in Study</th>
                                 <th>Accession Number</th>
                                 <th># Series</th>
@@ -77,8 +77,8 @@
                                     $isDPJP = $dataexist->contains('idStuBaca', $study['study']['ID']);
                                     $dpjp = '-';
                                     if ($isDPJP) {
-                                        $readData = $dataexist->where('idStuBaca', $study['study']['ID'])->get();
-                                        $dpjp = $readData[0]->readed_by;
+                                        $readData = $dataexist->where('idStuBaca', $study['study']['ID'])->first();
+                                        $dpjp = $readData->readed_by;
                                     }
                                 @endphp
                                 <td>{{ $dpjp }}</td>

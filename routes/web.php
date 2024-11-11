@@ -24,7 +24,6 @@ use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\RptKunjunganController;
 use App\Http\Controllers\RptAsetController;
-use App\Http\Controllers\RptLogistikController;
 use App\Http\Controllers\RptPendapatanController;
 use App\Http\Controllers\RptTrendPenyakitController;
 use App\Http\Controllers\RptGiziController;
@@ -37,18 +36,23 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InputasetController;
 use App\Http\Controllers\KoreksiasetController;
 use App\Http\Controllers\PemusnahanAsetController;
-use App\Http\Controllers\InputlogistikController;
+
+
 use App\Http\Controllers\MutasioutController;
 use App\Http\Controllers\MutasiinController;
-use App\Http\Controllers\MutasiinLogistikController;
 use App\Http\Controllers\PenempatanruanganController;
-use App\Http\Controllers\PenempatanLogistikController;
-use App\Http\Controllers\MutasioutLogistikController;
 use App\Http\Controllers\ApprovalmutasiasetController;
-use App\Http\Controllers\ApprovalmutasiLogistikController;
 use App\Http\Controllers\FormPinjamController;
 use App\Http\Controllers\FormKembaliController;
+
+use App\Http\Controllers\ApprovalmutasiLogistikController;
+use App\Http\Controllers\PenempatanLogistikController;
+use App\Http\Controllers\MutasioutLogistikController;
+use App\Http\Controllers\MutasiinLogistikController;
+use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\PermintaanLogistikController;
+use App\Http\Controllers\LogistikPakaiController;
+use App\Http\Controllers\RptLogistikController;
 
 use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\PesanMakananController;
@@ -206,6 +210,8 @@ Route::group([
 
        Route::get('/barHomeIndikator', [HomeController::class, 'barHomeIndikator']);
        Route::post('/barIndikatorUnit', [HomeController::class, 'barIndikatorUnit']);
+       Route::get('/barHomeIndikatorMasing', [HomeController::class, 'barHomeIndikatorMasing']);
+       Route::post('/barIndikatorUnitMasing', [HomeController::class, 'barIndikatorUnitMasing']);
        Route::get('/formDetail', [HomeController::class, 'formDetail']);
        Route::get('/pieChartMutu', [HomeController::class, 'pieChartMutu']);
        Route::get('/pieChartMutuRendah', [HomeController::class, 'pieChartMutuRendah']);
@@ -260,8 +266,12 @@ Route::group([
         Route::get('/getLogistik', [ReferenceController::class, 'getLogistik']);
         Route::get('/getLogistikformutasi', [ReferenceController::class, 'getLogistikformutasi']);
         Route::get('/getLogistikperunit', [ReferenceController::class, 'getLogistikperunit']);
+        //untuk mencari stock yang tersisa di unit
+        Route::get('/getLogistikUnit', [ReferenceController::class, 'getLogistikUnit']); 
+        
         Route::get('/getJenisRapat', [ReferenceController::class, 'getJenisRapat']);
         Route::get('/getUser', [ReferenceController::class, 'getUser']);
+        Route::get('/getUserMutu', [ReferenceController::class, 'getUserMutu']);
         Route::get('/getGizibahan', [ReferenceController::class, 'getGizibahan']);
         Route::get('/getBahanStok', [ReferenceController::class, 'getBahanStok']);
         Route::get('/getGiziMenu', [ReferenceController::class, 'getGiziMenu']);
@@ -292,12 +302,14 @@ Route::group([
         Route::get('/getPpiTindakanSub', [ReferenceController::class, 'getPpiTindakanSub']);
         Route::get('/getPpiPetugas', [ReferenceController::class, 'getPpiPetugas']);
         Route::get('/getPpiTindakanKepatuhan', [ReferenceController::class, 'getPpiTindakanKepatuhan']);
+        Route::get('/getUnitPpi', [ReferenceController::class, 'getUnitPpi']);
 
         Route::get('/getIndikator', [ReferenceController::class, 'getIndikator']);
         Route::get('/getIndikatorJenis', [ReferenceController::class, 'getIndikatorJenis']);
         Route::get('/getMutuUnit', [ReferenceController::class, 'getMutuUnit']);
 
         Route::get('/getUnitMutu', [ReferenceController::class, 'getUnitMutu']);
+        Route::get('/getRak', [ReferenceController::class, 'getRak']);
         
     });
 
@@ -518,11 +530,16 @@ Route::group([
     ], function () {
         Route::get('/', [BarangSatuanController::class, 'index']);
         Route::post('/tableMain', [BarangSatuanController::class, 'tableMain']);
+        Route::post('/tableMainRak', [BarangSatuanController::class, 'tableMainRak']);
         Route::get('/formAdd', [BarangSatuanController::class, 'formAdd']);
         Route::get('/formEdit', [BarangSatuanController::class, 'formEdit']);
+        Route::get('/formAddRak', [BarangSatuanController::class, 'formAddRak']);
         Route::middleware('can:Insert')->post('/insertData', [BarangSatuanController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [BarangSatuanController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [BarangSatuanController::class, 'deleteData']);
+        Route::middleware('can:Insert')->post('/insertDataRak', [BarangSatuanController::class, 'insertDataRak']);
+        Route::middleware('can:Update')->post('/updateDataRak', [BarangSatuanController::class, 'updateDataRak']);
+        Route::middleware('can:Delete')->post('/deleteDataRak', [BarangSatuanController::class, 'deleteDataRak']);
     });
 
     // Route untuk modul barang-kategori
@@ -740,20 +757,26 @@ Route::group([
         'prefix' => 'inputlogistik',
     ], function () {
         Route::get('/', [InputlogistikController::class, 'index']);
+        Route::get('/rak', [InputlogistikController::class, 'rak']);
         Route::post('/tableMain', [InputlogistikController::class, 'tableMain']);
+        Route::post('/tableMainRak', [InputlogistikController::class, 'tableMainRak']);
         Route::post('/tableValidasi', [InputlogistikController::class, 'tableValidasi']);
         Route::post('/tableListLogistik', [InputlogistikController::class, 'tableListLogistik']);
+        Route::post('/tableListRak', [InputlogistikController::class, 'tableListRak']);
         Route::get('/formAdd', [InputlogistikController::class, 'formAdd']);
         Route::get('/formEdit', [InputlogistikController::class, 'formEdit']);
         Route::get('/formEdit2', [InputlogistikController::class, 'formEdit2']);
         Route::get('/formValidasi', [InputlogistikController::class, 'formValidasi']);
         Route::get('/listLogistik', [InputlogistikController::class, 'listLogistik']);
+        Route::get('/listRak', [InputlogistikController::class, 'listRak']);
         Route::post('/validasiData', [InputlogistikController::class, 'validasiData']);
-        //Route::post('/insertQty', [InputlogistikController::class, 'insertQty']);
+        
 
         Route::middleware('can:Insert')->post('/insertData', [InputlogistikController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertQty', [InputlogistikController::class, 'insertQty']);
         Route::middleware('can:Update')->post('/updateData', [InputlogistikController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/updateRak', [InputlogistikController::class, 'updateRak']);
+        
         Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
     });
 
@@ -960,12 +983,16 @@ Route::group([
         Route::get('/', [RptLogistikController::class, 'index']);
         Route::get('/stock', [RptLogistikController::class, 'stock']);
         Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']);
+        Route::get('/bhp_pakai', [RptLogistikController::class, 'bhp_pakai']);
+
         Route::get('/previewData', [RptLogistikController::class, 'previewData']);
+        Route::get('/previewDataBhp', [RptLogistikController::class, 'previewDataBhp']);
         Route::get('/previewDataInOut', [RptLogistikController::class, 'previewDataInOut']);
         Route::get('/printData', [RptLogistikController::class, 'printData']);
         Route::get('/printDataInOut', [RptLogistikController::class, 'printDataInOut']);
         Route::get('/previewDataStock', [RptLogistikController::class, 'previewDataStock']);
         Route::get('/printDataStock', [RptLogistikController::class, 'printDataStock']);
+        Route::get('/printDataBhp', [RptLogistikController::class, 'printDataBhp']);
     });
 
 
@@ -1132,6 +1159,7 @@ Route::group([
     ], function () {
         Route::get('/', [GiziInputBahanController::class, 'index']);
         Route::post('/tableMain', [GiziInputBahanController::class, 'tableMain']);
+        Route::post('/tableMain2', [GiziInputBahanController::class, 'tableMain2']);
         Route::post('/tableValidasi', [GiziInputBahanController::class, 'tableValidasi']);
         Route::post('/tableListBahanGizi', [GiziInputBahanController::class, 'tableListBahanGizi']);
         // Route::get('/formAdd', [GiziInputBahanController::class, 'formAdd']);
@@ -1142,7 +1170,9 @@ Route::group([
 
         Route::middleware('can:Insert')->post('/insertData', [GiziInputBahanController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [GiziInputBahanController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/editData', [GiziInputBahanController::class, 'editData']);
         Route::middleware('can:Delete')->post('/deleteData', [GiziInputBahanController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteDataEdit', [GiziInputBahanController::class, 'deleteDataEdit']);
     });
 
 
@@ -1899,12 +1929,18 @@ Route::group([
         Route::get('/', [MutuIndikatorController::class, 'index'])->name('mutuJenis.index');
         Route::get('/mutuUnit/{id}', [MutuIndikatorController::class, 'mutuUnit']);
         Route::post('/tableMain', [MutuIndikatorController::class, 'tableMain']);
+        Route::post('/tableBatalKirim', [MutuIndikatorController::class, 'tableBatalKirim']);
         Route::get('/formAdd', [MutuIndikatorController::class, 'formAdd']);
         Route::get('/formEdit', [MutuIndikatorController::class, 'formEdit']);
         Route::get('/formIndikator', [MutuIndikatorController::class, 'formIndikator']);
         Route::get('/formKirimIndikator', [MutuIndikatorController::class, 'formKirimIndikator']);
         Route::get('/formLaporan', [MutuIndikatorController::class, 'formLaporan']);
         Route::get('/formValidasiMutu', [MutuIndikatorController::class, 'formValidasiMutu']);
+        Route::get('/formIndikatorvalidasi', [MutuIndikatorController::class, 'formIndikatorvalidasi']);
+        Route::get('/formDokumenPendukung', [MutuIndikatorController::class, 'formDokumenPendukung']);
+        Route::get('/formDokPendukung', [MutuIndikatorController::class, 'formDokPendukung']);
+        Route::get('/formBatalKirim', [MutuIndikatorController::class, 'formBatalKirim']);
+        
 
         Route::get('/printData', [MutuIndikatorController::class, 'printData']);
         Route::get('/printDataValidasi', [MutuIndikatorController::class, 'printDataValidasi']);
@@ -1919,7 +1955,17 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [MutuIndikatorController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertIndikator', [MutuIndikatorController::class, 'insertIndikator']);
         Route::middleware('can:Insert')->post('/KirimIndikator', [MutuIndikatorController::class, 'KirimIndikator']);
+        Route::middleware('can:Insert')->post('/SimpanIndikator', [MutuIndikatorController::class, 'SimpanIndikator']);
+        Route::middleware('can:Insert')->post('/insertDokumenPendukung', [MutuIndikatorController::class, 'insertDokumenPendukung']);
+        Route::middleware('can:Insert')->post('/insertDataValidasi', [MutuIndikatorController::class, 'insertDataValidasi']);
+            
+        Route::middleware('can:Update')->post('/insertValidasi', [MutuIndikatorController::class, 'insertValidasi']);
         Route::middleware('can:Update')->post('/updateData', [MutuIndikatorController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/batalKirimKaru', [MutuIndikatorController::class, 'batalKirimKaru']);
+        Route::middleware('can:Update')->post('/insertIndikatorvalidasi', [MutuIndikatorController::class, 'insertIndikatorvalidasi']);
+        Route::middleware('can:Update')->post('/editKirimKaru', [MutuIndikatorController::class, 'editKirimKaru']);
+        Route::middleware('can:Update')->post('/batalKirimPdca', [MutuIndikatorController::class, 'batalKirimPdca']);
+
         Route::middleware('can:Delete')->post('/deleteData', [MutuIndikatorController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteDetail', [MutuIndikatorController::class, 'deleteDetail']);
     });
@@ -1935,6 +1981,8 @@ Route::group([
         Route::get('/formEditTindakan', [PpiMasterController::class, 'formEditTindakan']);
         Route::get('/formSubMenu', [PpiMasterController::class, 'formSubMenu']);
         Route::get('/formSubTindakan', [PpiMasterController::class, 'formSubTindakan']);
+       
+        
         Route::post('/tableDetail', [PpiMasterController::class, 'tableDetail']);
         Route::post('/tableDetailTindakan', [PpiMasterController::class, 'tableDetailTindakan']);
         Route::post('/tableMain', [PpiMasterController::class, 'tableMain']);
@@ -1992,6 +2040,7 @@ Route::group([
         Route::middleware('can:Update')->post('/updateIdoStatus', [PpiController::class, 'updateIdoStatus']);
         Route::middleware('can:Update')->post('/updateAntibiotik', [PpiController::class, 'updateAntibiotik']);
         Route::middleware('can:Update')->post('/updateKlasifikasiLuka', [PpiController::class, 'updateKlasifikasiLuka']);
+        Route::middleware('can:Update')->post('/deleteDetail', [PpiController::class, 'deleteDetail']);
         Route::middleware('can:Delete')->post('/deleteData', [PpiController::class, 'deleteData']);
         
         
@@ -2046,14 +2095,38 @@ Route::group([
         'prefix' => 'rptMutu',
     ], function () {
         Route::get('/', [RptMutuController::class, 'index']);
+        Route::post('/tableMain', [RptMutuController::class, 'tableMain']);
+
         Route::get('/previewData', [RptMutuController::class, 'previewData']);
         Route::get('/printData', [RptMutuController::class, 'printData']);
 
-        Route::get('/previewDataRekap', [RptMutuController::class, 'previewDataRekap']);
-        Route::get('/printDataRekap', [RptMutuController::class, 'printDataRekap']);
-
         Route::get('/previewDataUnit', [RptMutuController::class, 'previewDataUnit']);
         Route::get('/printDataUnit', [RptMutuController::class, 'printDataUnit']);
+        Route::get('/formEdit', [RptMutuController::class, 'formEdit']);
+
+        Route::get('/previewDataRekap', [RptMutuController::class, 'previewDataRekap']);
+        Route::get('/printDataRekap', [RptMutuController::class, 'printDataRekap']);
+        
+
+        Route::get('/previewDataJenis', [RptMutuController::class, 'previewDataJenis']);
+        Route::get('/printDataJenis', [RptMutuController::class, 'printDataJenis']);
+
+        Route::get('/barIndikator', [RptMutuController::class, 'barIndikator']);
+        
+    });
+
+    Route::group([
+        'prefix' => 'bhphabis',
+    ], function () {
+        Route::get('/', [LogistikPakaiController::class, 'index']);
+        Route::post('/tableMain', [LogistikPakaiController::class, 'tableMain']);
+        Route::get('/formAdd', [LogistikPakaiController::class, 'formAdd']);
+        Route::get('/formEdit', [LogistikPakaiController::class, 'formEdit']);
+
+        Route::middleware('can:Insert')->post('/insertQty', [LogistikPakaiController::class, 'insertQty']);   
+        Route::middleware('can:Update')->post('/updateData', [LogistikPakaiController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/approvalData', [LogistikPakaiController::class, 'approvalData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [LogistikPakaiController::class, 'deleteData']);
     });
 
 });

@@ -24,7 +24,7 @@ $(function () {
             {"data": "spesifikasi"},
             {"data": "image"},
             {"data": "btn"},
-        ],  
+        ],   
         order: [
             [0, "asc"],
         ],
@@ -79,8 +79,6 @@ $(function () {
         var data = tableDetail.row($(this).parents('tr')).data();
         deleteDetail(data.id);
     });
-    
-
 
 });
 
@@ -103,6 +101,7 @@ function submit() {
                     text: obj.metadata.message,
                     icon: "success",
                 });
+                tableMain.ajax.reload();
                 tableDetail.ajax.reload();
                 resetForm();
             } else {

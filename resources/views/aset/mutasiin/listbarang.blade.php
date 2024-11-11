@@ -7,6 +7,7 @@
                 <tr>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
+                    <th style="width: 50px;text-align: center;">SN</th>
                     <th style="width: 100px;text-align: center;">Tanggal Terima</th>
                     <th style="width: 100px;text-align: center;">Unit</th>
                     <th style="width: 100px;text-align: center;">Ruangan</th>
@@ -17,6 +18,7 @@
                 <tr>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
+                    <th>SN</th>
                     <th>Tanggal Terima</th>
                     <th>Unit</th>
                     <th>Ruangan</th>

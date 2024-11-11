@@ -14,6 +14,7 @@ use App\Models\BarangSatuan;
 
 use App\Models\User;
 use App\Models\Groups;
+use DateTime;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
@@ -52,6 +53,7 @@ class GiziInputBahanController extends Controller
             'pembayaran'            => $this->pembayaran,
             'satuan'                => BarangSatuan::all(),
             'url'                  => url('/gizi-input/insertData'),
+            'urlEdit'              => url('/gizi-input/editData'),
 
         ]);
     }
@@ -239,6 +241,100 @@ class GiziInputBahanController extends Controller
         ], 200);
     }
 
+    public function editData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'gizibahan_sub_id2'          => 'required',
+                'pembayaran2'                => 'required',
+                'qty2'                       => 'required',
+                'satuan_id2'                 => 'required',
+                'harga2'                     => 'required',
+                'supplier_id2'               => 'required',
+                'tgl_beli2'                  => 'required',
+                'id2'                        => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+           
+            $tgl_beli1 = $request->tgl_beli2;
+
+
+            if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $tgl_beli1)) {
+                $tgl = DateTime::createFromFormat('d-m-Y', $tgl_beli1);
+                if ($tgl !== false) {
+                    $tgl = $tgl->format('Y-m-d');
+                } else {
+                    $tgl = $tgl_beli1; 
+                }
+            } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl_beli1)) {
+                $tgl = $tgl_beli1;
+            } else {
+                $tgl = $tgl_beli1; 
+            }
+            
+            
+                
+                //dd($tgl,$request->id2,$request->gizibahan_sub_id2,$request->qty2);
+                
+                    $this->response = GiziBahanInput::where('id', '=', $request->id2)->update([
+                        'qty'                   => $request->qty2,
+                        'qty_sisa'              => $request->qty2,
+                        'nama'                  => $request->nama2,               
+                        'gizibahan_id'          => $request->gizibahan_id2,
+                        'gizibahan_sub_id'      => $request->gizibahan_sub_id2,
+                        'supplier_id'           => $request->supplier_id2,
+                        'pembayaran'            => $request->pembayaran2,
+                        'satuan'                => $request->satuan_id2,
+                        'harga'                 => $request->harga2,
+                        'total_harga'           => $request->total_harga2,
+                        'keterangan'            => $request->keterangan2,
+                        'tgl_beli'              => $tgl,
+                        'updated_by'            => Auth::user()->username,
+                    ]);
+
+                $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id2)->first();
+                    $stockBlm = (($cek->stock + $request->qty2)-$request->qtylama2);
+                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id2)->update([
+                        'stock'                     => $stockBlm,
+                        'stock_masuk'               => $cek->stock_masuk - $request->qty,
+                        'updated_by'                => Auth::user()->username, 
+                    ]);
+
+                    
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+            'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
     
 
 
@@ -306,6 +402,62 @@ class GiziInputBahanController extends Controller
             'response' => $this->response,
         ], $this->code);
     }
+
+    public function deleteDataEdit(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+           
+       
+
+            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)
+                            ->first();
+            $stockBlm = ($cek->stock - $request->qty);
+            //dd($cek->stock,$request->qty);
+                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
+                        'stock'                     => $stockBlm,
+                        'stock_masuk'               =>$cek->stock_masuk - $request->qty,
+                        'updated_by'                => Auth::user()->username,
+                    ]);
+          
+            $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
+            
+            $this->message = "Data berhasil dihapus";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+    
 
     public function validasiData(Request $request)
     {
@@ -406,7 +558,6 @@ class GiziInputBahanController extends Controller
             
         })
 
-
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -415,12 +566,72 @@ class GiziInputBahanController extends Controller
                 '</button>' .
                 '<a onclick="deleteData(\'' . $data->idb . '\', \'' . $data->gizibahan_sub_id . '\', \'' . $data->qty . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
                 '</div>';
-                    '</center>';
-
-
-                    
+                    '</center>';    
                 return $btn;
             })
+            ->rawColumns(['image','status','btn'])
+
+            ->make(true);
+    }
+
+    public function tableMain2(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $data = GiziBahanInput::selectRaw('*,GiziBahanInput.nama as nama,GiziBahanInput.id as idb,GiziBahanInput.harga as harga') 
+                        ->with(['stok','jenis','satuan'])
+                        ->where ('validasi',1)
+                        ->whereColumn('qty', 'qty_sisa');
+              
+        
+        return DataTables::of($data) 
+
+        ->addColumn('status', function ($data) {
+            if($data->validasi == 0){
+                $status = '<center>' .
+                            '<td>Belum di validasi K.Unit</td>'.
+                         '</center>';
+            }
+            else if($data->validasi == 1){
+                $status = '<center>' .
+                            '<td>Sudah Validasi</td>'.
+                        '</center>';
+            }
+            return $status;
+            
+        })
+
+
+                ->addColumn('btn', function ($data) {
+                    if(Auth::user()->group_id == 1  ){
+                        $btn = '<center>' .
+                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<button class="btn btn-info btn-sm btn-edit">' .
+                        '<i class="icofont icofont-ui-edit"></i>Edit' .
+                        '</button>' .
+                        '<a onclick="deleteDataEdit(\'' . $data->idb . '\', \'' . $data->gizibahan_sub_id . '\', \'' . $data->qty . '\');" style="color:white;" class="btn btn-danger"><center><i class="icofont icofont-trash"></i>Hapus</center></a>' .
+                        '</div>';
+                            '</center>';
+                    }
+                    else if(Auth::user()->group_id == 12|| Auth::user()->group_id == 14){
+                            $btn = '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                            '<button class="btn btn-info btn-sm btn-edit">' .
+                            '<i class="icofont icofont-ui-edit"></i>Edit' .
+                            '</button>' .
+                            '</div>';
+                                '</center>';
+                    }
+            
+                    else{
+                        $btn='';
+                    }
+                
+                        
+                    return $btn;
+                })
             ->rawColumns(['image','status','btn'])
 
             ->make(true);

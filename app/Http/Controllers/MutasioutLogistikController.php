@@ -83,55 +83,6 @@ class MutasioutLogistikController extends Controller
         ]);
     }
 
-    // public function insertData(Request $request)
-    // {
-    //     try {
-    //         if (!$request->ajax()) {
-    //             return redirect('');
-    //         }
-    //         $requestData = json_decode($request->input('data'), true);
-
-    //         DB::beginTransaction();
-    //         foreach ($requestData['detail'] as $detailData) { 
-    //            // dd($detailData['id_masuk']);
-    //             $this->response = Logistik_keluar::create([
-
-    //                 'idMutasi'          => $detailData['mutasi'],
-    //                 'brgKode'           => $detailData['kdBrg'],
-    //                 'qty'               => $detailData['qty'],  
-    //                 'tgl_mutasi'        => $detailData['tglMut'],
-    //                 'unitAwal'          => 0,
-    //                 'unitTujuan'        => $detailData['uniId'],
-    //                 'brgHarga'          => $detailData['harga'],
-    //                 'status'            => 1,
-    //                 'approval'          => 0,
-    //                 'ApprovalKet'       => '-',
-    //                 'created_by'        => $request->username,
-    //                 'id_asal'           =>0,
-    //                 'id_masuk'          => $detailData['id_masuk'],
-    //             ]);
-
-             
-
-    //         }
-            
-    //         $this->message = "Data berhasil disimpan";
-    //         DB::commit();
-    //     } catch (Exception $e) {
-    //         DB::rollBack();
-    //         $this->message = errorMessage($e->getMessage()); 
-    //         $this->code = 202;
-    //     }
-
-
-    //     return response()->json([
-    //         'metadata' => array(
-    //             'message' => $this->message,
-    //             'code' => $this->code,
-    //         ),
-    //         'response' => $this->response,
-    //     ], $this->code);
-    // }
 
     public function insertData(Request $request) 
     {
