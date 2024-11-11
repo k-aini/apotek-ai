@@ -5,6 +5,7 @@
         <table id="tableCetakBill" class="display">
             <thead>
                 <tr>
+                    <th>Last Update</th>
                     <th>Tanggal Transaksi</th>
                     <th>No Billing</th>
                     <th>No RM</th>
@@ -15,6 +16,7 @@
             </thead>
             <tfoot>
                 <tr>
+                    <th>Last Update</th>
                     <th>Tanggal Transaksi</th>
                     <th>No Billing</th>
                     <th>No RM</th>

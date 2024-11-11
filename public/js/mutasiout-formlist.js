@@ -11,6 +11,7 @@ $(function () {
             {"data": "lbBrgKodeMutasi"},
             {"data": "lbBrgNama"},
             {"data": "brgTipe"},
+            {"data": "brgSN"},
             {"data": "brgTanggalTerima"},
             {"data": "lbUnitNama"},
             {"data": "ruangan"},
