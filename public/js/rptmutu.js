@@ -412,9 +412,10 @@ $(function () {
             url: base_url('rptMutu/tableMain'),
             method: 'POST',
             data: function (d) {
-                d.unit_unit = $('#unit_unit').val();  
-                d.indikator_unit = $('#indikator_unit').val();  
-                d.jenis_indikator_unit = $('#jenis_indikator_unit').val(); 
+                d.bulan_unit            = $('#bulan_unit').val();
+                d.unit_unit             = $('#unit_unit').val();  
+                d.indikator_unit        = $('#indikator_unit').val();  
+                d.jenis_indikator_unit  = $('#jenis_indikator_unit').val(); 
             }
         },
         columnDefs: [{

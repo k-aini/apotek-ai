@@ -33,6 +33,7 @@ class MutuIndikator extends Model
       'dasar',
       'pengukuran',
       'formula',
+      'periode_pdca',
       'metode_pengumpulan',
       'created_at', 
       'updated_at', 
