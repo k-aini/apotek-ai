@@ -184,6 +184,12 @@
                             <div class="row">
                                 <div class="form-group">
                                     <div class="col-sm-12">
+                                    <label>Bulan</label>
+                                        <div class="input-group mb-3">
+                                            <input type="text" id="bulan_unit" name="bulan_unit" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy">
+                                        </div>  
+                                    </div>
+                                    <div class="col-sm-12">
                                         <div class="form-group">
                                             <label>Unit</label>
                                             <div class="input-group mb-3">

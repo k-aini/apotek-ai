@@ -643,7 +643,8 @@ class MutuIndikatorController extends Controller
                     'pengukuran'        => $request->pengukuran,
                     'dimensi'           => $request->dimensi,
                     'formula'           => $request->formula,
-                    'metode_pengumpulan'=> $request->metode_pengumpulan,
+                    //'metode_pengumpulan'=> $request->metode_pengumpulan,
+                    'periode_pdca'      => $request->periode_pdca,
                     'updated_by'        => Auth::user()->username,
                 ]);
                 $currentUnitIds = $request->nama_unit;
@@ -707,7 +708,8 @@ class MutuIndikatorController extends Controller
                     'pengukuran'        => $request->pengukuran,
                     'formula'           => $request->formula,
                     'dimensi'           => $request->dimensi,
-                    'metode_pengumpulan'=> $request->metode_pengumpulan,
+                   // 'metode_pengumpulan'=> $request->metode_pengumpulan,
+                    'periode_pdca'      => $request->periode_pdca,
                     'created_by'        => Auth::user()->username,
                 ]);
                 $currentUnitIds = $request->nama_unit;
