@@ -173,7 +173,7 @@
             @if($data->kepala == Auth::user()->id || Auth::user()->unit == 1)
                 <button type="submit" class="btn btn-secondary btn-verifikasi">Verifikasi</button>
             @else
-                <center><span class="text-danger">Belum di validasi Kepala PJ</span></center>
+                <center><span class="text-danger">Belum di verifikasi Kepala PJ</span></center>
             @endif
         @elseif($data->val_status == 2)
             <button type="submit" class="btn btn-danger btn-print">Cetak</button>
