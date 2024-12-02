@@ -30,6 +30,7 @@ class RAD_BACA extends Model
         'bilNomor',
         'tempIdBaca',
         'tempBaca',
+        'sc_barcode',
          
         'readed_by',
         'created_by',
