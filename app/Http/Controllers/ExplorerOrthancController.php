@@ -571,24 +571,23 @@ class ExplorerOrthancController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = vwRAD_HASIL::all();
-        $dataexist = RAD_HASIL::all();
+        $data = DB::connection('sqlsrv_bill')->select("
+                SELECT a.FTNO_TRANSAKSI AS NOTRANS, a.FTKD_PASIEN AS NORM, a.FTKD_UNIT AS KDUNIT, a.FTTGL_TRANSAKSI AS TGLTRANS, b.FDTUPDATESERVER AS UPDATERS, b.FDTNOMER AS NOURUT, b.FDTKDPRODUKN AS NAMAPRODUK, e.NAMAPASIEN
+                FROM TRANSAKSIPASIEN AS a 
+                INNER JOIN TRANSAKSIPASIEND AS b ON a.FTNO_TRANSAKSI = b.FDTNO_TRANSAKSI 
+                INNER JOIN KUNJUNGANPASIEN AS c ON a.FTNO_TRANSAKSI = c.KPNO_TRANSAKSI
+                INNER JOIN DOKTER AS d ON c.KPKD_DOKTER = d.FMDDOKTER_ID
+                INNER JOIN PASIEN AS e ON a.FTKD_PASIEN = e.KD_PASIEN
+                WHERE a.FTKD_UNIT = 'PK019' AND b.FDTJENISTRANSAKSI = 'DB' AND b.FDTKDPRODUKN NOT LIKE '%BIAYA%'");
         return DataTables::of($data)
-        ->addColumn('btnbill', function ($data) use ($dataexist) {
+        ->addColumn('btnbill', function ($data) {
+        $btn = '<center>' .
+        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+        '<a onclick="printBill(\'' . $data->NOTRANS . '\', \'' . $data->NOURUT . '\');" style="color:blue;" title="Print Hasil Pemeriksaan Billing"><center><i class="icon-printer"></i></center></a>' .
+        '</div>' .
+        '</center>';
 
-            $isRead = $dataexist->contains('MRHNO_TRANSAKSI', $data['FTNO_TRANSAKSI']); 
-
-            if ($isRead) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="printBill(\'' . $data->FTNO_TRANSAKSI . '\');" style="color:blue;" title="Print Hasil Pemeriksaan Billing"><center><i class="icon-printer"></i></center></a>' .
-                    '</div>' .
-                    '</center>';
-            } else {
-                $btn = '<center>-</center>';
-            }
-    
-            return $btn;
+        return $btn;
         })
         ->rawColumns(['btnbill'])
         ->make(true);
@@ -754,6 +753,7 @@ class ExplorerOrthancController extends Controller
             ->table('TRANSAKSIPASIEN')
             ->join('RAD_HASIL', 'MRHNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
             ->where('FTNO_TRANSAKSI', '=', $requestbill->idRad)
+            ->where('MRHNOMER', '=', $requestbill->urut)
             ->get();
 
             $additionalData = DB::connection('sqlsrv_bill')

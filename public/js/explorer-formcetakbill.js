@@ -9,13 +9,13 @@ $(function () {
       }],
       lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
       columns: [
-          {"data": "UPDATERS"},
-          {"data": "FTTGL_TRANSAKSI"},
-          {"data": "FTNO_TRANSAKSI"},
-          {"data": "FTKD_PASIEN"},
-          {"data": "NAMAPASIEN"},
-          {"data": "FDTKDPRODUKN"},
-          {"data": "btnbill"},    
+        {"data": "UPDATERS"},
+        {"data": "TGLTRANS"},
+        {"data": "NOTRANS"},
+        {"data": "NORM"},
+        {"data": "NAMAPASIEN"},
+        {"data": "NAMAPRODUK"},
+        {"data": "btnbill"}, 
       ],
       order: [
           [0, "desc"],
@@ -58,12 +58,13 @@ $(function () {
   });
 });
 
-function printBill(id) {
+function printBill(id, urut) {
     $.ajax({
         type: "POST",
         url: base_url('explorer/cetakDataBilling'),
         data: {
             "idRad": id,
+            "urut": urut,
             "stat": "printdata",
             '_token': $('meta[name="csrf-token"]').attr('content')
         },
