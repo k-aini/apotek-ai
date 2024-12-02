@@ -117,11 +117,16 @@ use App\Http\Controllers\MenuJualController;
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
+use App\Models\RE_ERM_RAD_IMAGE;
+use App\Models\RAD_BACA;
+use App\Models\RAD_HASIL;
 use App\Models\PoliUmum;
 use App\Models\Pegawai;
 use App\Models\Mutasiaset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -157,6 +162,43 @@ Route::get('historymutasiaset/{kdbrg}', function ($kdbrg) {
         'data' => $gethistory
     ]);
 })->name('historymutasiaset');
+
+
+Route::get('hasilradiologi/{notrans}', function ($notrans) {
+    $decryptedNotrans = Crypt::decrypt($notrans);
+
+    $d_img = RE_ERM_RAD_IMAGE::where('KD_TRANSAKSI', '=', $decryptedNotrans)->get();
+    $d_px  = RAD_BACA::where('bilNoTrans', '=', $decryptedNotrans)->first();
+    $d_pr  = RAD_HASIL::leftJoin('PRODUK', 'FMPPRODUK_ID', '=', 'MRHKD_PRODUK')
+                      ->where('MRHNO_TRANSAKSI', '=', $decryptedNotrans)->first();
+
+    $imagePaths = [];
+    
+    foreach ($d_img as $img) {
+        $c_path = ltrim($img['IMAGE'], './');
+        $url = "http://53.2.0.1/SMG_RI/{$c_path}";
+
+        if (@getimagesize($url)) {
+            $content = @file_get_contents($url);
+            if ($content !== false) {
+                $i_data = base64_encode($content);
+                $imagePaths[] = 'data:image/jpeg;base64,' . $i_data;
+            } else {
+                $imagePaths[] = 'nodata';
+            }
+        } else {
+            $imagePaths[] = 'nodata';
+        }
+    }
+
+    return view('k-dicom.explorer.gambarrad', [
+        'd_img'  => $d_img,
+        'd_px'   => $d_px,
+        'd_pr'   => $d_pr,
+        'i_path' => $imagePaths,
+    ]);
+});
+
 
 // Route untuk tampilan antrian admisi
 Route::group([
@@ -1244,6 +1286,8 @@ Route::group([
         Route::get('/getBacaan', [ExplorerOrthancController::class, 'getBacaan']);
         Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
         Route::get('/cetakBill', [ExplorerOrthancController::class, 'cetakBill']);
+        Route::post('/importData', [ExplorerOrthancController::class, 'importData']);
+        Route::post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);
         Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
         Route::post('/cetakSeries', [ExplorerOrthancController::class, 'cetakSeries']);
         Route::post('/cetakDataBilling', [ExplorerOrthancController::class, 'cetakDataBilling']);

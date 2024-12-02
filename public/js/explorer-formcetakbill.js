@@ -69,7 +69,6 @@ function printBill(id, urut) {
             '_token': $('meta[name="csrf-token"]').attr('content')
         },
         success: function (response) {
-            // Assuming response is a blob PDF
             const blob = new Blob([response], { type: 'application/pdf' });
             const url = URL.createObjectURL(blob);
             window.open(url, '_blank');
@@ -79,7 +78,7 @@ function printBill(id, urut) {
             toastbs('An error occurred while processing your request.', 'Error', 'error');
         },
         xhrFields: {
-            responseType: 'blob' // This ensures the response is treated as binary
+            responseType: 'blob'
         }
     });
 }

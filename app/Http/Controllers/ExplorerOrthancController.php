@@ -6,13 +6,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Exception;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Models\RAD_BACA;
+use App\Models\RE_ERM_RAD_IMAGE;
+use App\Models\TEMP_IMPORTDATA;
 use App\Models\RAD_HASIL;
 use App\Models\vwRAD_HASIL;
 use Yajra\DataTables\DataTables;
 use Mpdf\Mpdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Crypt;
 
 class ExplorerOrthancController extends Controller
 {
@@ -28,60 +33,8 @@ class ExplorerOrthancController extends Controller
 
     public function index()
     {
-        $apiUrl = 'http://53.2.0.2:8042/studies';
-        $username = 'KSHSEMARANG';
-        $password = 'K5hT!gaSm$g';
-        $credentials = base64_encode($username . ':' . $password);
-
-        $response = Http::withHeaders([
-            'Authorization' => 'Basic ' . $credentials,
-        ])->get($apiUrl)->body();
-        
-        // Pengecekan apakah respons adalah JSON yang valid
-        if (json_decode($response)) {
-            $res = json_decode($response, true);
-        
-            $data = [];
-            foreach ($res as $key => $r) {
-                $response1 = Http::withHeaders([
-                    'Authorization' => 'Basic ' . $credentials,
-                ])->get('http://53.2.0.2:8042/studies/' . $r)->body();
-        
-                // Pengecekan apakah respons adalah JSON yang valid
-                if (json_decode($response1)) {
-                    $res1 = json_decode($response1, true);
-        
-                    $response2 = Http::withHeaders([
-                        'Authorization' => 'Basic ' . $credentials,
-                    ])->get('http://53.2.0.2:8042/studies/' . $r . '/series')->body();
-        
-                    // Pengecekan apakah respons adalah JSON yang valid
-                    if (json_decode($response2)) {
-                        $res2 = json_decode($response2, true);
-        
-                        $data[$r] = [
-                            'study' => $res1,
-                            'series' => $res2,
-                        ];
-                    } else {
-                        // Tangani jika respons tidak dalam format JSON yang valid
-                        // Misalnya, tampilkan pesan kesalahan atau lakukan tindakan yang sesuai
-                    }
-                } else {
-                    // Tangani jika respons tidak dalam format JSON yang valid
-                    // Misalnya, tampilkan pesan kesalahan atau lakukan tindakan yang sesuai
-                }
-            }
-        } else {
-            // Tangani jika respons tidak dalam format JSON yang valid
-            // Misalnya, tampilkan pesan kesalahan atau lakukan tindakan yang sesuai
-        }
-        $dataexist = RAD_BACA::all();
-        // Kembalikan view dengan data yang diambil dari API
         return view('k-dicom.explorer.index', [
             'url' => url('/explorer/printData'),
-            'data' => $data,
-            'dataexist' => $dataexist,
         ]);
     }
 
@@ -91,70 +44,30 @@ class ExplorerOrthancController extends Controller
             return redirect('');
         }
 
-        $apiUrl      = 'http://53.2.0.2:8042/series';
-        $username    = 'KSHSEMARANG';
-        $password    = 'K5hT!gaSm$g';
-        $credentials = base64_encode($username . ':' . $password);
+        $data       = TEMP_IMPORTDATA::where('TEMP_ID', $request->id)->first();
+        $reader     = DB::table('TTD_DRRAD')->get();
 
-        $ch = curl_init($apiUrl);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            'Authorization: Basic ' . $credentials,
-        ));
-    
-        $response = curl_exec($ch);
-        $res = json_decode($response, true);
-        curl_close($ch);
+        $apiUrl = "http://53.2.0.2:8042/studies/{$data['TEMP_STUD']}";
+        $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
 
-        $data = [];
-        $studies = [];
-        $patient = [];
-        foreach ($res as $key => $r) {
-            $ch1 = curl_init('http://53.2.0.2:8042/series/' . $r);
-            curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
-                'Authorization: Basic ' . $credentials,
-            ));
-            $response1 = curl_exec($ch1);
-            $res1 = json_decode($response1, true);
-            curl_close($ch1);
+        $response = Http::withHeaders([
+            'Authorization' => 'Basic ' . $credentials,
+        ])->get($apiUrl)->json();
 
-            if($res1['ParentStudy'] == $request->id){
-                $data[] = $res1;
+        if($response){
+            $apiseries = "http://53.2.0.2:8042/studies/{$data['TEMP_STUD']}/series";
 
-                $ch2 = curl_init('http://53.2.0.2:8042/series/' . $r. '/patient');
-                curl_setopt($ch2, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch2, CURLOPT_HTTPHEADER, array(
-                    'Authorization: Basic ' . $credentials,
-                ));
-                $response2 = curl_exec($ch2);
-                $res2 = json_decode($response2, true);
-                curl_close($ch2);
-                $patient[] = $res2;
+            $serieslist = Http::withHeaders([
+                'Authorization' => 'Basic ' . $credentials,
+            ])->get($apiseries)->json();
 
-                $ch3 = curl_init('http://53.2.0.2:8042/series/' . $r. '/study');
-                curl_setopt($ch3, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch3, CURLOPT_HTTPHEADER, array(
-                    'Authorization: Basic ' . $credentials,
-                ));
-                $response3 = curl_exec($ch3);
-                $res3 = json_decode($response3, true);
-                curl_close($ch3);
-                $studies[] = $res3;
-            }
         }
-
-        $reader = DB::table('TTD_DRRAD')->get();
-
-        // $datareader = RAD_BACA::where('idStuBaca', '=', $request->id)->first();
 
         return view('k-dicom.explorer.form', [
             'url' => url('/explorer/insertData'),
-            'data' => $data,
-            'patient' => $patient,
-            'studies' => $studies,
-            'reader' => $reader,
-            // 'datareader' => $datareader,
+            'data'          => $data,
+            'series'        => $serieslist,
+            'reader'        => $reader,
         ]);
     }
 
@@ -201,6 +114,115 @@ class ExplorerOrthancController extends Controller
             $this->code = 202;
         }
 
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+
+    }
+
+    public function importData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            DB::beginTransaction();
+            $apiUrl = 'http://53.2.0.2:8042/studies';
+            $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
+
+            $response = Http::withHeaders([
+                'Authorization' => 'Basic ' . $credentials,
+            ])->get($apiUrl)->json();
+
+            if ($response) {
+                foreach ($response as $studyId) {
+                    $studyExists = TEMP_IMPORTDATA::where('TEMP_STUD', $studyId)->exists();
+                    if ($studyExists) {
+                        continue;
+                    }
+
+                    $studyDetails = Http::withHeaders([
+                        'Authorization' => 'Basic ' . $credentials,
+                    ])->get("http://53.2.0.2:8042/studies/{$studyId}")->json();
+
+                    if ($studyDetails) {
+                        $patientId = $studyDetails['PatientMainDicomTags']['PatientID'];
+
+                        $seriesList = Http::withHeaders([
+                            'Authorization' => 'Basic ' . $credentials,
+                        ])->get("http://53.2.0.2:8042/studies/{$studyId}/series")->json();
+
+                        $modality = $seriesList[0]['MainDicomTags']['Modality'] ?? '-';
+                        $manufact = $seriesList[0]['MainDicomTags']['Manufacturer'] ?? '-';
+
+                        TEMP_IMPORTDATA::create([
+                            'TEMP_STUD'        => $studyId,
+                            'TEMP_STUDL'       => $studyDetails['MainDicomTags']['StudyInstanceUID'],
+                            'TEMP_TGL_LAHIR'   => $studyDetails['PatientMainDicomTags']['PatientBirthDate'],
+                            'TEMP_NAMA'        => $studyDetails['PatientMainDicomTags']['PatientName'],
+                            'TEMP_RM'          => $patientId,
+                            'TEMP_STUDD'       => $studyDetails['MainDicomTags']['StudyDescription'] ?? $manufact,
+                            'TEMP_TGL_STUD'    => $studyDetails['MainDicomTags']['StudyDate'],
+                            'TEMP_MODALI'      => $modality,
+                            'TEMP_LASTMODIF'   => $studyDetails['MainDicomTags']['StudyTime'],
+                            'MADE_BY'          => auth()->user()->username,
+                            'MADE_AT'          => now()
+                        ]);
+                    }
+                }
+            }
+
+            $this->response = $response;
+            $this->message = "Data berhasil diimport";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code' => $this->code,
+            ],
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function generateQR(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            DB::beginTransaction();
+
+            $n_path = public_path("storage/imgPACS/");
+            if (!is_dir($n_path)) {
+                mkdir($n_path, 0777, true);
+            }
+            
+            $f_barcode = $this->generateQRCode($request->notrans);
+            RAD_BACA::where('idBaca', '=', $request->id)->update([
+                'sc_barcode'    => $f_barcode,
+            ]);
+
+            $this->response = $request->id;
+            $this->message  = "Berhasil Generate";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
 
         return response()->json([
             'metadata' => array(
@@ -445,50 +467,27 @@ class ExplorerOrthancController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-
-        $apiUrl = 'http://localhost/Orthanc/studies';
-        $username = 'KSHSEMARANG';
-        $password = 'K5hT!gaSm$g';
-        $credentials = base64_encode($username . ':' . $password);
-
-        $response = Http::withHeaders([
-            'Authorization' => 'Basic ' . $credentials,
-        ])->get($apiUrl)->body();
-
-        $res = json_decode($response, true);
-
-        $data = [];
-        foreach ($res as $key => $r) {
-            $response1 = Http::withHeaders([
-                'Authorization' => 'Basic ' . $credentials,
-            ])->get('http://localhost/Orthanc/studies/' . $r)->body();
-
-            $res1 = json_decode($response1, true);
-
-            $response2 = Http::withHeaders([
-                'Authorization' => 'Basic ' . $credentials,
-            ])->get('http://localhost/Orthanc/studies/' . $r . '/series')->body();
-
-            $res2 = json_decode($response2, true);
-
-            $data[$r] = [
-                'study' => $res1,
-                'series' => $res2,
-            ];
-        }
-
-        $dataexist = RAD_BACA::all();
+        $data       = TEMP_IMPORTDATA::all();
+        $dataexist  = RAD_BACA::all();
         return DataTables::of($data)
-            ->addColumn('btn', function ($data) use ($dataexist) {
-                $study = $data['study'];
-                $series = $data['series'];
+            ->addColumn('dpjp', function ($data) use ($dataexist) {
+                $dpjp = '-';
 
+                $isRead = $dataexist->contains('idStuBaca', $data['TEMP_STUD']);
+                    if ($isRead) {
+                        $readData = $dataexist->where('idStuBaca', $data['TEMP_STUD'])->first();
+                        $dpjp = !empty($readData['readed_by']) ? $readData['readed_by'] : '-';
+                    }
+
+                return $dpjp;
+            })
+            ->addColumn('btn', function ($data) use ($dataexist) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<button class="btn btn-success btn-sm"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="BACA HASIL ALAT"' .
-                    ' data-post-id="' . $study['ID'] . '"' .
+                    ' data-post-id="' . $data['TEMP_ID'] . '"' .
                     ' data-action-url="explorer/formDetail"' .
                     ' data-bs-target="#form-modal">' .
                     '<i class="icofont icofont-ui-check"></i>' .
@@ -496,34 +495,31 @@ class ExplorerOrthancController extends Controller
                     '</div>' .
                     '</center>';
 
-                $isRead = $dataexist->contains('idStuBaca', $study['ID']);
-
-                if ($isRead) {
-                    $readData = $dataexist->where('idStuBaca', $study['ID'])->first();
-                    $btn = 'Readed by ' . $readData->readed_by . '. ';
-                    $btn .= '<a href="#" data-bs-toggle="modal" data-title="BACA HASIL ALAT" data-post-id="' . $study['ID'] . '" data-action-url="explorer/formDetail" data-bs-target="#form-modal">';
-                    $btn .= 'Lihat hasil bacaan</a>';
-                }
+                    $isRead = $dataexist->contains('idStuBaca', $data['TEMP_STUD']);
+        
+                    if ($isRead) {
+                        $btn = 'Already Readed. ';
+                        $btn .= '<a href="#" data-bs-toggle="modal" data-title="BACA HASIL ALAT" data-post-id="' . $data['TEMP_ID'] . '" data-action-url="explorer/formDetail" data-bs-target="#form-modal">';
+                        $btn .= 'Show</a>';
+                    }
 
                 return $btn;
             })
 
             ->addColumn('cetak', function ($data) use ($dataexist) {
-                $study = $data['study'];
-                $series = $data['series'];
-
                 $cetak = '-';
-
-                $isRead = $dataexist->contains('idStuBaca', $study['ID']);
-
+                    
+                $isRead = $dataexist->contains('idStuBaca', $data['TEMP_STUD']);
+                    
                 if ($isRead) {
-                    $readData = $dataexist->where('idStuBaca', $study['ID'])->first();
-                    $cetak = '<a onclick="printERM(\'' . $readData->idBaca . '\');" style="color:blue;" title="Print Hasil Pemeriksaan"><center><i class="icon-printer"></i></center></a>';
+                    $cetak = '<button class="btn btn-pill btn-secondary" data-bs-toggle="modal" data-title="Cetak Per Series" data-post-id="'.$data['TEMP_STUD'].'" data-action-url="explorer/cetakPerSeries" data-bs-target="#form-modal">
+                                <i class="icon-printer">CETAK</i>
+                            </button>';
                 }
 
                 return $cetak;
             })
-            ->rawColumns(['btn', 'cetak'])
+            ->rawColumns(['dpjp','btn', 'cetak'])
             ->make(true);
     }
 
@@ -553,16 +549,31 @@ class ExplorerOrthancController extends Controller
         }
         $data = RAD_BACA::where('idStuBaca', '=', $request->idstud)->get();
         return DataTables::of($data)
+        ->addColumn('generate', function ($data) {
+                if(empty($data['sc_barcode'])){
+                    $generate = '<center>' .
+                                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                    '<a onclick="GenerateQR(\'' . $data->idBaca . '\', \'' . $data->bilNoTrans . '\');" style="color:black;" title="Generate QR untuk lihat gambar"><center><i class="icofont icofont-qr-code"></i></center></a>' .
+                                '</div>' .
+                                '</center>';
+                }
+                else{
+                    $generate = '-';
+                }
+                
+
+            return $generate;
+        })
         ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="printPerSeries(\'' . $data->idSerBaca . '\');" style="color:blue;" title="Print Hasil Bacaan Per Series"><center><i class="icon-printer"></i></center></a>' .
+                        '<a onclick="printPerSeries(\'' . $data->idSerBaca . '\');" style="color:blue;" title="Print Hasil Bacaan Per Series"><center><i class="icon-printer"></i></center></a>' .
                     '</div>' .
                     '</center>';
     
             return $btn;
         })
-        ->rawColumns(['btn'])
+        ->rawColumns(['generate','btn'])
         ->make(true);
     }
 
@@ -653,9 +664,10 @@ class ExplorerOrthancController extends Controller
         $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data[0]->additional_data->FMDDOKTERN)->first();
 
         $mpdf->WriteHTML(view('k-dicom.explorer.pdf', [
-            'bacaan' => nl2br($data[0]->tempBaca),
-            'data' => $data,
-            'ttd'  => public_path($ttd->sourceTTD),
+            'bacaan'    => nl2br($data[0]->tempBaca),
+            'data'      => $data,
+            'ttd'       => public_path($ttd->sourceTTD),
+            'barcode'   => public_path('storage/barcode/'.$data[0]->sc_barcode),
         ]));
 
         $mpdf->Output();
@@ -777,6 +789,22 @@ class ExplorerOrthancController extends Controller
             return substr($dateStr, 0, 4) . '-' . substr($dateStr, 4, 2) . '-' . substr($dateStr, 6, 2);
         }
         return null; 
+    }
+
+    protected function generateQRCode($notrans)
+    {
+        $filename  = uniqid('qrradiolog_', true) . '.png';
+        $path      = public_path('storage/barcode/'.$filename);
+
+        $url = url('hasilradiologi/' . Crypt::encrypt($notrans));
+        $qr = QrCode::format('svg')
+            ->color(0, 0, 0)
+            ->size(200)
+            ->eye('square')
+            ->style('square')
+            ->generate($url, $path);
+        
+        return $filename;
     }
     
 }
