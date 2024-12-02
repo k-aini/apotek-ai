@@ -1,55 +1,55 @@
 <form name="form_baca" id="form_baca" autocomplete="off" method="POST" action="{{$url}}" enctype="multipart/form-data">
     @csrf
-    <input type="hidden" name="idBaca" id="idBaca" value="{{ isset($datareader['idBaca']) ? $datareader['idBaca'] : '' }}">
+    <input type="hidden" name="idBaca" id="idBaca" value="{{ $data['TEMP_ID'] }}">
 
     <div class="text-center profile-details">
         @php
-            $patientName = is_array($patient) ? $patient[0]['MainDicomTags']['PatientName'] : $patient['MainDicomTags']['PatientName'];
+            $patientName = $data['TEMP_NAMA'];
             $cleanedName = preg_replace('/[^a-zA-Z]/', ' ', $patientName);
             $cleanedName = preg_replace('/\s+/', ' ', $cleanedName);
             $cleanedName = trim($cleanedName);
         @endphp
         <h5>{{ $cleanedName }}</h5>
-        <h6>{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientID'] : $patient['MainDicomTags']['PatientID'] }}</h6>
+        <h6>{{ $data['TEMP_RM'] }}</h6>
     </div>
 
     <div class="row">
         <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Study ID</label>
-                <input type="hidden" name="idPat" id="idPat" value="{{ is_array($patient) ? $patient[0]['MainDicomTags']['PatientID'] : $patient['MainDicomTags']['PatientID'] }}">
+                <input type="hidden" name="idPat" id="idPat" value="{{ $data['TEMP_RM'] }}">
                 <input type="hidden" name="patNm" id="patNm" value="{{ $cleanedName }}">
-                <input type="text" class="form-control" name="idStud" id="idStud" value="{{ is_array($studies) ? $studies[0]['ID'] : $studies['ID'] }}" readonly />
+                <input type="text" class="form-control" name="idStud" id="idStud" value="{{ $data['TEMP_STUD'] }}" readonly />
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Study UID</label>
-                <input type="text" class="form-control" name="uidStud" id="uidStud" value="{{ is_array($studies) ? $studies[0]['MainDicomTags']['StudyInstanceUID'] : $studies['MainDicomTags']['StudyInstanceUID'] }}" readonly />
+                <input type="text" class="form-control" name="uidStud" id="uidStud" value="{{ $data['TEMP_STUDL'] }}" readonly />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Study</label>
-                <input type="text" class="form-control" name="nmStud" id="nmStud" value="{{ is_array($studies) && isset($studies[0]['MainDicomTags']['StudyDescription']) ? $studies[0]['MainDicomTags']['StudyDescription'] : (isset($studies['MainDicomTags']['StudyDescription']) ? $studies['MainDicomTags']['StudyDescription'] : $data[0]['MainDicomTags']['Manufacturer']) }}" readonly />
+                <input type="text" class="form-control" name="nmStud" id="nmStud" value="{{ $data['TEMP_STUDD'] }}" readonly />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Study Date</label>
-                <input type="text" class="form-control" name="dtStud" id="dtStud" value="{{ is_array($studies) ? date('Y-m-d', strtotime($studies[0]['MainDicomTags']['StudyDate'])) : date('Y-m-d', strtotime($studies['MainDicomTags']['StudyDate'])) }}" readonly />
+                <input type="text" class="form-control" name="dtStud" id="dtStud" value="{{ date('Y-m-d', strtotime($data['TEMP_TGL_STUD'])) }}" readonly />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
-                <label class="form-label">Institution Name</label>
-                <input type="text" class="form-control" name="inStud" id="inStud" value="{{ is_array($studies) ? $studies[0]['MainDicomTags']['InstitutionName'] : $studies['MainDicomTags']['InstitutionName'] }}" readonly  />
+                <label class="form-label">Study Date</label>
+                <input type="text" class="form-control" name="dtStud" id="dtStud" value="{{ date('Y-m-d', strtotime($data['TEMP_TGL_STUD'])) }}" readonly />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
-                <label class="form-label">Birth Date</label>
-                <input type="text" class="form-control" name="brtStud" id="brtStud" value="{{ is_array($patient) ? date('Y-m-d', strtotime($patient[0]['MainDicomTags']['PatientBirthDate'])) : date('Y-m-d', strtotime($patient['MainDicomTags']['PatientBirthDate'])) }}" readonly  />
+                <label class="form-label">Modality</label>
+                <input type="text" class="form-control" name="brtStud" id="brtStud" value="{{ $data['TEMP_MODALI'] }}" readonly  />
             </div>
         </div>
     </div>
@@ -66,7 +66,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($data as $val)
+                @foreach($series as $val)
                 <tr>
                     <td style="display: none;">{{$val['ID']}}</td>
                     <td>{{$val['MainDicomTags']['SeriesNumber']}}</td>
@@ -130,7 +130,7 @@
             </div>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-sm-6" hidden>
             <div class="form-group mb-4">
                 <label class="form-label">Pilih Template</label> 
                 <input type="hidden" id="temphidden" name="temphidden">
@@ -176,7 +176,6 @@
         </div>
     </div>
 
-    <a href="#" onclick="saveRest($('#idStud').val())">Want to finish rest of the series?</a>
     <br>
     <br>
     <div class="form-group">

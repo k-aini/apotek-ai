@@ -109,18 +109,31 @@
 <hr>
 {{-- {!! html_entity_decode($data[0]->tempBaca) !!} --}}
 {{-- {{ $data[0]->tempBaca }} --}}
-{!! $bacaan !!}
+<div style="font-size: 12px;">
+    {!! $bacaan !!}
+</div>
 <hr>
 
-<table width="100%" border="0"> 
+<table width="100%" border="0">
     <tr>
-        <td colspan="2" style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data[0]->bilTglTrans))}}</td>
+        <td style="text-align:left;">GAMBAR HASIL PEMERIKSAAN</td>
+        <td style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data[0]->bilTglTrans))}}</td>
     </tr>
     <tr>
-        <td colspan="2" style="text-align:right;"><img src={{$ttd}} alt="ttddr" style="width:8%;height:8%;"><td>
+        @if(!empty($barcode))
+            <td style="text-align:left;">
+                <img src="{{ $barcode }}" alt="Barcode" style="width:15%; height:15%;"> 
+            </td>
+        @else
+            <td style="text-align:left;">
+                
+            </td>
+        @endif
+        <td style="text-align:right;"><img src={{$ttd}} alt="ttddr" style="width:15%;height:15%;"><td>
     </tr>
     <tr>
-        <td colspan="2" style="text-align:right;">{{$data[0]->additional_data->FMDDOKTERN}}<td>
+        <td style="text-align:left;">Scan Untuk Melihat Gambar nya</td>
+        <td style="text-align:right;">{{$data[0]->additional_data->FMDDOKTERN}}</td>
     </tr>
 </table>
 

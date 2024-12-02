@@ -25,6 +25,7 @@ class vwRAD_HASIL extends Model
         'FMDDOKTERN',
         'KPKD_DOKTERPENGIRIM',
         'KPKD_DOKTERPENGIRIMN',
+        'MRHHASIL',
     ];
     protected $connection = 'sqlsrv_bill';
     // protected $connection = 'sqlsrv';

@@ -11,7 +11,7 @@
                     <th>No RM</th>
                     <th>Nama Pasien</th>
                     <th>Kode Produk</th>
-                    <th>Nama Produk</th>
+                    <th>Generate QR</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -22,7 +22,6 @@
                     <th>No RM</th>
                     <th>Nama Pasien</th>
                     <th>Kode Produk</th>
-                    <th>Nama Produk</th>
                     <th>ID</th>
                 </tr>
             </tfoot>
