@@ -14,7 +14,7 @@ $(function () {
           {"data": "patIdBaca"},
           {"data": "patNmBaca"},
           {"data": "bilKdProduk"},
-          {"data": "bilKdProdukN"},
+          {"data": "generate"},
           {"data": "btn"},    
       ],
       order: [
@@ -82,6 +82,31 @@ function printPerSeries(id){
         },
         xhrFields: {
             responseType: 'blob' // This ensures the response is treated as binary
+        }
+    });
+}
+
+function GenerateQR(id, notrans){
+    $.ajax({
+        type: "POST",
+        url: base_url('explorer/generateQR'),
+        data: {
+             "id": id
+            ,"notrans": notrans
+            ,"stat": "importgambar"
+            , '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function (obj) {
+            if (obj.metadata.code === 200) {
+                console.log(obj.response);
+                tableCetakSeries.ajax.reload();
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
         }
     });
 }

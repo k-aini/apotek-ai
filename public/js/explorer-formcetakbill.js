@@ -10,11 +10,11 @@ $(function () {
       lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
       columns: [
           {"data": "UPDATERS"},
-          {"data": "FTTGL_TRANSAKSI"},
-          {"data": "FTNO_TRANSAKSI"},
-          {"data": "FTKD_PASIEN"},
+          {"data": "TGLTRANS"},
+          {"data": "NOTRANS"},
+          {"data": "NORM"},
           {"data": "NAMAPASIEN"},
-          {"data": "FDTKDPRODUKN"},
+          {"data": "NAMAPRODUK"},
           {"data": "btnbill"},    
       ],
       order: [
@@ -58,17 +58,17 @@ $(function () {
   });
 });
 
-function printBill(id) {
+function printBill(id, urut) {
     $.ajax({
         type: "POST",
         url: base_url('explorer/cetakDataBilling'),
         data: {
             "idRad": id,
+            "urut": urut,
             "stat": "printdata",
             '_token': $('meta[name="csrf-token"]').attr('content')
         },
         success: function (response) {
-            // Assuming response is a blob PDF
             const blob = new Blob([response], { type: 'application/pdf' });
             const url = URL.createObjectURL(blob);
             window.open(url, '_blank');
@@ -78,7 +78,7 @@ function printBill(id) {
             toastbs('An error occurred while processing your request.', 'Error', 'error');
         },
         xhrFields: {
-            responseType: 'blob' // This ensures the response is treated as binary
+            responseType: 'blob'
         }
     });
 }
