@@ -643,7 +643,8 @@ class MutuIndikatorController extends Controller
                     'pengukuran'        => $request->pengukuran,
                     'dimensi'           => $request->dimensi,
                     'formula'           => $request->formula,
-                    'metode_pengumpulan'=> $request->metode_pengumpulan,
+                    //'metode_pengumpulan'=> $request->metode_pengumpulan,
+                    'periode_pdca'      => $request->periode_pdca,
                     'updated_by'        => Auth::user()->username,
                 ]);
                 $currentUnitIds = $request->nama_unit;
@@ -707,7 +708,8 @@ class MutuIndikatorController extends Controller
                     'pengukuran'        => $request->pengukuran,
                     'formula'           => $request->formula,
                     'dimensi'           => $request->dimensi,
-                    'metode_pengumpulan'=> $request->metode_pengumpulan,
+                   // 'metode_pengumpulan'=> $request->metode_pengumpulan,
+                    'periode_pdca'      => $request->periode_pdca,
                     'created_by'        => Auth::user()->username,
                 ]);
                 $currentUnitIds = $request->nama_unit;
@@ -1416,33 +1418,47 @@ class MutuIndikatorController extends Controller
                     'response' => [],
                 ], 200);
             }
-            if (!empty($laporan->dok_pendukung)) {
-                DB::rollBack();
-                return response()->json([
-                    'metadata' => [
-                        'message' => 'Dokumen pendukung untuk bulan tersebut sudah pernah di upload.',
-                        'code' => 201,
-                    ],
-                    'response' => [],
-                ], 200);
-            }
+            // if (!empty($laporan->dok_pendukung)) {
+            //     DB::rollBack();
+            //     return response()->json([
+            //         'metadata' => [
+            //             'message' => 'Dokumen pendukung untuk bulan tersebut sudah pernah di upload.',
+            //             'code' => 201,
+            //         ],
+            //         'response' => [],
+            //     ], 200);
+            // }
 
-        
+            $existingDocuments = json_decode($laporan->dok_pendukung, true) ?? [];
 
-            $documents = [];
-        if ($request->hasFile('document')) {
-            $counter = 1; 
-            foreach ($request->file('document') as $file) {
-                $fileName = $laporan->id . '-' . $counter . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('storage/mutuPendukung'), $fileName);
-                $documents[] = $fileName;
-                $counter++; 
+            $newDocuments = [];
+            if ($request->hasFile('document')) {
+                $counter = count($existingDocuments) + 1; // Lanjutkan penomoran dari jumlah dokumen lama
+
+                foreach ($request->file('document') as $file) {
+                    $fileName = $laporan->id . '-' . $counter . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('storage/mutuPendukung'), $fileName);
+                    $newDocuments[] = $fileName;
+                    $counter++;
+                }
             }
-        }
+            $allDocuments = array_merge($existingDocuments, $newDocuments);
+            $filePath = json_encode($allDocuments);
+
+        //     $documents = [];
+        // if ($request->hasFile('document')) {
+        //     $counter = 1; 
+        //     foreach ($request->file('document') as $file) {
+        //         $fileName = $laporan->id . '-' . $counter . '.' . $file->getClientOriginalExtension();
+        //         $file->move(public_path('storage/mutuPendukung'), $fileName);
+        //         $documents[] = $fileName;
+        //         $counter++; 
+        //     }
+        // }
 
 
             // Convert the array of file names to JSON
-            $filePath = json_encode($documents);
+            //$filePath = json_encode($documents);
 
             // Update the MutuKirimIndikator with the document paths
             $this->response = $laporan->update([
