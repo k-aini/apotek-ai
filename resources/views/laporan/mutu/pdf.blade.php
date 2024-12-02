@@ -57,7 +57,7 @@
                     $bulanNama = date('F', strtotime($month . '-01'));
                     $daysInMonth = date('t', strtotime($month . '-01'));
                 @endphp
-                <table>
+                <!-- <table>
                     <tr>
                         <th>Bulan</th>
                         <th colspan="{{ $daysInMonth + 2 }}">{{ $bulanNama }}</th>
@@ -140,11 +140,11 @@
                         <td>STANDAR</td>
                         <td colspan="{{ $daysInMonth + 2 }}">{{$dataCapaian}}</td>
                     </tr>
-                </table>
+                </table> -->
             @endforeach
             <table>
                 <tr>
-                    <th colspan="2">REKAP CAPAIAN BULAN JULI 2024</th>
+                    <th colspan="2">REKAP CAPAIAN BULAN {{ $bulanNama }} </th>
                 </tr>
                 <tr>
                     <td>{{ $DataNum }}</td>

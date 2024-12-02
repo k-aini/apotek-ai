@@ -582,24 +582,23 @@ class ExplorerOrthancController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        // $data = vwRAD_HASIL::all();
         $data = DB::connection('sqlsrv_bill')->select("
-                                    SELECT a.FTNO_TRANSAKSI AS NOTRANS, a.FTKD_PASIEN AS NORM, a.FTKD_UNIT AS KDUNIT, a.FTTGL_TRANSAKSI AS TGLTRANS, b.FDTUPDATESERVER AS UPDATERS, b.FDTNOMER AS NOURUT, b.FDTKDPRODUKN AS NAMAPRODUK, e.NAMAPASIEN
-                                    FROM TRANSAKSIPASIEN AS a 
-                                    INNER JOIN TRANSAKSIPASIEND AS b ON a.FTNO_TRANSAKSI = b.FDTNO_TRANSAKSI 
-                                    INNER JOIN KUNJUNGANPASIEN AS c ON a.FTNO_TRANSAKSI = c.KPNO_TRANSAKSI
-                                    INNER JOIN DOKTER AS d ON c.KPKD_DOKTER = d.FMDDOKTER_ID
-                                    INNER JOIN PASIEN AS e ON a.FTKD_PASIEN = e.KD_PASIEN
-                                    WHERE a.FTKD_UNIT = 'PK019' AND b.FDTJENISTRANSAKSI = 'DB' AND b.FDTKDPRODUKN NOT LIKE '%BIAYA%'");
+                SELECT a.FTNO_TRANSAKSI AS NOTRANS, a.FTKD_PASIEN AS NORM, a.FTKD_UNIT AS KDUNIT, a.FTTGL_TRANSAKSI AS TGLTRANS, b.FDTUPDATESERVER AS UPDATERS, b.FDTNOMER AS NOURUT, b.FDTKDPRODUKN AS NAMAPRODUK, e.NAMAPASIEN
+                FROM TRANSAKSIPASIEN AS a 
+                INNER JOIN TRANSAKSIPASIEND AS b ON a.FTNO_TRANSAKSI = b.FDTNO_TRANSAKSI 
+                INNER JOIN KUNJUNGANPASIEN AS c ON a.FTNO_TRANSAKSI = c.KPNO_TRANSAKSI
+                INNER JOIN DOKTER AS d ON c.KPKD_DOKTER = d.FMDDOKTER_ID
+                INNER JOIN PASIEN AS e ON a.FTKD_PASIEN = e.KD_PASIEN
+                WHERE a.FTKD_UNIT = 'PK019' AND b.FDTJENISTRANSAKSI = 'DB' AND b.FDTKDPRODUKN NOT LIKE '%BIAYA%'");
         return DataTables::of($data)
         ->addColumn('btnbill', function ($data) {
-                $btn = '<center>' .
-                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                    '<a onclick="printBill(\'' . $data->NOTRANS . '\', \'' . $data->NOURUT . '\');" style="color:blue;" title="Print Hasil Pemeriksaan Billing"><center><i class="icon-printer"></i></center></a>' .
-                    '</div>' .
-                    '</center>';
-    
-            return $btn;
+        $btn = '<center>' .
+        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+        '<a onclick="printBill(\'' . $data->NOTRANS . '\', \'' . $data->NOURUT . '\');" style="color:blue;" title="Print Hasil Pemeriksaan Billing"><center><i class="icon-printer"></i></center></a>' .
+        '</div>' .
+        '</center>';
+
+        return $btn;
         })
         ->rawColumns(['btnbill'])
         ->make(true);
