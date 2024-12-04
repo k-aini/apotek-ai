@@ -210,7 +210,7 @@ class ExplorerOrthancController extends Controller
                 mkdir($n_path, 0777, true);
             }
             
-            $f_barcode = $this->generateQRCode($request->notrans);
+            $f_barcode = $this->generateQRCode($request->notrans, $request->nomer);
             RAD_BACA::where('idBaca', '=', $request->id)->update([
                 'sc_barcode'    => $f_barcode,
             ]);
@@ -291,7 +291,7 @@ class ExplorerOrthancController extends Controller
                     'idSerBaca'         => $request->idSerBaca,
                     'stuNmBaca'         => $request->nmStud,
                     'stuDateBaca'       => $request->dtStud,
-                    'stuInstanBaca'     => $request->inStud,
+                    'stuInstanBaca'     => 'RS Keluarga Sehat III Semarang',
                     'stuBirthDateBaca'  => $request->brtStud,
                     'patIdBaca'         => $request->idPat,
                     'patNmBaca'         => $request->patNm,
@@ -314,7 +314,7 @@ class ExplorerOrthancController extends Controller
                     'idSerBaca'         => $request->idSerBaca,
                     'stuNmBaca'         => $request->nmStud,
                     'stuDateBaca'       => $request->dtStud,
-                    'stuInstanBaca'     => $request->inStud,
+                    'stuInstanBaca'     => 'RS Keluarga Sehat III Semarang',
                     'stuBirthDateBaca'  => $request->brtStud,
                     'patIdBaca'         => $request->idPat,
                     'patNmBaca'         => $request->patNm,
@@ -553,7 +553,7 @@ class ExplorerOrthancController extends Controller
                 if(empty($data['sc_barcode'])){
                     $generate = '<center>' .
                                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                    '<a onclick="GenerateQR(\'' . $data->idBaca . '\', \'' . $data->bilNoTrans . '\');" style="color:black;" title="Generate QR untuk lihat gambar"><center><i class="icofont icofont-qr-code"></i></center></a>' .
+                                    '<a onclick="GenerateQR(\'' . $data->idBaca . '\', \'' . $data->bilNoTrans . '\', \'' . $data->bilNomor . '\');" style="color:black;" title="Generate QR untuk lihat gambar"><center><i class="icofont icofont-qr-code"></i></center></a>' .
                                 '</div>' .
                                 '</center>';
                 }
@@ -791,12 +791,12 @@ class ExplorerOrthancController extends Controller
         return null; 
     }
 
-    protected function generateQRCode($notrans)
+    protected function generateQRCode($notrans, $nomer)
     {
         $filename  = uniqid('qrradiolog_', true) . '.png';
         $path      = public_path('storage/barcode/'.$filename);
 
-        $url = url('hasilradiologi/' . Crypt::encrypt($notrans));
+        $url = url('hasilradiologi/' . Crypt::encrypt($notrans). '/'. Crypt::encrypt($nomer));
         $qr = QrCode::format('svg')
             ->color(0, 0, 0)
             ->size(200)
