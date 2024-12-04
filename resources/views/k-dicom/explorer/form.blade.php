@@ -42,14 +42,14 @@
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
-                <label class="form-label">Study Date</label>
-                <input type="text" class="form-control" name="dtStud" id="dtStud" value="{{ date('Y-m-d', strtotime($data['TEMP_TGL_STUD'])) }}" readonly />
+                <label class="form-label">Birth Date</label>
+                <input type="text" class="form-control" name="brtStud" id="brtStud" value="{{ date('Y-m-d', strtotime($data['TEMP_TGL_LAHIR'])) }}" readonly />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form-group mb-3">
                 <label class="form-label">Modality</label>
-                <input type="text" class="form-control" name="brtStud" id="brtStud" value="{{ $data['TEMP_MODALI'] }}" readonly  />
+                <input type="text" class="form-control" name="dtMod" id="dtMod" value="{{ $data['TEMP_MODALI'] }}" readonly  />
             </div>
         </div>
     </div>

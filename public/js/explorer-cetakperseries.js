@@ -86,19 +86,19 @@ function printPerSeries(id){
     });
 }
 
-function GenerateQR(id, notrans){
+function GenerateQR(id, notrans, nomer){
     $.ajax({
         type: "POST",
         url: base_url('explorer/generateQR'),
         data: {
              "id": id
             ,"notrans": notrans
+            ,"nomer": nomer
             ,"stat": "importgambar"
             , '_token': $('meta[name="csrf-token"]').attr('content')
         },
         success: function (obj) {
             if (obj.metadata.code === 200) {
-                console.log(obj.response);
                 tableCetakSeries.ajax.reload();
                 toastbs(obj.metadata.message, 'Berhasil', 'success');
             } else {
