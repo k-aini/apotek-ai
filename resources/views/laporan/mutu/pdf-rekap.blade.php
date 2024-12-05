@@ -48,7 +48,7 @@
             <th>ANALISIS MASALAH</th>
             <th>UPAYA PERBAIKAN</th>
             <th>Status</th>
-            <th>Validasi</th>
+            <th>Verifikasi</th>
         </tr>
 
         @php
@@ -66,8 +66,8 @@
             @php
                 $status = $val->telat == 0 ? 'Tepat waktu' : 'Terlambat baru di input tgl. ' . $val->tanggal;
                 $validasi = $val->validasi_pj == 0 
-                            ? 'Belum divalidasi' 
-                            : 'Divalidasi tanggal ' . \Carbon\Carbon::parse($val->validasi_tgl)->format('d-m-Y');
+                            ? 'Belum diverifikasi' 
+                            : 'Diverifikasi tanggal ' . \Carbon\Carbon::parse($val->validasi_tgl)->format('d-m-Y');
                 $rowClass = $val->telat == 0 ? 'status-ok' : 'status-error';
             @endphp
 
