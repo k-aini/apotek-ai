@@ -91,7 +91,27 @@ $(function () {
         form.submit();
     });
 
-    $(".btn-print-ido").click(function () {});
+    $(".btn-print-ido").click(function () {
+        var bln_mulai = $('#bln_mulai_ido').val();
+        var bln_selesai = $('#bln_selesai_ido').val();
+    
+        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
+        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+    
+        var form = $('#form_print');
+       
+        form.find('input[type="hidden"]').remove();
+    
+        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
+        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
+       
+    
+        form.submit();
+    });
+
+    // $(".btn-print-ido").click(function () {
+        
+    // });
     //apd
         $('#bulan_mulai_apd').on("selectDate", function (e) {
         });

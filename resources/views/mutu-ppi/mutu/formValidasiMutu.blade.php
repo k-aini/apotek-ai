@@ -134,7 +134,7 @@
         <table width="100%" class="no-border">
             <tbody>
                 <tr>
-                    <td>Mengatahui</td>
+                    <td>Mengetahui</td>
                     <td></td>
                     
                     <td style="text-align: right;">Semarang, {{ \Carbon\Carbon::parse($data->created_at)->format('d-m-Y') }}</td>

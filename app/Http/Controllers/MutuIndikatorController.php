@@ -1443,7 +1443,7 @@ class MutuIndikatorController extends Controller
                 }
             }
             $allDocuments = array_merge($existingDocuments, $newDocuments);
-            $filePath = json_encode($allDocuments);
+            $filePath = json_encode($allDocuments); 
 
         //     $documents = [];
         // if ($request->hasFile('document')) {
@@ -1907,47 +1907,133 @@ class MutuIndikatorController extends Controller
             })
 
            
-            ->addColumn('ket', function ($data) {
-                $ket = 'Belum ada Laporan'; 
+            // ->addColumn('ket', function ($data) {
+            //     $ket = 'Belum ada Laporan'; 
                 
-                // Fetch the latest laporan
-                $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
-                    ->where('validasi_pj',1)
-                    ->orderBy('tahun', 'desc')
-                    ->orderBy('bulan', 'desc') // First prioritize the latest month
-                    ->orderBy('tanggal', 'desc') // Then prioritize the latest date within the month
-                    ->first();
+            //     // Fetch the latest laporan
+            //     $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
+            //         ->where('validasi_pj',1)
+            //         ->orderBy('tahun', 'desc')
+            //         ->orderBy('bulan', 'desc')
+            //         ->orderBy('tanggal', 'desc')
+            //         ->first();
+            //     $laporanLanjut = MutuKirimIndikator::where('indikator_unit_id', $data->id)
+            //         ->where('validasi_pj',0)
+            //         ->orderBy('tahun', 'desc')
+            //         ->orderBy('bulan', 'desc') 
+            //         ->orderBy('tanggal', 'desc') 
+            //         ->first();
             
              
 
+            //     if ($laporan) {
+            //         $bulanNames = [
+            //             '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+            //             '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+            //             '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+            //         ];
+                
+            //         $namaBulan = $bulanNames[$laporan->bulan] ?? $laporan->bulan;
+                
+
+            //         $ket = '<center>' .
+            //             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+            //             '<button type="button" class="btn btn-primary dropdown-toggle btn-sm" data-bs-toggle="dropdown" aria-expanded="false">' .
+            //             '<i class="icofont icofont-read-book"></i>' .
+            //             ' Laporan' .
+            //             '</button>' .
+            //             '<ul class="dropdown-menu">' .
+            //             '<li>' .
+            //                 '<a class="dropdown-item"' .
+            //                 ' data-bs-toggle="modal"' .
+            //                 ' data-title="Laporan : ' . $namaBulan . '"' .
+            //                 ' data-post-id="' . $laporan->id . '"' .
+            //                 ' data-action-url="indikator/formLaporan"' .
+            //                 ' data-bs-target="#form-modal">' .
+            //                 'Laporan (' . $namaBulan . ')' .
+            //                 '</a>' .
+            //             '</li>' ;
+            //             if($laporanLanjut){
+            //                 $namaBulan2 = $bulanNames[$laporanLanjut->bulan] ?? $laporanLanjut->bulan;
+                            
+            //                 $ket .='<li>' .
+            //                 '<a class="dropdown-item"' .
+            //                 ' data-bs-toggle="modal"' .
+            //                 ' data-title="Validasi Mutu : ' . $namaBulan2 . '"' .
+            //                 ' data-post-id="' . $laporanLanjut->id . '"' .
+            //                 ' data-action-url="indikator/formValidasiMutu"' .
+            //                 ' data-bs-target="#form-modal">' .
+            //                 'Validasi Mutu (' . $namaBulan2 . ')' .
+            //                 '</a>' .
+            //             '</li>';
+
+            //             }
+            //             $ket .='<li>' .
+            //                 '<a class="dropdown-item"' .
+            //                 ' data-bs-toggle="modal"' .
+            //                 ' data-title="Validasi Mutu : ' . $namaBulan2 . '"' .
+            //                 ' data-post-id="' . $laporan->id . '"' .
+            //                 ' data-action-url="indikator/formValidasiMutu"' .
+            //                 ' data-bs-target="#form-modal">' .
+            //                 'Validasi Mutu (' . $namaBulan2 . ')' .
+            //                 '</a>' .
+            //             '</li>';
+            //         if ($laporan->dok_pendukung !== null) {
+            //             $documents = json_decode($laporan->dok_pendukung, true);
+            //             $ket .= '<li>';
+            //             foreach ($documents as $document) {
+            //                 $fileUrl = asset('storage/mutuPendukung/' . $document); 
+            //                 $ket .= '<a class="dropdown-item" href="' . $fileUrl . '" target="_blank">' . 
+            //                             'Download Dokumen (' . $document . ')' . 
+            //                         '</a><br>'; 
+            //             }
+            //             $ket .= '</li>';
+            //         }
+                    
+            //         $ket .= '</ul>' .
+            //             '</div>' .
+            //             '</center>';
+            //     }
+                
+            
+            //     return $ket;
+            // })
+            ->addColumn('ket', function ($data) {
+                $ket = 'Belum ada Laporan'; 
+                
+                $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
+                    ->where('validasi_pj', 1)
+                    ->orderBy('tahun', 'desc')
+                    ->orderBy('bulan', 'desc')
+                    ->orderBy('tanggal', 'desc')
+                    ->first();
+            
+                $laporanLanjut = MutuKirimIndikator::where('indikator_unit_id', $data->id)
+                    ->where('validasi_pj', 0)
+                    ->orderBy('tahun', 'desc')
+                    ->orderBy('bulan', 'desc')
+                    ->orderBy('tanggal', 'desc')
+                    ->first();
+            
                 if ($laporan) {
                     $bulanNames = [
                         '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
                         '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
                         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
                     ];
-                
-                    $bulan = $laporan->bulan;
-                    $namaBulan = $bulanNames[$bulan] ?? $bulan; 
-                
-
+            
+                    $namaBulan = $bulanNames[$laporan->bulan] ?? $laporan->bulan;
                     $ket = '<center>' .
-                        '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                        '<div class="btn-group btn-group-sm" role="group">' .
                         '<button type="button" class="btn btn-primary dropdown-toggle btn-sm" data-bs-toggle="dropdown" aria-expanded="false">' .
-                        '<i class="icofont icofont-read-book"></i>' .
-                        ' Laporan' .
+                        '<i class="icofont icofont-read-book"></i> Laporan' .
                         '</button>' .
                         '<ul class="dropdown-menu">' .
                         '<li>' .
-                            '<a class="dropdown-item"' .
-                            ' data-bs-toggle="modal"' .
-                            ' data-title="Laporan : ' . $namaBulan . '"' .
-                            ' data-post-id="' . $laporan->id . '"' .
-                            ' data-action-url="indikator/formLaporan"' .
-                            ' data-bs-target="#form-modal">' .
+                            '<a class="dropdown-item" data-bs-toggle="modal" data-title="Laporan : ' . $namaBulan . '" data-post-id="' . $laporan->id . '" data-action-url="indikator/formLaporan" data-bs-target="#form-modal">' .
                             'Laporan (' . $namaBulan . ')' .
                             '</a>' .
-                        '</li>' .
+                        '</li>'. 
                         '<li>' .
                             '<a class="dropdown-item"' .
                             ' data-bs-toggle="modal"' .
@@ -1958,26 +2044,32 @@ class MutuIndikatorController extends Controller
                             'Validasi Mutu (' . $namaBulan . ')' .
                             '</a>' .
                         '</li>';
-                    if ($laporan->dok_pendukung !== null) {
-                        $documents = json_decode($laporan->dok_pendukung, true);
-                        $ket .= '<li>';
-                        foreach ($documents as $document) {
-                            $fileUrl = asset('storage/mutuPendukung/' . $document); 
-                            $ket .= '<a class="dropdown-item" href="' . $fileUrl . '" target="_blank">' . 
-                                        'Download Dokumen (' . $document . ')' . 
-                                    '</a><br>'; 
-                        }
-                        $ket .= '</li>';
+            
+                    if ($laporanLanjut) {
+                        $namaBulan2 = $bulanNames[$laporanLanjut->bulan] ?? $laporanLanjut->bulan;
+                        $ket .= '<li>' .
+                            '<a class="dropdown-item" data-bs-toggle="modal" data-title="Validasi Mutu : ' . $namaBulan2 . '" data-post-id="' . $laporanLanjut->id . '" data-action-url="indikator/formValidasiMutu" data-bs-target="#form-modal">' .
+                            'Validasi Mutu (' . $namaBulan2 . ')' .
+                            '</a>' .
+                        '</li>';
                     }
-                    
-                    $ket .= '</ul>' .
-                        '</div>' .
-                        '</center>';
+            
+                    if ($laporan->dok_pendukung) {
+                        $documents = json_decode($laporan->dok_pendukung, true);
+                        if (is_array($documents)) {
+                            foreach ($documents as $document) {
+                                $fileUrl = asset('storage/mutuPendukung/' . $document);
+                                $ket .= '<li><a class="dropdown-item" href="' . $fileUrl . '" target="_blank">Download Dokumen (' . $document . ')</a></li>';
+                            }
+                        }
+                    }
+            
+                    $ket .= '</ul></div></center>';
                 }
-                
             
                 return $ket;
             })
+            
             
 
             ->rawColumns(['btn','namalink','ket'])
