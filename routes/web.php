@@ -2123,6 +2123,9 @@ Route::group([
         
         Route::get('/previewDataIdo', [RptPpiController::class, 'previewDataIdo']);
         Route::get('/printDataIdo', [RptPpiController::class, 'printDataIdo']);
+
+        Route::get('/previewDataCucilengkap', [RptPpiController::class, 'previewDataCucilengkap']);
+        Route::get('/printCuciLengkap', [RptPpiController::class, 'printCuciLengkap']);
     });
 
     Route::group([

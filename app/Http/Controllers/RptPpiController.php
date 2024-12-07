@@ -44,6 +44,17 @@ class RptPpiController extends Controller
         ]);
     }
 
+    public function previewDataCucilengkap(Request $request){
+        $data = $this->getDataCuciLengkap($request);
+        return view('laporan.ppi.pdf-cuciLengkap', [
+            'data'                  => $data,
+            'tgl_mulai'             => $request->tgl_mulai,
+            'tgl_selesai'           => $request->tgl_selesai,
+            'unit_cucilengkap'      => $request->unit_cucilengkap
+        ]);
+    }
+
+
     public function previewDataCuci(Request $request) {
         $data = $this->getDataCuci($request);
         $groupedData = [];
@@ -455,6 +466,58 @@ class RptPpiController extends Controller
     
         return $data;
     }
+
+    private function getDataCuciLengkap($request) {
+        // Mengonversi format bulan-tahun menjadi tanggal lengkap
+        $startDate                  = date("Y-m-01", strtotime($request->tgl_mulai . '-01'));
+        $endDate                    = date("Y-m-t", strtotime($request->tgl_selesai . '-01'));
+        $unit_cucilengkap           = $request->unit_cucilengkap;
+        $tindakan_cucilengkap       = $request->tindakan_cucilengkap;
+    
+        $query = "
+            SELECT 
+                dbo.ppiTrnNilai.tindakan_nama,
+                dbo.pegawai.nama AS petugas, 
+                dbo.ppiTrnNilai.tanggal,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'MASKER' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS masker_ya,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'MASKER' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS masker_tidak,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SARUNG TANGAN' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS sarung_tangan_ya,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SARUNG TANGAN' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS sarung_tangan_tidak,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'NURSE CAP/PELINDUNG KEPALA' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS nurse_cap_ya,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'NURSE CAP/PELINDUNG KEPALA' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS nurse_cap_tidak,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'APRON' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS apron_ya,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'APRON' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS apron_tidak,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'KACAMATA/GOOGLE' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS kacamata_ya,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'KACAMATA/GOOGLE' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS kacamata_tidak,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'JUMPSUIT/HAZMAT' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS jumpsuit_ya,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'JUMPSUIT/HAZMAT' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS jumpsuit_tidak,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SEPATU' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS sepatu_ya,
+                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SEPATU' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS sepatu_tidak
+            FROM dbo.ppiTrnNilai
+            INNER JOIN dbo.ppiTrnNilaiDetail ON dbo.ppiTrnNilai.id = dbo.ppiTrnNilaiDetail.kode_id
+            INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id
+            INNER JOIN dbo.ppiJenisSub ON dbo.ppiTrnNilaiDetail.jenis_sub_id = dbo.ppiJenisSub.id
+            WHERE dbo.ppiTrnNilai.jenis_id = 2
+            AND dbo.ppiTrnNilai.tanggal BETWEEN ? AND ?";
+    
+        $parameters = [$startDate, $endDate];
+    
+        if (!empty($tindakan_apd)) {
+            $query .= " AND dbo.ppiTrnNilaiDetail.tindakan_id = ?";
+            $parameters[] = $tindakan_apd;
+        }
+    
+        if (!empty($unit_apd)) {
+            $query .= " AND dbo.ppiTrnNilai.unit_id = ?";
+            $parameters[] = $unit_apd;
+        }
+    
+        $query .= " GROUP BY dbo.ppiTrnNilai.tindakan_nama, dbo.pegawai.nama, dbo.ppiTrnNilai.tanggal";
+    
+        $data = DB::select($query, $parameters);
+    
+        return $data;
+    }   
 
 
 

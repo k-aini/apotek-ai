@@ -20,7 +20,8 @@
                     <li class="nav-item"><a class="nav-link active" id="pills-iconhome-tab" data-bs-toggle="pill" href="#pills-iconhome" role="tab" aria-controls="pills-iconhome" aria-selected="true"><i class="icofont icofont-stethoscope-alt"></i>Laporan APD </a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-iconprocuci-tab" data-bs-toggle="pill" href="#pills-iconprocuci" role="tab" aria-controls="pills-iconprocuci" aria-selected="false"><i class="icofont icofont-unity-hand"></i></i>Laporan Cuci Tangan</a></li> 
                     <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-injection-syringe"></i>Laporan Benda Tajam</a></li> 
-                    <li class="nav-item"><a class="nav-link" id="pills-ido-tab" data-bs-toggle="pill" href="#pills-ido" role="tab" aria-controls="pills-ido" aria-selected="false"><i class="icofont icofont-heartbeat"></i>Laporan IDO</a></li>       
+                    <li class="nav-item"><a class="nav-link" id="pills-ido-tab" data-bs-toggle="pill" href="#pills-ido" role="tab" aria-controls="pills-ido" aria-selected="false"><i class="icofont icofont-heartbeat"></i>Laporan IDO</a></li> 
+                    <li class="nav-item"><a class="nav-link" id="pills-cucilengkap-tab" data-bs-toggle="pill" href="#pills-cucilengkap" role="tab" aria-controls="pills-cucilengkap" aria-selected="false"><i class="icofont icofont-fire-alt"></i>Laporan Cuci Tangan TIWI</a></li>       
                 </ul>
             </div>
             <div class="card-body megaoptions-border-space-sm">
@@ -185,6 +186,49 @@
                         </form>
 
                 </div>
+                    <div class="tab-pane fade" id="pills-cucilengkap" role="tabpanel" aria-labelledby="pills-cucilengkap-tab">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printCuciLengkap')}}">
+                            <div class="row">
+                                <div class="form-group">                           
+                                    <label>Filter Tanggal</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="bln_mulai_cucilengkap" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_cucilengkap" value="{{ date('m-Y') }}" required>
+                                        <span class="input-group-text">S/D</span>
+                                        <input type="text" id="bln_selesai_cucilengkap" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_cucilengkap" value="{{ date('m-Y') }}" required>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group">                           
+                                            <label>Tindakan</label>
+                                            <div class="input-group mb-3">
+                                                <select name="tindakan_cucilengkap" id="tindakan_cucilengkap" class="form-select"></select> 
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">                        
+                                        <div class="form-group">                            
+                                            <label>Unit</label>
+                                            <div class="input-group mb-3">
+                                                <select name="unit_cucilengkap" id="unit_cucilengkap" class="form-select"></select>                    
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>  
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">                        
+                                    <div class="form-group"> 
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-cucilengkap">Preview</button>
+                                            <button type="submit" class="btn btn-danger btn-print-cucilengkap">Cetak</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-cucilengkap table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>
             </div>
         </div>           
      </div>
