@@ -18,6 +18,9 @@ $(function () {
     $(".btn-preview-ido").click(function () {
         previewDataIdo();
     });
+    $(".btn-preview-cucilengkap").click(function () {
+        previewDataCucilengkap();
+    });
 
 
     // $(".btn-print-apd").click(function () {}); 
@@ -409,6 +412,34 @@ function previewDataIdo() {
         },
         error: function (event, textStatus, errorThrown) {
             console.log('Error:', errorThrown);
+        }
+    });
+}
+
+function previewDataCucilengkap(){ 
+    var bln_mulai               = $('#bln_mulai_cucilengkap').val();
+    var bln_selesai             = $('#bln_selesai_cucilengkap').val();
+    var tindakan_cucilengkap    = $('#tindakan_cucilengkap').val();
+    var unit_cucilengkap        = $('#unit_cucilengkap').val();
+
+
+    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
+    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').format('YYYY-MM-DD');
+    $.ajax({
+        type: "GET",
+        url: base_url('rptppi/previewDataCucilengkap'), 
+        data: {
+            "tgl_mulai"             : tgl_mulai,
+            "tgl_selesai"           : tgl_selesai,
+            "tindakan_cucilengkap"  : tindakan_cucilengkap, 
+            "unit_cucilengkap"      : unit_cucilengkap 
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data-cucilengkap').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            console.error('Error: ', errorThrown);
         }
     });
 }

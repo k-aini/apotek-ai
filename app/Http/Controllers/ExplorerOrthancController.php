@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Crypt;
 
-class ExplorerOrthancController extends Controller
+class ExplorerOrthancController extends Controller 
 {
     //
     protected $message = 'Data berhasil di proses';
@@ -33,8 +33,17 @@ class ExplorerOrthancController extends Controller
 
     public function index()
     {
+        $user = Auth::user();
+        if($user->group_id == 1 || $user->group_id == 8 || $user->group_id == 19){
+            $validasi = 1;
+        }
+        else{
+            $validasi = 0;
+        }
+
         return view('k-dicom.explorer.index', [
             'url' => url('/explorer/printData'),
+            'val'   =>$validasi
         ]);
     }
 
