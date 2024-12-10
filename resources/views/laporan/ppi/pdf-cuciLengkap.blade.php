@@ -29,7 +29,6 @@
                                             FOR XML PATH('')
                                         ), 1, 2, '') AS jenis_nama_sub",
                                     [
-                                        ''
                                         'tindakan_id' => $val->tindakan_id,
                                         'unit_id' => $val->unit_id,
                                         'tanggal' => $val->tanggal
