@@ -30,14 +30,19 @@ class PpiTrnNilai extends Model
       ,'created_at'
       ,'updated_at'
       ,'created_by'
-      ,'updated_by'
+      ,'updated_by' 
     ];
 
     protected $hidden = [];
 
     public function detail()
     {
-        return $this->hasOne('App\Models\PpiTrnNilaiDetail', 'kode_id', 'kode');
+        return $this->hasone('App\Models\PpiTrnNilaiDetail', 'tindakan_id', 'tindakan_id')
+        ->where('nilai', 0)
+        ->whereRaw("CONVERT(DATE,tanggal) =tanggal");
+        // ->whereColumn('unit_id', 'unit_id')
+        // ->whereColumn('jenis_id', 'jenis_id')
+        ;
     }
     public function unit()
     {

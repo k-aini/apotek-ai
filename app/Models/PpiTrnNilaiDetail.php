@@ -24,7 +24,7 @@ class PpiTrnNilaiDetail extends Model
       ,'updated_by'
     ];
 
-    protected $hidden = [];
+    protected $hidden = []; 
 
     public function nilai()
     {
