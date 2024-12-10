@@ -25,10 +25,11 @@
                                             AND dbo.ppiTrnNilaiDetail.unit_id = :unit_id
                                             AND CAST(dbo.ppiTrnNilaiDetail.tanggal AS DATE) = :tanggal
                                             AND dbo.ppiTrnNilaiDetail.nilai = 0 
-                                            AND dbo.ppiTrnNilaiDetail.tindakan_id = 1
+                                            AND dbo.ppiTrnNilaiDetail.jenis_id = 1
                                             FOR XML PATH('')
                                         ), 1, 2, '') AS jenis_nama_sub",
                                     [
+                                        ''
                                         'tindakan_id' => $val->tindakan_id,
                                         'unit_id' => $val->unit_id,
                                         'tanggal' => $val->tanggal
