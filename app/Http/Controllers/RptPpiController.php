@@ -6,6 +6,7 @@ use App\Models\PpiIdo;
 use Carbon\Carbon;
 use App\Models\PpiTrnNilai;
 use App\Models\PpiIdoKontrol;
+use App\Models\PpiTrnNilaiDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -147,59 +148,7 @@ class RptPpiController extends Controller
         $mpdf->Output();
     }
 
-    // public function printDataCuci(Request $request) {
-    //     $data = $this->getDataCuci($request);
-    //     if (!$data) {
-    //         return redirect('');
-    //     }
     
-    //     // Group the data by month
-    //     $groupedData = [];
-    //     foreach ($data as $record) {
-    //         $month = date('Y-m', strtotime($record->tanggal));
-    //         if (!isset($groupedData[$month])) {
-    //             $groupedData[$month] = [];
-    //         }
-    //         $groupedData[$month][] = $record;
-    //     }
-    
-    //     $title = 'Invoice';
-    //     $mpdf = new \Mpdf\Mpdf([
-    //         'tempDir' => storage_path('framework'),
-    //         'default_font' => 'Arial',
-    //     ]);
-    
-    //     $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-    //     $mpdf->setTitle($title);
-    //     $mpdf->SetHTMLHeader($header);
-    
-    //     $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1);
-    //     $mpdf->showWatermarkImage = true;
-    //     $mpdf->SetHTMLFooter('
-    //     <table width="100%">
-    //         <tr>
-    //             <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-    //             <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-    //         </tr>
-    //     </table>');
-    
-    //     $margin_left = 5;
-    //     $margin_right = 5;
-    //     $margin_top = 25;
-    //     $margin_bottom = 5;
-    //     $paper_type = 'Legal'; 
-    
-    //     $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        
-        
-    //     $mpdf->WriteHTML(view('laporan.ppi.pdf-cuci', [
-    //         'groupedData' => $groupedData,
-    //         'tgl_mulai' => $request->tgl_mulai,
-    //         'tgl_selesai' => $request->tgl_selesai,
-    //     ]));
-    
-    //     $mpdf->Output();
-    // }
 
     public function printDataCuci(Request $request) {
         $data = $this->getDataCuci($request);
@@ -341,6 +290,47 @@ class RptPpiController extends Controller
         $mpdf->Output();
     }
 
+    public function printCuciLengkap(Request $request){
+        $data = $this->getDataCuciLengkap($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.ppi.pdf-cuciLengkap', [
+            'data' => $data,
+            'tgl_mulai'     => $request->tgl_mulai,
+            'tgl_selesai'   => $request->tgl_selesai,
+        ]));
+
+        $mpdf->Output();
+    }
+
 
 
     
@@ -473,48 +463,22 @@ class RptPpiController extends Controller
         $endDate                    = date("Y-m-t", strtotime($request->tgl_selesai . '-01'));
         $unit_cucilengkap           = $request->unit_cucilengkap;
         $tindakan_cucilengkap       = $request->tindakan_cucilengkap;
+
+        $query = PpiTrnNilai::with(['unit', 'pegawai', 'detail','detail.jenisSub'])
+                                ->where('jenis_id', 1)
+                                ->whereBetween('tanggal', [$startDate, $endDate]);
+
+
     
-        $query = "
-            SELECT 
-                dbo.ppiTrnNilai.tindakan_nama,
-                dbo.pegawai.nama AS petugas, 
-                dbo.ppiTrnNilai.tanggal,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'MASKER' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS masker_ya,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'MASKER' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS masker_tidak,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SARUNG TANGAN' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS sarung_tangan_ya,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SARUNG TANGAN' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS sarung_tangan_tidak,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'NURSE CAP/PELINDUNG KEPALA' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS nurse_cap_ya,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'NURSE CAP/PELINDUNG KEPALA' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS nurse_cap_tidak,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'APRON' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS apron_ya,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'APRON' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS apron_tidak,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'KACAMATA/GOOGLE' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS kacamata_ya,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'KACAMATA/GOOGLE' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS kacamata_tidak,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'JUMPSUIT/HAZMAT' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS jumpsuit_ya,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'JUMPSUIT/HAZMAT' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS jumpsuit_tidak,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SEPATU' AND dbo.ppiTrnNilaiDetail.nilai = 100 THEN 1 ELSE 0 END) AS sepatu_ya,
-                SUM(CASE WHEN dbo.ppiJenisSub.jenis_nama_sub = 'SEPATU' AND dbo.ppiTrnNilaiDetail.nilai = 0 THEN 1 ELSE 0 END) AS sepatu_tidak
-            FROM dbo.ppiTrnNilai
-            INNER JOIN dbo.ppiTrnNilaiDetail ON dbo.ppiTrnNilai.id = dbo.ppiTrnNilaiDetail.kode_id
-            INNER JOIN dbo.pegawai ON dbo.ppiTrnNilai.penanggung_jawab = dbo.pegawai.id
-            INNER JOIN dbo.ppiJenisSub ON dbo.ppiTrnNilaiDetail.jenis_sub_id = dbo.ppiJenisSub.id
-            WHERE dbo.ppiTrnNilai.jenis_id = 2
-            AND dbo.ppiTrnNilai.tanggal BETWEEN ? AND ?";
-    
-        $parameters = [$startDate, $endDate];
-    
-        if (!empty($tindakan_apd)) {
-            $query .= " AND dbo.ppiTrnNilaiDetail.tindakan_id = ?";
-            $parameters[] = $tindakan_apd;
+        if (!empty($tindakan_cucilengkap)) {
+            $query->where('tindakan_id', $tindakan_cucilengkap);
         }
     
-        if (!empty($unit_apd)) {
-            $query .= " AND dbo.ppiTrnNilai.unit_id = ?";
-            $parameters[] = $unit_apd;
+        if (!empty($unit_cucilengkap)) {
+            $query->where('unit_id', $unit_cucilengkap);
         }
     
-        $query .= " GROUP BY dbo.ppiTrnNilai.tindakan_nama, dbo.pegawai.nama, dbo.ppiTrnNilai.tanggal";
-    
-        $data = DB::select($query, $parameters);
+        $data = $query->get();
     
         return $data;
     }   
