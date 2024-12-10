@@ -24,7 +24,8 @@
                                             WHERE dbo.ppiTrnNilaiDetail.tindakan_id = :tindakan_id
                                             AND dbo.ppiTrnNilaiDetail.unit_id = :unit_id
                                             AND CAST(dbo.ppiTrnNilaiDetail.tanggal AS DATE) = :tanggal
-                                            AND dbo.ppiTrnNilaiDetail.nilai = 0  -- Menambahkan kondisi untuk nilai = 0
+                                            AND dbo.ppiTrnNilaiDetail.nilai = 0 
+                                            AND dbo.ppiTrnNilaiDetail.tindakan_id = 1
                                             FOR XML PATH('')
                                         ), 1, 2, '') AS jenis_nama_sub",
                                     [
