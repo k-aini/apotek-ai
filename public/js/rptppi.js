@@ -112,6 +112,34 @@ $(function () {
         form.submit();
     });
 
+    $(".btn-print-cucilengkap").click(function () {
+        var bln_mulai               = $('#bln_mulai_cucilengkap').val();
+        var bln_selesai             = $('#bln_selesai_cucilengkap').val();
+        var tindakan_cucilengkap    = $('#tindakan_cucilengkap').val();
+        var unit_cucilengkap        = $('#unit_cucilengkap').val();
+    
+        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
+        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+    
+        var form = $('#form_print');
+        form.attr('action', base_url('rptppi/printCuciLengkap'));
+    
+        // Clear any previously appended hidden inputs
+        form.find('input[type="hidden"]').remove();
+    
+        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
+        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
+        
+        if (tindakan_cucilengkap) {
+            form.append('<input type="hidden" name="tindakan_cucilengkap" value="' + tindakan_cucilengkap + '">');
+        }
+        if (unit_cucilengkap) {
+            form.append('<input type="hidden" name="unit_cucilengkap" value="' + unit_cucilengkap + '">');
+        }
+    
+        form.submit();
+    });
+
     // $(".btn-print-ido").click(function () {
         
     // });
@@ -172,6 +200,39 @@ $(function () {
     });
 
     $("#tindakan_cuci").select2({
+        placeholder: 'Pilih Tindakan',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getPpiTindakan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#tindakan_cucilengkap").select2({
         placeholder: 'Pilih Tindakan',
         allowClear: true,
         width: '100%',
@@ -271,6 +332,39 @@ $(function () {
     });
 
     $("#unit_benjam").select2({
+        placeholder: 'Pilih Unit',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getUnit'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $("#unit_cucilengkap").select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
         width: '100%',
