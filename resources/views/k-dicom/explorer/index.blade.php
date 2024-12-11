@@ -10,13 +10,14 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body"> 
-                @if($val == 1)
-                    <div class="ml-1 mb-4">
+                <div class="ml-1 mb-4">
+                    @if($val == 1)
                         <button class="btn btn-pill btn-outline-secondary btn-importdata">Import Data</button>
                         <button class="btn btn-pill btn-outline-info" data-bs-toggle="modal" data-title="Cetak Data ERM" data-post-id="" data-action-url="explorer/listPasien" data-bs-target="#form-modal">
                             Cetak Data
                         </button>
                         <button class="btn btn-pill btn-outline-light btn-refresh">Refresh</button>
+                    @endif 
                         <button class="btn btn-pill btn-outline-success" data-bs-toggle="modal" data-title="Cetak Data Billing" data-post-id="" data-action-url="explorer/cetakBill" data-bs-target="#form-modal">
                             Cetak Data Billing
                         </button>
@@ -24,41 +25,43 @@
                             @csrf
                             <input type="hidden" id="idRad" name="idRad">
                             <button type="submit" hidden id="printqr" class="btn btn-danger btn-print">Cetak</button>
-                        </form>
+                            </form>
+                        
                     </div>
-                @endif 
-                <div class="table-responsive">
-                    <table id="tableMain" class="display">
-                        <thead>
-                            <tr>
-                                <th>Study Time</th>
-                                <th>Patient Birth Date</th>
-                                <th>Patient Name</th>
-                                <th>Patient ID</th>
-                                <th>Study Description</th>
-                                <th>Study Date</th>
-                                <th>Radiolog</th>
-                                <th>Modalities in Study</th>                               
-                                <th style="width: 150px;text-align: center;">Action</th>                                
-                                <th style="width: 80px;text-align: center;">Cetak</th>
-                            </tr>
-                        </thead>
-                        <tfoot>
-                            <tr>
-                                <th>Study Time</th>
-                                <th>Patient Birth Date</th>
-                                <th>Patient Name</th>
-                                <th>Patient ID</th>
-                                <th>Study Description</th>
-                                <th>Study Date</th>
-                                <th>Radiolog</th>
-                                <th>Modalities in Study</th>
-                                <th>ID</th>
-                                <th>ID</th>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+                
+                    <div class="table-responsive">
+                        <table id="tableMain" class="display"> 
+                            <thead>
+                                <tr>
+                                    <th>Study Time</th>
+                                    <th>Patient Birth Date</th>
+                                    <th>Patient Name</th>
+                                    <th>Patient ID</th>
+                                    <th>Study Description</th>
+                                    <th>Study Date</th>
+                                    <th>Radiolog</th>
+                                    <th>Modalities in Study</th>                               
+                                    <th style="width: 150px;text-align: center;">Action</th>                                
+                                    <th style="width: 80px;text-align: center;">Cetak</th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>Study Time</th>
+                                    <th>Patient Birth Date</th>
+                                    <th>Patient Name</th>
+                                    <th>Patient ID</th>
+                                    <th>Study Description</th>
+                                    <th>Study Date</th>
+                                    <th>Radiolog</th>
+                                    <th>Modalities in Study</th>
+                                    <th>ID</th>
+                                    <th>ID</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+               
             </div>
         </div>
     </div>
