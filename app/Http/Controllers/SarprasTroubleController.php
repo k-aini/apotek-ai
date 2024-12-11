@@ -28,7 +28,7 @@ class SarprasTroubleController extends Controller
     public function index()
     {
         $user = Auth::user();
-        if($user->unit == 1){
+        if($user->unit == 1||$user->unit == 23){
             $validasi = 1;
         }
         else{
