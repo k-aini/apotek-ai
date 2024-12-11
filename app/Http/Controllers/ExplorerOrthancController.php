@@ -476,7 +476,13 @@ class ExplorerOrthancController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data       = TEMP_IMPORTDATA::all();
+        $user = Auth::user();
+            if ($user->group_id == 1 || $user->group_id == 8 || $user->group_id == 19) {
+                $data = TEMP_IMPORTDATA::all();
+            } else {
+                $dataexist = RAD_BACA::pluck('idStuBaca')->toArray();
+                $data = TEMP_IMPORTDATA::whereIn('TEMP_STUD', $dataexist)->get();
+            }
         $dataexist  = RAD_BACA::all();
         return DataTables::of($data)
             ->addColumn('dpjp', function ($data) use ($dataexist) {
