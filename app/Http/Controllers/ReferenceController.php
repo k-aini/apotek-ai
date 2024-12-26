@@ -30,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
+use Carbon\Carbon;
 
 use function PHPUnit\Framework\returnSelf;
 
@@ -3533,7 +3534,8 @@ class ReferenceController extends Controller
             ->where('FDTKD_UNIT', '=', 'PK019')
             ->where('FDTKDPRODUKN', 'not like', '%BIAYA%')
             ->where('FTKD_PASIEN', '=', $where)
-            ->where('FDTTGL_TRANSAKSI', '=', $tgl)
+            // ->where('FDTTGL_TRANSAKSI', '=', $tgl)
+            ->whereBetween('FDTTGL_TRANSAKSI', [\Carbon\Carbon::parse($tgl)->subDays(3)->format('Y-m-d'), $tgl])
             ->where('FDTJENISTRANSAKSI', '=', 'DB');
                    
 
