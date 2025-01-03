@@ -9,7 +9,8 @@
         <td style="width: 120px;">Lokasi Tujuan</td>
         <td style="width: 150px;">Status</td>
         <td style="width: 150px;">Kondisi</td>
-        <td style="width: 50px;">qty</td>  
+        <td style="width: 50px;">qty</td>
+        <td style="width: 50px;">harga</td>  
         <td >Suplier</td> 
         
     
@@ -28,7 +29,8 @@
         <td style="text-align: center;">{{$val->unitTujuan}}</td>
         <td style="text-align: center;">{{$val->status}}</td>  
         <td style="text-align: center;">{{$val->kondisi}}</td> 
-        <td style="text-align: center;">{{$val->qty}}</td>  
+        <td style="text-align: center;">{{$val->qty}}</td>
+        <td style="text-align: center;">{{ 'Rp. ' . number_format($val->qty * $val->brgHarga, 0, ',', '.') }}</td>  
         <td style="text-align: center;">{{$val->nama_suplier}}</td> 
          
 
