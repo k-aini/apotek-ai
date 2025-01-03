@@ -93,6 +93,12 @@ $(function () {
             return markup;
         }
     });  
+
+
+    $(".btn-excel").click(function () {
+        excel();
+    });
+
 });
 
 function previewData(){
@@ -181,4 +187,42 @@ function previewDataBhp(){
             pharseError(event, errorThrown);
         }
     });
+}
+
+function excel() {
+    // Ambil semua tabel di dalam elemen .preview-data
+    var tables = document.querySelectorAll(".preview-data table");
+
+    if (!tables || tables.length === 0) {
+        alert('Tidak ada data untuk diunduh.');
+        return;
+    }
+
+    // Buat workbook baru
+    var wb = XLSX.utils.book_new();
+
+    // Iterasi setiap tabel untuk membuat sheet
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        // Beri nama sheet sesuai dengan indeks atau nama kustom
+        var sheetName = "Sheet" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+
+    // Konversi workbook menjadi binary
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    // Fungsi untuk mengonversi string menjadi array buffer
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+
+    // Simpan file Excel menggunakan FileSaver.js
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_mutu_Unit.xlsx");
 }
