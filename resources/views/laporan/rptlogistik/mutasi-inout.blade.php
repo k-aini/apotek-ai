@@ -48,6 +48,7 @@
                                 
                                 <button type="button" class="btn btn-light btn-preview-inout">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print-inOut">Cetak</button>
+                                <button type="button" id="downloadExcel" class="btn btn-primary btn-excel">Download Excel</button>
                             </div>
                         </div>
                     </div>
@@ -64,4 +65,7 @@
 
 @push('script-default')
 <script src="{{  asset('/js/rptlogistik.js?v='.rand(1,999)) }}"></script>
+<script src="{{  asset('/js/excel/xlsx.full.min.js?v='.rand(1,999)) }}" ></script>
+<script src="{{  asset('/js/excel/FileSaver.min.js?v='.rand(1,999)) }}"></script>
+
 @endpush
