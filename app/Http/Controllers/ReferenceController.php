@@ -3518,6 +3518,7 @@ class ReferenceController extends Controller
             ->table('TRANSAKSIPASIEND')
             ->join('TRANSAKSIPASIEN', 'TRANSAKSIPASIEN.FTNO_TRANSAKSI', '=', 'TRANSAKSIPASIEND.FDTNO_TRANSAKSI')
             ->join('PASIEN', 'PASIEN.KD_PASIEN', '=', 'TRANSAKSIPASIEN.FTKD_PASIEN')
+            ->leftjoin('RAD_HASIL', 'TRANSAKSIPASIEN.FTNO_TRANSAKSI', '=', 'RAD_HASIL.MRHNO_TRANSAKSI')
             ->select('FDTNO_TRANSAKSI', 'FDTNOMER',
                     'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI', 
                     'FDTKD_UNIT', 'FDTTGL_BERLAKU', 'FTNO_TRANSAKSI',
@@ -3535,7 +3536,15 @@ class ReferenceController extends Controller
             ->where('FDTKDPRODUKN', 'not like', '%BIAYA%')
             ->where('FTKD_PASIEN', '=', $where)
             // ->where('FDTTGL_TRANSAKSI', '=', $tgl)
-            ->whereBetween('FDTTGL_TRANSAKSI', [\Carbon\Carbon::parse($tgl)->subDays(3)->format('Y-m-d'), $tgl])
+            ->whereBetween('FDTTGL_TRANSAKSI', [
+                \Carbon\Carbon::parse($tgl)->subDays(3)->format('Y-m-d'),
+                \Carbon\Carbon::parse($tgl)->addDay()->format('Y-m-d')
+            ])
+            // ->whereNull('RAD_HASIL.MRHKD_PASIEN')
+            ->whereBetween('RAD_HASIL.MRHTGL_MASUK', [
+                \Carbon\Carbon::parse($tgl)->subDays(3)->format('Y-m-d'),
+                \Carbon\Carbon::parse($tgl)->addDay()->format('Y-m-d')
+            ])
             ->where('FDTJENISTRANSAKSI', '=', 'DB');
                    
 
