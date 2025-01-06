@@ -26,7 +26,7 @@
             success: function (obj) {
                 if (obj.metadata.code === 200) {
                     if(obj.response != null){
-                        // $('#notrans_show').prop('disabled', true);
+                        $('#notrans_show').prop('disabled', true);
                         $('#tempPil').prop('disabled', true);
                         $('#idSerBaca').val(obj.response.idSerBaca);
                         $('#transBill').val(obj.response.bilNoTrans);
