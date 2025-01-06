@@ -1026,7 +1026,7 @@ Route::group([
     ], function () {
         Route::get('/', [RptLogistikController::class, 'index']);
         Route::get('/stock', [RptLogistikController::class, 'stock']);
-        Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']);
+        Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']); 
         Route::get('/bhp_pakai', [RptLogistikController::class, 'bhp_pakai']);
 
         Route::get('/previewData', [RptLogistikController::class, 'previewData']);

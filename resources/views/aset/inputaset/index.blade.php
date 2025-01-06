@@ -10,24 +10,30 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="ml-1 mb-4"> 
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="inputaset/formAdd" data-bs-target="#form-modal">
-                        Tambah
-                    </button>
-                    <button class="btn btn-light btn-refresh">Refresh</button>
-                    @if($validasi == 1)
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="inputaset/formValidasi" data-bs-target="#form-modal">
-                        Validasi Barang
-                    </button>
-                    <button class="btn btn-secondary" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formLacak" data-bs-target="#form-modal">
-                        Track Data
-                    </button>
+                <div class="ml-1 mb-4">
+                    @if($akses == 1)
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="inputaset/formAdd" data-bs-target="#form-modal">
+                            Tambah
+                        </button>
+                        <button class="btn btn-light btn-refresh">Refresh</button>
+                        @if($validasi == 1)
+                            <button class="btn btn-success" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="inputaset/formValidasi" data-bs-target="#form-modal">
+                                Validasi Barang
+                            </button>
+                            <button class="btn btn-secondary" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formLacak" data-bs-target="#form-modal">
+                                Track Data
+                            </button>
+                        @endif
+                        <button class="btn btn-info" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formNotMutasi" data-bs-target="#form-modal">
+                            Cek Data Belum Mutasi
+                        </button>
+                    @else
+                        <button class="btn btn-secondary" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formLacak" data-bs-target="#form-modal">
+                            Track Data
+                        </button>
                     @endif
-                    <button class="btn btn-info" data-bs-toggle="modal" data-title="Lacak Data" data-post-id="" data-action-url="inputaset/formNotMutasi" data-bs-target="#form-modal">
-                        Cek Data Belum Mutasi
-                    </button>
-                    
                 </div>
+
                 <div class="table-responsive">
                     <table id="tableMain" class="display">
                         <thead>
