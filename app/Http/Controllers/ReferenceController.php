@@ -1976,84 +1976,94 @@ class ReferenceController extends Controller
     //     return $res_array;
     // }
 
-    public function getLogistikformutasi(Request $request) 
+    public function getLogistikformutasi(Request $request)
     {
-        $d_arr = [];
-        $incomplete_results = false;
-        $q = (isset($request->q)) ? $request->q : '';
-        $limit = (isset($request->limit)) ? $request->limit : '5';
-        $page = (isset($request->page)) ? $request->page : '1';
+        $response = [
+            'total_count' => 0,
+            'incomplete_results' => false,
+            'results' => [],
+        ];
 
-        $offset = ($page - 1) * $limit;
-        $user = Auth::user();
-        $group = Groups::where('id', $user->group_id)->first();
-        
-        $num_data = DB::table('baranglogistik')
-                        ->select(['baranglogistik.brgId'])
-                        ->where('baranglogistik.brgStok', '>', 0);       
+        try {
+            $q = $request->get('q', '');
+            $limit = $request->get('limit', 5);
+            $page = $request->get('page', 1);
+            $offset = ($page - 1) * $limit;
+            $user = Auth::user();
 
-        if (isset($request->id) && $request->id) {
-            $num_data->where('baranglogistik.brgId', $request->id);
-        } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(baranglogistik.brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
-            });
+            // Initial query setup
+            $num_data = DB::table('baranglogistik')
+                ->select('baranglogistik.brgId')
+                ->where('baranglogistik.brgStok', '>', 0);
+
+            // Filter by ID or query string
+            if ($request->filled('id')) {
+                $num_data->where('baranglogistik.brgId', $request->id);
+            } else {
+                $num_data->whereRaw("LOWER(CAST(baranglogistik.brgNama AS VARCHAR(MAX))) LIKE ?", ['%' . strtolower($q) . '%']);
+            }
+
+            // Count total records
+            $total_count = $num_data->count();
+
+            // Fetch data with join and filter
+            $row_data = DB::table('baranglogistik')
+                ->select('baranglogistik.*', 'logistik_masuk.brgHarga as harga', 'logistik_masuk.rak_id', 'barang_rak.nama as rak_nama')
+                ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima, rak_id, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn 
+                                    FROM logistik_masuk) as logistik_masuk'), 
+                        function ($join) {
+                            $join->on('logistik_masuk.brgKode', '=', 'baranglogistik.brgKode')
+                                    ->where('logistik_masuk.rn', '=', 1);
+                        })
+                ->leftJoin('barang_rak', 'barang_rak.id', '=', 'logistik_masuk.rak_id')
+                ->where('baranglogistik.brgStok', '>', 0);
+
+            // Apply filters based on request
+            if ($request->filled('id')) {
+                $row_data->where('baranglogistik.brgId', $request->id);
+            } else {
+                $row_data->whereRaw("LOWER(CAST(baranglogistik.brgNama AS VARCHAR(MAX))) LIKE ?", ['%' . strtolower($q) . '%']);
+            }
+
+            // Apply pagination and sorting
+            $row_data->orderBy('baranglogistik.brgId', 'ASC')
+                ->offset($offset)
+                ->limit($limit);
+
+            $items = $row_data->get();
+
+            // Process items
+            if ($items->isNotEmpty()) {
+                $response['results'] = $this->pharseLogistikformutasi($items);
+                $response['incomplete_results'] = true;
+            }
+
+            $response['total_count'] = $total_count;
+        } catch (\Exception $e) {
+            // Log the error
+            \Log::error('Error fetching logistik data: ' . $e->getMessage());
+            return response()->json(['error' => 'An error occurred while fetching data'], 500);
         }
-        $total_count = $num_data->count();
 
-        $row_data = DB::table('baranglogistik')
-                        ->select('baranglogistik.*', 'logistik_masuk.brgHarga as harga','logistik_masuk.rak_id')
-                        ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima,rak_id, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn 
-                                            FROM logistik_masuk) as logistik_masuk'), 
-                                function($join) {
-                                    $join->on('logistik_masuk.brgKode', '=', 'baranglogistik.brgKode')
-                                        ->where('logistik_masuk.rn', '=', 1); // Hanya ambil yang paling terbaru
-                                })
-                        ->where('baranglogistik.brgStok', '>', 0);
-
-        if (isset($request->id) && $request->id) {
-            $row_data->where('baranglogistik.brgId', $request->id);
-        } else {
-            $row_data->where(function ($query) use ($q) {
-                $query->WhereRaw("LOWER(CAST(baranglogistik.brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
-            });
-        }
-
-        $row_data->orderBy('baranglogistik.brgId', 'ASC');
-        $row_data->offset($offset)->limit($limit);
-
-        $items = $row_data->get();
-        if (count($items) > 0) {
-            $d_arr = $this->pharseLogistikformutasi($items);
-            $incomplete_results = true;
-        }
-        
-        $data = array(
-            'total_count' => $total_count,
-            'incomplete_results' => $incomplete_results,
-            'results' => $d_arr,
-        );
-
-        return json_encode($data);
+        return response()->json($response);
     }
 
-    protected function pharseLogistikformutasi($items)
+protected function pharseLogistikformutasi($items)
     {
-        $res_array = [];
-        foreach ($items as $value) {
-            $res_array[] = array(
-                'id'        => $value->brgId,
-                'rak_id'    => $value->rak_id,
-                'text'      => $value->brgNama . ' - ' . $value->brgMerk . ' - ' . $value->brgTipe . ' - Stock=' . $value->brgStok. ' - Rak=' . $value->rak_id,
-                'name'      => $value->brgNama,
-                'kode'      => $value->brgKode,
-                'harga'     => $value->harga,
-                'brgStok'   => $value->brgStok,
-                'qty'       => $value->qty,
-            );
-        }
-        return $res_array;
+        return $items->map(function ($value) {
+            return [
+                'id' => $value->brgId,
+                'rak_id' => $value->rak_nama,
+                'text' => "{$value->brgNama} - {$value->brgMerk} - {$value->brgTipe} - Stock={$value->brgStok} - Rak={$value->rak_nama}",
+                'name' => $value->brgNama,
+                'kode' => $value->brgKode,
+                'harga' => $value->harga,
+                'brgStok' => $value->brgStok,
+                'qty' => $value->qty,
+            ];
+        })->toArray();
     }
+
 
 
     // public function getLogistikformutasi(Request $request) 

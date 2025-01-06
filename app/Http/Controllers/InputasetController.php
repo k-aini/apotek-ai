@@ -31,18 +31,31 @@ class InputAsetController extends Controller
     }
 
     public function index()
-    {
+    { 
         $user = Auth::user();
-        if($user->group_id == 1 || $user->group_id == 2 || $user->group_id == 6|| $user->group_id == 12){
-            $validasi = 1;
-        }
-        else{
-            $validasi = 0;
-        }
 
+        switch ($user->group_id) {
+            case 1:
+            case 2:
+            case 6:
+            case 12:
+                $validasi = 1;
+                $akses = 1;
+                break;
+            case 27:
+                $validasi = 0;
+                $akses = 0;
+                break;
+            default:
+                $validasi = 0;
+                $akses = 1;
+        }
+        
         return view('aset.inputaset.index', [
-            'validasi' => $validasi,
+            'validasi'  => $validasi,
+            'akses'     => $akses,
         ]);
+        
     }
 
     public function formAdd(Request $request)
