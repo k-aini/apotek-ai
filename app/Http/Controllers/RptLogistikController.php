@@ -256,7 +256,7 @@ class RptLogistikController extends Controller
     private function getDataInOut($request){
        // dd($request->unit_tujuan);
         if($request->unit_tujuan=="All"){
-            $logistik = Rptlogistik_mutasi::select(['*'])
+            $logistik = Rptlogistik_mutasi::select(['*']) 
             ->whereRaw(" tgl_mutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND statusid= $request->status ")
             ->get();
         }
