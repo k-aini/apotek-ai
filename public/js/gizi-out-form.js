@@ -80,14 +80,10 @@ $(function () {
 
 $(document).ready(function () {
     
-    // Listen for changes in the 'tujuan' dropdown
     $("#tujuan").on("change", function () {
-        // Check if the selected value is 'UNIT'
         if ($(this).val() == 'UNIT') {
-            // If yes, show the element with class 'unit'
             $(".unit").show();
         } else {
-            // If not, hide the element with class 'unit'
             $(".unit").hide();
         }
     });
@@ -167,6 +163,18 @@ function submit() {
         }
     });
 }
+
+// $(document).ready(function () {
+//     $(".calendar").datepicker({
+//         dateFormat: "dd-mm-yyyy", 
+//         minDate: new Date(new Date().getFullYear(), 0, 1),
+//         maxDate: new Date(new Date().getFullYear(), 1, 12), 
+//         defaultDate: new Date(), 
+//         changeMonth: true, 
+//         changeYear: true  
+//     }).datepicker("setDate", new Date()); 
+// });
+
 
 
 
