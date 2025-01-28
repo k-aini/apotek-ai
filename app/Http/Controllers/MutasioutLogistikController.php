@@ -141,7 +141,8 @@ class MutasioutLogistikController extends Controller
 
                                         'idMutasi'          => $request->mbNoMutasi,
                                         'brgKode'           => $request->mbBrgKodeMutasi,
-                                        'qty'               => $jumlah_pemakaian,  
+                                        'qty'               => $jumlah_pemakaian,
+                                        'qty_sisa'          => $jumlah_pemakaian,  
                                         'tgl_mutasi'        => $request->mbTanggalMutasi,
                                         'unitAwal'          => 0,
                                         'unitTujuan'        => $request->mbUnit_hidden,
@@ -199,7 +200,8 @@ class MutasioutLogistikController extends Controller
                 $this->response = Logistik_keluar::create([
                     'idMutasi'          => $detailData['mutasi'], 
                     'brgKode'           => $detailData['kdBrg'],
-                    'qty'               => $detailData['qty'],  
+                    'qty'               => $detailData['qty'],
+                    'qty_sisa'          => $detailData['qty'],  
                     'tgl_mutasi'        => $detailData['tglMut'],
                     'unitAwal'          => $detailData['aUniId'],
                     'unitTujuan'        => $detailData['uniId'],
