@@ -2053,6 +2053,7 @@ protected function pharseLogistikformutasi($items)
         return $items->map(function ($value) {
             return [
                 'id' => $value->brgId,
+                'rak' => $value->rak_id,
                 'rak_id' => $value->rak_nama,
                 'text' => "{$value->brgNama} - {$value->brgMerk} - {$value->brgTipe} - Stock={$value->brgStok} - Rak={$value->rak_nama}",
                 'name' => $value->brgNama,

@@ -51,7 +51,7 @@ class ApprovalmutasiLogistikController extends Controller
                     $this->response = logistik_keluar::where('id', '=', $request->id)->update([
                         'approval'          => 1,
                         'approval_at'       => date('Y-m-d'),  
-                        'approval_by'       => Auth::user()->username,
+                        'approval_by'       => Auth::user()->username, 
                         'updated_by'        => Auth::user()->username,
                     ]);
     
@@ -145,8 +145,9 @@ class ApprovalmutasiLogistikController extends Controller
             }
 
             DB::beginTransaction();
+            //role admin logistik
             if($request->role == 1){
-                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([
+                        $this->response = logistik_keluar::where('id', '=', $request->id)->update([ 
                             'approval'          => 2,
                             'ApprovalKet'       => $request->ApprovalKet,
                             'approval_at'       => date('Y-m-d'),
@@ -156,9 +157,9 @@ class ApprovalmutasiLogistikController extends Controller
 
                        
             }
+            //role pj admin
             else{
                 $this->response = logistik_keluar::where('id', '=', $request->id)->update([
-                   // 'status'            => 2,
                     'approval'          => 4,
                     'ApprovalKet'       => $request->ApprovalKet,
                     'approval2_at'      => date('Y-m-d'),
@@ -167,7 +168,7 @@ class ApprovalmutasiLogistikController extends Controller
                 ]);
   
                 $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
-                $cekmasuk  =logistik_keluar::where('id_masuk', '=', $request->id_masuk)->first();
+                $cekmasuk  =Logistik_masuk::where('id', '=', $request->id_masuk)->first();
                 $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
                 $getstock2  =logistik_keluar::where ('idMutasi', '=', $getmutasi->id_asal)->where ('brgKode', '=', $getmutasi->brgKode)->first();
                // dd($request->id_masuk);
