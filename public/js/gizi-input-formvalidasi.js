@@ -12,6 +12,16 @@ $(function () {
             { "data": "id" },
             { "data": "nama" },
             { "data": "jenis.nama" },
+            { 
+                data: "tgl_beli",
+                render: function(data, type, row) {
+                    if (type === 'display' || type === 'filter') {
+                        const dateParts = data.split('-');
+                        return `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+                    }
+                    return data;
+                }
+            },
             { "data": "qty" },
             { "data": "satuan.satuan" },
             {

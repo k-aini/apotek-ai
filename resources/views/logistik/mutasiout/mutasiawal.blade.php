@@ -18,7 +18,8 @@
                 <input type="hidden" id="mbAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
                 <input type="hidden" id="mbBrgId_hidden" value="{{ isset($data['mbBrgId']) ? $data['mbBrgId'] : '' }}">
                 <input type="hidden" id="qtyawal" value="{{ isset($data['brgStok']) ? $data['brgStok'] : '' }}">
-                <select name="brgKode" id="brgKode" class="form-select "></select> 
+                <input type="hidden" id="rak_id" value="">
+                <select name="brgKode" id="brgKode" class="form-select" > </select>
             </div>
         </div>
 
@@ -75,6 +76,7 @@
 </form>
 
 <script>
+
     var qty = document.getElementById('qty');
     var button = document.getElementById('myButton');
     var qtyawal = document.getElementById('qtyawal');
