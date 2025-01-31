@@ -1,4 +1,5 @@
 $(function () {
+    
     $(".btn-submit").click(function () {
         submit();
     });
@@ -9,7 +10,7 @@ $(function () {
 
     $("#brgKode").select2({
         placeholder: 'Pilih Barang',
-        dropdownParent: $("#form-modal"),
+        dropdownParent: $("#form-modal"), 
         allowClear: true,
         width: '100%',
         ajax: {
@@ -41,6 +42,7 @@ $(function () {
         }
     });
 
+    // Event listener for select2 selection on brgKode
     $('#brgKode').on('select2:select', function (e) {
         $('#mbBrgId_hidden').val(e.params.data.id);
         $('#mbBrgNama').val(e.params.data.name);
@@ -49,20 +51,30 @@ $(function () {
         $('#harga').val(e.params.data.harga);
         $('#id_keluar').val(e.params.data.id_keluar);
         $('#id_masuk').val(e.params.data.id_masuk);
-        
+        $('#rak_id').val(e.params.data.rak);
 
-        var idmutasi  = $('#mbUnit_hidden').val();
-        //var qty       =$('#qty').val();
-        var tgl2      = new Date();
-        var bln       = tgl2.getMonth() + 1;
-        var tgl3      = tgl2.getDate();
-        var thn       = tgl2.getFullYear();
-
-        document.getElementById('mbNoMutasi').value = idmutasi + '-' + bln + tgl3 + thn;
-        document.getElementById('mbBrgKodeMutasi').value = e.params.data.kode ;
-        //document.getElementById('hargaBarang').value = ( (e.params.data.harga)/ (e.params.data.qty) )* qty;
-        
+        // Call updateNoMutasi immediately after setting values
+        updateNoMutasi();
     });
+
+    // Function to update mbNoMutasi based on current idmutasi value
+    function updateNoMutasi() {
+        var idmutasi = $('#mbUnit_hidden').val();
+
+        if (idmutasi) {
+            var tgl2 = new Date();
+            var bln = String(tgl2.getMonth() + 1).padStart(2, '0');
+            var tgl3 = String(tgl2.getDate()).padStart(2, '0');
+            var thn = tgl2.getFullYear();
+
+            var mbNoMutasi = idmutasi + '-' + bln + tgl3 + thn;
+            $('#mbNoMutasi').val(mbNoMutasi);
+        }
+    }
+
+    // Initial call to updateNoMutasi to ensure mbNoMutasi is set if idmutasi is already available
+    updateNoMutasi();
+
 
     $("#brgKode2").select2({
         placeholder: 'Pilih Barang',
