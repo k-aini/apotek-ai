@@ -3547,13 +3547,12 @@ protected function pharseLogistikformutasi($items)
             ->where('FTKD_PASIEN', '=', $where)
             // ->where('FDTTGL_TRANSAKSI', '=', $tgl)
             ->whereBetween('FDTTGL_TRANSAKSI', [
-                \Carbon\Carbon::parse($tgl)->subDays(3)->format('Y-m-d'),
-                \Carbon\Carbon::parse($tgl)->addDay()->format('Y-m-d')
+                \Carbon\Carbon::parse($tgl)->subDays(3)->startOfDay()->format('Y-m-d H:i:s'),
+                \Carbon\Carbon::parse($tgl)->addDay()->endOfDay()->format('Y-m-d H:i:s')
             ])
-            // ->whereNull('RAD_HASIL.MRHKD_PASIEN')
             ->whereBetween('RAD_HASIL.MRHTGL_MASUK', [
-                \Carbon\Carbon::parse($tgl)->subDays(3)->format('Y-m-d'),
-                \Carbon\Carbon::parse($tgl)->addDay()->format('Y-m-d')
+                \Carbon\Carbon::parse($tgl)->subDays(3)->startOfDay()->format('Y-m-d H:i:s'),
+                \Carbon\Carbon::parse($tgl)->addDay()->endOfDay()->format('Y-m-d H:i:s')
             ])
             ->where('FDTJENISTRANSAKSI', '=', 'DB');
                    
