@@ -103,7 +103,7 @@
                                             <div class="col-sm-3">
                                                 <div class="form-group mb-3">
                                                     <label class="form-label">Tanggal terima</label>
-                                                    <input type="text" class="form-control calendar" name="tgl_beli" id="tgl_beli" value="{{ isset($data['tgl_beli']) ? $data['tgl_beli'] : date('d-m-Y') }}" required />
+                                                    <input type="text" class="form-control calendar" name="tgl_beli" id="tgl_beli" value="{{ isset($data['tgl_beli']) ? $data['tgl_beli'] : date('d-m-Y') }}" required readonly  />
                                                 </div>
                                             </div>
                                             <!-- Keterangan -->
