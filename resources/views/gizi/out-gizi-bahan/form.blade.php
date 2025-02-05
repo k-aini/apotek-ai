@@ -50,7 +50,7 @@
         <div class="col-sm-4">
             <div class="form-group mb-4">
                 <label class="form-label">Tanggal</label>
-                <input type="text" class="form-control calendar" name="tgl_keluar" id="tgl_keluar" value="{{ date('d-m-Y') }}" required />
+                <input type="text" class="form-control calendar" name="tgl_keluar" id="tgl_keluar" value="{{ date('d-m-Y') }}" required readonly />
             </div>
         </div>    
         <div class="col-sm-12">
