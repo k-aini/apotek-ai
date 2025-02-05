@@ -182,6 +182,15 @@ class RptGiziController extends Controller
             'Jenis'         =>$jenis,
         ]);
     }
+
+    public function previewDataPembalian(Request $request){
+        $data = $this->getDataPembalian($request);
+        $gizibahan = $request->gizibahan;
+        return view('laporan.gizi.pdf-pembelian', [
+            'data'              => $data,
+            'gizibahan'         => $gizibahan
+        ]);
+    }
   
     
 
@@ -441,7 +450,7 @@ class RptGiziController extends Controller
     }
 
     public function printDataPembelian(Request $request){
-        $data = $this->getDataStock($request);
+        $data = $this->getDataPembalian($request);
         if (!$data) {
             return redirect('');
         }
@@ -473,17 +482,10 @@ class RptGiziController extends Controller
         $paper_type = 'Legal';
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        if ($request->jenis == 2) {
-            $jenis = 'Basah-Buah-Frozen';
-        } else if ($request->jenis == 3) {
-            $jenis = 'Kering';
-        }
-        else{
-            $jenis = 'Semua';
-        }
-        $mpdf->WriteHTML(view('laporan.gizi.pdf-stock', [
-            'data'          => $data,
-            'jenis'         =>$jenis,
+        $gizibahan = $request->gizibahan;
+        $mpdf->WriteHTML(view('laporan.gizi.pdf-pembelian', [
+            'data'              => $data,
+            'gizibahan'         =>$gizibahan,
         ]));
 
         $mpdf->Output();
@@ -617,24 +619,17 @@ class RptGiziController extends Controller
         return $gizi;
     }
 
-    private function getDataPembelian($request){
-        if ($request->jenis == 2) {
-            $jenis = '2,4,5';
-        } else if($request->jenis == 3) {
-            $jenis = '3,6';
-        }
-        else{
-            $jenis = '2,3,4,5,6';
-        }
-        
-        $gizi = GiziStock::select('*' )
-            ->whereRaw("gizibahan_id IN ($jenis)") 
-            ->with('GiziDetail')
-            ->orderBy('nama', 'asc')
+    private function getDataPembalian($request){
+        $gizibahan = $request->gizibahan;
+    
+        $gizi = GiziBahanInput::select('*')
+            ->where('gizibahan_sub_id', $gizibahan)
+            ->orderBy('tgl_beli', 'asc')
             ->get(); 
-            
+    
         return $gizi;
     }
+    
 
     
 
