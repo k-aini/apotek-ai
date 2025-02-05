@@ -30,6 +30,7 @@ use App\Http\Controllers\RptGiziController;
 use App\Http\Controllers\RptKasbonController;
 use App\Http\Controllers\RptItController;
 use App\Http\Controllers\RptLinenController;
+use App\Http\Controllers\RptPasienController;
 use App\Http\Controllers\TindakanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
@@ -114,6 +115,8 @@ use App\Http\Controllers\ExplorerOrthancController;
 use App\Http\Controllers\ErmRadiologyController;
 use App\Http\Controllers\TemplateRadiologyController;
 use App\Http\Controllers\MenuJualController;
+
+
 
 use App\Models\Pasien;
 use App\Models\PoliPenunjang;
@@ -1349,8 +1352,10 @@ Route::group([
         Route::get('/comstock', [RptGiziController::class, 'comstock']);
         Route::get('/ksmart', [RptGiziController::class, 'ksmart']);
         Route::get('/stock', [RptGiziController::class, 'stock']);
+        Route::get('/pembelian', [RptGiziController::class, 'pembelian']);
 
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
+        Route::get('/previewDataPembalian', [RptGiziController::class, 'previewDataPembalian']);
         Route::get('/printDataInOut', [RptGiziController::class, 'printDataInOut']);
         Route::get('/previewDataComstock', [RptGiziController::class, 'previewDataComstock']);
         Route::get('/printDataComstock', [RptGiziController::class, 'printDataComstock']);
@@ -1358,6 +1363,7 @@ Route::group([
         Route::get('/printDataKsmart', [RptGiziController::class, 'printDataKsmart']);
         Route::get('/previewDataStock', [RptGiziController::class, 'previewDataStock']);
         Route::get('/printDataStock', [RptGiziController::class, 'printDataStock']);
+        Route::get('/printDataPembelian', [RptGiziController::class, 'printDataPembelian']);
     });
 
     Route::group([
@@ -2177,5 +2183,30 @@ Route::group([
         Route::middleware('can:Update')->post('/approvalData', [LogistikPakaiController::class, 'approvalData']);  
         Route::middleware('can:Delete')->post('/deleteData', [LogistikPakaiController::class, 'deleteData']);
     });
+
+
+    Route::group([
+        'prefix' => 'RptPasien',
+    ], function () {
+        Route::get('/', [RptPasienController::class, 'index']);
+
+        Route::get('/previewData', [RptPasienController::class, 'previewData']);
+        Route::get('/printData', [RptPasienController::class, 'printData']);
+
+        Route::get('/previewDataRujukan', [RptPasienController::class, 'previewDataUnit']);
+        Route::get('/printDataRujukan', [RptPasienController::class, 'printDataUnit']);
+
+        Route::get('/previewDataRekap', [RptPasienController::class, 'previewDataRekap']);
+        Route::get('/printDataRekap', [RptPasienController::class, 'printDataRekap']);
+        
+
+        Route::get('/previewDataJenis', [RptPasienController::class, 'previewDataJenis']);
+        Route::get('/printDataJenis', [RptPasienController::class, 'printDataJenis']);
+
+        Route::get('/barIndikator', [RptPasienController::class, 'barIndikator']);
+        
+    });
+
+
 
 });
