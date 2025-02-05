@@ -17,19 +17,15 @@
                     <button class="btn btn-secondary btn-ksmart" data-title="Laporan Ks-Mart"  data-action-url="{{ url('RptGizi/ksmart') }}" > Laporan Ks-Mart </button>
             </div>
 
-            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataStock')}}">
+            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataPembelian')}}">
                 <div class="row">
                                          
                     <div class="form-group">                                         
                         <div class="col-sm-12">  
                             <div class="form-group">                           
-                                <label>Jenis</label>
+                                <label>Bahan makanan</label>
                                     <div class="input-group mb-3">
-                                        <select name="jenis" id="jenis" class="form-select " required>
-                                            <option value="2">Basah-Buah-Frozen</option>
-                                            <option value="3">Kering</option>  
-                                            <option value="1">Semua</option>                                       
-                                        </select>
+                                        <select name="gizibahan" id="gizibahan" class="form-select"></select>
                                     </div>
                             </div>
                         </div>
@@ -40,8 +36,8 @@
                     <div class="col-sm-4">                        
                         <div class="form-group"> 
                             <div class="input-group mb-3">
-                                <button type="button" class="btn btn-light btn-preview-stock">Preview</button>
-                                <button type="submit" class="btn btn-danger btn-print-stock">Cetak</button>
+                                <button type="button" class="btn btn-light btn-preview-pembelian">Preview</button>
+                                <button type="submit" class="btn btn-danger btn-print-pembelian">Cetak</button>
                             </div>
                         </div>
                     </div>

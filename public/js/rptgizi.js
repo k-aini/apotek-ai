@@ -1,14 +1,51 @@
 $(function () {
+
+    $("#gizibahan").select2({
+        placeholder: 'Masukkan Nomor/Nama Barang',
+        allowClear: true,
+        width: 'resolve',
+        ajax: {
+            url: base_url('reference/getGizibahan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) { 
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        },
+        templateSelection: formatSelection
+    });
+
+
     $(".btn-refresh").click(function () {  
         previewDataInOut();
         previewDataComstock();
         previewDataKsmart();
         previewDataStock();
+        previewDataPembelian();
     });
     $(".btn-preview").click(function () {
         previewData();
     });
-    $(".btn-preview-inOut").click(function () {
+    $(".btn-preview-inOut").click(function () { 
         previewDataInOut();
     });
 
@@ -20,6 +57,9 @@ $(function () {
     });
     $(".btn-preview-stock").click(function () {
         previewDataStock();
+    }); 
+    $(".btn-preview-pembelian").click(function () {
+        previewDataPembelian();
     }); 
    
 
@@ -37,6 +77,9 @@ $(function () {
         
     });
     $(".btn-print-stock").click(function () {
+        
+    });
+    $(".btn-print-pembelian").click(function () {
         
     });
 
@@ -72,6 +115,11 @@ $(function () {
     });
 
     $('.btn-stock').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+
+    $('.btn-pembelian').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
@@ -207,6 +255,24 @@ function previewDataStock(){
         url: base_url('RptGizi/previewDataStock'),  
         data: {
             "jenis"       : jenis 
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataPembelian(){
+    var gizibahan      =$('#gizibahan').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('RptGizi/previewDataPembalian'),  
+        data: {
+            "gizibahan"       : gizibahan 
         },
         success: function (obj) {
             console.log(obj);

@@ -782,18 +782,33 @@ function deleteDataEdit(id,id2,qty) {
 
 }
 
+//input cut off tgl 12
+//-----------------------------------------
+        // $(document).ready(function () {
+        //     $(".calendar").datepicker({
+        //         dateFormat: "dd-mm-yyyy", 
+        //         minDate: new Date(new Date().getFullYear(), 0, 1), 
+        //         maxDate: new Date(new Date().getFullYear(), 2, 12),
+        //         defaultDate: new Date(), 
+        //         changeMonth: true, 
+        //         changeYear: true  
+        //     }).datepicker("setDate", new Date()); 
+        // });
+
+//-----------------------------------------
+//tidak bisa input besok
+        $(document).ready(function () {
+            $(".calendar").datepicker({
+                dateFormat: "dd-mm-yyyy", 
+                //: new Date(new Date().getFullYear(), 0, 1), 
+                maxDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), 
+                defaultDate: new Date(), 
+                changeMonth: true, 
+                changeYear: true  
+            }).datepicker("setDate", new Date()); 
+        });
 
 
-// $(document).ready(function () {
-//     $(".calendar").datepicker({
-//         dateFormat: "dd-mm-yyyy", // Format tanggal: 30-01-2025
-//         minDate: new Date(new Date().getFullYear(), 0, 1), // 1 Januari tahun ini
-//         maxDate: new Date(new Date().getFullYear(), 1, 12), // 12 Februari tahun ini
-//         defaultDate: new Date(), // Tanggal default adalah hari ini
-//         changeMonth: true, // Pilih bulan
-//         changeYear: true  // Pilih tahun
-//     }).datepicker("setDate", new Date()); // Set default hari ini di input
-// });
 
 
 
