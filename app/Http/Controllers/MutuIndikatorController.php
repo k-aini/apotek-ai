@@ -155,6 +155,8 @@ class MutuIndikatorController extends Controller
         $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
                     ->where('id', $request->id)->first();
 
+        $target = MutuIndikator::where('id', $data->indikator_id)->first();
+
         //dd( $data->unit_id);
         if (!$data) {
             return redirect()->back()->withErrors('Data not found.');
@@ -217,7 +219,8 @@ class MutuIndikatorController extends Controller
             'month'             => $bulan,
             'year'              => $tahun,
             'sensus'            => $sensus,
-            'aggregatedData'    => $aggregatedData
+            'aggregatedData'    => $aggregatedData,
+            'target'            => $target
         ]);
     }
 
@@ -1896,7 +1899,8 @@ class MutuIndikatorController extends Controller
                         '<a href="#"' .
                         ' data-bs-toggle="modal"' .
                         ' data-title="Tambah Data:  '.$data->indikator->nama.'"' .
-                        ' data-post-id="' . $data->id . '"' .
+                        ' data-post-id      ="' . $data->id . '"' .
+                        ' data-post-id2     ="' . $data->indikator_id . '"' .
                         ' data-action-url="indikator/formIndikator"' .
                         ' data-bs-target="#form-modal">' .
                         $data->indikator->nama .
