@@ -168,7 +168,7 @@ class ApprovalmutasiLogistikController extends Controller
                 ]);
   
                 $getmutasi  =logistik_keluar::where('id', '=', $request->id)->first();
-                $cekmasuk  =Logistik_masuk::where('id', '=', $request->id_masuk)->first();
+                $cekmasuk   =Logistik_masuk::where('id', '=', $request->id_masuk)->first();
                 $getstock   =Inputlogistik::where ('brgKode','=',$getmutasi->brgKode)->first();
                 $getstock2  =logistik_keluar::where ('idMutasi', '=', $getmutasi->id_asal)->where ('brgKode', '=', $getmutasi->brgKode)->first();
                // dd($request->id_masuk);
