@@ -107,6 +107,8 @@ use App\Http\Controllers\PpiMasterController;
 use App\Http\Controllers\PpiController;
 use App\Http\Controllers\RptPpiController;
 
+use App\Http\Controllers\InputICDController;
+
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\JadwalrapatController;
@@ -2205,6 +2207,18 @@ Route::group([
 
         Route::get('/barIndikator', [RptPasienController::class, 'barIndikator']);
         
+    });
+
+    Route::group([
+        'prefix' => 'inputicd',
+    ], function () {
+        Route::get('/', [InputICDController::class, 'index']);
+        Route::post('/tableMain', [InputICDController::class, 'tableMain']);
+        Route::get('/formAdd', [InputICDController::class, 'formAdd']);
+        Route::get('/formEdit', [InputICDController::class, 'formEdit']);
+        Route::middleware('can:Insert')->post('/insertData', [InputICDController::class, 'insertData']);
+        Route::middleware('can:Update')->post('/updateData', [InputICDController::class, 'updateData']);
+        Route::middleware('can:Delete')->post('/deleteData', [InputICDController::class, 'deleteData']);
     });
 
 
