@@ -1,4 +1,75 @@
 $(function () {
+
+    $("#logistik_keluar").select2({
+        placeholder: 'Masukkan Nomor/Nama Barang',
+        allowClear: true,
+        width: 'resolve',
+        ajax: {
+            url: base_url('reference/getLogistik'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        },
+        templateResult: formatResultLogistik, 
+        templateSelection: formatSelection
+    });
+
+    $("#logistik_masuk").select2({
+        placeholder: 'Masukkan Nomor/Nama Barang',
+        allowClear: true,
+        width: 'resolve',
+        ajax: {
+            url: base_url('reference/getLogistik'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        },
+        templateResult: formatResultLogistik, 
+        templateSelection: formatSelection
+    });
+
     $(".btn-refresh").click(function () {
         
         previewDataInOut();
@@ -16,6 +87,12 @@ $(function () {
     $(".btn-preview-bhp").click(function () {
         previewDataBhp();
     });
+    $(".btn-preview-keluar").click(function () {
+        previewDataHiskeluar();
+    });
+    $(".btn-preview-masuk").click(function () {
+        previewDataHisMasuk();
+    });
     
     $(".btn-print").click(function () {
         
@@ -28,6 +105,12 @@ $(function () {
     });
 
     $(".btn-print-bhp").click(function () {
+        
+    });
+    $(".btn-print-hisMasuk").click(function () {
+        
+    });
+    $(".btn-print-hisKeluar").click(function () {
         
     });
 
@@ -57,6 +140,14 @@ $(function () {
     });
 
     $('.btn-bhp').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+    $('.btn-his-masuk').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+    $('.btn-his-keluar').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
@@ -182,6 +273,40 @@ function previewDataBhp(){
         success: function (obj) {
             $('.preview-data').html(obj);
             
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+function previewDataHisMasuk(){
+    var logistik_masuk           =$('#logistik_masuk').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('Rptlogistik/previewDataHisMasuk'),  
+        data: {
+            "logistik_masuk"        : logistik_masuk,
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+function previewDataHiskeluar(){
+    var logistik_keluar           =$('#logistik_keluar').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('Rptlogistik/previewDataHisKeluar'),  
+        data: {
+            "logistik_keluar"       : logistik_keluar,
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
         },
         error: function (event, textStatus, errorThrown) {
             pharseError(event, errorThrown);
