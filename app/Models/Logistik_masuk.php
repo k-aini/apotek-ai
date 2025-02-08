@@ -34,10 +34,14 @@ class Logistik_masuk extends Model
 
     public function inputlogistik()
     {
-        return $this->hasMany('App\Models\Inputlogistik', 'brgkode', 'brgkode');
+        return $this->hasMany('App\Models\Inputlogistik', 'brgkode', 'brgKode');
     }
     public function rak()
     {
         return $this->hasOne('App\Models\BarangRak', 'id', 'rak_id');
     }
+    public function barang()
+{
+    return $this->hasOne('App\Models\Inputlogistik', 'brgKode', 'brgKode');
+}
 }

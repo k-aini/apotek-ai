@@ -1029,17 +1029,23 @@ Route::group([
     ], function () {
         Route::get('/', [RptLogistikController::class, 'index']);
         Route::get('/stock', [RptLogistikController::class, 'stock']);
-        Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']); 
-        Route::get('/bhp_pakai', [RptLogistikController::class, 'bhp_pakai']);
+        Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']);   
+        Route::get('/hisKeluar', [RptLogistikController::class, 'hisKeluar']);
+        Route::get('/hisMasuk', [RptLogistikController::class, 'hisMasuk']);
 
         Route::get('/previewData', [RptLogistikController::class, 'previewData']);
         Route::get('/previewDataBhp', [RptLogistikController::class, 'previewDataBhp']);
         Route::get('/previewDataInOut', [RptLogistikController::class, 'previewDataInOut']);
+        Route::get('/previewDataHisMasuk', [RptLogistikController::class, 'previewDataHisMasuk']);
+        Route::get('/previewDataHisKeluar', [RptLogistikController::class, 'previewDataHisKeluar']);
+
         Route::get('/printData', [RptLogistikController::class, 'printData']);
         Route::get('/printDataInOut', [RptLogistikController::class, 'printDataInOut']);
         Route::get('/previewDataStock', [RptLogistikController::class, 'previewDataStock']);
         Route::get('/printDataStock', [RptLogistikController::class, 'printDataStock']);
         Route::get('/printDataBhp', [RptLogistikController::class, 'printDataBhp']);
+        Route::get('/printDataHisMasuk', [RptLogistikController::class, 'printDataHisMasuk']);
+        Route::get('/printDataHisKeluar', [RptLogistikController::class, 'printDataHisKeluar']);
     });
 
 
