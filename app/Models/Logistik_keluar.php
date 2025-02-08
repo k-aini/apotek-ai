@@ -40,6 +40,11 @@ class Logistik_keluar extends Model
 
     public function barang()
     {
-        return $this->hasOne('App\Models\Inputlogistik', 'brgId', 'hbBrgId');
+        return $this->hasOne('App\Models\Inputlogistik', 'brgKode', 'brgKode');
+    }
+
+    public function unit()
+    {
+        return $this->hasOne('App\Models\BarangUnit', 'id', 'unitTujuan');
     }
 }

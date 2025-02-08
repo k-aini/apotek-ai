@@ -43,4 +43,10 @@
         <td>{{ $kontrolStrings }}</td>
     </tr>
     @endforeach
+
+    {{-- Baris total jumlah data --}}
+    <tr bgcolor='#f0f0f0' style="font-weight: bold;">
+        <td colspan="7" align="left">Total Data:</td>
+        <td>{{ count($data) }}</td>
+    </tr>
 </table>

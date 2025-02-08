@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\BarangJenis;
 use App\Models\Inputlogistik;
+use App\Models\Logistik_keluar;
 use App\Models\Logistik_keluar_detail;
+use App\Models\Logistik_masuk;
 use App\Models\Rptlogistik;
 use App\Models\Rptlogistik_mutasi;
 use Illuminate\Http\Request;
@@ -46,6 +48,12 @@ class RptLogistikController extends Controller
     public function bhp_pakai(){
         return view('laporan.rptlogistik.bhp_pakai', []);
     }
+    public function hisMasuk(){
+        return view('laporan.rptlogistik.his-masuk', []);
+    }
+    public function hisKeluar(){
+        return view('laporan.rptlogistik.his-keluar', []);
+    }
    
 
     public function previewData(Request $request){
@@ -74,6 +82,21 @@ class RptLogistikController extends Controller
         $data = $this->getDataBhp($request);
         return view('laporan.rptlogistik.pdf-bhp', [
             'data' => $data,
+        ]);
+    }
+
+    public function previewDataHisMasuk(Request $request){
+        $data = $this->getDataHisMasuk($request);
+
+        return view('laporan.rptlogistik.pdf-his-masuk', [
+            'data'          => $data,
+        ]);
+    }
+    public function previewDataHisKeluar(Request $request){
+        $data = $this->getDataHisKeluar($request);
+
+        return view('laporan.rptlogistik.pdf-his-keluar', [
+            'data'          => $data,
         ]);
     }
   
@@ -350,5 +373,21 @@ class RptLogistikController extends Controller
             ->get();
         return $logistik;
     }
+
+    private function getDataHisMasuk($request){
+        $logistik = Logistik_masuk::with('barang')
+                                    ->where('brgKode',$request->logistik_masuk)
+                                    ->get();
+        return $logistik;
+    }
+    private function getDataHisKeluar($request){
+        $logistik = Logistik_keluar::with(['barang','unit'])
+                                    ->where('brgKode',$request->logistik_keluar)
+                                    ->where('approval',3)
+                                    ->get();
+        return $logistik;
+    }
+
+    
 
 }

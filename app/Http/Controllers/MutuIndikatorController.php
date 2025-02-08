@@ -155,8 +155,6 @@ class MutuIndikatorController extends Controller
         $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user'])
                     ->where('id', $request->id)->first();
 
-        $target = MutuIndikator::where('id', $data->indikator_id)->first();
-
         //dd( $data->unit_id);
         if (!$data) {
             return redirect()->back()->withErrors('Data not found.');
@@ -219,8 +217,7 @@ class MutuIndikatorController extends Controller
             'month'             => $bulan,
             'year'              => $tahun,
             'sensus'            => $sensus,
-            'aggregatedData'    => $aggregatedData,
-            'target'            => $target
+            'aggregatedData'    => $aggregatedData
         ]);
     }
 
@@ -785,10 +782,25 @@ class MutuIndikatorController extends Controller
             }
             
             $tgl_ = $request->tgl_tran;
-            $parts = explode('-', $tgl_);
-            $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-            $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+            // $parts = explode('-', $tgl_);
+            // $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+            // $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+
             $frekuensi = $request->frekuensi;
+
+            if ($frekuensi == 'Harian' || $frekuensi == 'Mingguan') {
+                $parts = explode('-', $tgl_);  
+                $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+                $tgl = date_create_from_format('Y-m-d', $formattedTgl);
+            } else {
+                $parts = explode('-', $tgl_);
+                $bulan = $parts[0];
+                $tahun = $parts[1];
+                $tgl_akhir = date("t", strtotime("$tahun-$bulan-01"));
+                $tgl_tran_simpan = "$tahun-$bulan-$tgl_akhir";
+                $tgl = date_create_from_format('Y-m-d', $tgl_tran_simpan);
+            }
+
     
             // Validate the request data
             $validator = Validator::make($request->all(), [
@@ -1899,8 +1911,7 @@ class MutuIndikatorController extends Controller
                         '<a href="#"' .
                         ' data-bs-toggle="modal"' .
                         ' data-title="Tambah Data:  '.$data->indikator->nama.'"' .
-                        ' data-post-id      ="' . $data->id . '"' .
-                        ' data-post-id2     ="' . $data->indikator_id . '"' .
+                        ' data-post-id="' . $data->id . '"' .
                         ' data-action-url="indikator/formIndikator"' .
                         ' data-bs-target="#form-modal">' .
                         $data->indikator->nama .
