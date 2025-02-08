@@ -48,7 +48,7 @@ $(function () {
             data: function (params) { 
                 var query = {
                     q: params.term,
-                    page: params.page || 1,
+                    page: params.page || 1, 
                     limit: 10
                 };
                 return query;
