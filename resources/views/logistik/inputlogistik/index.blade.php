@@ -78,7 +78,7 @@
                         <div class="col-sm-3">
                              <div class="form-group mb-3">
                                 <label class="form-label">Tanggal terima</label>
-                                <input type="text" class="form-control calendar" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required />
+                                <input type="text" class="form-control calendar" name="brgTanggalTerima" id="brgTanggalTerima" value="{{ isset($data['brgTanggalTerima']) ? $data['brgTanggalTerima'] : '' }}" required readonly />
                              </div>
                         </div> 
                         
@@ -149,5 +149,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/inputlogistik.js?v='.rand(1,9)) }}"></script>
+<script src="{{  asset('/js/inputlogistik.js?v='.rand(1,9)) }}"></script> 
 @endpush

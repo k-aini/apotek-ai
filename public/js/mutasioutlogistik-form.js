@@ -483,5 +483,15 @@ function addharga(val) {
     }
 }
 
+$(document).ready(function () {
+    $(".calendar").datepicker({
+        dateFormat: "dd-mm-yyyy", 
+        maxDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), 
+        defaultDate: new Date(), 
+        changeMonth: true, 
+        changeYear: true  
+    }).datepicker("setDate", new Date()); 
+});
+
 
 
