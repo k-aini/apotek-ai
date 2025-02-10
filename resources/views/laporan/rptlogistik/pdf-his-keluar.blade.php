@@ -5,6 +5,7 @@
         <td style="width: 200px;">Nama</td>
         <td style="width: 50px;">Tanggal Beli</td>
         <td style="width: 50px;">Jumlah</td>
+        <td style="width: 50px;">Unit</td>
         <td style="width: 80px;">User Input</td>
         <td style="width: 80px;">User Approval</td>
     </tr>
@@ -26,6 +27,7 @@
                 <td style="text-align: center;">{{$val->tgl_mutasi}}</td>
                 <td style="text-align: center;">{{ $val->qty ?? '' }}</td>
                 <!-- <td style="text-align: center;">Rp {{ number_format($val->total_harga, 0, ',', '.') }},-</td> -->
+                <td style="text-align: center;">{{ $val->unit->nama ?? '' }}</td>
                 <td style="text-align: center;">{{ $val->created_by ?? '' }}</td>
                 <td style="text-align: center;">{{ $val->approval2_by ?? '' }}</td>
             </tr>
