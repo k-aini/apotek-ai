@@ -125,6 +125,20 @@ class GiziInputBahanController extends Controller
                     'response' => $errors,
                 ], 200);
             }
+            $tgl_beli1 = $request->tgl_beli;
+
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl_beli1)) {
+                $formattedTglForDatabase = $tgl_beli1;
+            } elseif (preg_match('/^\d{2}-\d{2}-\d{4}$/', $tgl_beli1)) {
+                $tgl = DateTime::createFromFormat('d-m-Y', $tgl_beli1);
+                if ($tgl !== false) {
+                    $formattedTglForDatabase = $tgl->format('Y-m-d');
+                } else {
+                    $formattedTglForDatabase = $tgl_beli1; 
+                }
+            } else {
+                $formattedTglForDatabase = $tgl_beli1; 
+            }
 
             DB::beginTransaction();
            
@@ -132,21 +146,8 @@ class GiziInputBahanController extends Controller
             if ($request->id) 
             {
                // dd($request->tgl_beli);
-                $tgl_beli1 = $request->tgl_beli;
-                    $parts = explode('-', $tgl_beli1);
-                    if (count($parts) === 3) {
-                        $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
-                        $tgl = date_create_from_format('Y-d-m', $formattedTgl); // Corrected format here
-                        if ($tgl !== false) {
-                            $formattedTglForDatabase = $tgl->format('Y-m-d');
-                            // Your code when the date is successfully created
-                        } else {
-                            // Handle the case when the date creation fails
-                            $tgl = $request->tgl_beli; // or provide a default value
-                        }
-                    } else {
-                        $tgl = $request->tgl_beli;
-                    }
+              
+               
                 
                 // Now $tgl should be in the format 'Y-m-d' and can be used in your database queries.
                 
@@ -163,7 +164,7 @@ class GiziInputBahanController extends Controller
                         'harga'                 => $request->harga,
                         'total_harga'           => $request->total_harga,
                         'keterangan'            => $request->keterangan,
-                        'tgl_beli'              => $tgl,
+                        'tgl_beli'              => $formattedTglForDatabase,
                         'updated_by'            => Auth::user()->username,
                     ]);
 
@@ -193,7 +194,7 @@ class GiziInputBahanController extends Controller
                     'satuan'                    => $request->satuan_id,
                     'harga'                     => $request->harga,
                     'total_harga'               => $request->total_harga,
-                    'tgl_beli'                  => $tgl,
+                    'tgl_beli'                  => $formattedTglForDatabase,
                     'pembayaran'                => $request->pembayaran,
                     'keterangan'                => $request->keterangan,
                     'validasi'                  => 0,
