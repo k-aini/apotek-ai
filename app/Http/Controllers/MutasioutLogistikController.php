@@ -143,7 +143,7 @@ class MutasioutLogistikController extends Controller
                                         'brgKode'           => $request->mbBrgKodeMutasi,
                                         'qty'               => $jumlah_pemakaian,
                                         'qty_sisa'          => $jumlah_pemakaian,  
-                                        'tgl_mutasi'        => $request->mbTanggalMutasi,
+                                        'tgl_mutasi'        => $tgl,
                                         'unitAwal'          => 0,
                                         'unitTujuan'        => $request->mbUnit_hidden,
                                         'brgHarga'          => $pembelian->brgHarga,
@@ -196,7 +196,7 @@ class MutasioutLogistikController extends Controller
             $requestData = json_decode($request->input('data'), true); 
 
             DB::beginTransaction();
-            foreach ($requestData['detail'] as $detailData) {
+            foreach ($requestData['detail'] as $detailData) { 
                 $this->response = Logistik_keluar::create([
                     'idMutasi'          => $detailData['mutasi'], 
                     'brgKode'           => $detailData['kdBrg'],
