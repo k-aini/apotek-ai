@@ -1035,13 +1035,13 @@ Route::group([
 
         Route::get('/previewData', [RptLogistikController::class, 'previewData']);
         Route::get('/previewDataBhp', [RptLogistikController::class, 'previewDataBhp']);
+        Route::get('/previewDataStock', [RptLogistikController::class, 'previewDataStock']);
         Route::get('/previewDataInOut', [RptLogistikController::class, 'previewDataInOut']);
         Route::get('/previewDataHisMasuk', [RptLogistikController::class, 'previewDataHisMasuk']);
         Route::get('/previewDataHisKeluar', [RptLogistikController::class, 'previewDataHisKeluar']);
 
         Route::get('/printData', [RptLogistikController::class, 'printData']);
         Route::get('/printDataInOut', [RptLogistikController::class, 'printDataInOut']);
-        Route::get('/previewDataStock', [RptLogistikController::class, 'previewDataStock']);
         Route::get('/printDataStock', [RptLogistikController::class, 'printDataStock']);
         Route::get('/printDataBhp', [RptLogistikController::class, 'printDataBhp']);
         Route::get('/printDataHisMasuk', [RptLogistikController::class, 'printDataHisMasuk']);
