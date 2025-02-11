@@ -454,7 +454,7 @@ class RptPpiController extends Controller
                 ->with('kontrol')
                 ->get();
     
-        return $data;
+        return $data; 
     }
 
     private function getDataCuciLengkap($request) {

@@ -36,13 +36,28 @@
                             </table>
                         </div>
                         <div class="col-sm-12">
-                            <label class="">Tanggal Penilaian</label>
-                            <div class="input-group">
-                                <div class="form-line">
-                                    <input type="text" name="tgl_tran" value="{{ date('d-m-Y') }}" placeholder="Tanggal Penilaian" id="tgl_tran" class="form-control calendar" />
+                            @if(isset($data['frekuensi']) && $data['frekuensi'] == 'Bulanan')
+                                <label>Bulan Penilaian</label>
+                                <div class="input-group">
+                                    <div class="form-line">
+                                        <input type="text" id="tgl_bulanan" class="datepicker-here form-control digits" 
+                                            data-language="en" data-min-view="months" data-view="months" 
+                                            data-date-format="mm-yyyy" name="tgl_tran" 
+                                            value="{{ date('m-Y') }}" required>
+                                    </div>
                                 </div>
-                            </div>
+                                @elseif(isset($data['frekuensi']) && $data['frekuensi'] == 'Harian'|| $data['frekuensi'] == 'Mingguan')
+                                <label>Tanggal Penilaian</label>
+                                <div class="input-group">
+                                    <div class="form-line">
+                                        <input type="text" name="tgl_tran" value="{{ date('d-m-Y') }}" 
+                                            placeholder="Tanggal Penilaian" id="tgl_harian" 
+                                            class="form-control calendar" readonly />
+                                    </div>
+                                </div>
+                            @endif
                         </div>
+
                         <div class="col-sm-12">
                             <label class="">Keterangan</label>
                             <div class="input-group">
