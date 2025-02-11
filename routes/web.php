@@ -106,6 +106,8 @@ use App\Http\Controllers\RptMutuController;
 use App\Http\Controllers\PpiMasterController;
 use App\Http\Controllers\PpiController;
 use App\Http\Controllers\RptPpiController;
+use App\Http\Controllers\RptLaboratorium;
+
 
 use App\Http\Controllers\InputICDController;
 
@@ -2219,6 +2221,28 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [InputICDController::class, 'insertData']);
         Route::middleware('can:Update')->post('/updateData', [InputICDController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [InputICDController::class, 'deleteData']);
+    });
+
+    Route::group([
+        'prefix' => 'rptlab',
+    ], function () {
+        Route::get('/', [RptLaboratorium::class, 'index']);
+
+        Route::get('/previewData', [RptLaboratorium::class, 'previewData']);
+        Route::get('/printData', [RptLaboratorium::class, 'printData']);
+
+        Route::get('/previewDataRujukan', [RptLaboratorium::class, 'previewDataUnit']);
+        Route::get('/printDataRujukan', [RptLaboratorium::class, 'printDataUnit']);
+
+        Route::get('/previewDataRekap', [RptLaboratorium::class, 'previewDataRekap']);
+        Route::get('/printDataRekap', [RptLaboratorium::class, 'printDataRekap']);
+        
+
+        Route::get('/previewDataJenis', [RptLaboratorium::class, 'previewDataJenis']);
+        Route::get('/printDataJenis', [RptLaboratorium::class, 'printDataJenis']);
+
+        Route::get('/barIndikator', [RptLaboratorium::class, 'barIndikator']);
+        
     });
 
 
