@@ -28,14 +28,14 @@
                 <div class="tab-content" id="pills-icontabContent">
 
                     <div class="tab-pane fade show active" id="pills-keksh" role="tabpanel" aria-labelledby="pills-keksh-tab">
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataKeKsh')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataKeKsh')}}">
                             <div class="row">
                                 <div class="form-group">                           
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
-                                        <input type="text" id="bulan_mulai_keksh" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_apd" value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="bulan_mulai_keksh" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_mulai_keksh" value="{{ date('m-Y') }}" required>
                                         <span class="input-group-text">S/D</span>
-                                        <input type="text" id="bulan_selesai_keksh" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_apd" value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="bulan_selesai_keksh" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_selesai_keksh" value="{{ date('m-Y') }}" required>
                                     </div>
                                 </div>  
                             </div>
@@ -45,7 +45,7 @@
                                     <div class="form-group"> 
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-keksh">Preview</button>
-                                            <button type="submit" class="btn btn-danger btn-print-keksh">Cetak</button>
+                                            <!-- <button type="submit" class="btn btn-danger btn-print-keksh">Cetak</button> -->
                                             <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-keksh">Download Excel</button>
                                         </div>
                                     </div>
@@ -56,31 +56,30 @@
                         </form>
                     </div>
                     <div class="tab-pane fade" id="pills-dariksh" role="tabpanel" aria-labelledby="pills-dariksh-tab">
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataDariKsh')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataDariKsh')}}">
                             <div class="row">
                                 <div class="form-group">                           
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
-                                        <input type="text" id="bln_mulai_cuci" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_mulai_apd" value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="bulan_mulai_dariksh" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_mulai_dariksh" value="{{ date('m-Y') }}" required>
                                         <span class="input-group-text">S/D</span>
-                                        <input type="text" id="bln_selesai_cuci" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bln_selesai_apd" value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="bulan_selesai_dariksh" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_selesai_dariksh" value="{{ date('m-Y') }}" required>
                                     </div>
                                     <div class="col-sm-12">
                                         <div class="form-group">                           
-                                            <label>Tindakan</label>
+                                            <label>Jenis Rujukan</label>
                                             <div class="input-group mb-3">
-                                                <select name="tindakan_cuci" id="tindakan_cuci" class="form-select"></select> 
+                                                <select name="jenis_rujukan" id="jenis_rujukan" class="form-select"> 
+                                                    <option value='' class="form-select">  SEMUA RUJUKAN</option>
+                                                    <option value='1' class="form-select"> RUJUK INTERNAL</option>
+                                                    <option value='3' class="form-select"> RUJUK BALIK</option>
+                                                    <option value='2' class="form-select"> RUJUK EXTERNAL</option>
+                                                    <option value='4' class="form-select"> KONSUL INTERNAL</option> 
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-12">                        
-                                        <div class="form-group">                            
-                                            <label>Unit</label>
-                                            <div class="input-group mb-3">
-                                                <select name="unit_cuci" id="unit_cuci" class="form-select"></select>                    
-                                            </div>
-                                        </div>
-                                    </div>
+                                    
                                 </div>  
                             </div>
                             <div class="row">
@@ -89,18 +88,19 @@
                                     <div class="form-group"> 
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-dariksh">Preview</button>
-                                            <button type="submit" class="btn btn-danger btn-print-dariksh">Cetak</button>
+                                            <!-- <button type="submit" class="btn btn-danger btn-print-dariksh">Cetak</button> -->
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-dari-ksh">Download Excel</button>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-sm-4"></div>
-                                <div class="col-sm-12 mt-5 preview-data-cuci table-responsive"></div>
+                                <div class="col-sm-12 mt-5 preview-data-dari-ksh table-responsive"></div>
                             </div>
                         </form>
                     </div>
                      <div class="tab-pane fade" id="pills-tindakan" role="tabpanel" aria-labelledby="pills-tindakan-tab">
 
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptppi/printDataTindakan')}}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataTindakan')}}">
                             <div class="row">
                                 <div class="form-group">
                                     <label>Filter Tanggal</label>
@@ -142,7 +142,7 @@
                             <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
                         </div>
 
-                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{ url('rptppi/printDataIdo') }}">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{ url('RptPasien/printDataIdo') }}">
                             <div class="row">
                                 <div class="form-group">
                                     <label>Filter Tanggal</label>
