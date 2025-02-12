@@ -2200,20 +2200,18 @@ Route::group([
     ], function () {
         Route::get('/', [RptPasienController::class, 'index']);
 
-        Route::get('/previewData', [RptPasienController::class, 'previewData']);
-        Route::get('/printData', [RptPasienController::class, 'printData']);
+        Route::get('/previewDataKeKsh', [RptPasienController::class, 'previewDataKeKsh']);
+        Route::get('/printDataKeKsh', [RptPasienController::class, 'printDataKeKsh']);
 
-        Route::get('/previewDataRujukan', [RptPasienController::class, 'previewDataUnit']);
-        Route::get('/printDataRujukan', [RptPasienController::class, 'printDataUnit']);
+        Route::get('/previewDataDariKsh', [RptPasienController::class, 'previewDataDariKsh']);
+        Route::get('/printDataDariKsh', [RptPasienController::class, 'printDataDariKsh']);
 
-        Route::get('/previewDataRekap', [RptPasienController::class, 'previewDataRekap']);
-        Route::get('/printDataRekap', [RptPasienController::class, 'printDataRekap']);
+        Route::get('/previewDataTindakan', [RptPasienController::class, 'previewDataTindakan']);
+        Route::get('/printDataTindakan', [RptPasienController::class, 'printDataTindakan']);
         
 
-        Route::get('/previewDataJenis', [RptPasienController::class, 'previewDataJenis']);
-        Route::get('/printDataJenis', [RptPasienController::class, 'printDataJenis']);
-
-        Route::get('/barIndikator', [RptPasienController::class, 'barIndikator']);
+        Route::get('/previewDataPasien', [RptPasienController::class, 'previewDataPasien']);
+        Route::get('/printDataPasien', [RptPasienController::class, 'printDataPasien']);
         
     });
 

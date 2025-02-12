@@ -25,8 +25,8 @@ class RptPasienController extends Controller
         return view('laporan.pasien.index', []);
     }
 
-    public function previewData(Request $request){
-        $data = $this->getData($request);
+    public function previewDataKeKsh(Request $request){
+        $data = $this->getDataKeKsh($request);
         return view('laporan.pasien.pdf', [
             'data' => $data,
         ]);
@@ -72,18 +72,35 @@ class RptPasienController extends Controller
         $mpdf->Output();
     }
 
-    private function getData($request){
-        $registrasi = PoliUmum::with(['diag_utama'])
-            ->join('registrasi','registrasi.id','=','poli_umum.registrasi_id')
-            ->whereRaw(" date_format(registrasi.tgl_daftar, '%Y-%m') = '". monthconvert($request->tgl_mulai) ."' ")
-            ->select([
-                'poli_umum.diagnosa_utama',
-                DB::raw('COUNT(poli_umum.diagnosa_utama) AS jml')
-            ])
-            ->groupBy([
-                'poli_umum.diagnosa_utama',
-            ])
-            ->get();
-        return $registrasi;
+    private function getDataKeKsh($request){
+        // Validasi & konversi tanggal untuk memastikan format benar
+        $tgl_mulai = \Carbon\Carbon::parse($request->bulan_mulai_keksh)->startOfDay()->format('Y-m-d H:i:s');
+        $tgl_selesai = \Carbon\Carbon::parse($request->bulan_selesai_keksh)->endOfDay()->format('Y-m-d H:i:s');
+
+    
+        $data = DB::connection('sqlsrv_bill')->select(DB::raw("
+            SELECT 
+                dbo.BPJS_SCREENING.FMNO_KARTU AS no_bpjs, 
+                dbo.BPJS_SCREENING.FMPASIEN_ID AS no_rm, 
+                dbo.BPJS_SCREENING.FMNO_RUJUKAN AS no_rujukan, 
+                dbo.POLIKLINIK.FMPKLINIKN AS nama_poli, 
+                dbo.BPJS_SCREENING.FMTGL_RUJUKAN AS tgl_rujukan, 
+                dbo.BPJS_SCREENING.DPJP, 
+                dbo.BPJS_SCREENING.PPKRUJUK as no_faskes_perunjuk,
+                dbo.DOKTER.FMDDOKTERN AS nama_dokter, 
+                dbo.BPJS_SCREENING.PPKRUJUK,
+                dbo.BPJS_SCREENING.PPKRUJUKN as faskes_perunjuk 
+            FROM dbo.BPJS_SCREENING
+            INNER JOIN dbo.DOKTER ON dbo.BPJS_SCREENING.DPJP = dbo.DOKTER.FMKD_HAFIS
+            INNER JOIN dbo.PASIEN ON dbo.BPJS_SCREENING.FMPASIEN_ID = dbo.PASIEN.KD_PASIEN
+            INNER JOIN dbo.POLIKLINIK ON dbo.BPJS_SCREENING.FMPOLY = dbo.POLIKLINIK.FMPKODEBPJS
+            WHERE dbo.BPJS_SCREENING.FMTGL_RUJUKAN BETWEEN ? AND ?
+            AND dbo.BPJS_SCREENING.PPKRUJUK <> '0173R049'
+            order by dbo.BPJS_SCREENING.FMTGL_RUJUKAN
+        "), [$tgl_mulai, $tgl_selesai]);
+    
+        return $data;
     }
+    
+    
 }
