@@ -6,17 +6,17 @@ $(function () {
         previewDataPasien();
 
     });
-    $(".btn-preview-apd").click(function () {
+    $(".btn-preview-keksh").click(function () {
         previewDataKeKsh();
     });
-    $(".btn-preview-cuci").click(function () {
+    $(".btn-preview-dariksh").click(function () {
         previewDataDariKsh();
     });
-    $(".btn-preview-benjam").click(function () {
+    $(".btn-preview-tindakan").click(function () {
         previewDataTindakan();
     });
     });
-    $(".btn-preview-cucilengkap").click(function () {
+    $(".btn-preview-pasien").click(function () {
         previewDataPasien();
     });
 
@@ -172,38 +172,38 @@ $(function () {
             return markup;
         }
     });
-
-
-
-});
-
-function previewDataKeKsh(){ 
-    var bln_mulai = $('#bln_mulai_apd').val();
-    var bln_selesai = $('#bln_selesai_apd').val();
-    var tindakan_apd = $('#tindakan_apd').val();
-    var unit_apd = $('#unit_apd').val();
-
-
-    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
-    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').format('YYYY-MM-DD');
-    $.ajax({
-        type: "GET",
-        url: base_url('rptppi/previewDataApd'), 
-        data: {
-            "tgl_mulai"     : tgl_mulai,
-            "tgl_selesai"   : tgl_selesai,
-            "tindakan_apd"  : tindakan_apd, 
-            "unit_apd"      : unit_apd 
-        },
-        success: function (obj) {
-            console.log(obj);
-            $('.preview-data').html(obj);
-        },
-        error: function (event, textStatus, errorThrown) {
-            console.error('Error: ', errorThrown);
-        }
+    $(".btn-excel-keksh").click(function () {
+        excelKeKsh();
     });
-}
+
+
+
+
+    function previewDataKeKsh(){ 
+        var bulan_mulai_keksh  = $('#bulan_mulai_keksh').val();
+        var bulan_selesai_keksh = $('#bulan_selesai_keksh').val(); 
+    
+        var tgl_mulai = moment(bulan_mulai_keksh, 'MM-YYYY').format('YYYY-MM-01');
+    
+        var tgl_selesai = moment(bulan_selesai_keksh, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+    
+        $.ajax({
+            type: "GET",
+            url: "/RptPasien/previewDataKeKsh", 
+            data: {
+                "bulan_mulai_keksh": tgl_mulai,  
+                "bulan_selesai_keksh": tgl_selesai 
+            },
+            success: function (obj) {
+                $('.preview-data').html(obj);
+            },
+            error: function (event, textStatus, errorThrown) {
+                console.error("Error:", textStatus, errorThrown);
+            }
+        });
+    }
+    
+    
 
 function previewDataDariKsh() { 
     var bln_mulai = $('#bln_mulai_cuci').val();
@@ -291,6 +291,33 @@ function previewDataPasien(){
             console.error('Error: ', errorThrown);
         }
     });
+}
+
+function excelKeKsh() {
+
+    var tables = document.querySelectorAll(".preview-data table");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Mutu" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Rujukan_KeKSH.xlsx");
 }
 
 
