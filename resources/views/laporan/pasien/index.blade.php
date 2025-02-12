@@ -46,6 +46,7 @@
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-keksh">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print-keksh">Cetak</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-keksh">Download Excel</button>
                                         </div>
                                     </div>
                                 </div>
@@ -160,6 +161,7 @@
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-pasien">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print-pasien">Cetak</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-pasien">Download Excel</button>
                                         </div>
                                     </div>
                                 </div>
@@ -179,5 +181,7 @@
 @push('script-default')
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/rpt-lap-pasien.js?v='.rand(1,9)) }}"></script>
 @endpush

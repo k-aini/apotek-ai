@@ -877,7 +877,7 @@ class MutuIndikatorController extends Controller
             
            }
            else{
-            $hitung=$request->num;
+            $hitung=$request->num; 
             $denum=0;
            }
             $status = 0;
@@ -1100,49 +1100,13 @@ class MutuIndikatorController extends Controller
             $denum      =$cek->total_denum;
            }
             else{
-                $capaian = ($cek->total_denum);
+                $capaian = ($cek->total_num);
                 $num        =$cek->total_num;
                 $denum      =0;
             }
           
             DB::beginTransaction();
-            // $CariData = MutuKirimIndikator::where('indikator_id', $request->id2)
-            // ->where('indikator_unit_id', $request->id_ind2)
-            // ->where('bulan', $parts[1])
-            // ->where('tahun', $parts[2])
-            // ->where ('validasi_by',0)
-            // ->first();
-            // if ($CariData) {
-                // MutuKirimIndikator::where('indikator_id', $request->id2)
-                //                     ->where('indikator_unit_id', $request->id_ind2)
-                //                     ->where('bulan', $parts[1])
-                //                     ->where('tahun', $parts[2])
-                //                     ->where ('validasi_by',0)
-                //                     ->update([
-                //                             'tanggal'           =>$tgl, 
-                //                             'unit_id'           =>$request->unit_id2,
-                //                             'plann'             =>$request->plann, 
-                //                             'cek'               =>$request->check, 
-                //                             'action'            =>$request->action, 
-                //                             'do'                =>$request->do, 
-                //                             'masalah'           =>$request->masalah,
-                //                             'langkah'           =>$request->langkah, 
-                //                             'upaya'             =>$request->upaya, 
-                //                             'penanggungjawab'   =>$request->penanggungjawab, 
-                //                             'kepala'            =>$request->kepala, 
-                //                             'bulan'             =>$parts[1], 
-                //                             'tahun'             =>$inputYear,
-                //                             'indikator_unit_id' =>$request->id_ind2, 
-                //                             'indikator_id'      =>$request->id2, 
-                //                             'jenis_id'          =>$request->jenis_id2,
-                //                             'total_num'         =>$num,
-                //                             'total_denum'       =>$denum,
-                //                             'capaian'           =>$capaian,
-                //                             'telat'             =>$ltelat,
-                //                             'created_by'        => Auth::user()->name,
-                // ]);
-
-            // } else{
+       
                 MutuKirimIndikator::create([
                     
                     'tanggal'           =>$tgl, 
