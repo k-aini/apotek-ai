@@ -7,6 +7,7 @@ use App\Models\PoliUmum;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Mpdf\Mpdf;
 
 class RptPasienController extends Controller
@@ -32,12 +33,19 @@ class RptPasienController extends Controller
         ]);
     }
 
-    public function printData(Request $request){
-        $data = $this->getData($request);
+    public function previewDataDariKsh(Request $request){
+        $data = $this->getDataDariKsh($request);
+        return view('laporan.pasien.pdf-dari-Ksh', [
+            'data' => $data,
+        ]);
+    }
+
+    public function printDataKeKsh(Request $request){
+        $data = $this->getDataKeKsh($request);
         if (!$data) {
             return redirect('');
         }
-        $title = 'Laporan Trend Penyakit';
+        $title = 'Laporan Rujukan Ke KSH';
         $mpdf = new Mpdf([
             'tempDir' =>  storage_path('framework'),
             'default_font' => 'Arial',
@@ -66,6 +74,46 @@ class RptPasienController extends Controller
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.pasien.pdf', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
+    public function printDataDariKsh(Request $request){
+        $data = $this->getDataDariKsh($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Laporan Rujukan Ke KSH';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My KSH Semarang', 'Jl. Puri Anjasmoro No.G1 / 28, Tawangsari', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/images/logo-watermark.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.pasien.pdf-dari-Ksh', [
             'data' => $data,
         ]));
 
@@ -101,6 +149,81 @@ class RptPasienController extends Controller
     
         return $data;
     }
+
+
+    private function getDataDariKsh($request){
+ 
+        $jenis_rujukan = $request->jenis_rujukan;
+        $tgl_mulai     = \Carbon\Carbon::parse($request->bulan_mulai_dariksh)->startOfDay()->format('Y-m-d H:i:s');
+        $tgl_selesai   = \Carbon\Carbon::parse($request->bulan_selesai_dariksh)->endOfDay()->format('Y-m-d H:i:s');
+      //dd($tgl_mulai,$tgl_selesai,$jenis_rujukan);
+        $query = "
+            SELECT 
+                s.SURAT_NOTRANS,
+                s.SURAT_NORM,
+                p.NAMAPASIEN,
+                s.SURAT_USER,
+                d.FMDNIP AS DOKTER_NIP,
+                s.SURAT_JENIS,
+                CASE 
+                    WHEN s.SURAT_JENIS = 1 THEN 'Rujuk Internal'
+                    WHEN s.SURAT_JENIS = 2 THEN 'Rujuk External'
+                    WHEN s.SURAT_JENIS = 3 THEN 'Rujuk Balik'
+                    ELSE 'Lainnya'
+                END AS SURAT_JENIS_DESC,
+                s.SURAT_TGL,
+                s.SURAT_NOKELUAR,
+                s.SURAT_NOKELUAR_D,
+    
+                -- Ekstrak nilai berdasarkan jenis surat dengan validasi
+                CASE 
+                    WHEN s.SURAT_JENIS = 1 AND CHARINDEX('\"dokter\":\"', s.SURAT_ISI) > 0 
+                        THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10, 
+                            CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10) 
+                            - CHARINDEX('\"dokter\":\"', s.SURAT_ISI) - 10)
+                    WHEN s.SURAT_JENIS = 2 AND CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) > 0
+                        THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11, 
+                            CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11) 
+                            - CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) - 11)
+                    WHEN s.SURAT_JENIS = 3 AND CHARINDEX('\"fktp\":\"', s.SURAT_ISI) > 0
+                        THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8, 
+                            CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8) 
+                            - CHARINDEX('\"fktp\":\"', s.SURAT_ISI) - 8)
+                    ELSE 'Tidak Ada Detail'
+                END AS detail,
+                
+                c.NAME AS CUSTOMER_NAME
+            FROM [EMR_RJ_SMG].[dbo].[t_surat] s
+            INNER JOIN [KSHSEMARANG].[dbo].[PASIEN] p 
+                ON s.SURAT_NORM COLLATE SQL_Latin1_General_CP1_CI_AS = 
+                p.kd_pasien COLLATE SQL_Latin1_General_CP1_CI_AS
+            INNER JOIN [KSHSEMARANG].[dbo].[DOKTER] d
+                ON s.SURAT_USER COLLATE SQL_Latin1_General_CP1_CI_AS = 
+                d.FMDNIP COLLATE SQL_Latin1_General_CP1_CI_AS
+            INNER JOIN [KSHSEMARANG].[dbo].[KUNJUNGANPASIEN] kp
+                ON kp.KPNO_TRANSAKSI COLLATE SQL_Latin1_General_CP1_CI_AS =
+                s.SURAT_NOTRANS COLLATE SQL_Latin1_General_CP1_CI_AS
+            INNER JOIN [KSHSEMARANG].[dbo].[CUSTOMER] c
+                ON kp.KD_CUSTOMER COLLATE SQL_Latin1_General_CP1_CI_AS = 
+                c.CUSID COLLATE SQL_Latin1_General_CP1_CI_AS
+            WHERE s.SURAT_TGL BETWEEN ? AND ?
+            " . ($jenis_rujukan !== '' ? "AND s.SURAT_JENIS = ?" : "") . "
+            ORDER BY s.SURAT_TGL
+        ";
+    
+        $params = [$tgl_mulai, $tgl_selesai];
+    
+        if ($jenis_rujukan !== '') {
+            $params[] = $jenis_rujukan;
+        }
+    
+        $data = DB::connection('sqlsrv_bill')->select(DB::raw($query), $params);
+    
+        return $data;
+    }
+    
+    
+
     
     
 }
