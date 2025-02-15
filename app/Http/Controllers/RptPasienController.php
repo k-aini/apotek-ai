@@ -40,6 +40,20 @@ class RptPasienController extends Controller
         ]);
     }
 
+    public function previewDataTindakan(Request $request){
+        $data = $this->getDataTindakan($request);
+        return view('laporan.pasien.pdf-tindakan', [
+            'data' => $data,
+        ]);
+    }
+
+    public function previewDataPasienRj(Request $request){
+        $data = $this->getDataPasienRj($request);
+        return view('laporan.pasien.pdf-pasien-rj', [
+            'data' => $data,
+        ]);
+    }
+
     public function printDataKeKsh(Request $request){
         $data = $this->getDataKeKsh($request);
         if (!$data) {
@@ -114,6 +128,87 @@ class RptPasienController extends Controller
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.pasien.pdf-dari-Ksh', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
+
+    public function printDataTindakan(Request $request){
+        $data = $this->getDataTindakan($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Laporan Rujukan Ke KSH';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My KSH Semarang', 'Jl. Puri Anjasmoro No.G1 / 28, Tawangsari', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/images/logo-watermark.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.pasien.pdf-dari-Ksh', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
+    public function printDataPasienRj(Request $request){
+        $data = $this->getDataTindakan($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Laporan Rujukan Ke KSH';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My KSH Semarang', 'Jl. Puri Anjasmoro No.G1 / 28, Tawangsari', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/images/logo-watermark.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.pasien.pdf-pasien-rj', [
             'data' => $data,
         ]));
 
@@ -221,8 +316,89 @@ class RptPasienController extends Controller
     
         return $data;
     }
+
+
+    private function getDataTindakan($request) {
+        $unit_tindakan = $request->unit_tindakan;
+        $tgl_mulai = $request->bln_mulai_tindakan;
+        $tgl_selesai = $request->bln_selesai_tindakan;
     
+        // Start the query
+        $query = "
+            SELECT 
+                FMPPRODUK_ID, 
+                FMPKLINIKN, 
+                FMPPRODUKN, 
+                FDTKD_UNIT, 
+                COUNT(FMPPRODUK_ID) AS jumlah_kunjungan
+            FROM VW_LAPORAN_TINDAKAN
+            WHERE tgl_kunjungan BETWEEN ? AND ?
+        ";
     
+        $params = [$tgl_mulai, $tgl_selesai];
+    
+        // Add unit filter if provided
+        if (!empty($unit_tindakan)) {
+            $query .= " AND FDTKD_UNIT = ?";
+            $params[] = $unit_tindakan;
+        }
+    
+        $query .= "
+            GROUP BY 
+                FMPKLINIKN,
+                FMPPRODUK_ID, 
+                FMPPRODUKN, 
+                FDTKD_UNIT
+            ORDER BY 
+                FMPKLINIKN, 
+                FMPPRODUKN
+        ";
+    
+        $data = DB::connection('sqlsrv_bill')->select($query, $params);
+    
+        return $data;
+    }
+    
+
+    private function getDataPasienRj($request) {
+        $unit_pasien_rj = $request->unit_pasien_rj;
+        $jenis_pasien   = $request->jenis_pasien;
+        $tgl_mulai      = $request->bln_mulai_rj;
+        $tgl_selesai    = $request->bln_selesai_rj;
+       // dd($tgl_mulai, $tgl_selesai);
+        
+        $query = "SELECT 
+                    kode_pasien,
+                    nama_asuransi,
+                    poli,
+                    KECAMATAN,
+                    kd_poli,
+                    jenis_pasien,
+                    COUNT(kode_pasien) AS jumlah_kunjungan
+                  FROM VW_KUNJUNGAN_PASIEN_RJ
+                  WHERE tgl_kunjungan BETWEEN ? AND ?";
+    
+        $params = [$tgl_mulai, $tgl_selesai];
+    
+        if (!empty($unit_pasien_rj)) {
+            $query .= " AND kd_poli = ?";
+            $params[] = $unit_pasien_rj;
+        }
+        if (!empty($jenis_pasien)) {
+            $query .= " AND jenis_pasien = ?";
+            $params[] = $jenis_pasien;
+        }
+    
+        $query .= "
+                  GROUP BY kode_pasien, nama_asuransi, poli, KECAMATAN, kd_poli, jenis_pasien
+                  order by jenis_pasien";
+    
+        $data = DB::connection('sqlsrv_bill')->select(DB::raw($query), $params);
+        
+        return $data;
+    }
+    
+     
 
     
     
