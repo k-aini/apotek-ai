@@ -17,80 +17,25 @@ $(function () {
     });
     });
     $(".btn-preview-pasien").click(function () {
-        previewDataPasien();
+        previewDataPasien();pasienRj
+    });
+    $(".btn-preview-pasienRj").click(function () {
+        previewDataPasienRj();
     });
 
 
     // $(".btn-print-apd").click(function () {}); 
     $(".btn-print-keksh").click(function (e) {
-        e.preventDefault(); 
-
-        let bulanMulai2 = $("#bulan_mulai_keksh").val();
-        let bulanSelesai2 = $("#bulan_selesai_keksh").val();
-
-        var bulanMulai = moment(bulanMulai2, 'MM-YYYY').format('YYYY-MM-01');
-        var bulanSelesai = moment(bulanSelesai2, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
-
-        if (!bulanMulai || !bulanSelesai) {
-            alert("Silakan pilih bulan mulai dan bulan selesai terlebih dahulu!");
-            return;
-        }
-
-        // Submit formulir
-        $("#form_print").submit();
+      
     });
       
     
     $(".btn-print-dariksh").click(function () {
-        var bln_mulai = $('#bln_mulai_cuci').val();
-        var bln_selesai = $('#bln_selesai_cuci').val();
-        var tindakan_cuci = $('#tindakan_cuci').val();
-        var unit_cuci = $('#unit_cuci').val();
-    
-        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
-        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
-    
-        var form = $('#form_print');
-        form.attr('action', base_url('rptppi/printDataCuci'));
-    
-        // Clear any previously appended hidden inputs
-        form.find('input[type="hidden"]').remove();
-    
-        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
-        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
-        
-        if (tindakan_cuci) {
-            form.append('<input type="hidden" name="tindakan_cuci" value="' + tindakan_cuci + '">');
-        }
-        if (unit_cuci) {
-            form.append('<input type="hidden" name="unit_cuci" value="' + unit_cuci + '">');
-        }
-    
-        form.submit();
+      
     });
 
     $(".btn-print-tindakan").click(function () {
-        var bln_mulai = $('#bln_mulai_benjam').val();
-        var bln_selesai = $('#bln_selesai_benjam').val();
-        var unit_benjam = $('#unit_benjam').val();
-    
-        var tgl_mulai = moment(bln_mulai, 'MM-YYYY').format('YYYY-MM-01');
-        var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
-    
-        var form = $('#form_print');
-        form.attr('action', base_url('rptppi/printDataBenjam'));
-    
-        // Clear any previously appended hidden inputs
-        form.find('input[type="hidden"]').remove();
-    
-        form.append('<input type="hidden" name="tgl_mulai" value="' + tgl_mulai + '">');
-        form.append('<input type="hidden" name="tgl_selesai" value="' + tgl_selesai + '">');
-       
-        if (unit_benjam) {
-            form.append('<input type="hidden" name="unit_benjam" value="' + unit_benjam + '">');
-        }
-    
-        form.submit();
+     
     });
 
     
@@ -105,7 +50,7 @@ $(function () {
         var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
     
         var form = $('#form_print');
-        form.attr('action', base_url('rptppi/printCuciLengkap'));
+        form.attr('action', base_url('RptPasien/printCuciLengkap'));
     
         // Clear any previously appended hidden inputs
         form.find('input[type="hidden"]').remove();
@@ -124,31 +69,36 @@ $(function () {
     });
 
     
-    //apd
+    //rujuk ke KSH
         $('#bulan_mulai_keksh').on("selectDate", function (e) {
         });
         $('#bulan_selesai_keksh').on("selectDate", function (e) {
         });
-    //cuci
+    //rujuk dari KSH
         $('#bulan_mulai_dariksh').on("selectDate", function (e) {
         });
         $('#bulan_selesai_dariksh').on("selectDate", function (e) {
         });
-    //benjam
+    //tindakan
         $('#bulan_mulai_tindakan').on("selectDate", function (e) {
         });
         $('#bulan_selesai_tindakan').on("selectDate", function (e) {
         });
-    
 
 
-    
-    $("#tindakan").select2({
-        placeholder: 'Pilih tindakan',
+    $(".btn-excel-keksh").click(function () {
+        excelKeKsh();
+    });
+    $(".btn-excel-dari-ksh").click(function () {
+        excelDariKsh();
+    });
+
+    $("#unit_tindakan").select2({
+        placeholder: 'Pilih Poliklinik',
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getPpiTindakan'),
+            url: base_url('reference/getPoliklinik'),
             type: 'GET',
             dataType: 'json',
             delay: 500,
@@ -175,12 +125,41 @@ $(function () {
             return markup;
         }
     });
-    $(".btn-excel-keksh").click(function () {
-        excelKeKsh();
+
+    $("#unit_pasien_rj").select2({
+        placeholder: 'Pilih Poliklinik',
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getPoliklinik'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
     });
-    $(".btn-excel-dari-ksh").click(function () {
-        excelDariKsh();
-    });
+
+
 
 
 
@@ -211,58 +190,135 @@ $(function () {
     
     
 
-function previewDataDariKsh() { 
-    
-        var bulan_mulai_dariksh   = $('#bulan_mulai_dariksh').val();
-        var bulan_selesai_dariksh = $('#bulan_selesai_dariksh').val(); 
-        //dd($bulan_mulai_dariksh);
-    
-        var tgl_mulai           = moment(bulan_mulai_dariksh, 'MM-YYYY').format('YYYY-MM-01');
-    
-        var tgl_selesai         = moment(bulan_selesai_dariksh, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
-        var jenis_rujukan       = $('#jenis_rujukan').val();
-    
-        $.ajax({
-            type: "GET",
-            url: "/RptPasien/previewDataDariKsh", 
-            data: {
-                "bulan_mulai_dariksh"     : tgl_mulai,  
-                "bulan_selesai_dariksh"   : tgl_selesai,
-                "jenis_rujukan"         : jenis_rujukan 
-            },
-            success: function (obj) {
-                $('.preview-data-dari-ksh').html(obj);
-            },
-            error: function (event, textStatus, errorThrown) {
-                console.error("Error:", textStatus, errorThrown);
-            }
-        });
-}
+    function previewDataDariKsh() { 
+        
+            var bulan_mulai_dariksh   = $('#bulan_mulai_dariksh').val();
+            var bulan_selesai_dariksh = $('#bulan_selesai_dariksh').val(); 
+            //dd($bulan_mulai_dariksh);
+        
+            var tgl_mulai           = moment(bulan_mulai_dariksh, 'MM-YYYY').format('YYYY-MM-01');
+        
+            var tgl_selesai         = moment(bulan_selesai_dariksh, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+            var jenis_rujukan       = $('#jenis_rujukan').val();
+        
+            $.ajax({
+                type: "GET",
+                url: "/RptPasien/previewDataDariKsh", 
+                data: {
+                    "bulan_mulai_dariksh"     : tgl_mulai,  
+                    "bulan_selesai_dariksh"   : tgl_selesai,
+                    "jenis_rujukan"         : jenis_rujukan 
+                },
+                success: function (obj) {
+                    $('.preview-data-dari-ksh').html(obj);
+                },
+                error: function (event, textStatus, errorThrown) {
+                    console.error("Error:", textStatus, errorThrown);
+                }
+            });
+    }
 
 
 
 function previewDataTindakan() {
-    var bln_mulai = $('#bln_mulai_benjam').val();
-    var bln_selesai = $('#bln_selesai_benjam').val();
-    var unit_benjam = $('#unit_benjam').val();
+    var bln_mulai       = $('#bln_mulai_tindakan').val();
+    var bln_selesai     = $('#bln_selesai_tindakan').val();
+    var unit_tindakan   = $('#unit_tindakan').val();
 
-    var tgl_mulai = moment(bln_mulai, 'MM-YYYY').startOf('month').format('YYYY-MM-DD');
-    var tgl_selesai = moment(bln_selesai, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
-
+    var tgl_mulai = moment(bln_mulai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+    var tgl_selesai = moment(bln_selesai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+    $('#loading-tindakan').show();
     $.ajax({
         type: "GET",
-        url: base_url('rptppi/previewDataBenjam'),
+        url: base_url('RptPasien/previewDataTindakan'),
         data: {
-            "tgl_mulai": tgl_mulai,
-            "tgl_selesai": tgl_selesai,
-            "unit_benjam": unit_benjam
+            "bln_mulai_tindakan"    : tgl_mulai,
+            "bln_selesai_tindakan"  : tgl_selesai,
+            "unit_tindakan"         : unit_tindakan
         },
         success: function (response) {
             console.log(response);
-            $('.preview-data-benjam').html(response);
+            $('.preview-data-tindakan').html(response);
         },
         error: function (event, textStatus, errorThrown) {
             console.log('Error:', errorThrown);
+        },
+        complete: function() {
+          
+            $('#loading-tindakan').hide();
+        }
+    });
+}
+
+// function previewDataPasienRj() {
+//     var bln_mulai           = $('#bln_mulai_rj').val();
+//     var bln_selesai         = $('#bln_selesai_rj').val();
+//     var unit_pasien_rj      = $('#unit_pasien_rj').val();
+//     var jenis_pasien        = $('#jenis_pasien').val();
+
+//     var tgl_mulai = moment(bln_mulai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+//     var tgl_selesai = moment(bln_selesai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+//     $('#loading-tindakan').show();
+//     $.ajax({
+//         type: "GET",
+//         url: base_url('RptPasien/previewDataPasienRj'),
+//         data: {
+//             "bln_mulai_rj"          : tgl_mulai,
+//             "bln_selesai_rj"        : tgl_selesai,
+//             "unit_pasien_rj"        : unit_pasien_rj,
+//             "jenis_pasien"          : jenis_pasien
+//         },
+//         beforeSend   : function()
+//         {
+//             $(".preview-data-pasien-rj").html('<div align="center"><img src="../storage/loading.gif" width="45" height="45"></div>');
+           
+//         },
+//         success: function (response) {
+//             console.log(response);
+//             $('.preview-data-pasien-rj').html(response);
+//         },
+//         error: function (event, textStatus, errorThrown) {
+//             console.log('Error:', errorThrown);
+//         },
+//         complete: function() {
+          
+//             $('#loading-spinner').hide();
+//         }
+//     });
+// }
+
+
+function previewDataPasienRj() {
+    var bln_mulai           = $('#bln_mulai_rj').val();
+    var bln_selesai         = $('#bln_selesai_rj').val();
+    var unit_pasien_rj      = $('#unit_pasien_rj').val();
+    var jenis_pasien        = $('#jenis_pasien').val();
+
+    var tgl_mulai = moment(bln_mulai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+    var tgl_selesai = moment(bln_selesai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+
+    // Show loading indicator
+    $('#loading-spinner').show();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('RptPasien/previewDataPasienRj'),
+        data: {
+            "bln_mulai_rj"          : tgl_mulai,
+            "bln_selesai_rj"        : tgl_selesai,
+            "unit_pasien_rj"        : unit_pasien_rj,
+            "jenis_pasien"          : jenis_pasien
+        },
+        success: function (response) {
+            console.log(response);
+            $('.preview-data-pasien-rj').html(response);
+        },
+        error: function (event, textStatus, errorThrown) {
+            console.log('Error:', errorThrown);
+        },
+        complete: function() {
+          
+            $('#loading-spinner').hide();
         }
     });
 }
@@ -282,7 +338,7 @@ function previewDataPasien(){
     var tgl_selesai = moment(bln_selesai, 'MM-YYYY').format('YYYY-MM-DD');
     $.ajax({
         type: "GET",
-        url: base_url('rptppi/previewDataCucilengkap'), 
+        url: base_url('RptPasien/previewDataCucilengkap'), 
         data: {
             "tgl_mulai"             : tgl_mulai,
             "tgl_selesai"           : tgl_selesai,
