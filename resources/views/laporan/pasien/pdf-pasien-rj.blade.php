@@ -17,7 +17,7 @@
         <td>{{$val->kode_pasien}}</td>
         <td>{{$val->KECAMATAN}}</td>
         <td>{{$val->jumlah_kunjungan}}</td>
-       
+        <td>{{$val->nama_asuransi}}</td>
         <td>{{$val->poli}}</td>
     </tr>
     @php
