@@ -361,6 +361,7 @@ Route::group([
 
         Route::get('/getUnitMutu', [ReferenceController::class, 'getUnitMutu']);
         Route::get('/getRak', [ReferenceController::class, 'getRak']);
+        Route::get('/getPoliklinik', [ReferenceController::class, 'getPoliklinik']);
         
     });
 
@@ -2210,8 +2211,8 @@ Route::group([
         Route::get('/printDataTindakan', [RptPasienController::class, 'printDataTindakan']);
         
 
-        Route::get('/previewDataPasien', [RptPasienController::class, 'previewDataPasien']);
-        Route::get('/printDataPasien', [RptPasienController::class, 'printDataPasien']);
+        Route::get('/previewDataPasienRj', [RptPasienController::class, 'previewDataPasienRj']);
+        Route::get('/printDataPasienRj', [RptPasienController::class, 'printDataPasienRj']);
         
     });
 
