@@ -19,7 +19,8 @@
                 <ul class="nav nav-pills" id="pills-icontab" role="tablist">
                     <li class="nav-item"><a class="nav-link active" id="pills-keksh-tab" data-bs-toggle="pill" href="#pills-keksh" role="tab" aria-controls="pills-keksh" aria-selected="true"><i class="icofont icofont-bubble-down"></i>Laporan Rujukan Ke KSH</a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-dariksh-tab" data-bs-toggle="pill" href="#pills-dariksh" role="tab" aria-controls="pills-dariksh" aria-selected="false"><i class="icofont icofont-bubble-up"></i>Laporan Rujuk Dari KSH</a></li> 
-                    <li class="nav-item"><a class="nav-link" id="pills-tindakan-tab" data-bs-toggle="pill" href="#pills-tindakan" role="tab" aria-controls="pills-tindakan" aria-selected="false"><i class="icofont icofont-investigation"></i>Laporan Tindakan</a></li> 
+                    <li class="nav-item"><a class="nav-link" id="pills-tindakan-tab" data-bs-toggle="pill" href="#pills-tindakan" role="tab" aria-controls="pills-tindakan" aria-selected="false"><i class="icofont icofont-investigation"></i>Laporan Tindakan</a></li>
+                    <li class="nav-item"><a class="nav-link" id="pills-pasienRujukRi-tab" data-bs-toggle="pill" href="#pills-pasienRujukRi" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-bed-patient"></i>Laporan Rujuk RI (Dari RJ)</a></li> 
                     <li class="nav-item"><a class="nav-link" id="pills-pasien-tab" data-bs-toggle="pill" href="#pills-pasien" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-crutches"></i>Laporan Jumlah Pasien RJ</a></li>      
                 </ul>
             </div>
@@ -70,7 +71,7 @@
                                             <label>Jenis Rujukan</label>
                                             <div class="input-group mb-3">
                                                 <select name="jenis_rujukan" id="jenis_rujukan" class="form-select"> 
-                                                    <option value=' ' class="form-select">  SEMUA RUJUKAN</option>
+                                                    <option value='' class="form-select">  SEMUA RUJUKAN</option>
                                                     <option value='1' class="form-select"> RUJUK INTERNAL</option>
                                                     <option value='3' class="form-select"> RUJUK BALIK</option>
                                                     <option value='2' class="form-select"> RUJUK EXTERNAL</option>
@@ -194,6 +195,59 @@
                                     <img src="../storage/loading.gif" alt="Loading..." />
                                 </div>
                                 <div class="col-sm-12 mt-5 preview-data-pasien-rj table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="pills-pasienRujukRi" role="tabpanel" aria-labelledby="pills-pasienRujukRi-tab">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataRujukRi')}}">
+                            <div class="row">
+                                <div class="form-group">                           
+                                    <label>Filter Tanggal</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="bulan_mulai_rujuk_ri" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_mulai_rujuk_ri" value="{{ date('m-Y') }}" required>
+                                        <span class="input-group-text">S/D</span>
+                                        <input type="text" id="bulan_selesai_rujuk_ri" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_selesai_rujuk_ri" value="{{ date('m-Y') }}" required>
+                                    </div>
+                                </div>  
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">                           
+                                    <label>Jenis Pasien</label>
+                                        <div class="input-group mb-3">
+                                            <select name="jenis_pasien_rujuk" id="jenis_pasien_rujuk" class="form-select"> 
+                                                <option value='' class="form-select"> SEMUA</option>
+                                                <option value='1' class="form-select"> BPJS</option>
+                                                <option value='2' class="form-select"> UMUM</option>
+                                                <option value='3' class="form-select"> ASURANSI</option>
+                                            </select>
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">                           
+                                    <label>Sumber Data</label>
+                                        <div class="input-group mb-3">
+                                            <select name="sumber_data" id="sumber_data" class="form-select"> 
+                                                <option value='' class="form-select"> SEMUA</option>
+                                                <option value='BRJ' class="form-select"> RUJUK DARI RJ</option>
+                                                <option value='BGD' class="form-select"> RUJUK DARI IGD</option>
+                                            </select>
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">                        
+                                    <div class="form-group"> 
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-rujuk-ri">Preview</button>
+                                            <!-- <button type="submit" class="btn btn-danger btn-print-keksh">Cetak</button> -->
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-rujuk-ri">Download Excel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-rujuk-ri table-responsive"></div>
                             </div>
                         </form>
                     </div>
