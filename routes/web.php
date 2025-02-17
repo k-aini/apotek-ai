@@ -2213,6 +2213,9 @@ Route::group([
 
         Route::get('/previewDataPasienRj', [RptPasienController::class, 'previewDataPasienRj']);
         Route::get('/printDataPasienRj', [RptPasienController::class, 'printDataPasienRj']);
+
+        Route::get('/previewDataRujukRi', [RptPasienController::class, 'previewDataRujukRi']);
+        Route::get('/printDataRujukRi', [RptPasienController::class, 'printDataRujukRi']);
         
     });
 
