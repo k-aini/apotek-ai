@@ -781,6 +781,7 @@ class MutuIndikatorController extends Controller
                 return redirect('');
             }
             
+            
             $tgl_ = $request->tgl_tran;
             // $parts = explode('-', $tgl_);
             // $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
@@ -895,8 +896,14 @@ class MutuIndikatorController extends Controller
             }
 
             DB::beginTransaction();
-            $standarValue = preg_replace('/[^0-9.]/', '', $request->standar);
-            $standarValue = rtrim(rtrim($standarValue, '0'), '.');
+            if($request->standar=='.00'){
+                
+                $standarValue=0;
+
+            }else{
+                $standarValue = preg_replace('/[^0-9.]/', '', $request->standar);
+                $standarValue = rtrim(rtrim($standarValue, '0'), '.');
+            }
         
             if ($request->idedit) {
                 $this->response = MutuTrnIndikator::where('id', $request->idedit)->update([
