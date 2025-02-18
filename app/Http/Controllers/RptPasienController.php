@@ -455,13 +455,7 @@ class RptPasienController extends Controller
        // dd($tgl_mulai, $tgl_selesai);
         
         $query = "SELECT 
-                    kode_pasien,
-                    nama_asuransi,
-                    poli,
-                    KECAMATAN,
-                    kd_poli,
-                    jenis_pasien,
-                    COUNT(kode_pasien) AS jumlah_kunjungan
+                    *
                   FROM VW_KUNJUNGAN_PASIEN_RJ
                   WHERE tgl_kunjungan BETWEEN ? AND ?";
     
@@ -477,8 +471,7 @@ class RptPasienController extends Controller
         }
     
         $query .= "
-                  GROUP BY kode_pasien, nama_asuransi, poli, KECAMATAN, kd_poli, jenis_pasien
-                  order by jenis_pasien";
+                  order by tgl_kunjungan";
     
         $data = DB::connection('sqlsrv_bill')->select(DB::raw($query), $params);
         
