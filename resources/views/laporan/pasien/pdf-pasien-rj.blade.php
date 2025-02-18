@@ -2,8 +2,9 @@
     <tr style="background-color: #ADD8E6; font-weight: bold; text-align: center;">
         <td >No.</td>
         <td>NORM</td>
+        <td>NAMA</td>
         <td>KECAMATAN</td>
-        <td>JUMLAH KUNJUNGAN</td>
+        <td>TGL KUNJUNGAN</td>
         <td>JENIS PASIEN</td>
         <td>POLI</td>
     </tr>
@@ -15,15 +16,18 @@
     <tr>
         <td>{{$no}}</td>
         <td>{{$val->kode_pasien}}</td>
+        <td>{{$val->NAMAPASIEN}}</td>
         <td>{{$val->KECAMATAN}}</td>
-        <td>{{$val->jumlah_kunjungan}}</td>
+        
+        <td>{{ \Carbon\Carbon::parse($val->tgl_kunjungan)->format('d-m-Y') }}</td>
         <td>{{$val->nama_asuransi}}</td>
         <td>{{$val->poli}}</td>
     </tr>
     @php
         $no++;
-        $total += $val->jumlah_kunjungan;  // Sum the jumlah_kunjungan values
-    @endphp
+      
+        $total++;
+        @endphp
     @endforeach
     <tr>
         <td colspan="3" style="text-align: right; font-weight: bold;">TOTAL</td>
