@@ -20,7 +20,7 @@
                     <li class="nav-item"><a class="nav-link active" id="pills-keksh-tab" data-bs-toggle="pill" href="#pills-keksh" role="tab" aria-controls="pills-keksh" aria-selected="true"><i class="icofont icofont-bubble-down"></i>Laporan Rujukan Ke KSH</a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-dariksh-tab" data-bs-toggle="pill" href="#pills-dariksh" role="tab" aria-controls="pills-dariksh" aria-selected="false"><i class="icofont icofont-bubble-up"></i>Laporan Rujuk Dari KSH</a></li> 
                     <li class="nav-item"><a class="nav-link" id="pills-tindakan-tab" data-bs-toggle="pill" href="#pills-tindakan" role="tab" aria-controls="pills-tindakan" aria-selected="false"><i class="icofont icofont-investigation"></i>Laporan Tindakan</a></li>
-                    <li class="nav-item"><a class="nav-link" id="pills-pasienRujukRi-tab" data-bs-toggle="pill" href="#pills-pasienRujukRi" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-bed-patient"></i>Laporan Rujuk RI (Dari RJ)</a></li> 
+                    <li class="nav-item"><a class="nav-link" id="pills-pasienRujukRi-tab" data-bs-toggle="pill" href="#pills-pasienRujukRi" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-bed-patient"></i>Laporan Rujuk RI</a></li> 
                     <li class="nav-item"><a class="nav-link" id="pills-pasien-tab" data-bs-toggle="pill" href="#pills-pasien" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-crutches"></i>Laporan Jumlah Pasien RJ</a></li>      
                 </ul>
             </div>
