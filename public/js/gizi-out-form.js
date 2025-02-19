@@ -164,28 +164,28 @@ function submit() {
     });
 }
 
+$(document).ready(function () {
+    $(".calendar").datepicker({
+        dateFormat: "dd-mm-yyyy",  
+        maxDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()),  
+        minDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 11), 
+        defaultDate: new Date(),  
+        changeMonth: true,  
+        changeYear: true  
+    }).datepicker("setDate", new Date());  
+});
+
+// //tidak bisa input besok
 // $(document).ready(function () {
 //     $(".calendar").datepicker({
 //         dateFormat: "dd-mm-yyyy", 
-//         minDate: new Date(new Date().getFullYear(), 0, 1),
-//         maxDate: new Date(new Date().getFullYear(), 1, 12), 
+//         //: new Date(new Date().getFullYear(), 0, 1), 
+//         maxDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), 
 //         defaultDate: new Date(), 
 //         changeMonth: true, 
 //         changeYear: true  
 //     }).datepicker("setDate", new Date()); 
 // });
-
-//tidak bisa input besok
-$(document).ready(function () {
-    $(".calendar").datepicker({
-        dateFormat: "dd-mm-yyyy", 
-        //: new Date(new Date().getFullYear(), 0, 1), 
-        maxDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), 
-        defaultDate: new Date(), 
-        changeMonth: true, 
-        changeYear: true  
-    }).datepicker("setDate", new Date()); 
-});
 
 
 
