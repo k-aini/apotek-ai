@@ -84,6 +84,7 @@ $(function () {
         previewDataStock();
     });
 
+
     $(".btn-preview-bhp").click(function () {
         previewDataBhp();
     });
@@ -113,6 +114,9 @@ $(function () {
     $(".btn-print-hisKeluar").click(function () {
         
     });
+    $(".btn-excel").click(function () {
+        excel();
+    });
 
     $('#tgl_mulai').on("selectDate", function (e) {
         $(".btn-preview").click();
@@ -121,7 +125,7 @@ $(function () {
     $('#tgl_selesai').on("selectDate", function (e) {
         $(".btn-preview").click();
     });
-    $('#status').on("selectDate", function (e) {
+    $('#status').on("selectDate", function (e) { 
         $(".btn-preview").click();
     });
 
@@ -315,30 +319,21 @@ function previewDataHiskeluar(){
 }
 
 function excel() {
-    // Ambil semua tabel di dalam elemen .preview-data
-    var tables = document.querySelectorAll(".preview-data table");
 
+    var tables = document.querySelectorAll(".preview-data table");
     if (!tables || tables.length === 0) {
-        alert('Tidak ada data untuk diunduh.');
+        alert('No data available to download.');
         return;
     }
-
-    // Buat workbook baru
     var wb = XLSX.utils.book_new();
-
-    // Iterasi setiap tabel untuk membuat sheet
     tables.forEach(function (table, index) {
         var ws = XLSX.utils.table_to_sheet(table);
 
-        // Beri nama sheet sesuai dengan indeks atau nama kustom
-        var sheetName = "Sheet" + (index + 1); 
+        var sheetName = "Logistik" + (index + 1); 
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
     });
-
-    // Konversi workbook menjadi binary
     var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
 
-    // Fungsi untuk mengonversi string menjadi array buffer
     function s2ab(s) {
         var buf = new ArrayBuffer(s.length);
         var view = new Uint8Array(buf);
@@ -347,7 +342,5 @@ function excel() {
         }
         return buf;
     }
-
-    // Simpan file Excel menggunakan FileSaver.js
-    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_mutu_Unit.xlsx");
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pembelian_Logistik.xlsx");
 }
