@@ -10,7 +10,7 @@
         <td style="width: 150px;">Harga</td>
         <td style="width: 150px;">Suplier</td>
         
-        <td style="width: 100px;">Gambar</td>
+        
     
     </tr>
     @php
@@ -27,7 +27,7 @@
         <td style="text-align: center;">{{$val->qty}}</td>
         <td style="text-align: center;">{{$val->brgHarga}}</td>
         <td style="text-align: center;">{{$val->nama_suplier}}</td>  
-        <td style="text-align: center;"><img src="/storage/image/{{ $val->image ?? 'image-14.png'}}" alt="image" height="42" width="42"></td> 
+        
          
 
        
