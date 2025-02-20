@@ -20,16 +20,17 @@
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('Rptlogistik/printData')}}">
                 <div class="row">
-                    <div class="col-sm-5">
+                    <div class="col-sm-12">
                         <div class="form-group">
                             
                             <label>Filter Tanggal</label>
-                            <div class="input-group mb-3">
+                            <div class="input-group mb-12">
                                 <input class="form-control calendar" type="text" name="tgl_mulai" id="tgl_mulai" value="{{date('01-01-Y')}}" required>
                                 <span class="input-group-text">S/D</span>
                                 <input class="form-control calendar" type="text" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" required>
                                 <button type="button" class="btn btn-light btn-preview">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print">Cetak</button>
+                                <button type="button" id="downloadExcel" class="btn btn-primary btn-excel">Download Excel</button>
                             </div>
                         </div>
                     </div>
@@ -45,5 +46,7 @@
 @endsection
 
 @push('script-default')
+<script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/rptlogistik.js?v='.rand(1,999)) }}"></script>
 @endpush
