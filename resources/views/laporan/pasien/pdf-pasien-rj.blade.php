@@ -6,6 +6,7 @@
         <td>JENIS KELAMIN</td>
         <td>ALAMAT</td>
         <td>KECAMATAN</td>
+        <td>KABUPATEN</td>
         <td>TGL KUNJUNGAN</td>
         <td>JENIS PASIEN</td>
         <td>POLI</td>
@@ -22,7 +23,7 @@
         <td>{{$val->jenis_kelamin}}</td>
         <td>{{$val->ALAMAT}}</td>
         <td>{{$val->KECAMATAN}}</td>
-        
+        <td>{{$val->KABUPATEN}}</td>
         <td>{{ \Carbon\Carbon::parse($val->tgl_kunjungan)->format('d-m-Y') }}</td>
         <td>{{$val->nama_asuransi}}</td>
         <td>{{$val->poli}}</td>
