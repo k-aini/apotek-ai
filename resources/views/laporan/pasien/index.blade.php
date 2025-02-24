@@ -271,9 +271,26 @@
                                         <div class="input-group mb-3">
                                             <select name="fktp_select" id="fktp_select" class="form-select"> 
                                                 <option value=""></option>
-                                                @foreach($data as $val)
-                                                <option value="{{$val}}">{{$val}}</option>
-                                                @endforeach
+                                                <option value="Karangayu">PUSKESMAS KARANGAYU</option>
+                                                <option value="Lebdosari">PUSKESMAS LEBDOSARI</option>
+                                                <option value="Manyaran">PUSKESMAS MANYARAN</option>
+                                                <option value="Ngemplak Simongan">PUSKESMAS NGEMPLAK SIMONGAN</option>
+                                                <option value="Klinik Hutama  Medika">KLINIK HUTAMA MEDIKA</option>
+                                                <option value="Klinik Harapan Prima">KLINIK PRATAMA HARAPAN MEDIKA</option>
+                                                <option value="Klinik Soegijopranoto">KLINIK PRATAMA SOEGIJOPRANOTO BONGSARI</option>
+                                                <option value="Klinik 24 Jam Mardi Mulya VI">KLINIK 24 JAM MARDI MULYA VI</option>
+                                                <option value="Klinik Setia Husada I">KLINIK SETIA HUSADA I</option>
+                                                <option value="Balai Kesehatan Lanal Semarang">BALAI KESEHATAN LANAL SEMARANG</option>
+                                                <option value="Klinik LANUMAD A.YANI">KLINIK PRATAMA LANUMAD A.YANI</option>
+                                                <option value="Klinik Harapan Raharja">KLINIK HARAPAN RAHARJA</option>
+                                                <option value="Klinik Nayaka Husada I">KLINIK NAYAKA HUSADA I</option>
+                                                <option value="Klinik Margo Husodo">KLINIK MARGO HUSODO</option>
+                                                <option value="Klinik Pamularsih ">KLINIK PRATAMA PAMULARSIH</option>
+                                                <option value="dr. Tri Kristiani">dr. Hj. TRI KRISTIYANI</option>
+                                                <option value="dr. Yuni Astuti">dr. YUNI ASTUTI</option>
+                                                <option value="dr. Muhammad  Ridwan">dr. MUHAMMAD RIDWAN</option>
+                                                <option value="dr. Rosalyne">dr. ROSALYNE</option>
+                                                <option value="drg. Sutanti">drg. SUTANTI</option>
                                             </select>
                                         </div>
                                 </div>
