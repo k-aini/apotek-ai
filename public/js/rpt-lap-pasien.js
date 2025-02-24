@@ -4,6 +4,7 @@ $(function () {
         previewDataDariKsh();
         previewDataTindakan();
         previewDataPasien();
+        previewDataFktp();
 
     });
     $(".btn-preview-keksh").click(function () {
@@ -17,13 +18,17 @@ $(function () {
     });
     });
     $(".btn-preview-pasien").click(function () {
-        previewDataPasien();pasienRj
+        previewDataPasien();
     });
     $(".btn-preview-pasienRj").click(function () {
         previewDataPasienRj();
     });
     $(".btn-preview-rujuk-ri").click(function () {
         previewDataRujukRi();
+    });
+
+    $(".btn-preview-fktp").click(function () {
+        previewDataFktp();
     });
 
 
@@ -39,6 +44,15 @@ $(function () {
 
     $(".btn-print-tindakan").click(function () {
      
+    });
+
+    $("#fktp_select").select2({
+        placeholder: 'Pilih FKTP',
+        allowClear: true,
+        width: '100%',
+        escapeMarkup: function (markup) {
+            return markup;
+        }
     });
 
     
@@ -391,6 +405,36 @@ function previewDataPasien(){
         },
         error: function (event, textStatus, errorThrown) {
             console.error('Error: ', errorThrown);
+        }
+    });
+}
+
+function previewDataFktp(){ 
+    var bulan_fktp_start    = $('#bulan_fktp_start').val();
+    var bulan_fktp_end      = $('#bulan_fktp_end').val();
+    var fktp                = ($('#fktp_select').val() == null) ? '' : $('#fktp_select').val();
+    
+    var tgl_mulai   = moment(bulan_fktp_start, 'MM-YYYY').format('YYYY-MM-01');
+    var tgl_selesai = moment(bulan_fktp_end, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+
+    $.ajax({
+        type: "GET",
+        url: "/RptPasien/previewDataFktp", 
+        data: {
+            "bulan_fktp_start"  : tgl_mulai,  
+            "bulan_fktp_end"    : tgl_selesai,
+            "fktp"              : fktp
+        },
+        beforeSend   : function()
+        {
+            $(".preview-data-fktp").html('');
+            $(".preview-data-fktp").html('<div align="center"><img src="../storage/loading.gif" width="45" height="45"></div>');
+        },
+        success: function (obj) {
+            $('.preview-data-fktp').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            // console.error("Error:", textStatus, errorThrown);
         }
     });
 }
