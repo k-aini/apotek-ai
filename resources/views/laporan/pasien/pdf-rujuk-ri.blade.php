@@ -8,6 +8,9 @@
         <td>DPJP</td>
         <td>JENIS PASIEN</td>
         <td>DARI</td>
+        @if($request->sumber_data == 'BRJ' && $request->jenis_pasien_rujuk == 1)
+        <td>RUJUKAN</td>
+        @endif
     </tr>
     @php
         $no = 1;
@@ -25,6 +28,9 @@
         <td style="text-align: center;">{{$val->DPJP}}</td>
         <td style="text-align: center;">{{$val->Jenis_pasien}}</td>
         <td style="text-align: center;">{{$val->rujukan_dari}}</td>
+        @if($request->sumber_data == 'BRJ' && $request->jenis_pasien_rujuk == 1)
+        <td style="text-align: center;">{{$val->RUJUK_FKTP}}</td>
+        @endif
     </tr>
     @php
         $no++;
