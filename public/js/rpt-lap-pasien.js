@@ -99,6 +99,9 @@ $(function () {
     $(".btn-excel-rujuk-ri").click(function () {
         excelRujukRi();
     });
+    $(".btn-excel-pasienRj").click(function () {
+        excelPasienRj();
+    });
     
 
     $("#unit_tindakan").select2({
@@ -470,6 +473,33 @@ function excelRujukRi() {
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Rujukan_RI_.xlsx");
+}
+
+function excelPasienRj() {
+
+    var tables = document.querySelectorAll(".preview-data-pasien-rj");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Pasien RJ" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pasien_RJ_.xlsx");
 }
 
 
