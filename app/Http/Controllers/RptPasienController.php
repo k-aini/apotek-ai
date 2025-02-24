@@ -23,7 +23,10 @@ class RptPasienController extends Controller
     }
     
     public function index(){
-        return view('laporan.pasien.index', []);
+        $data = $this->getDataFktp();
+        return view('laporan.pasien.index', [
+            'data' => $data,
+        ]);
     }
 
     public function previewDataKeKsh(Request $request){
@@ -57,6 +60,14 @@ class RptPasienController extends Controller
     public function previewDataRujukRi(Request $request){
         $data = $this->getDataRujukRi($request);
         return view('laporan.pasien.pdf-rujuk-ri', [
+            'data'      => $data,
+            'request'   => $request,
+        ]);
+    }
+
+    public function previewDataFktp(Request $request){
+        $data = $this->getDataRujukFktp($request);
+        return view('laporan.pasien.pdf-fktp', [
             'data'      => $data,
             'request'   => $request,
         ]);
@@ -545,9 +556,113 @@ class RptPasienController extends Controller
         return $data;
     }
     
-    
-     
+    private function getDataFktp(){
+        $data = DB::connection('sqlsrv_bill')
+                ->table('BPJS_SCREENING')
+                ->select('PPKRUJUKN')
+                ->get();
 
+        $ftkp = [];
+        $d_group = $data->groupBy('PPKRUJUKN');
+
+        foreach ($d_group as $key => $d) {
+            array_push($ftkp, $key);
+        }
+
+        return $ftkp;
+    }
+
+    private function getDataRujukFktp($request){
+        $tgl_mulai = \Carbon\Carbon::parse($request->bulan_fktp_start)->startOfDay()->format('Y-m-d');
+        $tgl_selesai = \Carbon\Carbon::parse($request->bulan_fktp_end)->endOfDay()->format('Y-m-d');
+        $fktp       = $request->fktp;
+        $f_data = DB::connection('sqlsrv_bill')
+                    ->table('KUNJUNGANPASIEN')
+                    ->select('KPNO_TRANSAKSI')
+                    ->where('KD_CUSTOMER', 'B001')
+                    ->whereNotIn('KPKD_POLY', ['PK011', 'PK018', 'PK019', 'PK020'])
+                    ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
+                    ->get();
+
+        $data = array();
+
+        if($fktp == null){
+            foreach ($f_data as $key => $d) {
+                $s_data = DB::connection('sqlsrv_bill')
+                        ->table('BPJS_SEP')
+                        ->join('BPJS_SCREENING', 'BPJS_SEP.FMNO_RUJUKAN', '=', 'BPJS_SCREENING.FMNO_RUJUKAN')
+                        ->select('BPJS_SEP.FMNOTRANSAKSI','BPJS_SEP.FMPASIEN_ID AS PASIEN_ID', 'BPJS_SEP.FMNAMA_PESERTA AS PASIENN', 'BPJS_SEP.FMTGL_SEP AS TGL_SEP', 'FMPOLYN', 'BPJS_SEP.FMNO_RUJUKAN AS NORUJUK', 'BPJS_SCREENING.PPKRUJUKN')
+                        ->where('BPJS_SCREENING.FASKES', 1)
+                        ->where('BPJS_SEP.FMNOTRANSAKSI', $d->KPNO_TRANSAKSI)
+                        ->orderBy('BPJS_SCREENING.FMTGL_RUJUKAN', 'DESC')
+                        ->first();
+                
+                $ch_inap = DB::connection('sqlsrv_ri')
+                            ->table('RE_ERM_SPRIN')
+                            ->select('TRANS')
+                            ->where('TRANS', $d->KPNO_TRANSAKSI)
+                            ->count();
+
+                if($ch_inap > 0){
+                    $status = 'RUJUK RAWAT INAP';
+                }
+                else{
+                    $status = 'RUJUK RAWAT JALAN';
+                }
     
+                if($s_data){
+                    $data[] = array(
+                        'PASIEN_ID'     => $s_data->PASIEN_ID,
+                        'PASIENN'       => $s_data->PASIENN,
+                        'TGL_SEP'       => $s_data->TGL_SEP,
+                        'FMPOLYN'       => $s_data->FMPOLYN,
+                        'NORUJUK'       => $s_data->NORUJUK,
+                        'PPKRUJUKN'     => $s_data->PPKRUJUKN,
+                        'STATUS'        => $status,
+                    );
+                }
+            }
+        }else{
+            foreach ($f_data as $key => $d) {
+                $s_data = DB::connection('sqlsrv_bill')
+                        ->table('BPJS_SEP')
+                        ->join('BPJS_SCREENING', 'BPJS_SEP.FMNO_RUJUKAN', '=', 'BPJS_SCREENING.FMNO_RUJUKAN')
+                        ->select('BPJS_SEP.FMNOTRANSAKSI','BPJS_SEP.FMPASIEN_ID AS PASIEN_ID', 'BPJS_SEP.FMNAMA_PESERTA AS PASIENN', 'BPJS_SEP.FMTGL_SEP AS TGL_SEP', 'FMPOLYN', 'BPJS_SEP.FMNO_RUJUKAN AS NORUJUK', 'BPJS_SCREENING.PPKRUJUKN')
+                        ->where('BPJS_SCREENING.FASKES', 1)
+                        ->where('BPJS_SEP.FMNOTRANSAKSI', $d->KPNO_TRANSAKSI)
+                        ->where('BPJS_SCREENING.PPKRUJUKN', $fktp)
+                        ->orderBy('BPJS_SCREENING.FMTGL_RUJUKAN', 'DESC')
+                        ->first();
+    
+                $ch_inap = DB::connection('sqlsrv_ri')
+                            ->table('RE_ERM_SPRIN')
+                            ->select('TRANS')
+                            ->where('TRANS', $d->KPNO_TRANSAKSI)
+                            ->count();
+
+                if($ch_inap > 0){
+                    $status = 'RUJUK RAWAT INAP';
+                }
+                else{
+                    $status = 'RUJUK RAWAT JALAN';
+                }
+
+                if($s_data){
+                    $data[] = array(
+                        'PASIEN_ID'     => $s_data->PASIEN_ID,
+                        'PASIENN'       => $s_data->PASIENN,
+                        'TGL_SEP'       => $s_data->TGL_SEP,
+                        'FMPOLYN'       => $s_data->FMPOLYN,
+                        'NORUJUK'       => $s_data->NORUJUK,
+                        'PPKRUJUKN'     => $s_data->PPKRUJUKN,
+                        'STATUS'        => $status,
+                    );
+                }
+            }
+        }
+        
+
+        return $data;
+    }
     
 }
