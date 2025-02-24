@@ -3,6 +3,8 @@
         <td >No.</td>
         <td>NORM</td>
         <td>NAMA</td>
+        <td>JENIS KELAMIN</td>
+        <td>ALAMAT</td>
         <td>KECAMATAN</td>
         <td>TGL KUNJUNGAN</td>
         <td>JENIS PASIEN</td>
@@ -17,6 +19,8 @@
         <td>{{$no}}</td>
         <td>{{$val->kode_pasien}}</td>
         <td>{{$val->NAMAPASIEN}}</td>
+        <td>{{$val->jenis_kelamin}}</td>
+        <td>{{$val->ALAMAT}}</td>
         <td>{{$val->KECAMATAN}}</td>
         
         <td>{{ \Carbon\Carbon::parse($val->tgl_kunjungan)->format('d-m-Y') }}</td>
