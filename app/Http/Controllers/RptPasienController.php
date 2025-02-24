@@ -57,7 +57,8 @@ class RptPasienController extends Controller
     public function previewDataRujukRi(Request $request){
         $data = $this->getDataRujukRi($request);
         return view('laporan.pasien.pdf-rujuk-ri', [
-            'data' => $data,
+            'data'      => $data,
+            'request'   => $request,
         ]);
     }
 
@@ -511,6 +512,35 @@ class RptPasienController extends Controller
         $query .= " ORDER BY DATE";
 
         $data = DB::connection('sqlsrv_ri')->select(DB::raw($query), $params);
+
+        if($sumber_data == 'BRJ' && $jenis_pasien_rujuk == 1){
+            $transIds = array_map(function ($d) {
+                return $d->TRANS;
+            }, $data);
+
+            $getRujuk = DB::connection('sqlsrv_bill')
+                ->table('BPJS_SCREENING')
+                ->join('BPJS_SEP', 'BPJS_SCREENING.FMNO_RUJUKAN', '=', 'BPJS_SEP.FMNO_RUJUKAN')
+                ->join('BPJS_CONTROL', 'BPJS_SEP.FMNOTRANSAKSI', '=', 'BPJS_CONTROL.NORUJUKAN')
+                ->select('BPJS_CONTROL.NORUJUKAN','PPKRUJUKN')
+                ->whereIn('BPJS_CONTROL.NORUJUKAN', $transIds)
+                ->where('BPJS_SCREENING.FASKES', 1)
+                ->orderBy('BPJS_SCREENING.FMTGL_RUJUKAN', 'DESC')
+                ->get();
+
+            $rujuksMap = [];
+            foreach ($getRujuk as $rujuk) {
+                $rujuksMap[$rujuk->NORUJUKAN] = $rujuk->PPKRUJUKN;
+            }
+
+            foreach ($data as &$d) {
+                if (isset($rujuksMap[$d->TRANS])) {
+                    $d->RUJUK_FKTP = $rujuksMap[$d->TRANS];
+                } else {
+                    $d->RUJUK_FKTP = '-';
+                }
+            }
+        }
     
         return $data;
     }
