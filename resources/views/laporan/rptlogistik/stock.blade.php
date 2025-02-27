@@ -24,13 +24,13 @@
                     <div class="form-group">                                         
                         <div class="col-sm-12">  
                             <div class="form-group">                           
-                                <label>Jenis</label>
+                                <label>KATEGORI</label>
                                     <div class="input-group mb-3">
                                     <select class="form-control" name="jenis" id="jenis">
-                                    <option value="ALL">Pilih Jenis</option>
-                                        @foreach($jenis as $val)
-                                            <option value="{{$val->id}}">{{$val->nama}}</option>
-                                        @endforeach
+                                    <option value="ALL">Pilih Kategori</option>                                     
+                                            <option value="ATK">ATK</option>
+                                            <option value="BHP">BHP</option> 
+                                            <option value="CETAKAN">CETAKAN</option>
                                     </select>
                                     </div>
                             </div>
@@ -38,7 +38,7 @@
                     </div> 
                     <div class="col-sm-12">  
                         <div class="form-group">
-                            <label>Kategori </label>
+                            <label>STOCK </label>
                             <div class="checkbox checkbox-primary">
                                 <input value="0" id="kategori" type="checkbox">
                                 <label for="kategori">Tampilkan Stock 0</label>
@@ -48,11 +48,12 @@
                 <div class="row">
                     <div class="col-sm-4">
                     </div>
-                    <div class="col-sm-4">                        
+                    <div class="col-sm-6">                        
                         <div class="form-group"> 
-                            <div class="input-group mb-3">
+                            <div class="input-group mb-6">
                                 <button type="button" class="btn btn-light btn-preview-stock">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print-stock">Cetak</button>
+                                <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-stock">Download Excel</button>
                             </div>
                         </div>
                     </div>
@@ -70,6 +71,9 @@
 @endsection
 
 @push('script-default')
+<script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/Rptlogistik.js?v='.rand(1,999)) }}"></script>
 <script>
     document.getElementById('kategori').addEventListener('change', function() {

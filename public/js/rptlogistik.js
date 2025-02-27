@@ -117,6 +117,9 @@ $(function () {
     $(".btn-excel").click(function () {
         excel();
     });
+    $(".btn-excel-stock").click(function () {
+        excelStock();
+    });
 
     $('#tgl_mulai').on("selectDate", function (e) {
         $(".btn-preview").click();
@@ -190,9 +193,6 @@ $(function () {
     });  
 
 
-    $(".btn-excel").click(function () {
-        excel();
-    });
 
 });
 
@@ -250,8 +250,8 @@ function previewDataStock(){
         type: "GET",
         url: base_url('Rptlogistik/previewDataStock'),  
         data: {
-            "jenis"             : jenis,
-            "kategori"          :kategori
+            "jenis"             :   jenis,
+            "kategori"          :   kategori
         },
         success: function (obj) {
             console.log(obj);
@@ -327,7 +327,7 @@ function excel() {
     }
     var wb = XLSX.utils.book_new();
     tables.forEach(function (table, index) {
-        var ws = XLSX.utils.table_to_sheet(table);
+        var ws = XLSX.utils.table_to_sheet(table); 
 
         var sheetName = "Logistik" + (index + 1); 
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
@@ -343,4 +343,30 @@ function excel() {
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pembelian_Logistik.xlsx");
+}
+function excelStock() {
+
+    var tables = document.querySelectorAll(".preview-data table");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table); 
+
+        var sheetName = "Stock Logistik" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Stock_Logistik.xlsx");
 }
