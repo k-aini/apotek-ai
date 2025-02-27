@@ -291,7 +291,7 @@ class RptLogistikController extends Controller
             ->get();
         }
        
-        return $logistik; 
+        return $logistik;  
     }
 
    
@@ -301,63 +301,31 @@ class RptLogistikController extends Controller
         if ($request->jenis == "ALL") {
             if($request->kategori == 1){
                 $stock = DB::select(DB::raw("
-                SELECT bl.brgNama, lm.brgHarga, bl.brgStok,bl.qtyKeluar,bl.qty, bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
-                FROM baranglogistik AS bl
-                INNER JOIN (
-                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
-                    FROM logistik_masuk
-                    GROUP BY brgKode
-                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
-                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
-                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
-                ORDER BY bl.brgNama ASC
+                select*from vwStockLogistik
+                ORDER BY brgNama ASC
             "));
             }
             else {
                 $stock = DB::select(DB::raw("
-                SELECT bl.brgNama, lm.brgHarga, bl.brgStok,bl.qtyKeluar,bl.qty, bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
-                FROM baranglogistik AS bl
-                INNER JOIN (
-                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
-                    FROM logistik_masuk
-                    GROUP BY brgKode
-                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
-                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
-                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
+                select*from vwStockLogistik
                 where brgStok >0
-                ORDER BY bl.brgNama ASC
+                ORDER BY brgNama ASC
             "));
         }
             
         } else {
             if($request->kategori == 1){
                 $stock = DB::select(DB::raw("
-                SELECT bl.brgNama, lm.brgHarga, bl.brgStok, bl.qty,bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
-                FROM baranglogistik AS bl
-                INNER JOIN (
-                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
-                    FROM logistik_masuk
-                    GROUP BY brgKode
-                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
-                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
-                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
-                WHERE bj.id = :jenis
-                ORDER BY bl.brgNama ASC
+              select*from vwStockLogistik
+                WHERE kategori= :jenis
+                ORDER BY brgNama ASC
             "), ['jenis' => $request->jenis]);
             }
             else{
                 $stock = DB::select(DB::raw("
-                SELECT bl.brgNama, lm.brgHarga, bl.brgStok, bl.qty,bl.qtyKeluar, bl.brgSatuan, bl.brgKode, bj.nama AS brgJenis, bj.id AS jenis_id
-                FROM baranglogistik AS bl
-                INNER JOIN (
-                    SELECT brgKode, MAX(brgTanggalTerima) AS LatestDate
-                    FROM logistik_masuk
-                    GROUP BY brgKode
-                ) AS lmLatest ON bl.brgKode = lmLatest.brgKode
-                INNER JOIN logistik_masuk AS lm ON lm.brgKode = lmLatest.brgKode AND lm.brgTanggalTerima = lmLatest.LatestDate
-                INNER JOIN barang_jenis AS bj ON bl.brgJenis = bj.id
-                WHERE bj.id = :jenis and where brgStok >0
-                ORDER BY bl.brgNama ASC
+                select*from vwStockLogistik
+                WHERE kategori = :jenis and  brgStok >0
+                ORDER BY brgNama ASC
             "), ['jenis' => $request->jenis]);
             }
            
