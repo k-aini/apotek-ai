@@ -33,7 +33,7 @@ $(function () {
 
 
     // $(".btn-print-apd").click(function () {}); 
-    $(".btn-print-keksh").click(function (e) {
+    $(".btn-print-keksh").click(function (e) { 
       
     });
       
@@ -115,6 +115,9 @@ $(function () {
     });
     $(".btn-excel-pasienRj").click(function () {
         excelPasienRj();
+    });
+    $(".btn-excel-fktp").click(function () {
+        excelPasienFktp();
     });
     
 
@@ -275,42 +278,7 @@ $(function () {
         });
     }
 
-// function previewDataPasienRj() {
-//     var bln_mulai           = $('#bln_mulai_rj').val();
-//     var bln_selesai         = $('#bln_selesai_rj').val();
-//     var unit_pasien_rj      = $('#unit_pasien_rj').val();
-//     var jenis_pasien        = $('#jenis_pasien').val();
 
-//     var tgl_mulai = moment(bln_mulai, 'DD-MM-YYYY').format('YYYY-MM-DD');
-//     var tgl_selesai = moment(bln_selesai, 'DD-MM-YYYY').format('YYYY-MM-DD');
-//     $('#loading-tindakan').show();
-//     $.ajax({
-//         type: "GET",
-//         url: base_url('RptPasien/previewDataPasienRj'),
-//         data: {
-//             "bln_mulai_rj"          : tgl_mulai,
-//             "bln_selesai_rj"        : tgl_selesai,
-//             "unit_pasien_rj"        : unit_pasien_rj,
-//             "jenis_pasien"          : jenis_pasien
-//         },
-//         beforeSend   : function()
-//         {
-//             $(".preview-data-pasien-rj").html('<div align="center"><img src="../storage/loading.gif" width="45" height="45"></div>');
-           
-//         },
-//         success: function (response) {
-//             console.log(response);
-//             $('.preview-data-pasien-rj').html(response);
-//         },
-//         error: function (event, textStatus, errorThrown) {
-//             console.log('Error:', errorThrown);
-//         },
-//         complete: function() {
-          
-//             $('#loading-spinner').hide();
-//         }
-//     });
-// }
 
 
     function previewDataPasienRj() {
@@ -546,6 +514,33 @@ function excelPasienRj() {
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pasien_RJ_.xlsx");
 }
 
+
+function excelPasienFktp() {
+
+    var tables = document.querySelectorAll(".preview-data-fktp");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Pasien FKTP" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pasien_FKTP_.xlsx");
+}
 
 
 
