@@ -26,12 +26,12 @@
                             <div class="form-group">                           
                                 <label>KATEGORI</label>
                                     <div class="input-group mb-3">
-                                    <select class="form-control" name="jenis" id="jenis">
-                                    <option value="ALL">Pilih Kategori</option>                                     
+                                        <select class="form-control" name="jenis" id="jenis">
+                                            <option value="ALL">Pilih Kategori</option>                                     
                                             <option value="ATK">ATK</option>
                                             <option value="BHP">BHP</option> 
                                             <option value="CETAKAN">CETAKAN</option>
-                                    </select>
+                                        </select>
                                     </div>
                             </div>
                         </div>

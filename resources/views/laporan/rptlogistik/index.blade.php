@@ -20,7 +20,7 @@
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('Rptlogistik/printData')}}">
                 <div class="row">
-                    <div class="col-sm-12">
+                    <div class="col-sm-12"> 
                         <div class="form-group">
                             
                             <label>Filter Tanggal</label>
@@ -28,6 +28,12 @@
                                 <input class="form-control calendar" type="text" name="tgl_mulai" id="tgl_mulai" value="{{date('01-01-Y')}}" required>
                                 <span class="input-group-text">S/D</span>
                                 <input class="form-control calendar" type="text" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" required>
+                                <select class="form-control" name="jenis" id="jenis">
+                                    <option value="ALL">Pilih Kategori</option>                                     
+                                    <option value="ATK">ATK</option>
+                                    <option value="BHP">BHP</option> 
+                                    <option value="CETAKAN">CETAKAN</option>
+                                </select>
                                 <button type="button" class="btn btn-light btn-preview">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print">Cetak</button>
                                 <button type="button" id="downloadExcel" class="btn btn-primary btn-excel">Download Excel</button>
