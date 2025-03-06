@@ -28,7 +28,8 @@
                                 <input class="form-control calendar" type="text" name="tgl_mulai" id="tgl_mulai" value="{{date('01-01-Y')}}" required>
                                 <span class="input-group-text">S/D</span>
                                 <input class="form-control calendar" type="text" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" required>
-                                <select class="form-control" name="jenis" id="jenis">
+                                <span class="input-group-text">Kategori</span>
+                                <select class="form-select" name="jenis_lap" id="jenis_lap">
                                     <option value="ALL">Pilih Kategori</option>                                     
                                     <option value="ATK">ATK</option>
                                     <option value="BHP">BHP</option> 
@@ -42,7 +43,7 @@
                     </div>
 
                     <div class="col-sm-12 mt-5 preview-data table-responsive">
-                    </div>
+                    </div> 
                 </div>
             </form>
             </div>
