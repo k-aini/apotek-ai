@@ -197,14 +197,16 @@ $(function () {
 });
 
 function previewData(){
-    var tgl_mulai = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
+    var tgl_mulai           = $('#tgl_mulai').val();
+    var tgl_selesai         = $('#tgl_selesai').val();
+    var jenis_lap           =$('#jenis_lap').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewData'), 
         data: {
-            "tgl_mulai": tgl_mulai
-            , "tgl_selesai": tgl_selesai
+            "tgl_mulai"         : tgl_mulai
+            , "tgl_selesai"     : tgl_selesai
+            , "jenis_lap"       :jenis_lap
 
         },
         success: function (obj) {
@@ -223,6 +225,7 @@ function previewDataInOut(){
     var status      =$('#status').val();
     var unit_tujuan =$('#unit_tujuan').val();
     var unit        =$('#previewunit').val();
+    var jenis_in    =$('#jenis_in').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataInOut'), 
@@ -232,6 +235,7 @@ function previewDataInOut(){
             ,"status"       : status
             ,"unit"         : unit
             ,"unit_tujuan"  : unit_tujuan
+            , "jenis_in"   :jenis_in
         },
         success: function (obj) {
             $('.preview-data').html(obj);

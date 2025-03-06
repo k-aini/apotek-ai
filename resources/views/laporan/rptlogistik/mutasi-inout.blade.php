@@ -41,11 +41,22 @@
                                         <option value="{{$val->id}}" {{ isset($data['nama']) && $data['nama']==$val->id ? 'selected' : '' }}>{{$val->nama}}</option>
                                     @endforeach
                                 </select>
+                                <span class="input-group-text">Kategori</span>
+                                <select class="form-select" name="jenis_in" id="jenis_in">
+                                    <option value="ALL">ALL</option>                                     
+                                    <option value="ATK">ATK</option>
+                                    <option value="BHP">BHP</option> 
+                                    <option value="CETAKAN">CETAKAN</option>
+                                </select>
                                 
-                                <button type="button" class="btn btn-light btn-preview-inout">Preview</button>
-                                <button type="submit" class="btn btn-danger btn-print-inOut">Cetak</button>
-                                <button type="button" id="downloadExcel" class="btn btn-primary btn-excel">Download Excel</button>
                             </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12">                        
+                        <div class="form-group"> 
+                            <button type="button" class="btn btn-light btn-preview-inout">Preview</button>
+                            <button type="submit" class="btn btn-danger btn-print-inOut">Cetak</button>
+                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel">Download Excel</button>
                         </div>
                     </div>
 
