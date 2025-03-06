@@ -1299,12 +1299,15 @@ Route::group([
     ], function () {
         Route::get('/', [ExplorerOrthancController::class, 'index']);
         Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
+        Route::get('/formKirimLink', [ExplorerOrthancController::class, 'formKirimLink']);
         Route::get('/cetakPerSeries', [ExplorerOrthancController::class, 'cetakPerSeries']);
         Route::get('/getBacaan', [ExplorerOrthancController::class, 'getBacaan']);
         Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
         Route::get('/cetakBill', [ExplorerOrthancController::class, 'cetakBill']);
         Route::post('/importData', [ExplorerOrthancController::class, 'importData']);
         Route::post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);
+        Route::post('/sendLink', [ExplorerOrthancController::class, 'sendLink']);
+        Route::post('/deleteStudy', [ExplorerOrthancController::class, 'deleteStudy']);
         Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
         Route::post('/cetakSeries', [ExplorerOrthancController::class, 'cetakSeries']);
         Route::post('/cetakDataBilling', [ExplorerOrthancController::class, 'cetakDataBilling']);

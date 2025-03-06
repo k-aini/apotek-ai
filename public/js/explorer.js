@@ -55,6 +55,7 @@ $(function () {
             {"data": "TEMP_MODALI"},
             {"data": "btn"},
             {"data": "cetak"},
+            {"data": "btndel"}
         ],
         "rowId": "TEMP_ID",
         order: [
@@ -129,4 +130,37 @@ function importdata(){
 function printERM(id){
     $('#idRad').val(id);
     document.getElementById('printqr').click();
+}
+
+function deleteStudy(id) {
+    swal({
+        title: "Konfirmasi Hapus",
+        text: "Data yang dihapus, tidak dapat dikembalikan!",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                type: "POST",
+                url: base_url('explorer/deleteStudy'),
+                data: {
+                    "id": id
+                    , "stat": "delete"
+                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        $(".btn-refresh").click();
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+        }
+    });
 }

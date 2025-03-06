@@ -43,6 +43,7 @@
                                     <th>Modalities in Study</th>                               
                                     <th style="width: 150px;text-align: center;">Action</th>                                
                                     <th style="width: 80px;text-align: center;">Cetak</th>
+                                    <th style="width: 100px;text-align: center;">Delete</th>
                                 </tr>
                             </thead>
                             <tfoot>
@@ -55,6 +56,7 @@
                                     <th>Study Date</th>
                                     <th>Radiolog</th>
                                     <th>Modalities in Study</th>
+                                    <th>ID</th>
                                     <th>ID</th>
                                     <th>ID</th>
                                 </tr>
@@ -70,6 +72,6 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/explorer.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/explorer.js?v=') . rand(1,99) }}"></script>
 <script src="https://cdn.ckeditor.com/4.16.1/standard/ckeditor.js"></script>
 @endpush
