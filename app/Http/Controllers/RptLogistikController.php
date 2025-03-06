@@ -269,30 +269,55 @@ class RptLogistikController extends Controller
     }
 
 
-    private function getData($request){
-        $logistik = Rptlogistik::with(['jenis','supplier'])
-            ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
-            ->get();
+    private function getData($request)
+    {
+        if ($request->jenis_lap == "ALL") {
+            $logistik = Rptlogistik::with(['jenis', 'supplier'])
+                ->whereRaw("brgTanggalTerima BETWEEN ? AND ?", [
+                    dateconvert($request->tgl_mulai), 
+                    dateconvert($request->tgl_selesai)
+                ])
+                ->get();
+        } else {
+            $logistik = Rptlogistik::with(['jenis', 'supplier'])
+                ->whereRaw("brgTanggalTerima BETWEEN ? AND ?", [
+                    dateconvert($request->tgl_mulai), 
+                    dateconvert($request->tgl_selesai)
+                ])
+                ->where("kategori", $request->jenis_lap) 
+                ->get();
+        }
+
         return $logistik;
     }
 
+
     private function getDataInOut($request){
-       // dd($request->unit_tujuan);
-        if($request->unit_tujuan=="All"){
-            $logistik = Rptlogistik_mutasi::select(['*']) 
-            ->whereRaw(" tgl_mutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND statusid= $request->status ")
-            ->get();
-        }
-        else{
-           
+        if ($request->unit_tujuan == "All") {
             $logistik = Rptlogistik_mutasi::select(['*'])
-            ->whereRaw(" tgl_mutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND statusid= $request->status AND unitTujuanId= $request->unit_tujuan" )
-           // ->whereRaw('unitTujuanId', '=', $request->unit)
-            ->get();
+                ->whereRaw("tgl_mutasi BETWEEN ? AND ? AND statusid = ?", [
+                    dateconvert($request->tgl_mulai), 
+                    dateconvert($request->tgl_selesai), 
+                    $request->status
+                ]);
+    
+        } else {
+            $logistik = Rptlogistik_mutasi::select(['*'])
+                ->whereRaw("tgl_mutasi BETWEEN ? AND ? AND statusid = ? AND unitTujuanId = ?", [
+                    dateconvert($request->tgl_mulai), 
+                    dateconvert($request->tgl_selesai), 
+                    $request->status,
+                    $request->unit_tujuan
+                ]);
         }
-       
-        return $logistik;  
+    
+        if ($request->jenis_in !== "ALL") {
+            $logistik->where("kategori", $request->jenis_in);
+        }
+    
+        return $logistik->get();
     }
+    
 
    
 
