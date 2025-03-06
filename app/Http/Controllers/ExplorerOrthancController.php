@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Exception;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Models\RAD_BACA;
+use App\Models\RAD_LINKS;
 use App\Models\RE_ERM_RAD_IMAGE;
 use App\Models\TEMP_IMPORTDATA;
 use App\Models\RAD_HASIL;
@@ -87,6 +88,18 @@ class ExplorerOrthancController extends Controller
             'id' => $request->id,
         ]);
 
+    }
+
+    public function formKirimLink(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = TEMP_IMPORTDATA::where('TEMP_ID', $request->id)->first();
+        return view('k-dicom.explorer.kirimlink', [
+            'url' => url('/explorer/sendLink'),
+            'data' => $data,
+        ]);
     }
 
     public function getBacaan(Request $request)
@@ -241,6 +254,80 @@ class ExplorerOrthancController extends Controller
             'response' => $this->response,
         ], $this->code);
 
+    }
+
+    public function sendLink(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'NO_TRANSAKSI'     => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $links = [
+                "http://53.2.0.2:8042/ohif/viewer?url=../studies/".$request->ID_STUD."/ohif-dicom-json",
+                "http://53.2.0.2:8042/stone-webviewer/index.html?study=".$request->ID_STUDLONG
+            ];
+
+            $exist = RAD_LINKS::where('RD_NOTRANSAKSI', $request->TRANS)->where('RD_PRODUKID', $request->KD_PRODUK)->count();
+            if($exist > 0){
+                RAD_LINKS::where('RD_NOTRANSAKSI', $request->TRANS)->delete();
+                foreach($links as $link){
+                    $this->response = RAD_LINKS::create([
+                        'RD_NOTRANSAKSI'    => $request->TRANS,
+                        'RD_KDPASIEN'       => $request->NORM,
+                        'RD_PX'             => $request->PATIENTN,
+                        'RD_TGLSTUD'        => $request->TGL_STUD,
+                        'RD_PRODUKID'       => $request->KD_PRODUK,
+                        'RD_PRODUKN'        => $request->PRODUKN,
+                        'RD_LINKS'          => $link
+                    ]);
+                }
+            }
+            else{
+                foreach($links as $link){
+                    $this->response = RAD_LINKS::create([
+                        'RD_NOTRANSAKSI'    => $request->TRANS,
+                        'RD_KDPASIEN'       => $request->NORM,
+                        'RD_PX'             => $request->PATIENTN,
+                        'RD_TGLSTUD'        => $request->TGL_STUD,
+                        'RD_PRODUKID'       => $request->KD_PRODUK,
+                        'RD_PRODUKN'        => $request->PRODUKN,
+                        'RD_LINKS'          => $link
+                    ]);
+                }
+            }
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
     }
 
     public function listPasien(Request $request)
@@ -471,6 +558,69 @@ class ExplorerOrthancController extends Controller
         ], $this->code);
     }
 
+    public function deleteStudy(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $apiUrl = 'http://53.2.0.2:8042/studies/'. $request->id;
+            $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
+
+            $godelete = Http::withHeaders([
+                'Authorization' => 'Basic ' . $credentials,
+            ])->delete($apiUrl)->json();
+            
+            if($godelete){
+                try {
+                    $this->response = TEMP_IMPORTDATA::where('TEMP_STUD', '=', $request->id)->delete();
+                    $this->message = "Data berhasil dihapus";
+                    DB::commit();
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    $this->message = errorMessage($e->getMessage());
+                    $this->code = 202;
+                }
+            }
+            else{
+                DB::rollBack();
+                $this->message = "Gagal menghapus data melalui API.";
+                $this->code = 202;
+            }
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
@@ -522,19 +672,45 @@ class ExplorerOrthancController extends Controller
             })
 
             ->addColumn('cetak', function ($data) use ($dataexist) {
-                $cetak = '-';
+                $cetak = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-warning btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="KIRIM LINK"' .
+                    ' data-post-id="' . $data['TEMP_ID'] . '"' .
+                    ' data-action-url="explorer/formKirimLink"' .
+                    ' data-bs-target="#form-modal">' .
+                    '<i class="icofont icofont-external-link"></i>' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
                     
                 $isRead = $dataexist->contains('idStuBaca', $data['TEMP_STUD']);
                     
                 if ($isRead) {
-                    $cetak = '<button class="btn btn-pill btn-secondary" data-bs-toggle="modal" data-title="Cetak Per Series" data-post-id="'.$data['TEMP_STUD'].'" data-action-url="explorer/cetakPerSeries" data-bs-target="#form-modal">
-                                <i class="icon-printer">CETAK</i>
-                            </button>';
+                    $cetak = '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">
+                                <button class="btn btn-pill btn-warning" data-bs-toggle="modal" data-title="KIRIM LINK" data-post-id="'.$data['TEMP_ID'].'" data-action-url="explorer/formKirimLink" data-bs-target="#form-modal">
+                                    <i class="icofont icofont-external-link"></i>
+                                </button>
+                                <button class="btn btn-pill btn-secondary" data-bs-toggle="modal" data-title="Cetak Per Series" data-post-id="'.$data['TEMP_STUD'].'" data-action-url="explorer/cetakPerSeries" data-bs-target="#form-modal">
+                                    <i class="icon-printer"></i>
+                                </button>
+                               </div>
+                            ';
                 }
 
                 return $cetak;
             })
-            ->rawColumns(['dpjp','btn', 'cetak'])
+            ->addColumn('btndel', function ($data) {
+                $delete = 
+                        '<center>' .
+                            '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                                '<a onclick="deleteStudy(\'' . $data['TEMP_STUD'] . '\');" style="color:red;" title="Hapus study"><center><i class="icon-trash"></i></center></a>'.
+                            '</div>' .
+                        '</center>';
+                return $delete;
+            })
+            ->rawColumns(['dpjp','btn', 'cetak', 'btndel'])
             ->make(true);
     }
 
