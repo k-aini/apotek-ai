@@ -473,7 +473,7 @@ class MaintenaceController extends Controller
             ]);
 
             if ($validator->fails()) {
-                $errors = json_decode($validator->errors(), true);
+                $errors = json_decode($validator->errors(), true); 
                 $this->code = 202;
                 return response()->json([
                     'metadata' => array(
@@ -484,8 +484,7 @@ class MaintenaceController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = Inputaset::where('maintenance', '=', 1)
-                                ->update([
+            $this->response = Inputaset::update([
                                     'maintenance' => 0
                                 ]);
             $this->message = "Data berhasil reset";
