@@ -76,7 +76,7 @@ function clearData(id) {
         if (result) {
             $.ajax({
                 type: "POST",
-                url: base_url('maintenace/clear'),
+                url: base_url('maintenace/clear'), 
                 data: {
                     "id": id,
                     "stat": "reset",
