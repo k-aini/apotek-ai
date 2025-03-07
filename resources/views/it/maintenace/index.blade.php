@@ -21,7 +21,7 @@
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
                 <div class="table-responsive">
-                    <table id="tableMain" class="display">
+                    <table id="tableMain" class="display"> 
                         <thead>
                             <tr>
                                 <th>kode</th>
