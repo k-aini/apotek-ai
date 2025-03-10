@@ -453,42 +453,99 @@ class RptPasienController extends Controller
                 FMPPRODUKN
         ";
     
-        $data = DB::connection('sqlsrv_bill')->select($query, $params);
+        $data = DB::connection('sqlsrv_bill')->select($query, $params); 
     
         return $data;
     }
     
 
+    // private function getDataPasienRj($request) {
+    //     $unit_pasien_rj = $request->unit_pasien_rj;
+    //     $jenis_pasien   = $request->jenis_pasien;
+    //     $tgl_mulai      = $request->bln_mulai_rj;
+    //     $tgl_selesai    = $request->bln_selesai_rj;
+    //    // dd($tgl_mulai, $tgl_selesai);
+        
+    //     $query = "SELECT 
+    //                 *
+    //               FROM VW_KUNJUNGAN_PASIEN_RJ
+    //               WHERE tgl_kunjungan BETWEEN ? AND ?";
+    
+    //     $params = [$tgl_mulai, $tgl_selesai];
+    
+    //     if (!empty($unit_pasien_rj)) {
+    //         $query .= " AND kd_poli = ?";
+    //         $params[] = $unit_pasien_rj;
+    //     }
+
+    //     if (!empty($jenis_pasien)) {
+    //         if ($jenis_pasien == 1) {
+    //             $query .= " AND Jenis_pasien = 'B001'";
+    //         } elseif ($jenis_pasien == 2) {
+    //             $query .= " AND Jenis_pasien = 'XXX05'";
+    //         } elseif ($jenis_pasien == 3) {
+    //             $query .= " AND Jenis_pasien <> 'B001' AND [Jenis_pasien] <> 'XXX05'";
+    //         }
+    //     }
+
+
+    //     if (!empty($jenis_pasien)) {
+    //         $query .= " AND jenis_pasien = ?";
+    //         $params[] = $jenis_pasien;
+    //     }
+    
+    //     $query .= "
+    //               order by tgl_kunjungan";
+    
+    //     $data = DB::connection('sqlsrv_bill')->select(DB::raw($query), $params);
+        
+    //     return $data;
+    // }
     private function getDataPasienRj($request) {
         $unit_pasien_rj = $request->unit_pasien_rj;
         $jenis_pasien   = $request->jenis_pasien;
         $tgl_mulai      = $request->bln_mulai_rj;
         $tgl_selesai    = $request->bln_selesai_rj;
-       // dd($tgl_mulai, $tgl_selesai);
         
-        $query = "SELECT 
-                    *
-                  FROM VW_KUNJUNGAN_PASIEN_RJ
-                  WHERE tgl_kunjungan BETWEEN ? AND ?";
-    
+        $query = "SELECT * FROM VW_KUNJUNGAN_PASIEN_RJ WHERE tgl_kunjungan BETWEEN ? AND ?";
         $params = [$tgl_mulai, $tgl_selesai];
     
+        // Filter berdasarkan unit pasien RJ (poli)
         if (!empty($unit_pasien_rj)) {
             $query .= " AND kd_poli = ?";
             $params[] = $unit_pasien_rj;
         }
+    
+        // Filter berdasarkan jenis pasien
         if (!empty($jenis_pasien)) {
-            $query .= " AND jenis_pasien = ?";
-            $params[] = $jenis_pasien;
+            switch ($jenis_pasien) {
+                case 1:
+                    $query .= " AND Jenis_pasien = 'B001' or Jenis_pasien = 'B003'";
+                    break;
+                case 2:
+                    $query .= " AND Jenis_pasien = 'XXX05'";
+                    break;
+                case 3:
+                    $query .= " AND Jenis_pasien = 'BP002'";
+                    break;
+                case 4:
+                    $query .= " AND Jenis_pasien = 'J002' or Jenis_pasien = 'JSTK01'";
+                    break;
+                case 5:
+                    $query .= " AND Jenis_pasien <> 'B001' AND Jenis_pasien <> 'XXX05'";
+                    break;
+            }
         }
     
-        $query .= "
-                  order by tgl_kunjungan";
+        // Tambahkan ORDER BY agar query tetap terstruktur
+        $query .= " ORDER BY tgl_kunjungan";
     
-        $data = DB::connection('sqlsrv_bill')->select(DB::raw($query), $params);
-        
+        // Eksekusi query menggunakan parameterized query untuk mencegah SQL Injection
+        $data = DB::connection('sqlsrv_bill')->select($query, $params);
+    
         return $data;
     }
+    
 
     private function getDataRujukRi($request) {
         $tgl_mulai = \Carbon\Carbon::parse($request->bulan_mulai_rujuk_ri)->startOfDay()->format('Y-m-d');
@@ -524,34 +581,6 @@ class RptPasienController extends Controller
 
         $data = DB::connection('sqlsrv_ri')->select(DB::raw($query), $params);
 
-        if($sumber_data == 'BRJ' && $jenis_pasien_rujuk == 1){
-            $transIds = array_map(function ($d) {
-                return $d->TRANS;
-            }, $data);
-
-            $getRujuk = DB::connection('sqlsrv_bill')
-                ->table('BPJS_SCREENING')
-                ->join('BPJS_SEP', 'BPJS_SCREENING.FMNO_RUJUKAN', '=', 'BPJS_SEP.FMNO_RUJUKAN')
-                ->join('BPJS_CONTROL', 'BPJS_SEP.FMNOTRANSAKSI', '=', 'BPJS_CONTROL.NORUJUKAN')
-                ->select('BPJS_CONTROL.NORUJUKAN','PPKRUJUKN')
-                ->whereIn('BPJS_CONTROL.NORUJUKAN', $transIds)
-                ->where('BPJS_SCREENING.FASKES', 1)
-                ->orderBy('BPJS_SCREENING.FMTGL_RUJUKAN', 'DESC')
-                ->get();
-
-            $rujuksMap = [];
-            foreach ($getRujuk as $rujuk) {
-                $rujuksMap[$rujuk->NORUJUKAN] = $rujuk->PPKRUJUKN;
-            }
-
-            foreach ($data as &$d) {
-                if (isset($rujuksMap[$d->TRANS])) {
-                    $d->RUJUK_FKTP = $rujuksMap[$d->TRANS];
-                } else {
-                    $d->RUJUK_FKTP = '-';
-                }
-            }
-        }
     
         return $data;
     }
