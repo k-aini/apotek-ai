@@ -172,10 +172,10 @@
                                         <select name="jenis_pasien" id="jenis_pasien" class="form-select"> 
                                             <option value=' ' class="form-select"> SEMUA</option>
                                             <option value='1' class="form-select"> BPJS </option>
-                                            <option value='3' class="form-select"> UMUM </option>
-                                            <option value='2' class="form-select"> BPJS TK </option>
+                                            <option value='2' class="form-select"> UMUM </option>
+                                            <option value='3' class="form-select"> BPJS TK </option>
                                             <option value='4' class="form-select"> JASA RAHARJA </option>
-                                            <option value='4' class="form-select"> ASURANSI </option> 
+                                            <option value='5' class="form-select"> ASURANSI </option> 
                                         </select>
                                     </div>
                                 </div>
