@@ -271,6 +271,10 @@
                                         <div class="input-group mb-3">
                                             <select name="fktp_select" id="fktp_select" class="form-select"> 
                                                 <option value=""></option>
+                                                @foreach($data as $d)
+                                                    <option value="{{$d}}">{{$d}}</option>
+                                                @endforeach
+                                                {{-- <option value=""></option>
                                                 <option value="Karangayu">PUSKESMAS KARANGAYU</option>
                                                 <option value="Lebdosari">PUSKESMAS LEBDOSARI</option>
                                                 <option value="Manyaran">PUSKESMAS MANYARAN</option>
@@ -290,7 +294,7 @@
                                                 <option value="dr. Yuni Astuti">dr. YUNI ASTUTI</option>
                                                 <option value="dr. Muhammad  Ridwan">dr. MUHAMMAD RIDWAN</option>
                                                 <option value="dr. Rosalyne">dr. ROSALYNE</option>
-                                                <option value="drg. Sutanti">drg. SUTANTI</option>
+                                                <option value="drg. Sutanti">drg. SUTANTI</option> --}}
                                             </select>
                                         </div>
                                 </div>
