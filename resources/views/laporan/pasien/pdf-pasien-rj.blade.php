@@ -1,6 +1,6 @@
 <table class="table table-bordered" border="1" style="width: 100%; border-collapse: collapse;">
     <tr style="background-color: #ADD8E6; font-weight: bold; text-align: center;">
-        <td >No.</td>
+        <td>No.</td>
         <td>NORM</td>
         <td>NAMA</td>
         <td>JENIS KELAMIN</td>
@@ -14,6 +14,8 @@
     @php
         $no = 1;
         $total = 0;
+        $dalam_kota = 0;
+        $luar_kota = 0;
     @endphp
     @foreach($data as $val)
     <tr>
@@ -30,12 +32,27 @@
     </tr>
     @php
         $no++;
-      
         $total++;
-        @endphp
+
+        // Hitung jumlah pasien dalam kota & luar kota
+        if(strtoupper(trim($val->KABUPATEN)) == 'SEMARANG') {
+            $dalam_kota++;
+        } else {
+            $luar_kota++;
+        }
+    @endphp
     @endforeach
+
     <tr>
-        <td colspan="3" style="text-align: right; font-weight: bold;">TOTAL</td>
-        <td style="text-align: center; font-weight: bold;">{{ number_format($total, 0) }}</td> 
+        <td colspan="3" style="text-align: right; font-weight: bold;">TOTAL PASIEN</td>
+        <td colspan="7" style="text-align: center; font-weight: bold;">{{ number_format($total, 0) }}</td> 
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: right; font-weight: bold;">JUMLAH PASIEN DALAM KOTA (SEMARANG)</td>
+        <td colspan="7" style="text-align: center; font-weight: bold; color: green;">{{ number_format($dalam_kota, 0) }}</td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: right; font-weight: bold;">JUMLAH PASIEN LUAR KOTA (≠ SEMARANG)</td>
+        <td colspan="7" style="text-align: center; font-weight: bold; color: red;">{{ number_format($luar_kota, 0) }}</td>
     </tr>
 </table>
