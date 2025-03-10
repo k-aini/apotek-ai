@@ -612,7 +612,7 @@ $(function () {
 
     function getTroubleFaktor(id){
         if (id) {
-            var faktor_id = $('#faktor_id');
+            var faktor_id = $('#faktor_id'); 
             $.ajax({
                 url: base_url('reference/getTroubleFaktor'),
                 type: 'GET',

@@ -8,6 +8,8 @@
         <td>DPJP</td>
         <td>JENIS PASIEN</td>
         <td>DARI</td>
+        <td>KECAMATAN</td>
+        <td>KABUPATEN</td>
         @if($request->sumber_data == 'BRJ' && $request->jenis_pasien_rujuk == 1)
         <td>RUJUKAN</td>
         @endif
@@ -15,6 +17,8 @@
     @php
         $no = 1;
         $total = 0;
+        $dalam_kota = 0;
+        $luar_kota = 0;
     @endphp
     @foreach($data as $val)
     <tr>
@@ -28,6 +32,8 @@
         <td style="text-align: center;">{{$val->DPJP}}</td>
         <td style="text-align: center;">{{$val->Jenis_pasien}}</td>
         <td style="text-align: center;">{{$val->rujukan_dari}}</td>
+        <td style="text-align: center;">{{$val->kecamatan}}</td>
+        <td style="text-align: center;">{{$val->kabupaten}}</td>
         @if($request->sumber_data == 'BRJ' && $request->jenis_pasien_rujuk == 1)
         <td style="text-align: center;">{{$val->RUJUK_FKTP}}</td>
         @endif
@@ -35,10 +41,26 @@
     @php
         $no++;
         $total++;
+
+        // Hitung jumlah pasien dalam kota & luar kota
+        if(strtoupper(trim($val->kabupaten)) == 'SEMARANG') {
+            $dalam_kota++;
+        } else {
+            $luar_kota++;
+        }
     @endphp
     @endforeach
+
     <tr>
-        <td colspan="3" style="text-align: right; font-weight: bold;">TOTAL</td>
-        <td style="text-align: center; font-weight: bold;">{{ number_format($total, 0) }}</td>
+        <td colspan="3" style="text-align: right; font-weight: bold;">TOTAL PASIEN</td>
+        <td  colspan="7" style="text-align: center; font-weight: bold;">{{ number_format($total, 0) }}</td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: right; font-weight: bold;">JUMLAH PASIEN DALAM KOTA (SEMARANG)</td>
+        <td colspan="7" style="text-align: center; font-weight: bold; color: green;">{{ number_format($dalam_kota, 0) }}</td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align: right; font-weight: bold;">JUMLAH PASIEN LUAR KOTA (≠ SEMARANG)</td>
+        <td colspan="7" style="text-align: center; font-weight: bold; color: red;">{{ number_format($luar_kota, 0) }}</td>
     </tr>
 </table>
