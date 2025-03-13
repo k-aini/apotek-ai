@@ -280,7 +280,7 @@ class ExplorerOrthancController extends Controller
             DB::beginTransaction();
 
             $links = [
-                "http://53.2.0.2:8042/ohif/viewer?url=../studies/".$request->ID_STUD."/ohif-dicom-json",
+                // "http://53.2.0.2:8042/ohif/viewer?url=../studies/".$request->ID_STUD."/ohif-dicom-json",
                 "http://53.2.0.2:8042/stone-webviewer/index.html?study=".$request->ID_STUDLONG
             ];
 

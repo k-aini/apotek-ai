@@ -2254,7 +2254,10 @@ Route::group([
         Route::get('/', [RptRadController::class, 'index']);
 
         Route::get('/previewData', [RptRadController::class, 'previewData']);
+        Route::get('/previewDataTotalPas', [RptRadController::class, 'previewDataTotalPas']);
+        Route::get('/previewDataPendapatanRad', [RptRadController::class, 'previewDataPendapatanRad']);
         Route::get('/printData', [RptRadController::class, 'printData']);
+        Route::get('/printDataTotalPas', [RptRadController::class, 'printDataTotalPas']);
         
     });
 
