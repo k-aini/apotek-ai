@@ -31,6 +31,22 @@ class RptRadController extends Controller
             'data'    => $data,
         ]);
     }
+    
+    public function previewDataTotalPas(Request $request){
+        $data = $this->getDataTotalPas($request);
+        return view('laporan.radiologi.pdf-totalpas', [
+            'request' => $request,
+            'data'    => $data,
+        ]);
+    }
+
+    public function previewDataPendapatanRad(Request $request){
+        $data = $this->getDataPendapatanRad($request);
+        return view('laporan.radiologi.pdf-pendarad', [
+            'request' => $request,
+            'data'    => $data,
+        ]);
+    }
 
     public function printData(Request $request){
         $data = $this->getData($request);
@@ -72,7 +88,7 @@ class RptRadController extends Controller
 
         $mpdf->Output();
     }
-
+    
     private function getData($request){
         $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
@@ -85,6 +101,48 @@ class RptRadController extends Controller
             ->select('KPKD_PASIEN', 'KPTGL_PERIKSA', 'NAMAPASIEN', 'TGL_LAHIR', 'CUSID', 'FMKCUST_ID', 'FMKCUSTN')
             ->where('KPKD_POLY', 'PK019')
             ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
+            ->get();
+        
+        return $data;
+    }
+
+    private function getDataTotalPas($request){
+        $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
+        $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
+
+        $data = DB::connection('sqlsrv_bill')
+            ->table('TRANSAKSIPASIEN')
+            ->join('PASIEN', 'FTKD_PASIEN', '=', 'KD_PASIEN')
+            ->join('KELURAHAN', 'PASIEN.KD_KELURAHAN', '=', 'KELURAHAN.KD_KELURAHAN')
+            ->join('KECAMATAN', 'KELURAHAN.KD_KECAMATAN', '=', 'KECAMATAN.KD_KECAMATAN')
+            ->join('KABUPATEN', 'KECAMATAN.KD_KABUPATEN', '=', 'KABUPATEN.KD_KABUPATEN')
+            ->select('FTKD_PASIEN', 'FTTGL_TRANSAKSI', 'KABUPATEN', 'JENIS_KELAMIN')
+            ->where('FTKD_UNIT', 'PK019')
+            ->where('FTBATAL', '0')
+            ->whereBetween('FTTGL_TRANSAKSI', [$tgl_mulai, $tgl_selesai])
+            ->get();
+        
+        return $data;
+    }
+
+    private function getDataPendapatanRad($request){
+        $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
+        $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
+
+        $data = DB::connection('sqlsrv_bill')
+            ->table('TRANSAKSIPASIEN')
+            ->join('TRANSAKSIPASIEND', 'FTNO_TRANSAKSI', '=', 'FDTNO_TRANSAKSI')
+            ->join('KUNJUNGANPASIEN', 'FTNO_TRANSAKSI', '=', 'KPNO_TRANSAKSI')
+            ->join('DOKTER', 'KPKD_DOKTER', '=', 'FMDDOKTER_ID')
+            ->join('CUSTOMER', 'KD_CUSTOMER', '=', 'CUSID')
+            ->join('PASIEN', 'FTKD_PASIEN', '=', 'KD_PASIEN')
+            ->select('FTKD_PASIEN', 'NAMAPASIEN', 'FTTGL_TRANSAKSI', 'FDTKDPRODUKN', 'TRANSAKSIPASIEND.USERRS', 'FMDDOKTERN', 'CUSTOMER.NAME AS CUSNAME', 'FDTHARGA')
+            ->where('FTKD_UNIT', 'PK019')
+            ->where('FTBATAL', '0')
+            ->where('FDTJENISTRANSAKSI', 'DB')
+            ->where('FDTKDPRODUKN', 'NOT LIKE', '%BIAYA%')
+            ->whereBetween('FTTGL_TRANSAKSI', [$tgl_mulai, $tgl_selesai])
+            ->orderBy('FTTGL_TRANSAKSI', 'ASC')
             ->get();
         
         return $data;
