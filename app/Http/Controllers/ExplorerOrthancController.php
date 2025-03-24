@@ -1256,7 +1256,7 @@ class ExplorerOrthancController extends Controller
             'bacaan'    => nl2br($data->MRHHASIL),
             'data'      => $data,
             'ttd'       => public_path($ttd->sourceTTD),
-            'barcode'   => public_path('storage/barcode/'.$barcode->TEMP_BC),
+            'barcode'   => !empty($barcode->TEMP_BC) ? public_path('storage/barcode/'.$barcode->TEMP_BC) : '',
         ]));
 
         $mpdf->Output();
