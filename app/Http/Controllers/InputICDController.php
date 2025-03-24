@@ -188,7 +188,37 @@ class InputICDController extends Controller
         ], $this->code);
     }
 
-    public function tableMain(Request $request)
+    public function tableICD9(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = InputICD9::all();
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Edit Data"' .
+                    ' data-post-id="' . $data->FMI9KODE . '"' .
+                    ' data-action-url="inputicd/formEdit"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Edit' .
+                    '</button>' .
+                    '<button class="btn btn-danger btn-sm"' .
+                    ' onclick="deleteData(\'' . $data->FMI9KODE . '\');">' .
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function tableICD10(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('');
