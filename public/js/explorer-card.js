@@ -7,9 +7,9 @@ $(function () {
         deleteStudy();
     });
 
-    // setTimeout(function() {
-    //     window.location.reload();
-    // }, 60000);
+    setTimeout(function() {
+        window.location.reload();
+    }, 60000);
 });
 
 function importdata(){
