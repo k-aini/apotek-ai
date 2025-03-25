@@ -125,7 +125,7 @@ class ExplorerOrthancController extends Controller
         if(!empty($check_rj)){
             $get_diagn   = DB::connection('sqlsrv_rj')
                             ->table('t_diagnosarm')->select('diagnosadetail_diagnosarm')->where('notrans_diagnosarm', $check_rj->notrans)->first();
-            $data->diag  = $get_diagn->diagnosadetail_diagnosarm;
+            $data->diag  = !empty($get_diagn->diagnosadetail_diagnosarm) ? $get_diagn->diagnosadetail_diagnosarm : '' ;
         }
         else{
             $check_ri        = DB::connection('sqlsrv_ri')
@@ -142,6 +142,9 @@ class ExplorerOrthancController extends Controller
                 $get_diagn       = DB::connection('sqlsrv_ri')
                                     ->table('RE_ERM_AS_AWAL')->select('DIAG_PRIMER')->where('TRANS', $check_ri->TRANS)->first();
                 $data->diag      = !empty($get_diagn->DIAG_PRIMER) ? $get_diagn->DIAG_PRIMER : '';
+            }
+            else{
+                $data->diag      = '';
             }
         }
 
