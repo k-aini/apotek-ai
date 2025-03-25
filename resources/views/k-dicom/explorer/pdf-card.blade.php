@@ -117,7 +117,7 @@
 <table width="100%" border="0">
     <tr>
         <td style="text-align:left;">GAMBAR HASIL PEMERIKSAAN</td>
-        <td style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data->MRHNO_TRANSAKSI))}}</td>
+        <td style="text-align:right;">Semarang, {{date('d-m-Y', strtotime($data->MRHTGL_MASUK))}}</td>
     </tr>
     <tr>
         @if(!empty($barcode))
