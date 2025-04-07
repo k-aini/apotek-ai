@@ -32,11 +32,25 @@
     @foreach($data as $value)
     <div class="col-xl-4 col-sm-6 col-xxl-3 col-ed-4 box-col-4">
         <div class="card social-profile">
-            @if($value->read == 'True')
-            <div class="badge-spacing">
-                <span class="badge rounded-pill badge-success">Terbaca</span>
+            <div class="d-flex">
+                @if($value->read == 'True')
+                    <div class="badge-spacing">
+                        <span class="badge rounded-pill badge-success">Terbaca</span>
+                    </div>
+                @endif
+            
+                @if($value->bc == 'False')
+                    <div class="badge-spacing">
+                        <span class="badge rounded-pill badge-warning">Sudah QR</span>
+                    </div>
+                @endif
+
+                @if($value->TEMP_TGL_AMBIL != NULL)
+                    <div class="badge-spacing">
+                        <span class="badge rounded-pill badge-danger">Sudah Diambil</span>
+                    </div>
+                @endif
             </div>
-            @endif
             <div class="card-body">
                 <div class="social-img-wrap">
                     <div class="social-img">
@@ -57,11 +71,17 @@
                         @if($value->read == 'True')
                             <a href="{{ url('explorer/printBacaan', ['trans' => $value->notrans, 'nomer' => $value->nomer]) }}" target="_blank" class="btn btn-pill btn-info" style="margin-left:5px"><i class="icofont icofont-printer"></i></a>
                         @endif
+                        @if($value->bc == 'True')
+                            <a onclick="GenerateBarcode('{{$value->TEMP_ID}}','{{$value->notrans}}', '{{$value->nomer}}');" class="btn btn-pill btn-light" style="margin-left:5px"><i class="icofont icofont-barcode"></i></a>
+                        @endif
                         <button class="btn btn-pill btn-warning" style="margin-left:5px" data-bs-toggle="modal" data-title="KIRIM LINK" data-post-id="{{$value->TEMP_ID}}" data-action-url="explorer/formKirimLink" data-bs-target="#form-modal">
                             <i class="icofont icofont-external-link"></i>
                         </button>
                         <button class="btn btn-pill btn-danger btn-hapus" style="margin-left:5px">
                             <i class="icon-trash"></i>
+                        </button>
+                        <button class="btn btn-pill btn-primary" style="margin-left:5px" data-bs-toggle="modal" data-title="TANDA TERIMA" data-post-id="{{$value->TEMP_ID}}" data-action-url="explorer/formTandaTerima" data-bs-target="#form-modal">
+                            <i class="icofont icofont-people"></i>
                         </button>
                     </div>
                 </div>

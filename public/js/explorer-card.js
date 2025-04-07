@@ -7,9 +7,9 @@ $(function () {
         deleteStudy();
     });
 
-    setTimeout(function() {
-        window.location.reload();
-    }, 60000);
+    // setTimeout(function() {
+    //     window.location.reload();
+    // }, 300000);
 });
 
 function importdata(){
@@ -68,6 +68,31 @@ function deleteStudy(id) {
                     pharseError(event, errorThrown);
                 }
             });
+        }
+    });
+}
+
+function GenerateBarcode(id, notrans, nomer){
+    $.ajax({
+        type: "POST",
+        url: base_url('explorer/generateQR'),
+        data: {
+            "id": id
+            ,"notrans": notrans
+            ,"nomer": nomer
+            ,"stat": "generate"
+            , '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function (obj) {
+            if (obj.metadata.code === 200) {
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                $(".btn-refresh").click();
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
         }
     });
 }
