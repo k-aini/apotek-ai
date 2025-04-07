@@ -20,8 +20,8 @@ class RAD_HASIL extends Model
         'MRHHASIL',
         'MRHKLINIS',
     ];
-    // protected $connection = 'sqlsrv_bill';
-    protected $connection = 'sqlsrv';
+    protected $connection = 'sqlsrv_bill';
+    // protected $connection = 'sqlsrv';
     protected $hidden = [];
 
     
