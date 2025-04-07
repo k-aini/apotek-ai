@@ -76,12 +76,13 @@ class RptLaboratoriumController extends Controller
     private function getData($request){
         $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
-        $produkArray = [];
+        $produkArray    = [];
 
         $data = DB::connection('sqlsrv_bill')
             ->table('KUNJUNGANPASIEN')
             ->join('TRANSAKSIPASIEN', 'FTNO_TRANSAKSI', '=', 'KPNO_TRANSAKSI')
-            ->select('KPNO_TRANSAKSI', 'KPKD_PASIEN', 'KPTGL_PERIKSA')
+            ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
+            ->select('KPNO_TRANSAKSI', 'KPKD_PASIEN', 'KPTGL_PERIKSA', 'JENIS_KELAMIN')
             ->where('KPKD_POLY', 'PK018')
             ->where('FTBATAL', 0)
             ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
@@ -95,13 +96,32 @@ class RptLaboratoriumController extends Controller
                             ->get();
                
             foreach ($getproduk as $produk) {
-                if (isset($produkArray[$produk->FDTKDPRODUKN])) {
-                    $produkArray[$produk->FDTKDPRODUKN]['jumlah']++;
-                } else {
+                if (!isset($produkArray[$produk->FDTKDPRODUKN])) {
                     $produkArray[$produk->FDTKDPRODUKN] = [
                         'namaproduk' => $produk->FDTKDPRODUKN,
                         'jumlah'     => 1,
+                        'pasien'     => [],
+                        'L'          => [],
+                        'P'          => [],
                     ];
+                }
+                else{
+                    $produkArray[$produk->FDTKDPRODUKN]['jumlah']++;
+                }
+
+                if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['pasien'])) {
+                    $produkArray[$produk->FDTKDPRODUKN]['pasien'][] = $val->KPKD_PASIEN;
+                }
+
+                if($val->JENIS_KELAMIN == 1){
+                    if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['L'])) {
+                        $produkArray[$produk->FDTKDPRODUKN]['L'][] = $val->KPKD_PASIEN;
+                    }
+                }
+                else{
+                    if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['P'])) {
+                        $produkArray[$produk->FDTKDPRODUKN]['P'][] = $val->KPKD_PASIEN;
+                    }
                 }
             }
         }
