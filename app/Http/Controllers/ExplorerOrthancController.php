@@ -18,6 +18,7 @@ use Mpdf\Mpdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use Crypt;
 
 class ExplorerOrthancController extends Controller 
@@ -58,6 +59,13 @@ class ExplorerOrthancController extends Controller
                     $val->read = 'True';
                     $val->notrans = $check_read->MRHNO_TRANSAKSI;
                     $val->nomer = $check_read->MRHNOMER;
+                }
+
+                if($val->TEMP_BC == NULL){
+                    $val->bc = 'True';
+                }
+                else{
+                    $val->bc = 'False';
                 }
             }
 
@@ -183,6 +191,18 @@ class ExplorerOrthancController extends Controller
         }
         return view('k-dicom.explorer.label', [
             'url' => url('/explorer/cetakLabel'),
+        ]);
+    }
+
+    public function formTandaTerima(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = TEMP_IMPORTDATA::where('TEMP_ID', $request->id)->first();
+        return view('k-dicom.explorer.tandaterima', [
+            'url' => url('/explorer/submitTerima'),
+            'data' => $data,
         ]);
     }
 
@@ -466,43 +486,63 @@ class ExplorerOrthancController extends Controller
         ], $this->code);
     }
 
-    // public function generateQR(Request $request)
-    // {
-    //     try {
-    //         if (!$request->ajax()) {
-    //             return redirect('');
-    //         }
+    public function generateQR(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
 
-    //         DB::beginTransaction();
+            $validator = Validator::make($request->all(), [
+                'id'         => 'required',
+                'notrans'    => 'required',
+                'nomer'      => 'required',
+            ]);
 
-    //         $n_path = public_path("storage/imgPACS/");
-    //         if (!is_dir($n_path)) {
-    //             mkdir($n_path, 0777, true);
-    //         }
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => "MAAF SILAHKAN INPUT BACAAN TERLEBIH DAHULU TERLEBIH DAHULU",
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+
+            $n_path = public_path("storage/imgPACS/");
+            if (!is_dir($n_path)) {
+                mkdir($n_path, 0777, true);
+            }
             
-    //         $f_barcode = $this->generateQRCode($request->notrans, $request->nomer);
-    //         RAD_BACA::where('idBaca', '=', $request->id)->update([
-    //             'sc_barcode'    => $f_barcode,
-    //         ]);
+            $f_barcode = $this->generateQRCode($request->transBill, $request->orderidBill);
+            if($f_barcode){
+                TEMP_IMPORTDATA::where('TEMP_ID', $request->id)->update([
+                    'TEMP_BC'       => $f_barcode,
+                ]);
+            }
 
-    //         $this->response = $request->id;
-    //         $this->message  = "Berhasil Generate";
-    //         DB::commit();
-    //     } catch (Exception $e) {
-    //         DB::rollBack();
-    //         $this->message = errorMessage($e->getMessage());
-    //         $this->code = 202;
-    //     }
+            $this->response = $request->transBill;
+            $this->message  = "Berhasil Generate";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
 
-    //     return response()->json([
-    //         'metadata' => array(
-    //             'message' => $this->message,
-    //             'code' => $this->code,
-    //         ),
-    //         'response' => $this->response,
-    //     ], $this->code);
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
 
-    // }
+    }
 
     public function sendLink(Request $request)
     {
@@ -559,6 +599,72 @@ class ExplorerOrthancController extends Controller
                         'RD_LINKS'          => $link
                     ]);
                 }
+            }
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function submitTerima(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'ID'                => 'required',
+                'TEMP_TGL_AMBIL'    => 'required',
+                'TEMP_AN'           => 'required',
+                'signat'            => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $imageData = base64_decode(preg_replace('/^data:image\/\w+;base64,/', '', $request->signat));
+
+            $n_path = public_path("storage/ttdambil/");
+            if (!is_dir($n_path)) {
+                mkdir($n_path, 0777, true);
+            }
+
+            $fileName = 'tanda_tangan_' . time() . '.png';
+            $filePath = $n_path . $fileName;
+            $saveFile = file_put_contents($filePath, $imageData);
+
+            if($saveFile !== false){
+                TEMP_IMPORTDATA::where('TEMP_ID', $request->ID)->update([
+                    'TEMP_TTD'          => $fileName,
+                    'TEMP_TGL_AMBIL'    => date('Y-m-d', strtotime($request->TEMP_TGL_AMBIL)),
+                    'TEMP_AN'           => $request->TEMP_AN,
+                ]);
+            }
+            else{
+                DB::rollBack();
+                $this->message = "Tidak Berhasil Menyimpan TTD!";
+                $this->code = 202;
             }
 
             $this->message = "Data berhasil disimpan";
@@ -1007,6 +1113,57 @@ class ExplorerOrthancController extends Controller
         ], $this->code);
     }
 
+    public function deleteTTD(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+            $getfile = TEMP_IMPORTDATA::where('TEMP_ID', $request->id)->first();
+            $filePath = public_path('storage/ttdambil/' . $getfile->TEMP_TTD);
+            if (File::exists($filePath)) {
+                File::delete($filePath);
+                TEMP_IMPORTDATA::where('TEMP_ID', $request->id)->update([
+                    'TEMP_TTD'          => NULL,
+                    'TEMP_TGL_AMBIL'    => NULL,
+                    'TEMP_AN'           => NULL,
+                ]);
+            }
+           
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     // public function tableMain(Request $request)
     // {
     //     if (!$request->ajax()) {
@@ -1194,6 +1351,7 @@ class ExplorerOrthancController extends Controller
         return DataTables::of($data)
         ->make(true);
     }
+
     // public function printData(Request $request)
     // {
     //     $data = $this->getData($request);
