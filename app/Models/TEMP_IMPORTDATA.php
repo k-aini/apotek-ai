@@ -25,6 +25,9 @@ class TEMP_IMPORTDATA extends Model
         'TEMP_TRANS',
         'TEMP_NOMER',
         'TEMP_BC',
+        'TEMP_TTD',
+        'TEMP_TGL_AMBIL',
+        'TEMP_AN',
          
         'MADE_BY',
         'MADE_AT',
