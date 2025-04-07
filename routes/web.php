@@ -106,7 +106,7 @@ use App\Http\Controllers\RptMutuController;
 use App\Http\Controllers\PpiMasterController;
 use App\Http\Controllers\PpiController;
 use App\Http\Controllers\RptPpiController;
-use App\Http\Controllers\RptLaboratorium;
+use App\Http\Controllers\RptLaboratoriumController;
 use App\Http\Controllers\RptRadController;
 
 
@@ -1302,24 +1302,27 @@ Route::group([
         Route::get('/formKirimLink', [ExplorerOrthancController::class, 'formKirimLink']);
         Route::get('/formImport', [ExplorerOrthancController::class, 'formImport']);
         Route::get('/formLabel', [ExplorerOrthancController::class, 'formLabel']);
+        Route::get('/formTandaTerima', [ExplorerOrthancController::class, 'formTandaTerima']);
         Route::get('/printBacaan/{trans}/{nomer}', [ExplorerOrthancController::class, 'printBacaan']);
         Route::get('/printLabel1/{trans}/{nomer}', [ExplorerOrthancController::class, 'printLabel1']);
         Route::get('/printLabel2/{trans}/{nomer}', [ExplorerOrthancController::class, 'printLabel2']);
         Route::get('/printLabel3/{trans}/{nomer}', [ExplorerOrthancController::class, 'printLabel3']);
-        Route::post('/getDetailLabel', [ExplorerOrthancController::class, 'getDetailLabel']);
         Route::get('/cetakBill', [ExplorerOrthancController::class, 'cetakBill']);
-        Route::post('/importData', [ExplorerOrthancController::class, 'importData']);
-        Route::post('/sendLink', [ExplorerOrthancController::class, 'sendLink']);
-        Route::post('/deleteStudy', [ExplorerOrthancController::class, 'deleteStudy']);
-        Route::post('/deleteBacaan', [ExplorerOrthancController::class, 'deleteBacaan']);
+        Route::post('/getDetailLabel', [ExplorerOrthancController::class, 'getDetailLabel']);
         Route::post('/tableCetakBill', [ExplorerOrthancController::class, 'tableCetakBill']);
         Route::post('/tableLabel', [ExplorerOrthancController::class, 'tableLabel']);
         Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
-        Route::middleware('can:Insert')->post('/saveRestSeries', [ExplorerOrthancController::class, 'saveRestSeries']);
+        Route::middleware('can:Insert')->post('/importData', [ExplorerOrthancController::class, 'importData']);
+        Route::middleware('can:Insert')->post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);
+        Route::middleware('can:Insert')->post('/sendLink', [ExplorerOrthancController::class, 'sendLink']);
+        Route::middleware('can:Insert')->post('/submitTerima', [ExplorerOrthancController::class, 'submitTerima']);
+        Route::middleware('can:Delete')->post('/deleteStudy', [ExplorerOrthancController::class, 'deleteStudy']);
+        Route::middleware('can:Delete')->post('/deleteBacaan', [ExplorerOrthancController::class, 'deleteBacaan']);
+        Route::middleware('can:Delete')->post('/deleteTTD', [ExplorerOrthancController::class, 'deleteTTD']);
+        // Route::middleware('can:Insert')->post('/saveRestSeries', [ExplorerOrthancController::class, 'saveRestSeries']);
         // Route::get('/cetakPerSeries', [ExplorerOrthancController::class, 'cetakPerSeries']);
         // Route::get('/getBacaan', [ExplorerOrthancController::class, 'getBacaan']);
         // Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
-        // Route::post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);
         // Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
         // Route::post('/cetakSeries', [ExplorerOrthancController::class, 'cetakSeries']);
         // Route::post('/cetakDataBilling', [ExplorerOrthancController::class, 'cetakDataBilling']);
@@ -2252,10 +2255,10 @@ Route::group([
     Route::group([
         'prefix' => 'rptlab',
     ], function () {
-        Route::get('/', [RptLaboratorium::class, 'index']);
+        Route::get('/', [RptLaboratoriumController::class, 'index']);
 
-        Route::get('/previewData', [RptLaboratorium::class, 'previewData']);
-        Route::get('/printData', [RptLaboratorium::class, 'printData']);
+        Route::get('/previewData', [RptLaboratoriumController::class, 'previewData']);
+        Route::get('/printData', [RptLaboratoriumController::class, 'printData']);
         
     });
 
