@@ -23,8 +23,8 @@
         <td style="text-align: center;">{{$val['namaproduk']}}</td>
         <td style="text-align: center;">{{$val['jumlah']}}</td>
         <td style="text-align: center;">{{count($val['pasien'])}}</td>
-        <td style="text-align: center;">{{count($val['L'])}}</td>
-        <td style="text-align: center;">{{count($val['P'])}}</td>
+        <td style="text-align: center;">{{$val['L']}}</td>
+        <td style="text-align: center;">{{$val['P']}}</td>
     </tr>
     @php
         $xtotal++; 
