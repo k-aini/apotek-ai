@@ -97,31 +97,37 @@ class RptLaboratoriumController extends Controller
                
             foreach ($getproduk as $produk) {
                 if (!isset($produkArray[$produk->FDTKDPRODUKN])) {
-                    $produkArray[$produk->FDTKDPRODUKN] = [
-                        'namaproduk' => $produk->FDTKDPRODUKN,
-                        'jumlah'     => 1,
-                        'pasien'     => [],
-                        'L'          => [],
-                        'P'          => [],
-                    ];
+                    if($val->JENIS_KELAMIN == 1){
+                        $produkArray[$produk->FDTKDPRODUKN] = [
+                            'namaproduk' => $produk->FDTKDPRODUKN,
+                            'jumlah'     => 1,
+                            'pasien'     => [],
+                            'L'          => 1,
+                            'P'          => 0,
+                        ];
+                    }
+                    else if($val->JENIS_KELAMIN == 2){
+                        $produkArray[$produk->FDTKDPRODUKN] = [
+                            'namaproduk' => $produk->FDTKDPRODUKN,
+                            'jumlah'     => 1,
+                            'pasien'     => [],
+                            'L'          => 0,
+                            'P'          => 1,
+                        ];
+                    }
                 }
                 else{
                     $produkArray[$produk->FDTKDPRODUKN]['jumlah']++;
+                    if($val->JENIS_KELAMIN == 1){
+                        $produkArray[$produk->FDTKDPRODUKN]['L']++;
+                    }
+                    else if($val->JENIS_KELAMIN == 2){
+                        $produkArray[$produk->FDTKDPRODUKN]['P']++;
+                    }
                 }
 
                 if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['pasien'])) {
                     $produkArray[$produk->FDTKDPRODUKN]['pasien'][] = $val->KPKD_PASIEN;
-                }
-
-                if($val->JENIS_KELAMIN == 1){
-                    if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['L'])) {
-                        $produkArray[$produk->FDTKDPRODUKN]['L'][] = $val->KPKD_PASIEN;
-                    }
-                }
-                else{
-                    if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['P'])) {
-                        $produkArray[$produk->FDTKDPRODUKN]['P'][] = $val->KPKD_PASIEN;
-                    }
                 }
             }
         }
