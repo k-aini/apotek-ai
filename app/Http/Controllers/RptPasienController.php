@@ -258,6 +258,7 @@ class RptPasienController extends Controller
             INNER JOIN dbo.POLIKLINIK ON dbo.BPJS_SCREENING.FMPOLY = dbo.POLIKLINIK.FMPKODEBPJS
             WHERE dbo.BPJS_SCREENING.FMTGL_RUJUKAN BETWEEN ? AND ?
             AND dbo.BPJS_SCREENING.PPKRUJUK <> '0173R049'
+            and dbo.BPJS_SCREENING.UTAMA=1
             order by dbo.BPJS_SCREENING.FMTGL_RUJUKAN
         "), [$tgl_mulai, $tgl_selesai]);
     

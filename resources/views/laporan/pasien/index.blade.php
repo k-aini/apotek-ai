@@ -266,7 +266,7 @@
                                 </div>  
                             </div>
                             <div class="col-sm-12">
-                                <div class="form-group">                           
+                                <div class="form-group">                            
                                     <label>FKTP</label>
                                         <div class="input-group mb-3">
                                             <select name="fktp_select" id="fktp_select" class="form-select"> 
