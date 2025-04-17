@@ -9,6 +9,11 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
+                <div class="ml-1 mb-4">
+                    <button class="btn btn-pill btn-outline-info" data-bs-toggle="modal" data-title="Generate QR TTD Laborat" data-post-id="" data-action-url="itdaily/formGenerateQR" data-bs-target="#form-modal">
+                        Generate QR TTD Laborat
+                    </button>
+                </div>
                 <form name="form_daily" id="form_daily" autocomplete="off" method="POST" action="{{$url}}">
                     @csrf
                     <input type="hidden" name="id" id="id" value="{{ isset($data['id']) ? $data['id'] : '' }}">

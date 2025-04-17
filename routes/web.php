@@ -128,6 +128,7 @@ use App\Models\PoliPenunjang;
 use App\Models\RE_ERM_RAD_IMAGE;
 use App\Models\RAD_BACA;
 use App\Models\RAD_HASIL;
+use App\Models\TTD_LAB;
 use App\Models\PoliUmum;
 use App\Models\Pegawai;
 use App\Models\Mutasiaset;
@@ -206,6 +207,23 @@ Route::get('hasilradiologi/{notrans}/{nomer}', function ($notrans, $nomer) {
         'd_px'   => $d_px,
         'd_pr'   => $d_pr,
         'i_path' => $imagePaths,
+    ]);
+});
+
+Route::get('/show-barcode/{filename}', function ($filename) {
+    $path = public_path('storage/itDaily/lab/' . $filename);
+
+    if (!file_exists($path)) {
+        abort(404);
+    }
+    return response()->file($path);
+});
+
+Route::get('QRATLM/{ran_id}', function ($ran_id) {
+    $d_img = TTD_LAB::where('ran_id', '=', $ran_id)->first();
+    return view('it.daily.tampilanttd', [
+        'img'     => $d_img,
+        'barcode' => !empty($d_img->ttd) ? url('/show-barcode/' . $d_img->ttd) : '',
     ]);
 });
 
@@ -1582,6 +1600,7 @@ Route::group([
         Route::post('/tableMain', [ItDailyController::class, 'tableMain']);
         Route::post('/tableDetail', [ItDailyController::class, 'tableDetail']);
         Route::get('/formAdd', [ItDailyController::class, 'formAdd']);
+        Route::get('/formGenerateQR', [ItDailyController::class, 'formGenerateQR']);
         Route::get('/formEdit', [ItDailyController::class, 'formEdit']);
         Route::get('/formTrouble', [ItDailyController::class, 'formTrouble']);
         Route::get('/formGambar', [ItDailyController::class, 'formGambar']);
@@ -1589,6 +1608,7 @@ Route::group([
         Route::middleware('can:Update')->post('/approvedata', [ItDailyController::class, 'approvedata']);
         Route::middleware('can:Update')->post('/batalApprove', [ItDailyController::class, 'batalApprove']);
         Route::middleware('can:Insert')->post('/insertData', [ItDailyController::class, 'insertData']);   
+        Route::middleware('can:Insert')->post('/insertQR', [ItDailyController::class, 'insertQR']);   
         Route::middleware('can:Update')->post('/updateData', [ItDailyController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [ItDailyController::class, 'deleteData']);
     });
