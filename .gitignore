@@ -14,6 +14,7 @@ yarn-error.log
 /.idea
 /.vscode
 /resources/views/includes/main-js.blade.php
+/app/Providers/AppServiceProvider.php
 
 public/files/penunjang/*
 !public/files/penunjang/index.html

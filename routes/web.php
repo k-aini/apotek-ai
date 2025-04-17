@@ -106,7 +106,7 @@ use App\Http\Controllers\RptMutuController;
 use App\Http\Controllers\PpiMasterController;
 use App\Http\Controllers\PpiController;
 use App\Http\Controllers\RptPpiController;
-use App\Http\Controllers\RptLaboratorium;
+use App\Http\Controllers\RptLaboratoriumController;
 use App\Http\Controllers\RptRadController;
 
 
@@ -1300,23 +1300,36 @@ Route::group([
         Route::get('/', [ExplorerOrthancController::class, 'index']);
         Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
         Route::get('/formKirimLink', [ExplorerOrthancController::class, 'formKirimLink']);
-        Route::get('/cetakPerSeries', [ExplorerOrthancController::class, 'cetakPerSeries']);
-        Route::get('/getBacaan', [ExplorerOrthancController::class, 'getBacaan']);
-        Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
+        Route::get('/formImport', [ExplorerOrthancController::class, 'formImport']);
+        Route::get('/formLabel', [ExplorerOrthancController::class, 'formLabel']);
+        Route::get('/formTandaTerima', [ExplorerOrthancController::class, 'formTandaTerima']);
+        Route::get('/printBacaan/{trans}/{nomer}', [ExplorerOrthancController::class, 'printBacaan']);
+        Route::get('/printLabel1/{trans}/{nomer}', [ExplorerOrthancController::class, 'printLabel1']);
+        Route::get('/printLabel2/{trans}/{nomer}', [ExplorerOrthancController::class, 'printLabel2']);
+        Route::get('/printLabel3/{trans}/{nomer}', [ExplorerOrthancController::class, 'printLabel3']);
         Route::get('/cetakBill', [ExplorerOrthancController::class, 'cetakBill']);
-        Route::post('/importData', [ExplorerOrthancController::class, 'importData']);
-        Route::post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);
-        Route::post('/sendLink', [ExplorerOrthancController::class, 'sendLink']);
-        Route::post('/deleteStudy', [ExplorerOrthancController::class, 'deleteStudy']);
-        Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
-        Route::post('/cetakSeries', [ExplorerOrthancController::class, 'cetakSeries']);
-        Route::post('/cetakDataBilling', [ExplorerOrthancController::class, 'cetakDataBilling']);
-        Route::post('/tableMain', [ExplorerOrthancController::class, 'tableMain']);
-        Route::post('/tableListPasien', [ExplorerOrthancController::class, 'tableListPasien']);
-        Route::post('/tablePerSeries', [ExplorerOrthancController::class, 'tablePerSeries']);
+        Route::post('/getDetailLabel', [ExplorerOrthancController::class, 'getDetailLabel']);
         Route::post('/tableCetakBill', [ExplorerOrthancController::class, 'tableCetakBill']);
+        Route::post('/tableLabel', [ExplorerOrthancController::class, 'tableLabel']);
         Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
-        Route::middleware('can:Insert')->post('/saveRestSeries', [ExplorerOrthancController::class, 'saveRestSeries']);
+        Route::middleware('can:Insert')->post('/importData', [ExplorerOrthancController::class, 'importData']);
+        Route::middleware('can:Insert')->post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);
+        Route::middleware('can:Insert')->post('/sendLink', [ExplorerOrthancController::class, 'sendLink']);
+        Route::middleware('can:Insert')->post('/submitTerima', [ExplorerOrthancController::class, 'submitTerima']);
+        Route::middleware('can:Delete')->post('/deleteStudy', [ExplorerOrthancController::class, 'deleteStudy']);
+        Route::middleware('can:Delete')->post('/deleteBacaan', [ExplorerOrthancController::class, 'deleteBacaan']);
+        Route::middleware('can:Delete')->post('/deleteTTD', [ExplorerOrthancController::class, 'deleteTTD']);
+        // Route::middleware('can:Insert')->post('/saveRestSeries', [ExplorerOrthancController::class, 'saveRestSeries']);
+        // Route::get('/cetakPerSeries', [ExplorerOrthancController::class, 'cetakPerSeries']);
+        // Route::get('/getBacaan', [ExplorerOrthancController::class, 'getBacaan']);
+        // Route::get('/listPasien', [ExplorerOrthancController::class, 'listPasien']);
+        // Route::get('/printData', [ExplorerOrthancController::class, 'printData']);
+        // Route::post('/cetakSeries', [ExplorerOrthancController::class, 'cetakSeries']);
+        // Route::post('/cetakDataBilling', [ExplorerOrthancController::class, 'cetakDataBilling']);
+        // Route::post('/tableMain', [ExplorerOrthancController::class, 'tableMain']);
+        // Route::post('/tableListPasien', [ExplorerOrthancController::class, 'tableListPasien']);
+        // Route::post('/tablePerSeries', [ExplorerOrthancController::class, 'tablePerSeries']);
+        
     });
 
     // Route untuk Templateradiology 
@@ -2230,7 +2243,8 @@ Route::group([
         'prefix' => 'inputicd',
     ], function () {
         Route::get('/', [InputICDController::class, 'index']);
-        Route::post('/tableMain', [InputICDController::class, 'tableMain']);
+        Route::post('/tableICD9', [InputICDController::class, 'tableICD9']);
+        Route::post('/tableICD10', [InputICDController::class, 'tableICD10']);
         Route::get('/formAdd', [InputICDController::class, 'formAdd']);
         Route::get('/formEdit', [InputICDController::class, 'formEdit']);
         Route::middleware('can:Insert')->post('/insertData', [InputICDController::class, 'insertData']);
@@ -2241,10 +2255,10 @@ Route::group([
     Route::group([
         'prefix' => 'rptlab',
     ], function () {
-        Route::get('/', [RptLaboratorium::class, 'index']);
+        Route::get('/', [RptLaboratoriumController::class, 'index']);
 
-        Route::get('/previewData', [RptLaboratorium::class, 'previewData']);
-        Route::get('/printData', [RptLaboratorium::class, 'printData']);
+        Route::get('/previewData', [RptLaboratoriumController::class, 'previewData']);
+        Route::get('/printData', [RptLaboratoriumController::class, 'printData']);
         
     });
 

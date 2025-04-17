@@ -84,12 +84,14 @@
             <tr bgcolor='#808080'>
                 <td style="width: 5%;">No.</td>
                 <td style="width: 20%;">Jenis Pemeriksaan</td>
+                {{-- <td style="width: 20%;">Jenis</td> --}}
                 <td style="width: 8%;">Total Pasien</td>
             </tr>
             @foreach($ar_pas as $pas => $sumpas)
             <tr>
                 <td style="text-align: center;">{{$nopas++}}</td>
                 <td>{{$pas}}</td>
+                {{-- <td>{{$jenis}}</td> --}}
                 <td>{{ number_format($sumpas, 0, ',', '.') }}</td>
             </tr>
             @php

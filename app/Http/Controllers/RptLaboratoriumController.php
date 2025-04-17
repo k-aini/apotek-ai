@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Mpdf\Mpdf;
 use Carbon\Carbon;
 
-class RptLaboratorium extends Controller
+class RptLaboratoriumController extends Controller
 {
     //
     protected $message = 'Data berhasil di proses';
@@ -76,58 +76,62 @@ class RptLaboratorium extends Controller
     private function getData($request){
         $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
+        $produkArray    = [];
 
         $data = DB::connection('sqlsrv_bill')
             ->table('KUNJUNGANPASIEN')
+            ->join('TRANSAKSIPASIEN', 'FTNO_TRANSAKSI', '=', 'KPNO_TRANSAKSI')
             ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
-            ->select('KPKD_PASIEN', 'KPTGL_PERIKSA', 'NAMAPASIEN', 'TGL_LAHIR')
+            ->select('KPNO_TRANSAKSI', 'KPKD_PASIEN', 'KPTGL_PERIKSA', 'JENIS_KELAMIN')
             ->where('KPKD_POLY', 'PK018')
+            ->where('FTBATAL', 0)
             ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
             ->get();
-
-        $data_n = $data->groupBy('KPKD_PASIEN');
-
-        $data_n = $data_n->map(function ($group) {
-            return [
-                'data' => $group->sortByDesc('KPTGL_PERIKSA')->first(),
-                'count' => $group->count(),
-            ];
-        });
-
-        $produkData = DB::connection('sqlsrv_bill')
-            ->table('TRANSAKSIPASIEN')
-            ->join('TRANSAKSIPASIEND', 'FTNO_TRANSAKSI', '=', 'FDTNO_TRANSAKSI')
-            ->select('FTKD_PASIEN', 'FDTKD_PRODUK', 'FDTKDPRODUKN')
-            ->whereBetween('FTTGL_TRANSAKSI', [$tgl_mulai, $tgl_selesai])
-            ->where('FDTJENISTRANSAKSI', 'DB')
-            ->where('FDTKD_UNIT', 'PK018')
-            ->get();
-
-            $produkDataGrouped = $produkData->groupBy('FTKD_PASIEN');
-
-            $data_n->map(function ($d) use ($produkDataGrouped) {
-                $produk = $produkDataGrouped->get($d['data']->KPKD_PASIEN, collect());
-                
-                $produkGrouped = $produk->groupBy('FDTKDPRODUKN')->map(function ($group) {
-                    return [
-                        'name'      => $group->first()->FDTKDPRODUKN,
-                        'count'     => $group->count(),
-                    ];
-                });
             
-                $produkList = $produkGrouped->map(function ($product) {
-                    return [
-                        'FDTKDPRODUKN' => $product['name'],
-                        'count'        => $product['count'],
-                    ];
-                });
-            
-                $d['data']->produk = $produkList;
-                $d['data']->visit_count = $produk->count();
-            
-                return $d;
-            });            
+        foreach ($data as $key => $val) {
+            $getproduk = DB::connection('sqlsrv_bill')
+                            ->table('TRANSAKSIPASIEND')
+                            ->where('FDTJENISTRANSAKSI', 'DB')
+                            ->where('FDTNO_TRANSAKSI', $val->KPNO_TRANSAKSI)
+                            ->get();
+               
+            foreach ($getproduk as $produk) {
+                if (!isset($produkArray[$produk->FDTKDPRODUKN])) {
+                    if($val->JENIS_KELAMIN == 1){
+                        $produkArray[$produk->FDTKDPRODUKN] = [
+                            'namaproduk' => $produk->FDTKDPRODUKN,
+                            'jumlah'     => 1,
+                            'pasien'     => [],
+                            'L'          => 1,
+                            'P'          => 0,
+                        ];
+                    }
+                    else if($val->JENIS_KELAMIN == 2){
+                        $produkArray[$produk->FDTKDPRODUKN] = [
+                            'namaproduk' => $produk->FDTKDPRODUKN,
+                            'jumlah'     => 1,
+                            'pasien'     => [],
+                            'L'          => 0,
+                            'P'          => 1,
+                        ];
+                    }
+                }
+                else{
+                    $produkArray[$produk->FDTKDPRODUKN]['jumlah']++;
+                    if($val->JENIS_KELAMIN == 1){
+                        $produkArray[$produk->FDTKDPRODUKN]['L']++;
+                    }
+                    else if($val->JENIS_KELAMIN == 2){
+                        $produkArray[$produk->FDTKDPRODUKN]['P']++;
+                    }
+                }
 
-        return $data_n;
+                if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['pasien'])) {
+                    $produkArray[$produk->FDTKDPRODUKN]['pasien'][] = $val->KPKD_PASIEN;
+                }
+            }
+        }
+
+        return $produkArray;
     }
 }
