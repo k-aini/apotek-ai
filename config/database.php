@@ -124,6 +124,22 @@ return [
             'trust_server_sertificate'=>'true',
         ],
 
+        'sqlsrv_rj' => [
+            'driver' => 'sqlsrv',
+            'url' => env('DATABASE_URL'),
+            'host' => env('EMRJ_DB_HOST', 'localhost'),
+            'port' => env('EMRJ_DB_PORT', '1433'),
+            'database' => env('EMRJ_DB_DATABASE', 'forge'),
+            'username' => env('EMRJ_DB_USERNAME', 'forge'),
+            'password' => env('EMRJ_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            // 'collation' => 'utf8_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'encrypt'=>'false',
+            'trust_server_sertificate'=>'true',
+        ],
+
         'sqlsrv_bill' => [
             'driver' => 'sqlsrv',
             'url' => env('DATABASE_URL'),

@@ -136,14 +136,24 @@ class RptRadController extends Controller
             ->join('DOKTER', 'KPKD_DOKTER', '=', 'FMDDOKTER_ID')
             ->join('CUSTOMER', 'KD_CUSTOMER', '=', 'CUSID')
             ->join('PASIEN', 'FTKD_PASIEN', '=', 'KD_PASIEN')
-            ->select('FTKD_PASIEN', 'NAMAPASIEN', 'FTTGL_TRANSAKSI', 'FDTKDPRODUKN', 'TRANSAKSIPASIEND.USERRS', 'FMDDOKTERN', 'CUSTOMER.NAME AS CUSNAME', 'FDTHARGA')
+            ->select('FTKD_PASIEN', 'NAMAPASIEN', 'FTTGL_TRANSAKSI', 'FDTKDPRODUKN', 'TRANSAKSIPASIEND.USERRS', 'FMDDOKTERN', 'CUSTOMER.NAME AS CUSNAME', 'FDTHARGA', 'FDTKD_PRODUK')
             ->where('FTKD_UNIT', 'PK019')
             ->where('FTBATAL', '0')
             ->where('FDTJENISTRANSAKSI', 'DB')
-            ->where('FDTKDPRODUKN', 'NOT LIKE', '%BIAYA%')
+            // ->where('FDTKDPRODUKN', 'NOT LIKE', '%BIAYA%')
             ->whereBetween('FTTGL_TRANSAKSI', [$tgl_mulai, $tgl_selesai])
             ->orderBy('FTTGL_TRANSAKSI', 'ASC')
             ->get();
+        
+        foreach ($data as $key => $value) {
+            $getjenis = DB::connection('sqlsrv_bill')
+            ->table('PRODUK')
+            ->select('FMPKLAS_ID')
+            ->where('FMPPRODUK_ID', $value->FDTKD_PRODUK)
+            ->first();
+
+            // $data->jenis = $getjenis->FMPKLAS_ID;
+        }
         
         return $data;
     }
