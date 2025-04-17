@@ -10,7 +10,7 @@
 
 
 <link rel="icon" href="{{ asset('/theme/cuba/assets/images/logo/josepita.ico') }}" type="image/x-icon">
-<link rel="shortcut icon" href="{{ asset('/theme/cuba/assets/images/logo/josepita.ico') }}" type="image/x-icon">
+<link rel="shortcut icon" href="{{ asset('/theme/cuba/assets/images/logo/josepita.ico') }}" type="image/x-icon"> 
 
 <!-- Google font-->
 <link href="https://fonts.googleapis.com/css?family=Rubik:400,400i,500,500i,700,700i&amp;display=swap" rel="stylesheet">
