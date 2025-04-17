@@ -4,6 +4,7 @@
         <td>NO RM</td>
         <td>TGL RUJUKAN</td>
         <td>KETERANGAN</td>
+        <td>POLY</td>
         <td>DETAIL</td>
         <td>KELOMPOK PASIEN</td>
     </tr>
@@ -20,6 +21,7 @@
             {{ \Carbon\Carbon::parse($val->SURAT_TGL)->format('d-m-Y') }}
         </td>
         <td style="text-align: center;">{{$val->SURAT_JENIS_DESC}}</td>
+        <td style="text-align: center;">{{$val->FMPKLINIKN}}</td>
         <td style="text-align: center;">{{$val->detail}}</td>
         <td style="text-align: center;">{{$val->CUSTOMER_NAME}}</td>
     </tr>
