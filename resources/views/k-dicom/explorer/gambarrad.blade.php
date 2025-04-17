@@ -113,8 +113,8 @@
                 </tr>
                 <tr>
                   <td>
-                    <p style="font-size: 14px;"><b>Hi, {{$d_px['patNmBaca']}}</b></p>
-                    <p style="font-size: 14px;">Berikut ini kami sampaikan gambar hasil pemeriksaan <strong>{{$d_pr['FMPPRODUKN']}}</strong> dengan Nomor Transaksi : <strong>{{$d_px['bilNoTrans']}}</strong> pada : <strong id="tanggal" data-tanggal="{{ $d_px['bilTglTrans'] }}"></strong>  </p>
+                    <p style="font-size: 14px;"><b>Hi, {{$d_px['TEMP_NAMA']}}</b></p>
+                    <p style="font-size: 14px;">Berikut ini kami sampaikan gambar hasil pemeriksaan <strong>{{$d_pr['FMPPRODUKN']}}</strong> dengan Nomor Transaksi : <strong>{{$d_px['TEMP_TRANS']}}</strong> pada : <strong id="tanggal" data-tanggal="{{ date('Y-m-d', strtotime($d_px['TEMP_TGL_STUD'])) }}"></strong>  </p>
                   </td>
                 </tr>
               </tbody>
