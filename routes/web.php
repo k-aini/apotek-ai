@@ -128,6 +128,7 @@ use App\Models\PoliPenunjang;
 use App\Models\RE_ERM_RAD_IMAGE;
 use App\Models\RAD_BACA;
 use App\Models\RAD_HASIL;
+use App\Models\TEMP_IMPORTDATA;
 use App\Models\PoliUmum;
 use App\Models\Pegawai;
 use App\Models\Mutasiaset;
@@ -177,7 +178,7 @@ Route::get('hasilradiologi/{notrans}/{nomer}', function ($notrans, $nomer) {
     $decryptedNomer = Crypt::decrypt($nomer);
 
     $d_img = RE_ERM_RAD_IMAGE::where('KD_TRANSAKSI', '=', $decryptedNotrans)->where('MRHNO', '=', $decryptedNomer)->get();
-    $d_px  = RAD_BACA::where('bilNoTrans', '=', $decryptedNotrans)->where('bilNomor', '=', $decryptedNomer)->first();
+    $d_px  = TEMP_IMPORTDATA::where('TEMP_TRANS', '=', $decryptedNotrans)->where('TEMP_NOMER', '=', $decryptedNomer)->first();
     $d_pr  = RAD_HASIL::leftJoin('PRODUK', 'FMPPRODUK_ID', '=', 'MRHKD_PRODUK')
                       ->where('MRHNO_TRANSAKSI', '=', $decryptedNotrans)
                       ->where('MRHNOMER', '=', $decryptedNomer)->first();
