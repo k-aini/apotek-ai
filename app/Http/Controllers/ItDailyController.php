@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 use App\CustomClass\CodeGenerator;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Crypt;
 use App\Models\BarangUnit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\ItDailyActivity;
+use App\Models\User;
+use App\Models\TTD_LAB;
 
 use Exception;
 use Session;
@@ -62,6 +66,18 @@ class ItDailyController extends Controller
         ]);
     }
 
+    public function formGenerateQR(Request $request)
+    {
+        if (!$request->ajax()) { 
+            return redirect('');
+        }
+        $pegawai = User::where('unit_name', '=', 'Laboratorium')->get();
+        return view('it.daily.formgenerate', [
+            'url'       => url('/itdaily/insertQR'),
+            'pegawai'   => $pegawai,
+        ]);
+    }
+
     public function formEdit(Request $request)
     {
         if (!$request->ajax()) {
@@ -80,7 +96,81 @@ class ItDailyController extends Controller
         ]);
     }
 
-  
+    public function insertQR(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'petugas'   => 'required',
+                'ttd'       => 'image|mimes:jpg,jpeg,png',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            $check = TTD_LAB::where('name', $request->petugas)->first();
+            if($check){
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => 'MAAF PETUGAS SUDAH DIBUATKAN QR',
+                        'code' => $this->code,
+                    ),
+                    'response' => $check,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+            if ($request->hasFile('ttd')) {
+                if ($request->file('ttd')->isValid()) {
+                    $image = NULL;
+                    $ran_id = rand(1, 40);
+                    if ($request->file('ttd')->isValid()) {
+                        $file       = $request->file('ttd');
+                        $filename   = 'TTD-' . $ran_id . '.' . $file->getClientOriginalExtension();
+                        $image      = $filename;
+                        $path       = public_path('storage/itDaily/lab'); 
+                        $file->move($path, $filename);
+                    }
+
+                    $f_barcode = $this->generateQRCode($ran_id);
+                    if($f_barcode){
+                        $this->response = TTD_LAB::create([
+                            'name'      => $request->petugas,
+                            'ran_id'    => $ran_id,
+                            'QR'        => $f_barcode,
+                            'ttd'       => $image,
+                        ]);
+                    }
+                }
+            }
+            DB::commit();
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 201;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
 
     public function insertData(Request $request)
     {
@@ -600,9 +690,22 @@ class ItDailyController extends Controller
         }
     }
 
+    protected function generateQRCode($ran_id)
+    {
+        $filename  = 'QR-'.$ran_id.'.svg';
+        $path      = public_path('storage/itDaily/lab/'.$filename);
 
-
-    
+        // $url = url('hasilradiologi/' . Crypt::encrypt($ran_id));
+        $url = url('QRATLM/' . $ran_id);
+        $qr = QrCode::format('svg')
+            ->color(0, 0, 0)
+            ->size(200)
+            ->eye('square')
+            ->style('square')
+            ->generate($url, $path);
+        
+        return $filename;
+    }
 
     
 
