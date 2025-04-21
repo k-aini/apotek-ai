@@ -23,9 +23,11 @@ class RptPasienController extends Controller
     }
     
     public function index(){
-        $data = $this->getDataFktp();
+        $data  = $this->getDataFktp();
+        $data1 = $this->getDataPoli();
         return view('laporan.pasien.index', [
             'data' => $data,
+            'poli' => $data1,
         ]);
     }
 
@@ -573,6 +575,15 @@ class RptPasienController extends Controller
 
         return $ftkp;
     }
+
+    private function getDataPoli(){
+        $data = DB::connection('sqlsrv_bill')
+                ->table('POLIKLINIK')
+                ->get();
+
+        return $data;
+    }
+
 
     private function getDataRujukFktp($request){
         $tgl_mulai = \Carbon\Carbon::parse($request->bulan_fktp_start)->startOfDay()->format('Y-m-d');

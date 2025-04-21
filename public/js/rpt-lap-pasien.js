@@ -60,6 +60,14 @@ $(function () {
         }
     });
 
+    $("#poliklinik").select2({
+        placeholder: 'Pilih Poliklinik',
+        allowClear: true,
+        width: '100%',
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
     
 
     $(".btn-print-pasien").click(function () {
