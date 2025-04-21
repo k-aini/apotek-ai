@@ -23,6 +23,7 @@
                     <li class="nav-item"><a class="nav-link" id="pills-pasienRujukRi-tab" data-bs-toggle="pill" href="#pills-pasienRujukRi" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-bed-patient"></i>Laporan Rujuk RI</a></li> 
                     <li class="nav-item"><a class="nav-link" id="pills-pasien-tab" data-bs-toggle="pill" href="#pills-pasien" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-crutches"></i>Laporan Jumlah Pasien RJ</a></li>      
                     <li class="nav-item"><a class="nav-link" id="pills-fktp-tab" data-bs-toggle="pill" href="#pills-fktp" role="tab" aria-controls="pills-fktp" aria-selected="false"><i class="icofont icofont-crutches"></i>Laporan Jumlah Pasien FKTP</a></li>      
+                    <li class="nav-item"><a class="nav-link" id="pills-baru-tab" data-bs-toggle="pill" href="#pills-baru" role="tab" aria-controls="pills-baru" aria-selected="false"><i class="icofont icofont-newspaper"></i></i>Laporan Pasien Baru</a></li>      
                 </ul>
             </div>
             <div class="card-body megaoptions-border-space-sm">
@@ -313,6 +314,49 @@
                                 </div>
                                 <div class="col-sm-4"></div>
                                 <div class="col-sm-12 mt-5 preview-data-fktp table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="pills-baru" role="tabpanel" aria-labelledby="pills-baru-tab">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataBaru')}}">
+                            <div class="row">
+                                <div class="form-group">                           
+                                    <label>Filter Tanggal</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="bulan_baru_start" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_baru_start" value="{{ date('m-Y') }}" required>
+                                        <span class="input-group-text">S/D</span>
+                                        <input type="text" id="bulan_baru_end" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_baru_end" value="{{ date('m-Y') }}" required>
+                                    </div>
+                                </div>  
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">                            
+                                    <label>FKTP</label>
+                                        <div class="input-group mb-3">
+                                            <select name="poliklinik" id="poliklinik" class="form-select"> 
+                                                <option value=""></option>
+                                                @foreach($data as $d)
+                                                    <option value="{{$d}}">{{$d}}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">                        
+                                    <div class="form-group"> 
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-baru">Preview</button>
+                                            <!-- <button type="submit" class="btn btn-danger btn-print-keksh">Cetak</button> -->
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-baru">Download Excel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-baru table-responsive"></div>
                             </div>
                         </form>
                     </div>
