@@ -336,8 +336,8 @@
                                         <div class="input-group mb-3">
                                             <select name="poliklinik" id="poliklinik" class="form-select"> 
                                                 <option value=""></option>
-                                                @foreach($data as $d)
-                                                    <option value="{{$d}}">{{$d}}</option>
+                                                @foreach($poli as $p)
+                                                    <option value="{{$p->FMPKLINIK_ID}}">{{$p->FMPKLINIKN}}</option>
                                                 @endforeach
                                             </select>
                                         </div>
