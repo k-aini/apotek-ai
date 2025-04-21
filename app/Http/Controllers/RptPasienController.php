@@ -73,6 +73,14 @@ class RptPasienController extends Controller
         ]);
     }
 
+    public function previewDataBaru(Request $request){
+        $data = $this->getDataBaru($request);
+        return view('laporan.pasien.pdf-baru', [
+            'data'      => $data,
+            'request'   => $request,
+        ]);
+    }
+
     public function printDataKeKsh(Request $request){
         $data = $this->getDataKeKsh($request);
         if (!$data) {
@@ -655,6 +663,42 @@ class RptPasienController extends Controller
             }
         }
         
+
+        return $data;
+    }
+
+    private function getDataBaru($request){
+        $tgl_mulai      = \Carbon\Carbon::parse($request->bulan_baru_start)->startOfDay()->format('Y-m-d');
+        $tgl_selesai    = \Carbon\Carbon::parse($request->bulan_baru_end)->endOfDay()->format('Y-m-d');
+        $poly           = $request->poliklinik;
+
+        if($poly == ''){
+            $data = DB::connection('sqlsrv_bill')
+                        ->table('KUNJUNGANPASIEN')
+                        ->select('KPNO_TRANSAKSI', 'KPKD_PASIEN', 'NAMAPASIEN', 'KPTGL_PERIKSA', 'FMPKLINIKN', 'ALAMAT')
+                        ->join('TRANSAKSIPASIEN', 'KPNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
+                        ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
+                        ->join('POLIKLINIK', 'KPKD_POLY', '=', 'FMPKLINIK_ID')
+                        ->where('FTBATAL', 0)
+                        ->whereNotIn('KPKD_POLY', ['PK011', 'PK018', 'PK019', 'PK020', 'PK026', 'PK034'])
+                        ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
+                        ->where('KPBARU', 1)
+                        ->get();
+        }
+        else{
+            $data = DB::connection('sqlsrv_bill')
+                        ->table('KUNJUNGANPASIEN')
+                        ->select('KPNO_TRANSAKSI', 'KPKD_PASIEN', 'NAMAPASIEN', 'KPTGL_PERIKSA', 'FMPKLINIKN', 'ALAMAT')
+                        ->join('TRANSAKSIPASIEN', 'KPNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
+                        ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
+                        ->join('POLIKLINIK', 'KPKD_POLY', '=', 'FMPKLINIK_ID')
+                        ->where('KPKD_POLY', $poly)
+                        ->where('FTBATAL', 0)
+                        ->whereNotIn('KPKD_POLY', ['PK011', 'PK018', 'PK019', 'PK020', 'PK026', 'PK034'])
+                        ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
+                        ->where('KPBARU', 1)
+                        ->get();
+        }
 
         return $data;
     }
