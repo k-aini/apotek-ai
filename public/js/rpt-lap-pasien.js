@@ -424,16 +424,13 @@ function previewDataBaru(){
     var bulan_baru_start    = $('#bulan_baru_start').val();
     var bulan_baru_end      = $('#bulan_baru_end').val();
     var poliklinik          = ($('#poliklinik').val() == null) ? '' : $('#poliklinik').val();
-    
-    var tgl_mulai   = moment(bulan_baru_start, 'MM-YYYY').format('YYYY-MM-01');
-    var tgl_selesai = moment(bulan_baru_end, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
 
     $.ajax({
         type: "GET",
         url: "/RptPasien/previewDataBaru", 
         data: {
-            "bulan_baru_start"  : tgl_mulai,  
-            "bulan_baru_end"    : tgl_selesai,
+            "bulan_baru_start"  : bulan_baru_start,  
+            "bulan_baru_end"    : bulan_baru_end,
             "poliklinik"        : poliklinik
         },
         beforeSend   : function()
