@@ -5,6 +5,7 @@ $(function () {
         previewDataTindakan();
         previewDataPasien();
         previewDataFktp();
+        previewDataBaru();
 
     });
     $(".btn-preview-keksh").click(function () {
@@ -29,6 +30,10 @@ $(function () {
 
     $(".btn-preview-fktp").click(function () {
         previewDataFktp();
+    });
+
+    $(".btn-preview-baru").click(function () {
+        previewDataBaru();
     });
 
 
@@ -400,6 +405,36 @@ function previewDataFktp(){
         },
         success: function (obj) {
             $('.preview-data-fktp').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            // console.error("Error:", textStatus, errorThrown);
+        }
+    });
+}
+
+function previewDataBaru(){ 
+    var bulan_baru_start    = $('#bulan_baru_start').val();
+    var bulan_baru_end      = $('#bulan_baru_end').val();
+    var poliklinik          = ($('#poliklinik').val() == null) ? '' : $('#poliklinik').val();
+    
+    var tgl_mulai   = moment(bulan_baru_start, 'MM-YYYY').format('YYYY-MM-01');
+    var tgl_selesai = moment(bulan_baru_end, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
+
+    $.ajax({
+        type: "GET",
+        url: "/RptPasien/previewDataBaru", 
+        data: {
+            "bulan_baru_start"  : tgl_mulai,  
+            "bulan_baru_end"    : tgl_selesai,
+            "poliklinik"        : poliklinik
+        },
+        beforeSend   : function()
+        {
+            $(".preview-data-baru").html('');
+            $(".preview-data-baru").html('<div align="center"><img src="../storage/loading.gif" width="45" height="45"></div>');
+        },
+        success: function (obj) {
+            $('.preview-data-baru').html(obj);
         },
         error: function (event, textStatus, errorThrown) {
             // console.error("Error:", textStatus, errorThrown);
