@@ -38,7 +38,7 @@
         <td style="text-align: center;">{{$val->DPJP}}</td>
         <td style="text-align: center;">{{$val->Jenis_pasien}}</td>
         <td style="text-align: center;">{{$val->rujukan_dari}}</td>
-        <td style="text-align: center;">{{$val->kecamatan}}</td>
+        <td style="text-align: center;">{{$val->KECAMATAN}}</td>
         <td style="text-align: center;">{{$val->kabupaten}}</td>
         @if($request->sumber_data == 'BRJ' && $request->jenis_pasien_rujuk == 1)
         <td style="text-align: center;">{{$val->RUJUK_FKTP}}</td>
