@@ -7,8 +7,9 @@
         <td style="width: 80px;">Merk</td>
         <td style="width: 250px;">Tipe</td>
         <td style="width: 150px;">Jumlah</td>
-        <td style="width: 150px;">Harga</td>
+        <td style="width: 150px;">Harga Total</td>
         <td style="width: 150px;">Suplier</td>
+        <td style="width: 150px;">No RAK</td>
         
         
     
@@ -27,6 +28,7 @@
         <td style="text-align: center;">{{$val->qty}}</td>
         <td style="text-align: center;">{{$val->brgHarga}}</td>
         <td style="text-align: center;">{{$val->nama_suplier}}</td>  
+        <td style="text-align: center;">{{$val->rak_nama}}</td>
         
          
 
