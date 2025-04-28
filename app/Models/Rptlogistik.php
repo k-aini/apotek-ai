@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Rptlogistik extends Model
 {
     use HasFactory;
-    protected $table = 'vwBaranglogistik';
+    protected $table = 'vwBaranglogistik'; 
     protected $primaryKey = 'brgId';
     protected $fillable = [
         'brgKat',
