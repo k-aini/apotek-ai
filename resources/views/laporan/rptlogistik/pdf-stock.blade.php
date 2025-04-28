@@ -9,7 +9,10 @@
         <td style="width: 50px;">Total Stock Masuk</td>
         <td style="width: 50px;">Total Stock Keluar</td>
         <td style="width: 80px;">Satuan</td>
+        <td style="width: 80px;">Harga Satuan</td>
         <td style="width: 80px;">Harga Stock Total</td>
+        <td style="width: 80px;">Suplier</td>
+        <td style="width: 80px;">RAK</td>
     </tr>
     @php
         $no = 1;
@@ -28,7 +31,10 @@
                 <td style="text-align: center;">{{ $val->qty ?? '' }}</td>
                 <td style="text-align: center;">{{ $val->qtyKeluar ?? '' }}</td>
                 <td style="text-align: center;">{{ $val->brgSatuan ?? '' }}</td>
+                <td style="text-align: center;">Rp {{ number_format($val->brgHarga, 0, ',', '.') }},-</td>
                 <td style="text-align: center;">Rp {{ number_format($hargaStokTotal, 0, ',', '.') }},-</td>
+                <td style="text-align: center;">{{ $val->nama_rak ?? '' }}</td>
+                <td style="text-align: center;">{{ $val->nama_sup ?? '' }}</td>
             </tr>
         @endforeach
     @endif
