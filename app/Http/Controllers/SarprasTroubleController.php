@@ -92,7 +92,7 @@ class SarprasTroubleController extends Controller
                 'barang_sn'     => 'required',
                 'ket_trouble'   => 'required',
                 //'tindakan'      => 'required',
-                'estimasi'      => 'required',
+                //'estimasi'      => 'required',
                
             ]);
 
@@ -117,7 +117,7 @@ class SarprasTroubleController extends Controller
 
             $bl = SarprasTrouble::where('id', $request->id)
                         ->first();
-            if(Auth::user()->unit==1){
+            if(Auth::user()->unit==1||Auth::user()->unit==23){
                 $app=0;
                 $appUn='';
             }
@@ -520,6 +520,7 @@ class SarprasTroubleController extends Controller
             $this->response = SarprasTrouble::where('id', $request->id)
                 ->update([
                     'tindakan'                  => $request->tindakan,
+                    'estimasi'                  => $request->estimasi,
                     'approval'                  => 4,
                     'approval_by'               => Auth::user()->name,
                     'approval_at'               => date('Y-m-d H:i:s'),
@@ -652,7 +653,7 @@ class SarprasTroubleController extends Controller
                         {                 
                             if($data->approval==0)
                             {
-                                if($data->unit_id==1)
+                                if($user->unit==1)
                                 {
                                     if ($data->SN == NULL) {
                                             $btn = '<center>'.
@@ -703,20 +704,12 @@ class SarprasTroubleController extends Controller
                                 else
                                 {
 
-                                    $btn = 'Menunggu aproval unit';
+                                    $btn = 'Menunggu aproval unit'; 
                                 }
                             }
                             else if($data->approval==1) 
                             {
                                 $btn =  
-                                // '<center>' .
-                                //         'SIM-RS' .
-                                //         '<br/>'.
-                                //         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
-                                //         '<a onclick="approvedata(\'' . $data->id . '\');" class="btn btn-sm btn-success" title="Approve K IT"><center><i class="icofont icofont-verification-check"></i></center></a>' .
-                                //         '<a onclick="batalApprove(\'' . $data->id . '\');" class="btn btn-sm btn-danger" title="Tolak K IT"><center><i class="icofont icofont-minus-circle"></i></center></a>' .
-                                //         '</div>' .
-                                //         '</center>' .
                                         '<center>' .
                                         '<br/>'.
                                         '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -732,7 +725,7 @@ class SarprasTroubleController extends Controller
                             }
                             else if ($data->approval== 3)
                             {
-                                $btn='Persetujuan Ditolak IT';
+                                $btn='Persetujuan Ditolak SARPRAS';
                             }
                             else {
                                 $btn='Selesai';

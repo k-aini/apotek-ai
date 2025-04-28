@@ -488,52 +488,119 @@ $(function () {
             });
         }
 
-        function approvedata2(id,tindakan) {
+        // function approvedata2(id,tindakan) {
+        //     swal({
+        //         title: "Konfirmasi Approve",
+        //         text: "Isikan Tindakan oleh Sarpras",
+        //         icon: "info",
+        //         content: "input",
+        //         buttons: true,
+        //         dangerMode: true,
+        //     }).then((value) => {
+        //         if (value == '') {
+        //             swal({
+        //                 title: "Kesalahan",
+        //                 text: "tindakan wajib diisi!",
+        //                 icon: "error",
+        //             }).then((value) => {
+        //                 rejectdata()
+        //             });
+        //         } else {
+                    
+        //             if(value!==null){
+        //                 $.ajax({
+        //                     type: "POST",
+        //                     url: base_url('sarpras-trouble/approvedata2'),
+        //                     data: {
+        //                         "id"            : id
+        //                         , "tindakan"    : value
+        //                         , '_token'      : $('meta[name="csrf-token"]').attr('content')
+        //                     },
+        //                     success: function (obj) {
+        
+        //                         if (obj.metadata.code === 200) {
+        //                             tableMain.ajax.reload();
+        //                             toastbs(obj.metadata.message, 'Berhasil', 'success');
+        //                         } else {
+        //                             toastbs(obj.metadata.message, 'Kesalahan', 'error');
+        //                         }
+        //                     },
+        //                     error: function (event, textStatus, errorThrown) {
+        //                         pharseError(event, errorThrown);
+        //                     }
+        //                 });
+        //             }
+                    
+        //         }
+        //     });
+        // }
+
+        function approvedata2(id, tindakan) {
             swal({
                 title: "Konfirmasi Approve",
-                text: "Isikan Tindakan oleh Sarpras",
+                html: `
+                    <div style="text-align: left;">
+                        <label>Tindakan oleh Sarpras:</label>
+                        <input id="input-tindakan" class="swal-content__input" />
+                        <label style="margin-top:10px;">Estimasi Waktu (misal: 2 hari):</label>
+                        <input id="input-estimasi" class="swal-content__input" />
+                    </div>
+                `,
                 icon: "info",
-                content: "input",
-                buttons: true,
-                dangerMode: true,
-            }).then((value) => {
-                if (value == '') {
+                buttons: {
+                    cancel: "Batal",
+                    confirm: "Submit"
+                },
+                content: {
+                    element: "div",
+                    attributes: {
+                        innerHTML: `
+                            <label>Tindakan oleh Sarpras:</label>
+                            <input id="input-tindakan" class="swal-content__input" />
+                            <br><br>
+                            <label>Estimasi Waktu:</label>
+                            <input id="input-estimasi" class="swal-content__input" />
+                        `
+                    }
+                }
+            }).then(() => {
+                const tindakanValue = document.getElementById('input-tindakan').value;
+                const estimasiValue = document.getElementById('input-estimasi').value;
+        
+                if (tindakanValue === '' || estimasiValue === '') {
                     swal({
                         title: "Kesalahan",
-                        text: "tindakan wajib diisi!",
+                        text: "Tindakan dan Estimasi wajib diisi!",
                         icon: "error",
-                    }).then((value) => {
-                        rejectdata()
                     });
                 } else {
-                    
-                    if(value!==null){
-                        $.ajax({
-                            type: "POST",
-                            url: base_url('sarpras-trouble/approvedata2'),
-                            data: {
-                                "id"            : id
-                                , "tindakan"    : value
-                                , '_token'      : $('meta[name="csrf-token"]').attr('content')
-                            },
-                            success: function (obj) {
-        
-                                if (obj.metadata.code === 200) {
-                                    tableMain.ajax.reload();
-                                    toastbs(obj.metadata.message, 'Berhasil', 'success');
-                                } else {
-                                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
-                                }
-                            },
-                            error: function (event, textStatus, errorThrown) {
-                                pharseError(event, errorThrown);
+                    $.ajax({
+                        type: "POST",
+                        url: base_url('sarpras-trouble/approvedata2'),
+                        data: {
+                            id: id,
+                            tindakan: tindakanValue,
+                            estimasi: estimasiValue,
+                            _token: $('meta[name="csrf-token"]').attr('content')
+                        },
+                        success: function (obj) {
+                            if (obj.metadata.code === 200) {
+                                tableMain.ajax.reload();
+                                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                            } else {
+                                toastbs(obj.metadata.message, 'Kesalahan', 'error');
                             }
-                        });
-                    }
-                    
+                        },
+                        error: function (event, textStatus, errorThrown) {
+                            pharseError(event, errorThrown);
+                        }
+                    });
                 }
             });
         }
+        
+
+        
 
      
         

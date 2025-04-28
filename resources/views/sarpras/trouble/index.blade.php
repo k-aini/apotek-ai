@@ -76,13 +76,14 @@
                             </div>
                         </div>
 
-                        
+                        @if($validasi == 1)  
                         <div class="col-sm-6">  
                             <div class="form-group mb-3">
                                 <label class="form-label">Estimasi Pengerjaan</label>
                                 <input type="text"  class="form-control" name="estimasi" id="estimasi" required />
                             </div>
                         </div>
+                        @endif
 
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
@@ -92,7 +93,7 @@
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group mb-3">
-                                @if(Auth::user()->unit == 1)
+                                @if($validasi == 1)
                                 <label class="form-label">Tindakan</label>
                                     <textarea rows="3" name="tindakan" id="tindakan" class="form-control"></textarea>
                                 @endif
