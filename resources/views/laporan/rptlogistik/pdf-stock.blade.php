@@ -11,8 +11,8 @@
         <td style="width: 80px;">Satuan</td>
         <td style="width: 80px;">Harga Satuan</td>
         <td style="width: 80px;">Harga Stock Total</td>
-        <td style="width: 80px;">Suplier</td>
         <td style="width: 80px;">RAK</td>
+        <td style="width: 80px;">Suplier</td>
     </tr>
     @php
         $no = 1;
