@@ -196,6 +196,7 @@ class InputlogistikController extends Controller
                 'qty'                       =>  $request->brgStok,
                 'qty_sisa'                  => $request->brgStok,
                 'brgGaransi'                => $request->brgGaransi,
+                'rak_id'                    => $request->rak_id,
                 'brgSupp'                   => $request->brgSupp,
                 'brgHarga'                  => $request->brgHarga,
                 'total_harga'               => ($request->brgHarga*$request->brgStok),

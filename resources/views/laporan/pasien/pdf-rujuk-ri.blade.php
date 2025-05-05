@@ -2,6 +2,9 @@
     <tr style="background-color: #ADD8E6; font-weight: bold; text-align: center;">
         <td>No.</td>
         <td>NO RM</td>
+        <td>JENIS KELAMANIN</td>
+        <td>UMUR</td>
+        <td>UMUR LENGKAP</td>
         <td>DIAGNOSA</td>
         <td>TANGGAL</td>
         <td>D. PERUJUK</td>
@@ -24,6 +27,9 @@
     <tr>
         <td style="text-align: center;">{{$no}}</td>
         <td style="text-align: center;">{{$val->NORM}}</td>
+        <td style="text-align: center;">{{$val->jenkel}}</td>
+        <td style="text-align: center;">{{$val->UMUR}}</td>
+        <td style="text-align: center;">{{$val->UMUR_LENGKAP}}</td>
         <td style="text-align: center;">{{$val->DIAGNOSA}}</td>
         <td style="text-align: center;">
             {{ \Carbon\Carbon::parse($val->DATE)->format('d-m-Y') }}
@@ -32,7 +38,7 @@
         <td style="text-align: center;">{{$val->DPJP}}</td>
         <td style="text-align: center;">{{$val->Jenis_pasien}}</td>
         <td style="text-align: center;">{{$val->rujukan_dari}}</td>
-        <td style="text-align: center;">{{$val->kecamatan}}</td>
+        <td style="text-align: center;">{{$val->KECAMATAN}}</td>
         <td style="text-align: center;">{{$val->kabupaten}}</td>
         @if($request->sumber_data == 'BRJ' && $request->jenis_pasien_rujuk == 1)
         <td style="text-align: center;">{{$val->RUJUK_FKTP}}</td>

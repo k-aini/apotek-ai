@@ -14,6 +14,11 @@ $(function () {
     $(".btn-print").click(function () {
         
     });
+
+    $(".btn-excel-pendapatan-rad").click(function () {
+        excelPen();
+    });
+    
 });
 
 function previewData(){
@@ -114,4 +119,31 @@ function exportDataTotalPas(){
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "LAPORAN_TOTAL_PASIEN.xlsx");
+}
+
+function excelPen() {
+
+    var tables = document.querySelectorAll(".preview-data-pendapatan-rad");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Pendapatan Radiologi" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pendapatan_.xlsx");
 }
