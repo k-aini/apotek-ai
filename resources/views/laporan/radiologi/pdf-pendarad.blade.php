@@ -32,7 +32,8 @@
         <td>{{$val->USERRS}}</td>
         <td>{{$val->FMDDOKTERN}}</td>
         <td>{{$val->CUSNAME}}</td>
-        <td>{{ number_format($val->FDTHARGA, 0, ',', '.') }}</td>
+        {{-- <td>{{ number_format($val->FDTHARGA, 0, '', '.') }}</td> --}}
+        <td>{{ $val->FDTHARGA}}</td>
     </tr>
         @php
             $total += $val->FDTHARGA;
@@ -70,7 +71,8 @@
             <tr>
                 <td style="text-align: center;">{{$notarif++}}</td>
                 <td>{{$tarif}}</td>
-                <td>{{ number_format($sumtarif, 0, ',', '.') }}</td>
+                {{-- <td>{{ number_format($sumtarif, 0, ',', '.') }}</td> --}}
+                <td>{{$sumtarif}}</td>
             </tr>
             @endforeach
             <tr>

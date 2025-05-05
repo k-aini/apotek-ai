@@ -4,6 +4,8 @@
         <td>NORM</td>
         <td>NAMA</td>
         <td>JENIS KELAMIN</td>
+        <td>UMUR</td>
+        <td>UMUR LENGKAP</td>
         <td>ALAMAT</td>
         <td>KECAMATAN</td>
         <td>KABUPATEN</td>
@@ -23,6 +25,8 @@
         <td>{{$val->kode_pasien}}</td>
         <td>{{$val->NAMAPASIEN}}</td>
         <td>{{$val->jenis_kelamin}}</td>
+        <td>{{$val->UMUR}}</td>
+        <td>{{$val->UMUR_LENGKAP}}</td>
         <td>{{$val->ALAMAT}}</td>
         <td>{{$val->KECAMATAN}}</td>
         <td>{{$val->KABUPATEN}}</td>

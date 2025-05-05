@@ -269,7 +269,7 @@ class RptLogistikController extends Controller
     }
 
 
-    private function getData($request)
+    private function getData($request) 
     {
         if ($request->jenis_lap == "ALL") {
             $logistik = Rptlogistik::with(['jenis', 'supplier'])

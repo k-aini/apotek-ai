@@ -132,6 +132,9 @@ $(function () {
     $(".btn-excel-fktp").click(function () {
         excelPasienFktp();
     });
+    $(".btn-excel-baru").click(function () {
+        excelPasienBaru();
+    });
     
 
     $("#unit_tindakan").select2({
@@ -424,16 +427,13 @@ function previewDataBaru(){
     var bulan_baru_start    = $('#bulan_baru_start').val();
     var bulan_baru_end      = $('#bulan_baru_end').val();
     var poliklinik          = ($('#poliklinik').val() == null) ? '' : $('#poliklinik').val();
-    
-    var tgl_mulai   = moment(bulan_baru_start, 'MM-YYYY').format('YYYY-MM-01');
-    var tgl_selesai = moment(bulan_baru_end, 'MM-YYYY').endOf('month').format('YYYY-MM-DD');
 
     $.ajax({
         type: "GET",
         url: "/RptPasien/previewDataBaru", 
         data: {
-            "bulan_baru_start"  : tgl_mulai,  
-            "bulan_baru_end"    : tgl_selesai,
+            "bulan_baru_start"  : bulan_baru_start,  
+            "bulan_baru_end"    : bulan_baru_end,
             "poliklinik"        : poliklinik
         },
         beforeSend   : function()
@@ -585,6 +585,32 @@ function excelPasienFktp() {
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pasien_FKTP_.xlsx");
 }
 
+function excelPasienBaru() {
+
+    var tables = document.querySelectorAll(".preview-data-baru");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Pasien Baru" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pasien_Baru_.xlsx");
+}
 
 
 function exportData(type){

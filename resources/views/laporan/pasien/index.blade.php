@@ -324,9 +324,9 @@
                                 <div class="form-group">                           
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
-                                        <input type="text" id="bulan_baru_start" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_baru_start" value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="bulan_baru_start" class="datepicker-here form-control digits" data-language="en"  data-date-format="dd-mm-yyyy" name="bulan_baru_start" value="{{ date('d-m-Y') }}" required>
                                         <span class="input-group-text">S/D</span>
-                                        <input type="text" id="bulan_baru_end" class="datepicker-here form-control digits" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_baru_end" value="{{ date('m-Y') }}" required>
+                                        <input type="text" id="bulan_baru_end" class="datepicker-here form-control digits" data-language="en" data-date-format="dd-mm-yyyy" name="bulan_baru_end" value="{{ date('d-m-Y') }}" required>
                                     </div>
                                 </div>  
                             </div>

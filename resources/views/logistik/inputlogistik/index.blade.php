@@ -85,7 +85,7 @@
                         <div class="col-sm-3">
                             <div class="form-group mb-3">
                                 <label class="form-label">Letak Rak</label>
-                                <select name="rak_id" id="rak_id" class="form-select "></select>
+                                <select name="rak_id" id="rak_id" class="form-select " required></select>
                             </div>
                         </div>
 
