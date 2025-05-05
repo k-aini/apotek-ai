@@ -96,38 +96,35 @@ class RptLaboratoriumController extends Controller
                             ->get();
                
             foreach ($getproduk as $produk) {
-                if (!isset($produkArray[$produk->FDTKDPRODUKN])) {
-                    if($val->JENIS_KELAMIN == 1){
-                        $produkArray[$produk->FDTKDPRODUKN] = [
-                            'namaproduk' => $produk->FDTKDPRODUKN,
-                            'jumlah'     => 1,
-                            'pasien'     => [],
-                            'L'          => 1,
-                            'P'          => 0,
-                        ];
-                    }
-                    else if($val->JENIS_KELAMIN == 2){
-                        $produkArray[$produk->FDTKDPRODUKN] = [
-                            'namaproduk' => $produk->FDTKDPRODUKN,
-                            'jumlah'     => 1,
-                            'pasien'     => [],
-                            'L'          => 0,
-                            'P'          => 1,
-                        ];
-                    }
-                }
-                else{
-                    $produkArray[$produk->FDTKDPRODUKN]['jumlah']++;
-                    if($val->JENIS_KELAMIN == 1){
-                        $produkArray[$produk->FDTKDPRODUKN]['L']++;
-                    }
-                    else if($val->JENIS_KELAMIN == 2){
-                        $produkArray[$produk->FDTKDPRODUKN]['P']++;
+                $kodeProduk = $produk->FDTKDPRODUKN;
+                $qty = (int) $produk->FDTQTY;
+                $jenisKelamin = $val->JENIS_KELAMIN;
+
+                if (!isset($produkArray[$kodeProduk])) {
+                    $produkArray[$kodeProduk] = [
+                        'namaproduk' => $kodeProduk,
+                        'jumlah'     => $qty,
+                        'pasien'     => [
+                            'L' => [],
+                            'P' => [],
+                        ],
+                        'L'          => ($jenisKelamin == 1) ? $qty : 0,
+                        'P'          => ($jenisKelamin == 2) ? $qty : 0,
+                    ];
+                } else {
+                    $produkArray[$kodeProduk]['jumlah'] += $qty;
+                    if ($jenisKelamin == 1) {
+                        $produkArray[$kodeProduk]['L'] += $qty;
+                    } elseif ($jenisKelamin == 2) {
+                        $produkArray[$kodeProduk]['P'] += $qty;
                     }
                 }
 
-                if (!in_array($val->KPKD_PASIEN, $produkArray[$produk->FDTKDPRODUKN]['pasien'])) {
-                    $produkArray[$produk->FDTKDPRODUKN]['pasien'][] = $val->KPKD_PASIEN;
+                $kodePasien = $val->KPKD_PASIEN;
+                if ($jenisKelamin == 1 && !in_array($kodePasien, $produkArray[$kodeProduk]['pasien']['L'])) {
+                    $produkArray[$kodeProduk]['pasien']['L'][] = $kodePasien;
+                } elseif ($jenisKelamin == 2 && !in_array($kodePasien, $produkArray[$kodeProduk]['pasien']['P'])) {
+                    $produkArray[$kodeProduk]['pasien']['P'][] = $kodePasien;
                 }
             }
         }
