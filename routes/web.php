@@ -98,6 +98,7 @@ use App\Http\Controllers\SarprasMasterController;
 use App\Http\Controllers\SarprasMaintenaceController;
 use App\Http\Controllers\SarprasTroubleController;
 use App\Http\Controllers\RptSarprasController;
+use App\Http\Controllers\SarprasTroubleMedisController;
 
 use App\Http\Controllers\MutuMasterController;
 use App\Http\Controllers\MutuIndikatorController;
@@ -367,6 +368,7 @@ Route::group([
         Route::get('/getLinenFormula', [ReferenceController::class, 'getLinenFormula']); 
         Route::get('/getLinenMesin', [ReferenceController::class, 'getLinenMesin']);
         Route::get('/getSarprasAsetTrouble', [ReferenceController::class, 'getSarprasAsetTrouble']);
+        Route::get('/getSarprasAsetTroubleMedis', [ReferenceController::class, 'getSarprasAsetTroubleMedis']);
         Route::get('/getPpiJenis', [ReferenceController::class, 'getPpiJenis']);
         Route::get('/getPpiJenisSub', [ReferenceController::class, 'getPpiJenisSub']); 
         Route::get('/getPpiTindakan', [ReferenceController::class, 'getPpiTindakan']);
@@ -1979,6 +1981,29 @@ Route::group([
         Route::middleware('can:Update')->post('/updateData', [SarprasTroubleController::class, 'updateData']);  
         Route::middleware('can:Delete')->post('/deleteData', [SarprasTroubleController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [SarprasTroubleController::class, 'deleteSubMenu']);
+    });
+    Route::group([
+        'prefix' => 'sarpras-trouble-medis',
+    ], function () {
+        Route::get('/', [SarprasTroubleMedisController::class, 'index']);
+        Route::post('/tableMain', [SarprasTroubleMedisController::class, 'tableMain']);
+        Route::post('/tableDetail', [SarprasTroubleMedisController::class, 'tableDetail']);
+        Route::get('/formAdd', [SarprasTroubleMedisController::class, 'formAdd']);
+        Route::get('/formEdit', [SarprasTroubleMedisController::class, 'formEdit']);
+        Route::get('/formTrouble', [SarprasTroubleMedisController::class, 'formTrouble']);
+       
+        Route::middleware('can:Update')->post('/approvedata', [SarprasTroubleMedisController::class, 'approvedata']);
+        Route::middleware('can:Update')->post('/approvedata1', [SarprasTroubleMedisController::class, 'approvedata1']);
+        Route::middleware('can:Update')->post('/approvedata2', [SarprasTroubleMedisController::class, 'approvedata2']);
+        Route::middleware('can:Update')->post('/approvedataInternet', [SarprasTroubleMedisController::class, 'approvedataInternet']);
+        Route::middleware('can:Update')->post('/batalApprove', [SarprasTroubleMedisController::class, 'batalApprove']);
+
+        Route::middleware('can:Insert')->post('/insertData', [SarprasTroubleMedisController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertBaru', [SarprasTroubleMedisController::class, 'insertBaru']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [SarprasTroubleMedisController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [SarprasTroubleMedisController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [SarprasTroubleMedisController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [SarprasTroubleMedisController::class, 'deleteSubMenu']);
     });
 
 

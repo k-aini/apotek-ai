@@ -139,10 +139,10 @@ class SarprasTroubleController extends Controller
                     'estimasi'                  => $request->estimasi,
                     'tanggal'                   => $tglTrouble,
                     'faktor_id'                 => $request->faktor_id,
-                    // 'jenis_trouble'             => $request->jenis_trouble,
                     'image'                     => $request->gambar,
                     'created_by'                => Auth::user()->name,
                     'tindakan_by'               => Auth::user()->name,
+                    'is_medis'                  => 0
                     
                 ]);
                 $this->message = "Data berhasil diubah";
@@ -167,6 +167,7 @@ class SarprasTroubleController extends Controller
                     'approvalUnit_at'           => date('Y-m-d'),
                     'created_by'                => Auth::user()->name,
                     'tindakan_by'               => Auth::user()->name,
+                    'is_medis'                  => 0
                 ]);
                 $this->uploadImage($this->response->id, $request);
                 $this->message = "Data berhasil disimpan";
@@ -242,6 +243,7 @@ class SarprasTroubleController extends Controller
                 'image'                     => $request->gambar,
                 'created_by'                => Auth::user()->name,
                 'tindakan_by'               => Auth::user()->name,
+                'is_medis'                  => 0
             ]);
             $this->response->barang_id = $this->response->id;
             $this->response->save();

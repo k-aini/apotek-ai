@@ -29,6 +29,7 @@ class SarprasTrouble extends Model
       ,'status'
       ,'faktor_id'
       ,'faktor_nama'
+      ,'is_medis'
       ,'created_at'
       ,'created_by'
       ,'updated_at'
