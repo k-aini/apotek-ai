@@ -231,7 +231,7 @@ class SarprasTroubleController extends Controller
 
             $this->response = SarprasTrouble::create([
                 'nama_barang'               => $request->jenis_trouble,
-                'unit_id'                   => 1,
+                'unit_id'                   => 23,
                 'ruangan_id'                => 130,
                 'ket_trouble'               => $request->ket_trouble,
                 'tindakan'                  => $request->tindakan,
@@ -310,7 +310,7 @@ class SarprasTroubleController extends Controller
 
             $updatedData = [
                 'nama_barang'   => $request->jenis_trouble,
-                'unit_id'       => 1,
+                'unit_id'       => 23,
                 'ruangan_id'    => 130,
                 'ket_trouble'   => $request->ket_trouble,
                 //'tindakan'      => $request->tindakan,
@@ -608,11 +608,13 @@ class SarprasTroubleController extends Controller
         $user    = Auth::user();
         $oneMonthAgo = Carbon::now()->subMonth();
        if ($user->unit==1||$user->unit==23){
-        $table = SarprasTrouble::with(['DetailBarang','unit','ruangan']);
+        $table = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                                ->where('is_medis',0);
        }
        else{
         $table = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
-                            ->where('unit_id',$user->unit);
+                            ->where('unit_id',$user->unit)
+                            ->where('is_medis',0);
        }
            
        
