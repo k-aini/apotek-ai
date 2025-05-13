@@ -12,6 +12,12 @@
                
                 <select class="form-control" name="jenis_trouble" id="jenis_trouble">
                     <option value="INTERNET" >INTERNET</option>
+                    <option value="KABEL" >KABEL</option>
+                    <option value="ROUTER" >ROUTER</option>
+                    <option value="SWITCHUB" >SWITCHUB</option>
+                    <option value="MIKROTIK" >MIKROTIK</option>
+                    <option value="ACCESS POINT" >ACCESS POINT</option>
+                    <option value="FIRE WALL" >FIRE WALL</option>
                     <option value="LAIN-LAIN" >LAIN-LAIN</option>           
                 </select>
             </div>
