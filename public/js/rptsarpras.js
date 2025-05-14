@@ -11,8 +11,9 @@ $(function () {
     });
    
 
-    $(".btn-print-maintenance").click(function () {});
+    $(".btn-print-maintenance").click(function () {}); 
     $(".btn-print-trouble").click(function () {});
+    $(".btn-print-troubleMedis").click(function () {});
 
     $('#tgl_mulai').on("selectDate", function (e) {
         // $(".btn-preview").click();
@@ -26,6 +27,10 @@ $(function () {
         window.location.href = url;
     });
     $('.btn-trouble').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+    $('.btn-atm').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });

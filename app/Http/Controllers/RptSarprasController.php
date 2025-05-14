@@ -26,8 +26,9 @@ class RptSarprasController extends Controller
     public function index(){
         return view('laporan.sarpras.index', [
             'jenis' => SarprasTrouble::select('nama_barang')
-                                ->groupBy('nama_barang')
-                                ->get(),
+                                    ->where('is_medis',0)
+                                    ->groupBy('nama_barang')
+                                    ->get(),
         ]);
     }
 
@@ -45,6 +46,16 @@ class RptSarprasController extends Controller
             'ItTroubleJenisAplikasi'    => ItTroubleJenisAplikasi::all(),          
         ]);
     }
+
+    
+    public function troubleDataMedis(){
+        return view('laporan.sarpras.trouble-data-medis', [
+            'jenis' => SarprasTrouble::select('nama_barang')
+                                ->where('is_medis',1)
+                                ->groupBy('nama_barang')
+                                ->get(),
+        ]);
+    }
    
 
     public function previewDataTrouble(Request $request){
@@ -52,6 +63,16 @@ class RptSarprasController extends Controller
 
         
         return view('laporan.sarpras.pdf-trouble', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+    public function previewDataTroubleMedis(Request $request){
+        $data = $this->getData($request);
+
+        
+        return view('laporan.sarpras.pdf-trouble-medis', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -124,6 +145,45 @@ class RptSarprasController extends Controller
         $mpdf->Output();
     }
 
+    public function printDataTroubleMedis(Request $request){
+        $data = $this->getDataMedis($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal'; 
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.sarpras.pdf-trouble-medis', [
+            'data' => $data,
+        ]));
+
+        $mpdf->Output();
+    }
+
     public function printDataMaintenance(Request $request){
         $data = $this->getDataMaintenance($request);
         if (!$data) {
@@ -168,11 +228,13 @@ class RptSarprasController extends Controller
         if($request->jenis=='ALL'){
             if($request->unit == ''){
                 $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where ('is_medis',0)
                 ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
                 ->get();
             }
             else{
                 $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where ('is_medis',0)
                 ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
                 ->where('unit_id', '=', $request->unit)
                 ->get();
@@ -182,12 +244,53 @@ class RptSarprasController extends Controller
         else{
             if($request->unit == ''){
                 $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where ('is_medis',0)
                 ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
                 ->where('nama_barang', 'like', '%' . trim($request->jenis) . '%')
                 ->get();
             }
             else {
                 $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where ('is_medis',0)
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama_barang', 'like', '%' . trim($request->jenis) . '%')
+                ->where('unit_id', '=', $request->unit) 
+                ->get();
+            }
+           
+        }
+        
+        return $data;
+    }
+
+    private function getDataMedis($request){
+        if($request->jenis=='ALL'){
+            if($request->unit == ''){
+                $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where('is_medis',1)
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->get();
+            }
+            else{
+                $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where('is_medis',1)
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->where('unit_id', '=', $request->unit)
+                ->get();
+            }
+           
+        }
+        else{
+            if($request->unit == ''){
+                $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where('is_medis',1)
+                ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama_barang', 'like', '%' . trim($request->jenis) . '%')
+                ->get();
+            }
+            else {
+                $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->where('is_medis',1)
                 ->whereBetween('tanggal', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
                 ->where('nama_barang', 'like', '%' . trim($request->jenis) . '%')
                 ->where('unit_id', '=', $request->unit) 
