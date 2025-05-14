@@ -610,12 +610,12 @@ class SarprasTroubleMedisController extends Controller
         $oneMonthAgo = Carbon::now()->subMonth();
        if ($user->unit==1||$user->unit==23){
         $table = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
-                                ->where('is_medis',0);
+                                ->where('is_medis',1);
        }
        else{
         $table = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
                             ->where('unit_id',$user->unit)
-                            ->where('is_medis',0);
+                            ->where('is_medis',1);
        }
            
        
