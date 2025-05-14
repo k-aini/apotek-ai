@@ -4,6 +4,7 @@
     <tr bgcolor='#808080'>
         <td style="width: 40px;">No.</td>
         <td style="width: 100px;">jenis</td>
+        <td style="width: 100px;">Type</td>
         <td style="width: 200px;">Nama</td>
         <td style="width: 50px;">Stock</td>
         <td style="width: 50px;">Total Stock Masuk</td>
@@ -26,6 +27,7 @@
             <tr>
                 <td style="text-align: center;">{{$no++}}</td>
                 <td style="text-align: center;">{{$val->brgJenis}}</td>
+                <td style="text-align: center;">{{$val->type}}</td>
                 <td style="text-align: center;">{{$val->brgNama}}</td>
                 <td style="text-align: center;">{{$val->brgStok}}</td>
                 <td style="text-align: center;">{{ $val->qty ?? '' }}</td>

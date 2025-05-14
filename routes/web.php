@@ -2013,8 +2013,10 @@ Route::group([
         Route::get('/', [RptSarprasController::class, 'index']);
         Route::get('/maintenance', [RptSarprasController::class, 'maintenance']);
         Route::get('/troubleData', [RptSarprasController::class, 'troubleData']);
+        Route::get('/troubleDataMedis', [RptSarprasController::class, 'troubleDataMedis']);
         Route::get('/previewDataTrouble', [RptSarprasController::class, 'previewDataTrouble']);
         Route::get('/printDataTrouble', [RptSarprasController::class, 'printDataTrouble']);
+        Route::get('/printDataTroubleMedis', [RptSarprasController::class, 'printDataTroubleMedis']);
         Route::get('/previewDataMaintenance', [RptSarprasController::class, 'previewDataMaintenance']);
         Route::get('/printDataMaintenance', [RptSarprasController::class, 'printDataMaintenance']);
     });
