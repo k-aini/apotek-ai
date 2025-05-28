@@ -93,13 +93,37 @@ class RptRadController extends Controller
         $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
 
+        $subquery = DB::connection('sqlsrv_bill')
+                    ->table(DB::raw('(
+                        SELECT FDTNO_TRANSAKSI, UPDATERS,
+                            ROW_NUMBER() OVER (PARTITION BY FDTNO_TRANSAKSI ORDER BY UPDATERS DESC) as rn
+                        FROM TRANSAKSIPASIEND
+                        WHERE FDTJENISTRANSAKSI = \'DB\'
+                        AND FDTKDPRODUKN NOT LIKE \'%BIAYA%\'
+                    ) AS latest_trans'))
+                    ->where('rn', 1);
+
         $data = DB::connection('sqlsrv_bill')
             ->table('KUNJUNGANPASIEN')
             ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
             ->join('CUSTOMER', 'KD_CUSTOMER', '=', 'CUSID')
             ->join('KELOMPOKCUSTOMER', 'KELOMPOK_ID', '=', 'FMKCUST_ID')
-            ->select('KPKD_PASIEN', 'KPTGL_PERIKSA', 'NAMAPASIEN', 'TGL_LAHIR', 'CUSID', 'FMKCUST_ID', 'FMKCUSTN')
+           ->joinSub($subquery, 'transaksi', function ($join) {
+                $join->on('KPNO_TRANSAKSI', '=', 'transaksi.FDTNO_TRANSAKSI');
+            })
+            ->select(
+                'KPKD_PASIEN',
+                'KPTGL_PERIKSA',
+                'NAMAPASIEN',
+                'TGL_LAHIR',
+                'CUSID',
+                'FMKCUST_ID',
+                'FMKCUSTN',
+                'transaksi.UPDATERS',
+                'KPNO_TRANSAKSI'
+            )
             ->where('KPKD_POLY', 'PK019')
+            ->orderby('KPTGL_PERIKSA', 'ASC')
             ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
             ->get();
         
