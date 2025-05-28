@@ -16,6 +16,8 @@ var chartBarGiziKs;
 
 var chartBarTroubleSarpras;
 var chartBarTroubleBulananSarpras;
+var chartBarTroubleAtem;
+var chartBarTroubleBulananAtem;
 
 
 $(function () {
@@ -53,6 +55,14 @@ $(function () {
          if (typeof barTroubleBulananSarpras === 'function') {
             barTroubleBulananSarpras();
          }
+    //______________________Atem_________________________
+         if (typeof pieTroubleUnitAtem === 'function') {
+            pieTroubleUnitAtem();
+         }
+         if (typeof barTroubleBulananAtem === 'function') {
+            barTroubleBulananAtem();
+         }
+
          if (typeof barHomeIndikator === 'function') {
             barHomeIndikator();
          }
@@ -84,6 +94,11 @@ $(function () {
     barTroubleSarpras();
     barTroubleBulananSarpras();
     pieTroubleUnitSarpras();
+
+    // Atem
+    barTroubleAtem();
+    barTroubleBulananAtem();
+    pieTroubleUnitAtem();
 
     // Mutu
     barHomeIndikator();
@@ -2104,6 +2119,359 @@ function pieTroubleUnitSarpras() {
     });
 }
 
+function barTroubleAtem() {
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barTroubleAtem'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content')
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                                    '<td>'+currentValue.label+'</td>' +
+                                    '<td class="text-end">'+numeral(currentValue.jumlah)+'</td>' +
+                                    '<td class="text-end">'+ numeral(currentValue.nilai) +'</td>' +
+                                '</tr>'
+                });
+                bdPengeluaran+='<tr>' + 
+                                '<th class="fw-bold">Total</th>' +
+                                '<th class="text-end">'+numeral(tBarang)+'</th>' +
+                                '<th class="text-end">'+ numeral(tNilai) +'</th>' +
+                            '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        },
+                        events: {
+                            
+                            dataPointSelection: function (event, chartContext, config) {
+                                var selectedMonth = config.dataPointIndex; 
+                                var selectedMonthName = dtLabel[selectedMonth]; 
+                               
+                                $.ajax({
+                                    type: "GET",
+                                    url: base_url('home/getTableBarTroubleAtem'),
+                                    data: {
+                                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                                        'selectedMonth': selectedMonthName 
+                                    },
+                                    beforeSend: function(){
+                                        // Tampilkan loading spinner atau indikator lainnya
+                                    },
+                                    success: function (response) {
+                                        var tableData = '';
+                                        $.each(response, function(index, value){
+                                            tableData += '<tr>';
+                                            tableData += '<td>' + value.nama_barang + '</td>';
+                                            tableData += '<td>' + value.unit.nama + '</td>';
+                                            tableData += '<td>' + value.tindakan + '</td>';
+                                            tableData += '<td>' + value.ket_trouble + '</td>';
+                                            tableData += '</tr>';
+                                        });
+                                        $("#tabel-barTroubleAtem tbody").html(tableData);
+                                        $("#tabel-barTroubleAtem").show();
+                                    },
+                                    error: function (event, textStatus, errorThrown) {
+                                        console.log("Error: " + errorThrown);
+                                    }
+                                });
+                                
+                                
+                            }
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return val;
+                        },background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Total Trouble ATEM",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsL,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Chart Trouble ATEM',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarTroubleAtem !== undefined) {
+                    chartTroubleAtem.destroy();
+                }
+                chartBarTroubleAtem = new ApexCharts(document.querySelector("#barTroubleAtem"), opt);
+                chartBarTroubleAtem.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+
+function barTroubleBulananAtem() {
+    var bulanTahun = $('#bulan_tahun').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barTroubleBulananAtem'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function(){
+            $('.body-Pengeluaran').html('');
+        },
+        success: function (obj) {
+            if (obj) {
+                var dtLabel = [];
+                var dtPerolehan = [];
+                var dtJumlah = [];
+                var bdPengeluaran = '';
+                var tNilai = 0;
+                var tBarang = 0;
+                obj.forEach(function (currentValue, index, arr) {
+                    tNilai+=Number(currentValue.nilai);
+                    tBarang+=Number(currentValue.jumlah);
+                    dtLabel.push(currentValue.label);
+                    dtPerolehan.push(currentValue.nilai);
+                    dtJumlah.push(currentValue.jumlah);
+                    bdPengeluaran+='<tr>' + 
+                                    '<td>'+currentValue.label+'</td>' +
+                                    '<td class="text-end">'+numeral(currentValue.jumlah)+'</td>' +
+                                    '<td class="text-end">'+ numeral(currentValue.nilai) +'</td>' +
+                                '</tr>'
+                });
+                bdPengeluaran+='<tr>' + 
+                                '<th class="fw-bold">Total</th>' +
+                                '<th class="text-end">'+numeral(tBarang)+'</th>' +
+                                '<th class="text-end">'+ numeral(tNilai) +'</th>' +
+                            '</tr>';
+                $('.body-Pengeluaran').html(bdPengeluaran);
+                var opt = {
+                    chart: {
+                        height: 350,
+                        type: 'bar',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val, opt) {
+                            return val;
+                        },background: {
+                            enabled: true,
+                            foreColor: '#DF07DF',
+                            borderColor: '#FF33FF',
+                          },
+                    },
+                    labels: dtLabel,
+                    series: [{
+                        name: "Jenis Trouble",
+                        type: 'bar',
+                        data: dtPerolehan,
+                    }],
+                    
+                    colors: chartColorsTB,
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function (val, opt) {
+                                return val;
+                            },
+                            title: {
+                                formatter: (seriesName) => seriesName,
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Jenis Trouble Bulan Ini',
+                        align: 'center',
+                    }
+                }
+
+               
+                
+                if (chartBarTroubleBulananAtem !== undefined) {
+                    chartBarTroubleBulananAtem.destroy();
+                }
+                chartBarTroubleBulananAtem = new ApexCharts(document.querySelector("#barTroubleBulananAtem"), opt);
+                chartBarTroubleBulananAtem.render();
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, textStatus);
+        }
+    });
+}
+
+let pieTroubleUnitAtemInstance= null;
+
+
+function pieTroubleUnitAtem() {
+    var bulanTahun = $('#bulan_tahun').val();
+
+    fetch('home/pieTroubleUnitAtem?bulan_tahun=' + bulanTahun)
+    .then(response => response.json())
+    .then(data => {
+        // Destroy existing chart instance if it exists
+        if (pieTroubleUnitAtemInstance) {
+            pieTroubleUnitAtemInstance.destroy();
+        }
+
+        // Prepare data for the new chart
+        const labels = data.map(d => d.label);
+        const values = data.map(d => d.nilai);
+        
+        // Create the new pie chart
+        const ctx = document.getElementById('pieChartAtem').getContext('2d');
+        pieTroubleUnitAtemInstance = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Jumlah trouble',
+                    data: values,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)',
+                        'rgba(75, 192, 192, 0.2)',
+                        'rgba(153, 102, 255, 0.2)',
+                        'rgba(255, 159, 64, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return tooltipItem.label + ': ' + tooltipItem.raw;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+}
+
 
 function barHomeIndikator() {
     var bulanTahun = $('#bulan_tahun').val();
@@ -2169,7 +2537,7 @@ function barHomeIndikator() {
                     series: [{
                         name: 'Nilai',
                         data: seriesData,
-                        color: chartColors[0] // Assuming you have an array of colors defined as chartColors
+                        color: chartColors[0] 
                     }],
                     grid: {
                         show: true,

@@ -77,6 +77,40 @@
                     </div>
                 </div>  
             </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Chart ATEM</h4>
+                </div>
+                <div class="card-body mb-0">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div id="barTroubleAtem" class="apex-charts"></div>
+                            <table id="tabel-barTroubleAtem" class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Nama Barang</th>
+                                        <th scope="col">Unit</th>
+                                        <th scope="col">Tindakan</th>
+                                        <th scope="col">Penyebab</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+
+                        </div>
+                        <div class="col-sm-4">
+                            <div id="barTroubleBulananAtem" class="apex-charts"></div>
+                        </div>
+                        <div class="col-sm-4">
+                            <canvas id="pieChartAtem" width="400" height="400"></canvas>
+                        </div>
+                    </div>
+              </div>
+            </div>
+
+            
         <!-- end container-fluid -->
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
