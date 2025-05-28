@@ -9,11 +9,14 @@ $(function () {
     $(".btn-preview-trouble").click(function () {
         previewDataTrouble();
     });
+    $(".btn-preview-trouble-medis").click(function () {
+        previewDataTroubleMedis();
+    });
    
 
     $(".btn-print-maintenance").click(function () {}); 
     $(".btn-print-trouble").click(function () {});
-    $(".btn-print-troubleMedis").click(function () {});
+    $(".btn-print-trouble-medis").click(function () {});
 
     $('#tgl_mulai').on("selectDate", function (e) {
         // $(".btn-preview").click();
@@ -80,6 +83,30 @@ function previewDataTrouble(){
     $.ajax({
         type: "GET",
         url: base_url('RptSarpras/previewDataTrouble'), 
+        data: {
+            "tgl_mulai"     : tgl_mulai
+            , "tgl_selesai" : tgl_selesai
+            ,"jenis"        : jenis
+            , "unit"        : unit    
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataTroubleMedis(){ 
+    var tgl_mulai   = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    var jenis       =$('#jenis').val();
+    var unit        = $('#unit').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('RptSarpras/previewDataTroubleMedis'), 
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai

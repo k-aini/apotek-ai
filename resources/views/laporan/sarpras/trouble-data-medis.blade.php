@@ -15,7 +15,7 @@
                     <button class="btn btn-info btn-trouble" data-title="Laporan Trouble"  data-action-url="{{ url('RptSarpras') }}" > Laporan Trouble Non Medis </button>
             </div>
 
-            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptSarpras/printDataTrouble')}}">
+            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptSarpras/printDataTroubleMedis')}}">
                 <div class="row">
                                          
                         <div class="form-group">                           
@@ -61,8 +61,8 @@
                     <div class="col-sm-6">                        
                         <div class="form-group"> 
                             <div class="input-group mb-6">
-                                <button type="button" class="btn btn-light btn-preview-trouble">Preview</button>
-                                <button type="submit" class="btn btn-danger btn-print-trouble">Cetak</button>
+                                <button type="button" class="btn btn-light btn-preview-trouble-medis">Preview</button>
+                                <button type="submit" class="btn btn-danger btn-print-trouble-medis">Cetak</button>
                             </div>
                         </div>
                     </div>
