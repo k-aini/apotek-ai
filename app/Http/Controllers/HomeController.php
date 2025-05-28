@@ -100,7 +100,7 @@ public function index(){
     else if (Auth::user()->unit==7){
         return view('home.gizi', $data);
     }
-    else if (Auth::user()->unit==23){
+    else if (Auth::user()->unit==23||Auth::user()->unit==34){
         return view('home.sarpras', $data);
     }
     else if (Auth::user()->unit==82){
@@ -504,6 +504,7 @@ public function index(){
                     DB::raw("COUNT(id) AS jml_barang"),
                 ])
                 ->whereYear('tanggal', $year)
+                
                 ->groupBy([
                     DB::raw("MONTH(tanggal)"),
                 ]);
@@ -523,7 +524,7 @@ public function index(){
         return  $result;
     }
 
-
+//---------------------------SARPRAS------------------------------
     public function barTroubleSarpras(Request $request){
         $year = date("Y");
         $inv = SarprasTrouble::select([ 
@@ -532,6 +533,7 @@ public function index(){
                     DB::raw("COUNT(id) AS jml_barang"),
                 ])
                 ->whereYear('tanggal', $year)
+                ->where('is_medis',0)
                 ->groupBy([
                     DB::raw("MONTH(tanggal)"),
                 ]);
@@ -539,7 +541,7 @@ public function index(){
         $result = [];
         foreach($inv->get() as $val){
             $monthNumber = (int)$val->bulan;
-            $monthName = date('M', mktime(0, 0, 0, $monthNumber, 1)); // Convert numeric month to 3-letter abbreviation
+            $monthName = date('M', mktime(0, 0, 0, $monthNumber, 1)); 
             
             $result[] = [
                 'label'     => $monthName,
@@ -564,6 +566,7 @@ public function index(){
             DB::raw("COUNT(id) AS nilai_perolehan"),
             DB::raw("COUNT(id) AS jml_barang"),
         ])
+        ->where('is_medis',0)
         ->whereYear('tanggal', $year)
         ->whereMonth('tanggal', $Bln) // Change whereMoth to whereMonth
         ->groupBy('nama_barang'); // Group by nama_barang instead of by month
@@ -584,6 +587,7 @@ public function index(){
         $selectedMonth = $request->selectedMonth;
         $selectedYear = date('Y'); 
         $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+            ->where('is_medis',0)
             ->whereYear('tanggal', $selectedYear)  
             ->whereMonth('tanggal', date_parse($selectedMonth)['month']) 
             ->get();
@@ -601,6 +605,100 @@ public function index(){
             'unit_id',
             DB::raw("COUNT(id) AS nilai_perolehan"),
         ])
+        ->where('is_medis',0)
+        ->whereYear('tanggal', $year)
+        ->whereMonth('tanggal', $Bln) 
+        ->groupBy('unit_id'); 
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->unit->nama,
+                'nilai'     => (float) $val->nilai_perolehan,
+            ];
+        }
+        return $result;
+    }
+
+//---------------------------ATEM------------------------------
+    public function barTroubleAtem(Request $request){
+        $year = date("Y");
+        $inv = SarprasTrouble::select([ 
+                    DB::raw ("MONTH(tanggal)as bulan"),
+                    DB::raw("COUNT(id) AS nilai_perolehan"),
+                    DB::raw("COUNT(id) AS jml_barang"),
+                ])
+                ->whereYear('tanggal', $year)
+                ->where('is_medis',1)
+                ->groupBy([
+                    DB::raw("MONTH(tanggal)"),
+                ]);
+      
+        $result = [];
+        foreach($inv->get() as $val){
+            $monthNumber = (int)$val->bulan;
+            $monthName = date('M', mktime(0, 0, 0, $monthNumber, 1)); 
+            
+            $result[] = [
+                'label'     => $monthName,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        } 
+        return  $result;
+    }
+
+    public function barTroubleBulananAtem(Request $request){
+        $bulan_tahun    = $request->bulan_tahun;
+        $dateParts      = explode('-', $bulan_tahun); 
+        $Bln            = $dateParts[0];
+        $year           = $dateParts[1];
+
+        $inv = SarprasTrouble::select([ 
+            'nama_barang',
+            DB::raw("COUNT(id) AS nilai_perolehan"),
+            DB::raw("COUNT(id) AS jml_barang"),
+        ])
+        ->where('is_medis',1)
+        ->whereYear('tanggal', $year)
+        ->whereMonth('tanggal', $Bln) 
+        ->groupBy('nama_barang'); 
+        
+        $result = [];
+        foreach($inv->get() as $val){
+            $result[] = [
+                'label'     => $val->nama_barang,
+                'nilai'     => (float) $val->nilai_perolehan,
+                'jumlah'    => (float) $val->jml_barang,
+            ];
+        }
+        // return response()->json($result); 
+        return $result;
+    }
+    
+    public function getTableBarTroubleAtem(Request $request){
+        $selectedMonth = $request->selectedMonth;
+        $selectedYear = date('Y'); 
+        $data = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+            ->where('is_medis',1)
+            ->whereYear('tanggal', $selectedYear)  
+            ->whereMonth('tanggal', date_parse($selectedMonth)['month']) 
+            ->get();
+        return response()->json($data);
+    }
+    public function pieTroubleUnitAtem(Request $request){
+        // $year = date("Y");
+        // $Bln=date("m");
+        $bulan_tahun = $request->bulan_tahun;
+        $dateParts = explode('-', $bulan_tahun); 
+        $Bln = $dateParts[0];
+        $year = $dateParts[1];
+        $inv = SarprasTrouble::with(['DetailBarang','unit','ruangan'])
+                ->select([ 
+            'unit_id',
+            DB::raw("COUNT(id) AS nilai_perolehan"),
+        ])
+        ->where('is_medis',1)
         ->whereYear('tanggal', $year)
         ->whereMonth('tanggal', $Bln) 
         ->groupBy('unit_id'); 

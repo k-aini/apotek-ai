@@ -280,6 +280,11 @@ Route::group([
        Route::get('/getTableBarTroubleSarpras', [HomeController::class, 'getTableBarTroubleSarpras']);
        Route::get('/pieTroubleUnitSarpras', [HomeController::class, 'pieTroubleUnitSarpras']);
 
+       Route::get('/barTroubleAtem', [HomeController::class, 'barTroubleAtem']);
+       Route::get('/barTroubleBulananAtem', [HomeController::class, 'barTroubleBulananAtem']);
+       Route::get('/getTableBarTroubleAtem', [HomeController::class, 'getTableBarTroubleAtem']);
+       Route::get('/pieTroubleUnitAtem', [HomeController::class, 'pieTroubleUnitAtem']);
+
        Route::get('/barHomeIndikator', [HomeController::class, 'barHomeIndikator']);
        Route::post('/barIndikatorUnit', [HomeController::class, 'barIndikatorUnit']);
        Route::get('/barHomeIndikatorMasing', [HomeController::class, 'barHomeIndikatorMasing']);
