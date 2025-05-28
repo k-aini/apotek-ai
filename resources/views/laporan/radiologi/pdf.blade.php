@@ -4,11 +4,13 @@
 <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
     <tr bgcolor='#808080'>
         <td style="width: 5%;">No.</td>
+        <td style="width: 12%;">TRANS</td>
         <td style="width: 10%;">TGL LAHIR</td>
         <td style="width: 10%;">RM PASIEN</td>
-        <td style="width: 25%;">PASIEN</td>
+        <td style="width: 20%;">PASIEN</td>
         <td style="width: 10%;">TGL PERIKSA</td>
-        <td style="width: 10%;">JENIS PASIEN</td>
+        <td style="width: 12%;">JENIS PASIEN</td>
+        <td style="width: 10%;">JAM BILLING</td>
     </tr>
     @php
         $no = 1;
@@ -21,11 +23,13 @@
     @foreach($data as $val)
     <tr>
         <td style="text-align: center;">{{$no++}}</td>
+        <td>{{ $val->KPNO_TRANSAKSI }}</td>
         <td>{{ \Carbon\Carbon::parse($val->TGL_LAHIR)->format('d-m-Y') }}</td>
         <td>{{ strval($val->KPKD_PASIEN) }}</td>
         <td>{{$val->NAMAPASIEN}}</td>
         <td>{{ \Carbon\Carbon::parse($val->KPTGL_PERIKSA)->format('d-m-Y') }}</td>
         <td>{{$val->FMKCUSTN}}</td>
+        <td>{{ \Carbon\Carbon::parse($val->UPDATERS)->format('H:i:s') }}</td>
     </tr>
         @php
             if($val->FMKCUST_ID == '00006'){
