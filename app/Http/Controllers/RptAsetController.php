@@ -113,9 +113,18 @@ class RptAsetController extends Controller
     }
 
     private function getData($request){
-        $aset = Rptaset::select('*')
+        if($request->kategori=='ALL'){
+            $aset = Rptaset::select('*')
             ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
             ->get();
+        }
+        else{
+            $aset = Rptaset::select('*')
+            ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
+            ->where('id',$request->kategori)
+            ->get();
+        }
+        
         return $aset;
     }
 
