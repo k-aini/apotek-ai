@@ -33,8 +33,14 @@
                                 <input class="form-control calendar" type="text" name="tgl_mulai" id="tgl_mulai" value="{{date('01-01-Y')}}" required>
                                 <span class="input-group-text">S/D</span>
                                 <input class="form-control calendar" type="text" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" required>
+                                <span class="input-group-text">Kategori</span>
+                                <select class="form-select" name="kategori" id="kategori">
+                                    <option value="ALL">Pilih Kategori</option>                                     
+                                    <option value=1>MEDIS</option>
+                                    <option value=2>NON MEDIS</option> 
+                                </select>
                                 <button type="button" class="btn btn-light btn-preview">Preview</button>
-                                <button type="submit" class="btn btn-danger btn-print">Cetak</button>
+                                <button type="submit" class="btn btn-danger btn-print">Cetak</button> 
                             </div>
                         </div>
                     </div>

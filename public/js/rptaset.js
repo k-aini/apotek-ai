@@ -161,14 +161,17 @@ $(function () {
 
 
 function previewData(){
-    var tgl_mulai = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
+    var tgl_mulai       = $('#tgl_mulai').val();
+    var tgl_selesai     = $('#tgl_selesai').val();
+    var kategori        =$('#kategori').val()
     $.ajax({
         type: "GET",
         url: base_url('Rptaset/previewData'), 
         data: {
-            "tgl_mulai": tgl_mulai
-            , "tgl_selesai": tgl_selesai    
+            "tgl_mulai"     : tgl_mulai
+            , "tgl_selesai" : tgl_selesai 
+            , "kategori"    : kategori 
+
         },
         success: function (obj) {
             $('.preview-data').html(obj);
