@@ -90,7 +90,7 @@ class PpiController extends Controller
             'url'               => url('/ppi/insertData'),
             'stat'              => $this->stat,
             'data'              => $data,
-            'data2'              => $data2,
+            'data2'             => $data2,
             'validasi'          => $validasi,
         ]);
     }
