@@ -3155,73 +3155,46 @@ protected function pharseLogistikformutasi($items)
         $offset = ($page - 1) * $limit;
         $user = Auth::user();
 
-        if($user->unit== 1||$user->unit== 23 ){
-            $num_data = DB::table('vwTrackDataSarpras')
-                ->select('lbId')
-                ->where ('is_atem',1);
-        } else {
-            $num_data = DB::table('vwTrackDataSarpras')
-                ->where ('lbUnit',$user->unit)
-                ->where ('is_atem',1)
-                ->select('lbId')
-                ;
+        $baseQuery = DB::table('vwTrackDataSarpras')
+            ->where('is_atem', 1);
+
+        if (!in_array($user->unit, [1, 23])) {
+            $baseQuery->where('lbUnit', $user->unit);
         }
 
         if ($request->has('id')) {
-            $num_data->where('brgId', $request->id);
+            $baseQuery->where('brgId', $request->id);
         } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
+            $baseQuery->where(function ($query) use ($q) {
+                $q = strtolower($q);
+                $query->whereRaw("LOWER(lbBrgNama) LIKE ?", ["%$q%"])
+                    ->orWhereRaw("LOWER(brgSN) LIKE ?", ["%$q%"])
+                    ->orWhereRaw("LOWER(lbUnitNama) LIKE ?", ["%$q%"]);
             });
         }
 
-        $total_count = $num_data->count();
+        // clone untuk total count
+        $total_count = (clone $baseQuery)->count();
 
-        if($user->unit== 1 ||$user->unit== 23 )
-        {
-            $row_data = DB::table('vwTrackDataSarpras')
-                            ->where ('is_atem',1);
-        }
-        else{
-            $row_data = DB::table('vwTrackDataSarpras')
-                ->where ('lbUnit',$user->unit)
-                ->where ('is_atem',1);
-        }
-
-        if ($request->has('id')) 
-        {
-            $row_data->where('brgId', $request->id);
-        } 
-        else {
-            if($user->unit== 1 ||$user->unit== 23){
-                $row_data->where(function ($query) use ($q) {
-                    $query->whereRaw("lower(lbBrgNama) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(brgSN) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(lbUnitNama) like '%" . strtolower($q) . "%'");
-                });
-            }
-        }
-
-        $row_data->orderBy('lbBrgNama', 'ASC');
-        $row_data->offset($offset)->limit($limit);
-
-        $items = $row_data->get();
+        // ambil data paginasi
+        $items = $baseQuery
+            ->orderBy('lbBrgNama', 'ASC')
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
 
         if ($items->isNotEmpty()) {
             $d_arr = $this->pharsegetSarprasAsetTroubleMedis($items);
             $incomplete_results = true;
         }
 
-        $data = [
+        return response()->json([
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        ];
-
-        return response()->json($data);
+        ]);
     }
+
 
     protected function pharsegetSarprasAsetTroubleMedis($items)
     {

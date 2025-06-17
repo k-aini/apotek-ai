@@ -29,7 +29,7 @@
                     <div class="col-sm-5">
                         <div class="form-group">
                             <label>Filter Tanggal</label>
-                            <div class="input-group mb-3">
+                            <div class="input-group mb-12">
                                 <input class="form-control calendar" type="text" name="tgl_mulai" id="tgl_mulai" value="{{date('01-01-Y')}}" required>
                                 <span class="input-group-text">S/D</span>
                                 <input class="form-control calendar" type="text" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" required>
