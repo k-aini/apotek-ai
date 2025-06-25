@@ -17,8 +17,8 @@
     @foreach($data as $val)
     <tr>
         <td style="text-align: center;">{{$no}}</td>
-        <td style="text-align: center;">{{$val->NAMAPASIEN}}</td>
         <td style="text-align: center;">{{$val->SURAT_NORM}}</td>
+        <td style="text-align: center;">{{$val->NAMAPASIEN}}</td>
         <td style="text-align: center;">
             {{ \Carbon\Carbon::parse($val->SURAT_TGL)->format('d-m-Y') }}
         </td>
