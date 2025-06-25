@@ -2,6 +2,7 @@
     <tr style="background-color: #ADD8E6; font-weight: bold; text-align: center;">
         <td>No.</td>
         <td>NO RM</td>
+        <td>NAMA</td>
         <td>TGL RUJUKAN</td>
         <td>KETERANGAN</td>
         <td>POLY</td>
@@ -16,6 +17,7 @@
     @foreach($data as $val)
     <tr>
         <td style="text-align: center;">{{$no}}</td>
+        <td style="text-align: center;">{{$val->NAMAPASIEN}}</td>
         <td style="text-align: center;">{{$val->SURAT_NORM}}</td>
         <td style="text-align: center;">
             {{ \Carbon\Carbon::parse($val->SURAT_TGL)->format('d-m-Y') }}
