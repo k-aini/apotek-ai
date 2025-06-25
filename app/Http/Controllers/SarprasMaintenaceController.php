@@ -41,7 +41,7 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('vwSarprasMaintenance')
+        $data = DB::table('')
                 ->where('brgId', $request->id)->first();
         return view('sarpras.maintenace.form', [
             'url' => url('/sarpras-maintenace/insertData'),
@@ -100,7 +100,7 @@ class SarprasMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('vwSarprasMaintenance')
+        $data = DB::table('')
                 ->where('id', $request->id)->first();
         $data2 = DB::table('sarprasMaintenanceDetail')
                 ->where('maintenance_id',  $request->id)
@@ -309,9 +309,9 @@ class SarprasMaintenaceController extends Controller
             return redirect('');
         } 
         if (Auth::user()->unit == 1||Auth::user()->unit == 23) {
-            $data = DB::select('select * from vwSarprasCariMaintenance');
+            $data = DB::select('select * from vwSarprasCariMaintenance where is_atem=2');
         } else {
-            $data = DB::select('select * from vwSarprasCariMaintenance where brgUnit = ?', [Auth::user()->unit]);
+            $data = DB::select('select * from vwSarprasCariMaintenance where is_atem=2 and brgUnit = ?', [Auth::user()->unit]);
         }        
                 return DataTables::of($data)
             ->addColumn('btn', function ($data) {
