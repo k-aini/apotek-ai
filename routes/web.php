@@ -99,7 +99,8 @@ use App\Http\Controllers\SarprasMaintenaceController;
 use App\Http\Controllers\SarprasTroubleController;
 use App\Http\Controllers\RptSarprasController;
 use App\Http\Controllers\SarprasTroubleMedisController;
-
+use App\Http\Controllers\AtemMaintenaceController;
+use App\Http\Controllers\AtemMasterController;
 use App\Http\Controllers\MutuMasterController;
 use App\Http\Controllers\MutuIndikatorController;
 use App\Http\Controllers\RptMutuController;
@@ -1557,7 +1558,7 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertData', [MaintenaceController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/submitSubMenu', [MaintenaceController::class, 'submitSubMenu']);    
         Route::middleware('can:Update')->post('/updateData', [MaintenaceController::class, 'updateData']); 
-        Route::middleware('can:Update')->post('/clear', [SarprasMaintenaceController::class, 'clear']); 
+        Route::middleware('can:Update')->post('/clear', [MaintenaceController::class, 'clear']); 
         Route::middleware('can:Delete')->post('/deleteData', [MaintenaceController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteSubMenu', [MaintenaceController::class, 'deleteSubMenu']);
     });
@@ -1965,6 +1966,49 @@ Route::group([
     });
 
     Route::group([
+        'prefix' => 'atem-master',
+    ], function () {
+        Route::get('/', [AtemMasterController::class, 'index']);
+        Route::post('/tableMain', [AtemMasterController::class, 'tableMain']);
+        Route::post('/tableDetail', [AtemMasterController::class, 'tableDetail']);
+        Route::get('/formAdd', [AtemMasterController::class, 'formAdd']);
+        Route::get('/formEdit', [AtemMasterController::class, 'formEdit']);
+        Route::get('/formSubMenu', [AtemMasterController::class, 'formSubMenu']);
+       
+
+        Route::middleware('can:Insert')->post('/insertData', [AtemMasterController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [AtemMasterController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [AtemMasterController::class, 'updateData']);  
+        Route::middleware('can:Delete')->post('/deleteData', [AtemMasterController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [AtemMasterController::class, 'deleteSubMenu']);
+    });
+
+    Route::group([
+        'prefix' => 'atem-maintenace',
+    ], function () {
+        Route::get('/', [AtemMaintenaceController::class, 'index']);
+        Route::post('/tableMain', [AtemMaintenaceController::class, 'tableMain']);
+        Route::post('/tableDetail', [AtemMaintenaceController::class, 'tableDetail']);
+        Route::post('/tableDetailMaintenanceee', [AtemMaintenaceController::class, 'tableDetailMaintenance']);
+        Route::post('/tableListMaintenance', [AtemMaintenaceController::class, 'tableListMaintenance']);
+        //tabel list sudah maintenace
+        Route::post('/tableList', [AtemMaintenaceController::class, 'tableList']);
+        Route::get('/formAdd', [AtemMaintenaceController::class, 'formAdd']);
+        Route::get('/formEdit', [AtemMaintenaceController::class, 'formEdit']);
+        Route::get('/formList', [AtemMaintenaceController::class, 'formList']);
+        Route::get('/formListMaintenance', [AtemMaintenaceController::class, 'formListMaintenance']);
+        Route::get('/formDetail', [AtemMaintenaceController::class, 'formDetail']);
+
+        Route::middleware('can:Update')->post('/validasiData', [AtemMaintenaceController::class, 'validasiData']);
+        Route::middleware('can:Insert')->post('/insertData', [AtemMaintenaceController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/submitSubMenu', [AtemMaintenaceController::class, 'submitSubMenu']);    
+        Route::middleware('can:Update')->post('/updateData', [AtemMaintenaceController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/clear', [AtemMaintenaceController::class, 'clear']);  
+        Route::middleware('can:Delete')->post('/deleteData', [AtemMaintenaceController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteSubMenu', [AtemMaintenaceController::class, 'deleteSubMenu']);
+    });
+
+    Route::group([
         'prefix' => 'sarpras-trouble',
     ], function () {
         Route::get('/', [SarprasTroubleController::class, 'index']);
@@ -2017,6 +2061,7 @@ Route::group([
     ], function () {
         Route::get('/', [RptSarprasController::class, 'index']);
         Route::get('/maintenance', [RptSarprasController::class, 'maintenance']);
+        Route::get('/maintenanceAtem', [RptSarprasController::class, 'maintenanceAtem']);
         Route::get('/troubleData', [RptSarprasController::class, 'troubleData']);
         Route::get('/troubleDataMedis', [RptSarprasController::class, 'troubleDataMedis']);
         Route::get('/previewDataTrouble', [RptSarprasController::class, 'previewDataTrouble']);
