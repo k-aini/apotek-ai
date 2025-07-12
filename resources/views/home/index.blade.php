@@ -135,6 +135,9 @@
                         <div class="col-sm-4">
                             <canvas id="pieChartSarpras" width="400" height="400"></canvas>
                         </div>
+                        <div class="col-sm-3">
+                            <div id="maintenanceSarpras" class="apex-charts"></div>
+                        </div>
                     </div>
               </div>
             </div>
@@ -165,6 +168,9 @@
                         </div>
                         <div class="col-sm-4">
                             <canvas id="pieChartAtem" width="400" height="400"></canvas>
+                        </div>
+                        <div class="col-sm-3">
+                            <div id="maintenanceAtem" class="apex-charts"></div>
                         </div>
                     </div>
               </div>

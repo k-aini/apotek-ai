@@ -66,21 +66,21 @@ class LinenMutasiController extends Controller
             $info = 1;
         }
 
-        // Fetching the data based on the received parameters
+        
         $data = LinenHistory::where('id', $request->id)
                             ->with(['jenisSub'])
                             ->first();
 
-        // Fetching stock information based on the received parameters
+       
         $stock = DB::table('vwLinenStockUnit')
                     ->where('jenis_sub_id', $request->input('jenis_sub_id'))
                     ->where('unit_id', $request->input('unit_asal_id'))
                     ->first();
 
-        // Fetching asset information
+        
         $aset = BarangUnit::where('nama', 'LIKE', '%linen%')->first();
 
-        // Returning the view with the fetched data
+        
         return view('linen.mutasi.mutasi', [
             'url'               => url('/linen-mutasi/updateData'),
             'data'              => $data,
@@ -206,6 +206,93 @@ class LinenMutasiController extends Controller
                         ,'keterangan'       => $request->keterangan
                         ,'created_by'       =>  Auth::user()->name
                         ,'jenis_cuci'            => $request->jenis
+                        
+                    ]);
+                
+            
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message, 
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function insertMutasiLinen(Request $request)  
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'unit_id'         => 'required',
+                'unit_tujuan_id'  => 'required',
+                'jumlah'          => 'required',
+                'jenis_id'        => 'required',
+                'jenis_sub_id'    => 'required',
+                'ukuran'          => 'required',
+                'tgl_serah'       => 'required|date_format:d-m-Y',
+                'infeksius'       => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 201;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], 200);
+            }
+
+            DB::beginTransaction();
+            if($request->unit_id==36 ||$request->unit_id==1){
+                $test=36;
+                $status=2;
+                $pinjam=0;
+            }
+            else{ 
+                if( $request->unit_tujuan==36)
+                {
+                    $status=1;
+                    $pinjam=0;
+                }
+                else{
+                    $status=3;
+                    $pinjam=1;
+                }
+                
+                $test=$request->unit_id;
+            }
+            $tgl = \Carbon\Carbon::createFromFormat('d-m-Y', $request->tgl_serah)->format('Y-m-d');
+                $this->response = LinenHistory::create([
+                        'no_history'        => now()->format('Ymd-His')
+                        ,'jenis_id'         => $request->jenis_id
+                        ,'jenis_sub_id'     => $request->jenis_sub_id
+                        ,'unit_tujuan_id'   => $request->unit_tujuan_id
+                        ,'unit_asal_id'     => $request->unit_id
+                        ,'ukuran'           => $request->ukuran
+                        ,'qty'              => $request->jumlah
+                        ,'pic'              => Auth::user()->name
+                        ,'tgl_serah'        => $tgl
+                        ,'approval'         => 0
+                        ,'pinjam'           => $pinjam
+                        ,'status'           => $status
+                        ,'keterangan'       => $request->keterangan
+                        ,'created_by'       =>  Auth::user()->name
+                        ,'jenis_cuci'       => $request->infeksius
                         
                     ]);
                 
@@ -421,6 +508,77 @@ class LinenMutasiController extends Controller
             ->make(true);
         
     }
+
+    public function tableMainUnit(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $user = Auth::user();
+        
+        if ($user->unit == 1 || $user->unit == 36) {
+            $data = LinenStockUnit::with(['jenisSub', 'jenis', 'unit','unitPinjam'])
+                ->where('qty', '>', 0)
+                ->get();
+        } else {
+            $data = LinenStockUnit::where(function ($query) use ($user) {
+                    $query->where('unit_id', $user->unit)
+                        ->orWhere('unit_pinjam', $user->unit);
+                })
+                ->with(['jenisSub', 'jenis', 'unit', 'unitPinjam'])
+                ->where('qty', '>', 0)
+                ->get();
+        }
+
+        return DataTables::of($data)
+            
+            ->addColumn('unit_tujuan', function ($row) {
+                return '<select class="form-control select2-unit-tujuan" data-id="'.$row->id.'"></select>';
+            })
+            ->addColumn('jumlah', function ($row) {
+                return '<input  type="number"
+                                class="form-control input-jumlah"
+                                data-id="'  .$row->id.  '"
+                                data-max="'.$row->qty.'"
+                                max="'      .$row->qty.'"
+                                min="0">';
+            })
+            
+            ->addColumn('tgl_input', function ($row) {      
+                $today = now()->format('d-m-Y');
+                return '<input  type="text"
+                                class="form-control input-tanggal"
+                                data-id="'.$row->id.'"
+                                value="'.$today.'"
+                                readonly
+                                autocomplete="off">';
+            })
+            ->addColumn('infeksius', function ($row) {
+                return '
+                    <select class="form-control select-infeksius" data-id="'.$row->id.'">
+                        <option value="infeksius">Infeksius</option>
+                        <option value="non-infeksius">Non Infeksius</option>
+                    </select>
+                ';
+            })
+            ->addColumn('keterangan', function ($row) {
+                return '<textarea class="form-control textarea-keterangan" data-id="'.$row->id.'" rows="2"></textarea>';
+            })
+            ->addColumn('btn', function ($row) {
+                return '<button class="btn btn-success btn-sm simpan-linen"
+                                data-id="'.$row->id.'"
+                                data-unit_id="'.$row->unit_id.'"
+                                data-jenis_id="'.$row->jenisSub->linenJenis_kode.'"
+                                data-jenis_sub_id="'.$row->jenisSub->id.'"
+                                data-ukuran="'.optional($row->jenisSub)->ukuran.'">
+                            Kirim
+                        </button>';
+            })
+            ->rawColumns([ 'unit_tujuan', 'jumlah', 'tgl_input', 'infeksius', 'keterangan', 'btn'])
+            ->make(true);
+    }
+
 
     public function tableStock(Request $request)
     {
