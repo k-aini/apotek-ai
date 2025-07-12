@@ -55,6 +55,10 @@ $(function () {
          if (typeof barTroubleBulananSarpras === 'function') {
             barTroubleBulananSarpras();
          }
+         if (typeof barMaintenanceSarpras === 'function') 
+            {
+            barMaintenanceSarpras();
+            }
     //______________________Atem_________________________
          if (typeof pieTroubleUnitAtem === 'function') {
             pieTroubleUnitAtem();
@@ -62,6 +66,11 @@ $(function () {
          if (typeof barTroubleBulananAtem === 'function') {
             barTroubleBulananAtem();
          }
+         if (typeof barMaintenanceAtem === 'function') 
+            {
+            barMaintenanceAtem();
+            }
+
 
          if (typeof barHomeIndikator === 'function') {
             barHomeIndikator();
@@ -94,11 +103,13 @@ $(function () {
     barTroubleSarpras();
     barTroubleBulananSarpras();
     pieTroubleUnitSarpras();
+    barMaintenanceSarpras();
 
     // Atem
     barTroubleAtem();
     barTroubleBulananAtem();
     pieTroubleUnitAtem();
+    barMaintenanceAtem();
 
     // Mutu
     barHomeIndikator();
@@ -2686,6 +2697,244 @@ function pieChartMutuRendah() {
     });
 }
 
+
+function barMaintenanceAtem() {
+    var bulanTahun = $('#bulan_tahun').val();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barMaintenanceAtem'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function() {
+            $('#maintenanceAtem').html(''); 
+        },
+        success: function(data) {
+            if (data) {
+                var seriesData = [];
+                var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+              
+                var groupedData = {};
+                data.forEach(function(item) {
+                    if (!groupedData[item.nama]) {
+                        groupedData[item.nama] = Array(12).fill(0); 
+                    }
+                    var monthIndex = parseInt(item.bulan) - 1;
+                    groupedData[item.nama][monthIndex] = parseFloat(item.jumlah);
+                });
+
+           
+                Object.keys(groupedData).forEach(function(nama) {
+                    seriesData.push({
+                        name: nama,
+                        data: groupedData[nama]
+                    });
+                });
+
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) {
+                            return val !== 0 ? val.toFixed(2) : '';
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
+                    },
+                    xaxis: {
+                        categories: categories
+                    },
+                    series: seriesData, 
+                    colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0', '#546E7A', '#26A69A', '#D10CE8'], // Custom colors
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                            title: {
+                                formatter: function(seriesName) {
+                                    return seriesName + ' MaintenanceAtem';
+                                },
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Maintenance Bulanan',
+                        align: 'center',
+                    }
+                };
+
+                var lineChart = new ApexCharts(document.querySelector("#maintenanceAtem"), options);
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
+}
+
+function barMaintenanceSarpras() {
+    var bulanTahun = $('#bulan_tahun').val();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('home/barMaintenanceSarpras'),
+        data: {
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'bulan_tahun': bulanTahun
+        },
+        beforeSend: function() {
+            $('#maintenanceSarpras').html(''); 
+        },
+        success: function(data) {
+            if (data) {
+                var seriesData = [];
+                var categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+               
+                var groupedData = {};
+                data.forEach(function(item) {
+                    if (!groupedData[item.nama]) {
+                        groupedData[item.nama] = Array(12).fill(0); 
+                    }
+                    var monthIndex = parseInt(item.bulan) - 1;
+                    groupedData[item.nama][monthIndex] = parseFloat(item.jumlah);
+                });
+
+               
+                Object.keys(groupedData).forEach(function(nama) {
+                    seriesData.push({
+                        name: nama,
+                        data: groupedData[nama]
+                    });
+                });
+
+                var options = {
+                    chart: {
+                        height: 350,
+                        type: 'line',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                selection: false,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: false,
+                                reset: false
+                            },
+                        }
+                    },
+                    markers: {
+                        size: 5,
+                    },
+                    legend: {
+                        show: true,
+                        position: 'top',
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) {
+                            return val !== 0 ? val.toFixed(2) : '';
+                        },
+                        background: {
+                            enabled: true,
+                            foreColor: '#000',
+                            borderColor: '#ff0000',
+                        },
+                    },
+                    xaxis: {
+                        categories: categories
+                    },
+                    series: seriesData, 
+                    colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0', '#546E7A', '#26A69A', '#D10CE8'], // Custom colors
+                    grid: {
+                        show: true,
+                    },
+                    yaxis: {
+                        show: true,
+                        labels: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                        },
+                    },
+                    tooltip: {
+                        enabled: true,
+                        y: {
+                            formatter: function(val) {
+                                return val.toFixed(2);
+                            },
+                            title: {
+                                formatter: function(seriesName) {
+                                    return seriesName + ' MaintenanceSarpras';
+                                },
+                            },
+                        },
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                    },
+                    title: {
+                        text: 'Grafik Maintenance Bulanan',
+                        align: 'center',
+                    }
+                };
+
+                var lineChart = new ApexCharts(document.querySelector("#maintenanceSarpras"), options);
+                lineChart.render();
+            }
+        },
+        error: function(event, textStatus, errorThrown) {
+            console.error("Error: ", textStatus, errorThrown);
+        }
+    });
+}
 
 
 

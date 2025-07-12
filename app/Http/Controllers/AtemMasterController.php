@@ -169,7 +169,7 @@ class AtemMasterController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama'      => 'required|string|unique:SarprasMasterMaintenanceSub',
+                'nama'      => 'required|string|unique:AtemMasterMaintenanceSub',
                 'stat'    => 'required',
             ]);
 
@@ -322,7 +322,7 @@ class AtemMasterController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Sub Mantenace Master : ' . $data->nama . '"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="sarpras-master/formSubMenu"' .
+                    ' data-action-url="atem-master/formSubMenu"' .
                     ' data-bs-target="#form-modal">' .
                     'Sub Menu' .
                     '</button>' .
@@ -330,7 +330,7 @@ class AtemMasterController extends Controller
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
                     ' data-post-id="' . $data->id . '"' .
-                    ' data-action-url="sarpras-master/formEdit"' .
+                    ' data-action-url="atem-master/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
