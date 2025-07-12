@@ -169,7 +169,8 @@ class AtemMasterController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama'      => 'required|string|unique:AtemMasterMaintenanceSub',
+                // 'nama'      => 'required|string|unique:AtemMasterMaintenanceSub',
+                'nama'      => 'required',
                 'stat'    => 'required',
             ]);
 

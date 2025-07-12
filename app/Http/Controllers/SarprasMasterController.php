@@ -169,7 +169,8 @@ class SarprasMasterController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama'      => 'required|string|unique:SarprasMasterMaintenanceSub',
+                // 'nama'      => 'required|string|unique:SarprasMasterMaintenanceSub',
+                'nama'      => 'required',
                 'stat'    => 'required',
             ]);
 
