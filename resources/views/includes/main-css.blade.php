@@ -51,3 +51,8 @@
 <link rel="stylesheet" type="text/css" href="{{  asset('/css/application.css?v='.rand(1,10)) }}">
 
 <link rel="stylesheet" type="text/css" href="{{  asset('/plugins/summernote/summernote.min.css') }}">
+
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="{{  asset('/theme/cuba/assets/css/flatpickr.min.css') }}">
+
+

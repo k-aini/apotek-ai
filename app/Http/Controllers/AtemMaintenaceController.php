@@ -102,7 +102,7 @@ class AtemMaintenaceController extends Controller
         }
         $data = DB::table('vwAtemMaintenance')
                 ->where('id', $request->id)->first();
-        $data2 = DB::table('sarprasMaintenanceDetail')
+        $data2 = DB::table('atemMaintenanceDetail')
                 ->where('maintenance_id',  $request->id)
                 ->get();
         return view('sarpras.maintenace-atem.formDetail', [
@@ -118,7 +118,7 @@ class AtemMaintenaceController extends Controller
     public function insertData(Request $request)
     {
         try {
-            if (!$request->ajax()) {
+            if (!$request->ajax()) { 
                 return redirect('');
             }
     
@@ -153,12 +153,12 @@ class AtemMaintenaceController extends Controller
                 'keterangan'       => $request->keterangan,
                 'tgl_pengecekan'   => $tgl,
                 'pengecekan_by'    => Auth::user()->name,
-                'status'           => 11,
+                'status'           => 111,
                 'created_by'       => Auth::user()->name,
             ]);
 
             Inputaset::where('brgId', '=', $request->barang_id)->update([
-                'maintenance'                      => 11
+                'maintenance'                      => 111
                
             ]);
 
@@ -166,9 +166,9 @@ class AtemMaintenaceController extends Controller
             // Assuming $data is supposed to be an array or collection
            
 
-            if ($data = DB::table('sarprasMasterMaintenance')
-                ->join('sarprasMasterMaintenanceSub', 'sarprasMasterMaintenanceSub.jenis_id', '=', 'sarprasMasterMaintenance.id')
-                ->where(DB::raw("SUBSTRING(sarprasMasterMaintenance.nama, 1, 3)"), 'like', $request->nama . '%')
+            if ($data = DB::table('atemMasterMaintenance')
+                ->join('atemMasterMaintenanceSub', 'atemMasterMaintenanceSub.jenis_id', '=', 'atemMasterMaintenance.id')
+                ->where(DB::raw("atemMasterMaintenance.nama"), 'like', $request->nama . '%')
                 ->get()) {
                 foreach ($data as $row) {
                     $status = $request->has("status_{$row->id}") ? $request->input("status_{$row->id}") : 0;
@@ -277,7 +277,7 @@ class AtemMaintenaceController extends Controller
 
             //update validasi Gizi bahan masuk
             $this->response = AtemMaintenace::where('id', '=', $request->id)->update([
-                'status' => 22,
+                'status' => 222,
                 'aproval_at'=>date('Y-m-d'),
                 'updated_by'  => Auth::user()->username,
                 'aproval_by' => Auth::user()->username,
@@ -346,13 +346,13 @@ class AtemMaintenaceController extends Controller
         }
         if(Auth::user()->unit==1){
             $data = DB::table('vwAtemMaintenance')
-                ->where('status',  11)
+                ->where('status',  111)
                 ->where('is_atem',1)
                 ->get();
         }
         else{
             $data = DB::table('vwAtemMaintenance')
-            ->where('status',  11)
+            ->where('status',  111)
             ->where('is_atem',1)
             ->where('unit_id',Auth::user()->unit)
             ->get();
@@ -380,7 +380,7 @@ class AtemMaintenaceController extends Controller
         }
         $data = DB::table('vwAtemMaintenance')
                 ->where('is_atem',1)
-                ->where('status',  22)
+                ->where('status',  222)
                 ->get();
 
 
@@ -408,9 +408,9 @@ class AtemMaintenaceController extends Controller
             return redirect('');
         }
         $nama = Str::substr($request->nama, 0, 5);
-        $table = DB::table('sarprasMasterMaintenance')
-                ->join('sarprasMasterMaintenanceSub', 'sarprasMasterMaintenanceSub.jenis_id', '=', 'sarprasMasterMaintenance.id')
-                ->where(DB::raw("SUBSTRING(sarprasMasterMaintenance.nama, 1, 50)"), 'like', $nama.'%')
+        $table = DB::table('atemMasterMaintenance')
+                ->join('atemMasterMaintenanceSub', 'atemMasterMaintenanceSub.jenis_id', '=', 'atemMasterMaintenance.id')
+                ->where(DB::raw("SUBSTRING(atemMasterMaintenance.nama, 1, 50)"), 'like', $nama.'%')
                 ->get();
         return DataTables::of($table)
             
@@ -423,7 +423,7 @@ class AtemMaintenaceController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = DB::table('sarprasMaintenanceDetail')
+        $data = DB::table('atemMaintenanceDetail')
                 ->where('maintenance_id',  $request->id)
                 ->get();
                 return $data;
@@ -452,7 +452,7 @@ class AtemMaintenaceController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-            $this->response = Inputaset::where('maintenance', '=', 11)
+            $this->response = Inputaset::where('maintenance', '=', 111)
                                 ->update([
                                     'maintenance' => 0
                                 ]);

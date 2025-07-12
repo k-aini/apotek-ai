@@ -1,11 +1,18 @@
 $(function () {
     $(".btn-refresh").click(function () {  
         previewDataMaintenance();
+        previewDataMaintenanceAtem();
         previewDataTrouble();
+        previewDataTroubleMedis();
     });
     $(".btn-preview-maintenance").click(function () {
         previewDataMaintenance();
     });
+
+    $(".btn-preview-maintenance-atem").click(function () {
+        previewDataMaintenanceAtem();
+    });
+
     $(".btn-preview-trouble").click(function () {
         previewDataTrouble();
     });
@@ -15,6 +22,7 @@ $(function () {
    
 
     $(".btn-print-maintenance").click(function () {}); 
+    $(".btn-print-maintenance-atem").click(function () {}); 
     $(".btn-print-trouble").click(function () {});
     $(".btn-print-trouble-medis").click(function () {});
 
@@ -26,6 +34,11 @@ $(function () {
         // $(".btn-preview").click();
     });
     $('.btn-maintenance').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+
+    $('.btn-maintenance-atem').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
@@ -132,6 +145,30 @@ function previewDataMaintenance(){
     $.ajax({
         type: "GET",
         url: base_url('RptSarpras/previewDataMaintenance'), 
+        data: {
+            "tgl_mulai"     : tgl_mulai
+            , "tgl_selesai" : tgl_selesai
+            ,"jenis"        : jenis
+            , "unit"        : unit    
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataMaintenanceAtem(){ 
+    var tgl_mulai   = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    var jenis       =$('#jenis').val();
+    var unit        = $('#unit').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('RptSarpras/previewDataMaintenanceAtem'), 
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai

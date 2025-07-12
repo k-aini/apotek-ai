@@ -48,5 +48,6 @@ class linenStockUnit extends Model
     {
         return $this->hasOne('App\Models\BarangUnit', 'id', 'unit_pinjam');
     }
+    
 
 }

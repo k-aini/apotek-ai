@@ -280,11 +280,13 @@ Route::group([
        Route::get('/barTroubleBulananSarpras', [HomeController::class, 'barTroubleBulananSarpras']);
        Route::get('/getTableBarTroubleSarpras', [HomeController::class, 'getTableBarTroubleSarpras']);
        Route::get('/pieTroubleUnitSarpras', [HomeController::class, 'pieTroubleUnitSarpras']);
+       Route::get('/barMaintenanceSarpras', [HomeController::class, 'barMaintenanceSarpras']);
 
        Route::get('/barTroubleAtem', [HomeController::class, 'barTroubleAtem']);
        Route::get('/barTroubleBulananAtem', [HomeController::class, 'barTroubleBulananAtem']);
        Route::get('/getTableBarTroubleAtem', [HomeController::class, 'getTableBarTroubleAtem']);
        Route::get('/pieTroubleUnitAtem', [HomeController::class, 'pieTroubleUnitAtem']);
+       Route::get('/barMaintenanceAtem', [HomeController::class, 'barMaintenanceAtem']);
 
        Route::get('/barHomeIndikator', [HomeController::class, 'barHomeIndikator']);
        Route::post('/barIndikatorUnit', [HomeController::class, 'barIndikatorUnit']);
@@ -1822,6 +1824,7 @@ Route::group([
         Route::get('/', [LinenMutasiController::class, 'index']);
         Route::get('/formEdit', [LinenMutasiController::class, 'formEdit']);
         Route::post('/tableMain', [LinenMutasiController::class, 'tableMain']);
+        Route::post('/tableMainUnit', [LinenMutasiController::class, 'tableMainUnit']);
         Route::post('/tableStock', [LinenMutasiController::class, 'tableStock']);
         Route::post('/tableStockLinen', [LinenMutasiController::class, 'tableStockLinen']);
         Route::get('/formListBarang', [LinenMutasiController::class, 'formListBarang']);
@@ -1830,6 +1833,7 @@ Route::group([
         Route::post('/validasiData', [LinenMutasiController::class, 'validasiData']);
 
         Route::middleware('can:Insert')->post('/insertMutasi', [LinenMutasiController::class, 'insertMutasi']);
+        Route::middleware('can:Insert')->post('/insertMutasiLinen', [LinenMutasiController::class, 'insertMutasiLinen']);
         Route::middleware('can:Update')->post('/updateData', [LinenMutasiController::class, 'updateData']);
         Route::middleware('can:Delete')->post('/deleteData', [LinenMutasiController::class, 'deleteData']);
     }); 
@@ -2069,6 +2073,8 @@ Route::group([
         Route::get('/printDataTroubleMedis', [RptSarprasController::class, 'printDataTroubleMedis']);
         Route::get('/previewDataMaintenance', [RptSarprasController::class, 'previewDataMaintenance']);
         Route::get('/printDataMaintenance', [RptSarprasController::class, 'printDataMaintenance']);
+        Route::get('/previewDataMaintenanceAtem', [RptSarprasController::class, 'previewDataMaintenanceAtem']);
+        Route::get('/printDataMaintenanceAtem', [RptSarprasController::class, 'printDataMaintenanceAtem']);
     });
 
 

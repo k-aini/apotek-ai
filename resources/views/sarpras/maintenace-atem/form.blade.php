@@ -83,7 +83,7 @@
             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
                 Tutup
             </button>
-        </div>
+        </div> 
 </form>
 
 <script src="{{  asset('/js/atem-maintenance-form.js?v=') . rand(1,9) }}"></script>
