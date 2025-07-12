@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AtemMaintenace;
 use App\Models\SarprasTrouble;
 use App\Models\SarprasMaintenace;
 use App\Models\ItTroubleJenisAplikasi;
@@ -36,6 +37,14 @@ class RptSarprasController extends Controller
     public function maintenance(){
         return view('laporan.sarpras.maintenance', [ 
             'jenis' => SarprasMaintenace::select('nama')
+                                ->groupBy('nama')
+                                ->get(),
+        ]);
+    }
+
+    public function maintenanceAtem(){
+        return view('laporan.sarpras.maintenance-atem', [ 
+            'jenis' => AtemMaintenace::select('nama')
                                 ->groupBy('nama')
                                 ->get(),
         ]);
@@ -97,6 +106,18 @@ class RptSarprasController extends Controller
 
 
         return view('laporan.sarpras.pdf-maintenance', [
+            'data'          => $data,
+            'tgl_mulai'     =>$request->tgl_mulai,
+            'tgl_selesai'   =>$request->tgl_selesai,
+        ]);
+    }
+
+    public function previewDataMaintenanceAtem(Request $request){
+        $data = $this->getDataMaintenanceAtem($request);
+
+
+
+        return view('laporan.sarpras.pdf-maintenance-atem', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
             'tgl_selesai'   =>$request->tgl_selesai,
@@ -328,6 +349,41 @@ class RptSarprasController extends Controller
             }
             else {
                 $data = SarprasMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama', 'like', '%' . trim($request->jenis) . '%')
+                ->where('unit_id', '=', $request->unit) 
+                ->get();
+            }
+           
+        }
+        
+        return $data;
+    }
+
+    private function getDataMaintenanceAtem($request){
+        if($request->jenis=='ALL'){
+            if($request->unit == ''){
+                $data = AtemMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->get();
+            }
+            else{
+                $data = AtemMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])     
+                ->where('unit_id', '=', $request->unit)
+                ->get();
+            }
+    
+        }
+        else{
+            if($request->unit == ''){
+                $data = AtemMaintenace::with(['detail','unit'])
+                ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
+                ->where('nama', 'like', '%' . trim($request->jenis) . '%')
+                ->get();
+            }
+            else {
+                $data = AtemMaintenace::with(['detail','unit'])
                 ->whereBetween('tgl_pengecekan', [dateconvert($request->tgl_mulai), dateconvert($request->tgl_selesai)])
                 ->where('nama', 'like', '%' . trim($request->jenis) . '%')
                 ->where('unit_id', '=', $request->unit) 

@@ -11,10 +11,10 @@
         <div class="card">
             <div class="card-body">
                 <div class="ml-1 mb-4">
-                    <button class="btn btn-success" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="sarpras-maintenace/formList" data-bs-target="#form-modal">
+                    <button class="btn btn-success" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="atem-maintenace/formList" data-bs-target="#form-modal">
                         Approval Maintenance
                     </button>
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="sarpras-maintenace/formListMaintenance" data-bs-target="#form-modal">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="List Data Sudah Maintenance" data-post-id="" data-action-url="atem-maintenace/formListMaintenance" data-bs-target="#form-modal">
                         List Sudah Maintenance
                     </button>
                     

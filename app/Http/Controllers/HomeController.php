@@ -167,6 +167,8 @@ public function index(){
         return  $result;
     }
 
+//---------------------------IT------------------------------
+
     public function barTrouble(Request $request){
         $year = date("Y");
         $inv = ItTrouble::select([ 
@@ -353,9 +355,6 @@ public function index(){
         }
     }
     
-    
-    
-// Aplikasi
     public function barTroubleBulananData(Request $request) {
         // Ekstrak tahun dan bulan dari permintaan jika diperlukan
         // $tahun = date("Y");
@@ -429,6 +428,8 @@ public function index(){
         return $result;
     }
 
+//---------------------------SOSIAL------------------------------
+
     public function barSosial(Request $request){
         $year = date("Y");
         $inv = SosialDetail::select([ 
@@ -468,6 +469,8 @@ public function index(){
         // return response()->json($result); 
         return $result;
     }
+
+//---------------------------GIZI-----------------------------
 
     public function barGiziPembelian(Request $request){
         $year = date("Y");
@@ -619,6 +622,32 @@ public function index(){
         }
         return $result;
     }
+    public function barMaintenanceSarpras(Request $request)
+    {
+        try {
+            $bulanTahun = $request->input('bulan_tahun');
+    
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+    
+            $data = DB::select("
+                SELECT COUNT(id) AS jumlah, MONTH(tgl_pengecekan) AS bulan, nama
+                FROM sarprasMaintenance
+                WHERE status = 11 
+                AND YEAR(tgl_pengecekan) = ?
+                GROUP BY MONTH(tgl_pengecekan), nama
+                ORDER BY nama, MONTH(tgl_pengecekan)",
+                [$date->year]
+            );
+    
+            return response()->json($data);
+    
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 
 //---------------------------ATEM------------------------------
     public function barTroubleAtem(Request $request){
@@ -713,6 +742,33 @@ public function index(){
         return $result;
     }
 
+    public function barMaintenanceAtem(Request $request)
+    {
+        try {
+            $bulanTahun = $request->input('bulan_tahun');
+    
+            if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
+                throw new \Exception('Invalid date format.');
+            }
+            $date = Carbon::createFromFormat('m-Y', $bulanTahun);
+    
+            $data = DB::select("
+                SELECT COUNT(id) AS jumlah, MONTH(tgl_pengecekan) AS bulan, nama
+                FROM AtemMaintenance
+                WHERE status = 22 
+                AND YEAR(tgl_pengecekan) = ?
+                GROUP BY MONTH(tgl_pengecekan), nama
+                ORDER BY nama, MONTH(tgl_pengecekan)",
+                [$date->year]
+            );
+    
+            return response()->json($data);
+    
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+//---------------------------MUTU------------------------------
     public function barHomeIndikator(Request $request)
     {
         try {

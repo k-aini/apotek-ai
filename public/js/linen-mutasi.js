@@ -1,56 +1,48 @@
-
 $(function () {
+    /********************* REFRESH ********************************/    
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
-    }); 
+        tableMainUnit.ajax.reload();
+    });
 
+    /********************* TABLE MAIN (history) *******************/
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{
-            "orderable": true,
-            "targets": 1
+            orderable: true,
+            targets: 1
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "no_history"},
-            {"data": "jenis_cuci"},
-            { 
-                "data": "jenis_sub.jenis_nama_sub",
-                "render": function(data, type, row) {
-                    return data; 
-                }
+            { data: "no_history" },
+            { data: "jenis_cuci" },
+            {
+                data: "jenis_sub",
+                render: data => data ? data.jenis_nama_sub : "-"
             },
-            // {"data": "jenisSub.jenis_nama_sub"},
-            {"data": "jenis_sub.ukuran",
-                "render": function(data, type, row) {
-                    return data; 
-                }
+            {
+                data: "jenis_sub",
+                render: data => data ? data.ukuran : "-"
             },
-            {"data": "qty"},
-            {"data": "tgl_serah"}, 
-            {"data": "unit_asal.nama",
-            "render": function(data, type, row) {
-                return data; 
-                }
+            { data: "qty" },
+            { data: "tgl_serah" },
+            {
+                data: "unit_asal",
+                render: data => data ? data.nama : "-"
             },
-            {"data": "unit_tujuan.nama",
-                "render": function(data, type, row) {
-                    return data; 
-                }
-            }, 
-            {"data": "ket"},
-           {"data": "keterangan"},
-           {"data": "pic"},
-            {"data": "btn"},
+            {
+                data: "unit_tujuan",
+                render: data => data ? data.nama : "-"
+            },
+            { data: "ket" },
+            { data: "keterangan" },
+            { data: "pic" },
+            { data: "btn" }
         ],
-        order: [
-            [0, "desc"],
-        ],
+        order: [[0, "desc"]],
         ajax: {
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             beforeSend: function () {
                 if (tableMain.hasOwnProperty('settings')) {
                     tableMain.settings()[0].jqXHR.abort();
@@ -63,52 +55,123 @@ $(function () {
         oLanguage: datatableLang
     });
 
-
+    /* --- footer filter (tableMain) --- */
     $('#tableMain tfoot th').each(function () {
-        var title = $('#tableMain tfoot th').eq($(this).index()).text();
-        if (title !== "ID") {
-            $(this).html('<input type="text" class="form-control form-control-sm form-datatable" style="width:100%;border-radius: 0px;" placeholder="Cari ' + title + '" />');
-        } else {
-            $(this).html('');
-        }
+        const title = $('#tableMain tfoot th').eq($(this).index()).text();
+        $(this).html(title !== "ID" ? `<input type="text" class="form-control form-control-sm form-datatable" placeholder="Cari ${title}" />` : '');
     });
+
     tableMain.columns().every(function () {
-        var that = this;
-        $('input', this.footer()).on('keyup change', function (ev) {
-            //if (ev.keyCode == 13) { //only on enter keypress (code 13)
-            that
-                .search(this.value)
-                .draw();
-            //}
+        const that = this;
+        $('input', this.footer()).on('keyup change', function () {
+            that.search(this.value).draw();
         });
     });
+
+    /********************* TABLE MAIN UNIT (stok unit) *************/
+    tableMainUnit = $('#tableMainUnit').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{ orderable: false, targets: 6 }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [
+            {
+                data: "unit",
+                render: data => data ? data.nama : "-"
+            },
+            {
+                data: "jenis_sub",
+                render: data => data ? data.jenis_nama_sub : "-"
+            },
+            {
+                data: "jenis_sub",
+                render: data => data ? data.ukuran : "-"
+            },
+            { data: "qty" },
+            { data: "unit_tujuan" },   // HTML <select>
+            { data: "jumlah" },         // HTML <input type="number">
+            { data: "tgl_input" },        // HTML <input tanggal>
+            { data: "infeksius" },      // HTML <select>
+            { data: "keterangan" },     // HTML <textarea>
+            { data: "btn" }
+        ],
+        order: [[0, "desc"], [1, "desc"]],
+        ajax: {
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            beforeSend: function () {
+                if (tableMainUnit.hasOwnProperty('settings')) {
+                    tableMainUnit.settings()[0].jqXHR.abort();
+                }
+            },
+            url: base_url('linen-mutasi/tableMainUnit'),
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
+    /* --- footer filter (tableMainUnit) --- */
+    $('#tableMainUnit tfoot th').each(function () {
+        const title = $('#tableMainUnit tfoot th').eq($(this).index()).text();
+        $(this).html(title !== "ID" ? `<input type="text" class="form-control form-control-sm form-datatable" placeholder="Cari ${title}" />` : '');
+    });
+
+    tableMainUnit.columns().every(function () {
+        const that = this;
+        $('input', this.footer()).on('keyup change', function () {
+            that.search(this.value).draw();
+        });
+    });
+
+    /******** Select2 & Flatpickr in draw callback (dynamic rows) ******/
+    const initSelect2UnitTujuan = (elem) => {
+        $(elem).select2({
+            placeholder: 'Pilih Unit',
+            width: '100%',
+            ajax: {
+                url: base_url('reference/getUnitLinen'),
+                dataType: 'json',
+                delay: 250,
+                data: params => ({
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10,
+                    exclude_unit_id: typeof excludeUnitId !== 'undefined' ? excludeUnitId : null
+                }),
+                processResults: (data, params) => ({
+                    results: data.results,
+                    pagination: { more: (params.page * 10) < data.total_count }
+                })
+            },
+            allowClear: true
+        });
+    };
+
+    $('#tableMainUnit').on('draw.dt', function () {
+        
+        $('.select2-unit-tujuan').not('.select2-hidden-accessible').each(function () {
+            initSelect2UnitTujuan(this);
+        });
+        
+        $('.input-tanggal').not('.flatpickr-input').each(function () {
+
+            // hari ini
+            const today   = new Date();
+            // 7 hari ke‑belakang
+            const minDate = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+      
+            flatpickr(this, {
+                dateFormat : 'd-m-Y',
+                defaultDate: today,
+                maxDate    : today,   // tidak bisa pilih > hari ini
+                minDate    : minDate  // tidak bisa pilih < 7 hari lalu
+            });
+        });
+    });
+
 });
 
-// function clickedit(event){
-//     var title = event.target.getAttribute('data-title');
-//     var postId = event.target.getAttribute('data-post-id');
-//     var jenisSubId = event.target.getAttribute('data-jenis-sub-id');
-//     var unitAsalId = event.target.getAttribute('data-unit-asal-id');
-//     var actionUrl = event.target.getAttribute('data-action-url');
-//     var target = event.target.getAttribute('data-bs-target');
-//     $('#jenis_sub_id').val(jenisSubId);
-//     $('#unit_asal_id').val(unitAsalId);
-
-//     $('#form-modal').modal('show');
-// }
-
-function clickedit(event) {
-    var title = event.target.getAttribute('data-title');
-    var postId = event.target.getAttribute('data-post-id');
-    var jenisSubId = event.target.getAttribute('data-jenis-sub-id');
-    var unitAsalId = event.target.getAttribute('data-unit-asal-id');
-    var actionUrl = event.target.getAttribute('data-action-url');
-    var target = event.target.getAttribute('data-bs-target');
-
-}
-
-
-
+/********************* ACTION BUTTONS ***************************/
 function deleteData(id) {
     swal({
         title: "Konfirmasi Hapus",
@@ -122,9 +185,9 @@ function deleteData(id) {
                 type: "POST",
                 url: base_url('linen-mutasi/deleteData'),
                 data: {
-                    "id": id
-                    , "stat": "delete"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                    id,
+                    stat: "delete",
+                    _token: $('meta[name="csrf-token"]').attr('content')
                 },
                 success: function (obj) {
                     if (obj.metadata.code === 200) {
@@ -143,30 +206,31 @@ function deleteData(id) {
 }
 
 function validasiData(id) {
-    swal({
-        title: "Konfirmasi Validasi",
-        // text: "Data yang dihapus, tidak dapat dikembalikan!",
-        icon: "warning",
-        buttons: true,
-        dangerMode: true,
+    Swal.fire({
+        title: 'Konfirmasi Validasi',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Validasi',
+        cancelButtonText : 'Batal',
+        reverseButtons   : true
     }).then((result) => {
-        if (result) {
+        if (result.isConfirmed) {
+
             $.ajax({
-                type: "POST",
-                url: base_url('linen-mutasi/validasiData'),
+                type: 'POST',
+                url : base_url('linen-mutasi/validasiData'),
                 data: {
-                    "id": id
-                    , "stat": "validate"
-                    , '_token': $('meta[name="csrf-token"]').attr('content')
+                    id,
+                    stat  : 'validate',
+                    _token: $('meta[name="csrf-token"]').attr('content')
                 },
-                beforeSend: function (result) {
-                    disabled();
-                },
+                beforeSend: disabled,
                 success: function (obj) {
                     enabled();
                     if (obj.metadata.code === 200) {
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
-                        tableMain.ajax.reload();
+                        tableMain.ajax.reload(null, false);
+                        tableMainUnit.ajax.reload(null, false);
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
                     }
@@ -175,6 +239,104 @@ function validasiData(id) {
                     pharseError(event, errorThrown);
                 }
             });
+
         }
     });
 }
+
+
+$('#tableMainUnit').on('input', '.input-jumlah', function () {
+    const max  = parseInt($(this).data('max'), 10) || 0;
+    const val  = parseInt($(this).val(), 10)      || 0;
+
+    if (val > max) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Melebihi stok!',
+            text : 'Jumlah tidak boleh lebih dari ' + max,
+            timer: 1500,
+            showConfirmButton: false
+          });          
+
+        $(this).val(max);           
+    }
+});
+
+
+$('#tableMainUnit').on('click', '.simpan-linen', function () {
+   
+    const $btn = $(this);            
+    const id   = $btn.data('id');   
+
+  
+    const unit_tujuan   = $('.select2-unit-tujuan[data-id="'+id+'"]').val();
+    const jumlah        = $('.input-jumlah[data-id="'+id+'"]').val();
+    const tanggal       = $('.input-tanggal[data-id="'+id+'"]').val();
+    const infeksius     = $('.select-infeksius[data-id="'+id+'"]').val();
+    const keterangan    = $('.textarea-keterangan[data-id="'+id+'"]').val();
+
+
+    const unit_asal_id  = $btn.data('unit_id');
+    const jenis_id      = $btn.data('jenis_id');
+    const jenis_sub_id  = $btn.data('jenis_sub_id');
+    const ukuran        = $btn.data('ukuran');
+
+
+    if (!unit_tujuan) {
+        return Swal.fire('Peringatan', 'Unit tujuan wajib dipilih', 'warning');
+    }
+    if (!jumlah || jumlah <= 0) {
+        return Swal.fire('Peringatan', 'Jumlah harus > 0', 'warning');
+    }
+
+
+    $.ajax({
+        url : base_url('linen-mutasi/insertMutasiLinen'),
+        type: 'POST',
+        data: {
+            id,
+            unit_id        : unit_asal_id,
+            unit_tujuan_id : unit_tujuan,
+            jumlah,
+            tgl_serah      : tanggal,       // format dd-mm-YYYY
+            infeksius,
+            keterangan,
+            jenis_id,
+            jenis_sub_id,
+            ukuran,
+            _token         : $('meta[name="csrf-token"]').attr('content')
+        },
+
+        beforeSend: function () {
+            $btn.prop('disabled', true);    
+        },
+
+        success: function (res) {
+            if (res.metadata.code === 200) {
+                Swal.fire('Sukses', res.metadata.message, 'success');
+                $('#tableMainUnit').DataTable().ajax.reload(null, false);
+                $('#tableMain').DataTable().ajax.reload(null, false);
+            } else {
+                Swal.fire('Gagal', res.metadata.message, 'error');
+            }
+        },
+
+        error: function (xhr) {
+            Swal.fire(
+                'Error',
+                xhr.responseJSON?.metadata?.message || 'Terjadi kesalahan',
+                'error'
+            );
+        },
+
+        complete: function () {
+            $btn.prop('disabled', false);  
+        }
+    });
+});
+
+
+
+
+  
+
