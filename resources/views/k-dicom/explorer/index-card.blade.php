@@ -77,7 +77,7 @@
                         <button class="btn btn-pill btn-warning" style="margin-left:5px" data-bs-toggle="modal" data-title="KIRIM LINK" data-post-id="{{$value->TEMP_ID}}" data-action-url="explorer/formKirimLink" data-bs-target="#form-modal">
                             <i class="icofont icofont-external-link"></i>
                         </button>
-                        <button class="btn btn-pill btn-danger btn-hapus" style="margin-left:5px">
+                        <button class="btn btn-pill btn-danger btn-hapus" data-post-id="{{$value->TEMP_ID}}" style="margin-left:5px">
                             <i class="icon-trash"></i>
                         </button>
                         <button class="btn btn-pill btn-primary" style="margin-left:5px" data-bs-toggle="modal" data-title="TANDA TERIMA" data-post-id="{{$value->TEMP_ID}}" data-action-url="explorer/formTandaTerima" data-bs-target="#form-modal">
