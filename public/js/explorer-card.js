@@ -4,7 +4,10 @@ $(function () {
     });
 
     $(".btn-hapus").click(function (e) {
-        deleteStudy();
+        var postId = $(this).data('post-id');
+        // console.log(postId);
+        
+        deleteStudy(postId);
     });
 
     // setTimeout(function() {

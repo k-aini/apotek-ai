@@ -31,8 +31,6 @@ class Rptlistbarang extends Model
         'brgTipe',
         'brgMerk',
         'brgHarga', 
-        'mbTanggalMutasi', 
-        'mbBrgId', 
         'brgKet', 
         'id',
         'nama',

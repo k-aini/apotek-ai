@@ -452,19 +452,23 @@ class ExplorerOrthancController extends Controller
                     $modality = $seriesList[0]['MainDicomTags']['Modality'] ?? '-';
                     $manufact = $seriesList[0]['MainDicomTags']['Manufacturer'] ?? '-';
 
-                    TEMP_IMPORTDATA::create([
-                        'TEMP_STUD'        => $data,
-                        'TEMP_STUDL'       => $response['MainDicomTags']['StudyInstanceUID'],
-                        'TEMP_TGL_LAHIR'   => $response['PatientMainDicomTags']['PatientBirthDate'],
-                        'TEMP_NAMA'        => $response['PatientMainDicomTags']['PatientName'],
-                        'TEMP_RM'          => $patientId,
-                        'TEMP_STUDD'       => $response['MainDicomTags']['StudyDescription'] ?? $manufact,
-                        'TEMP_TGL_STUD'    => $response['MainDicomTags']['StudyDate'],
-                        'TEMP_MODALI'      => $modality,
-                        'TEMP_LASTMODIF'   => $response['MainDicomTags']['StudyTime'],
-                        'MADE_BY'          => auth()->user()->username,
-                        'MADE_AT'          => now()
-                    ]);
+                    $check_data = TEMP_IMPORTDATA::where('TEMP_STUD', $data)->exists();
+
+                    if(!$check_data){
+                        TEMP_IMPORTDATA::create([
+                            'TEMP_STUD'        => $data,
+                            'TEMP_STUDL'       => $response['MainDicomTags']['StudyInstanceUID'],
+                            'TEMP_TGL_LAHIR'   => $response['PatientMainDicomTags']['PatientBirthDate'],
+                            'TEMP_NAMA'        => $response['PatientMainDicomTags']['PatientName'],
+                            'TEMP_RM'          => $patientId,
+                            'TEMP_STUDD'       => $response['MainDicomTags']['StudyDescription'] ?? $manufact,
+                            'TEMP_TGL_STUD'    => $response['MainDicomTags']['StudyDate'],
+                            'TEMP_MODALI'      => $modality,
+                            'TEMP_LASTMODIF'   => $response['MainDicomTags']['StudyTime'],
+                            'MADE_BY'          => auth()->user()->username,
+                            'MADE_AT'          => now()
+                        ]);
+                    }
                 }
             }
 
@@ -1002,7 +1006,7 @@ class ExplorerOrthancController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'id' => 'required|string',
+                'id' => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -1017,8 +1021,9 @@ class ExplorerOrthancController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+            $studLink = TEMP_IMPORTDATA::where('TEMP_ID', '=', $request->id)->first();
 
-            $apiUrl = 'http://53.2.0.2:8042/studies/'. $request->id;
+            $apiUrl = 'http://53.2.0.2:8042/studies/'. $studLink->TEMP_STUD;
             $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
 
             $godelete = Http::withHeaders([
@@ -1027,7 +1032,7 @@ class ExplorerOrthancController extends Controller
             
             if($godelete){
                 try {
-                    $this->response = TEMP_IMPORTDATA::where('TEMP_STUD', '=', $request->id)->delete();
+                    $this->response = TEMP_IMPORTDATA::where('TEMP_ID', '=', $request->id)->delete();
                     $this->message = "Data berhasil dihapus";
                     DB::commit();
                 } catch (\Exception $e) {
