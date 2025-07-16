@@ -262,18 +262,21 @@ class LinenMutasiController extends Controller
                 $test=36;
                 $status=2;
                 $pinjam=0;
+                $kembali=0;
             }
             else{ 
-                if( $request->unit_tujuan==36)
+                if( $request->unit_tujuan_id==36)
                 {
                     $status=1;
                     $pinjam=0;
+                    $kembali=0;
                 }
                 else{
                     $status=3;
                     $pinjam=1;
+                    $kembali=1;
                 }
-                
+                //dd($request->unit_id,$pinjam,$kembali,$request->unit_tujuan_id);
                 $test=$request->unit_id;
             }
             $tgl = \Carbon\Carbon::createFromFormat('d-m-Y', $request->tgl_serah)->format('Y-m-d');
@@ -289,6 +292,7 @@ class LinenMutasiController extends Controller
                         ,'tgl_serah'        => $tgl
                         ,'approval'         => 0
                         ,'pinjam'           => $pinjam
+                        ,'kembali'          => $kembali
                         ,'status'           => $status
                         ,'keterangan'       => $request->keterangan
                         ,'created_by'       =>  Auth::user()->name
@@ -346,16 +350,19 @@ class LinenMutasiController extends Controller
                 $test=36;
                 $status=2;
                 $pinjam=0;
+                $kembali=0;
             }
             else{ 
                 if( $request->unit_tujuan_id1==36)
                 {
                     $status=1;
                     $pinjam=0;
+                    $kembali=1;
                 }
                 else{
                     $status=3;
                     $pinjam=1;
+                    $kembali=1;
                 }
                 
                 $test=$request->unit_id;
@@ -388,6 +395,7 @@ class LinenMutasiController extends Controller
                             ,'tgl_serah'        => $tgl
                             ,'approval'         => 0
                             ,'pinjam'           => $pinjam
+                            ,'kembali'          => $kembali
                             ,'status'           => $status
                             ,'keterangan'       => $request->keterangan
                             ,'created_by'       =>  Auth::user()->name
@@ -519,6 +527,7 @@ class LinenMutasiController extends Controller
         
         if ($user->unit == 1 || $user->unit == 36) {
             $data = LinenStockUnit::with(['jenisSub', 'jenis', 'unit','unitPinjam'])
+            ->where ('unit_id','<>', 36)
                 ->where('qty', '>', 0)
                 ->get();
         } else {
@@ -577,6 +586,53 @@ class LinenMutasiController extends Controller
             })
             ->rawColumns([ 'unit_tujuan', 'jumlah', 'tgl_input', 'infeksius', 'keterangan', 'btn'])
             ->make(true);
+    }
+
+    public function tableMainSent(Request $request)
+    {
+        if (!$request->ajax()) { 
+            return redirect('');
+        }
+        $user    = Auth::user();
+        if( $user->unit == 1 ){
+            $data    = LinenHistory::where('approval', '=', 1)
+                                    ->where('kembali', '=', 0)
+                                    ->with(['jenisSub','jenis','unitTujuan','unitAsal'])
+                                    ->get();
+       }
+        else{
+            $data = LinenHistory::where('approval', 0)
+                                ->where('kembali', '=', 0)
+                                ->where(function ($query) {
+                                    $query->where('unit_tujuan_id', Auth::user()->unit)
+                                        ->orWhere('unit_asal_id', Auth::user()->unit);
+                                })
+                                ->with(['jenisSub', 'jenis', 'unitTujuan', 'unitAsal']);
+        }
+        return DataTables::of($data)
+        ->addColumn('tgl_kirim', function ($row) {      
+            $today = now()->format('d-m-Y');
+            return '<input  type="text"
+                            class="form-control input-tgl_kirim"
+                            data-id="'.$row->id.'"
+                            value="'.$today.'"
+                            readonly
+                            autocomplete="off">';
+        })
+        ->addColumn('ketBalik', function ($row) {
+            return '<textarea class="form-control textarea-ketBalik" data-id="'.$row->id.'" rows="2"></textarea>';
+        })
+
+            ->addColumn('btn', function ($row) {
+                 return'<button class="btn btn-success btn-sm kirim-balik"
+                                data-id="'.$row->id.'">
+                            Kirim balik
+                        </button>';
+           
+        })
+        ->rawColumns(['btn','tgl_kirim','ketBalik'])
+            ->make(true);
+        
     }
 
 
@@ -738,6 +794,87 @@ class LinenMutasiController extends Controller
                     }       
 
             $this->message = "Data berhasil Divalidasi";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function kirimBalik(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+        
+            
+            DB::beginTransaction();
+            $history=LinenHistory::where('id', '=', $request->id)->first();
+        
+            $tgl = \Carbon\Carbon::createFromFormat('d-m-Y', $request->tgl_serah)->format('Y-m-d');
+                $this->response = LinenHistory::create([
+                        'no_history'        => now()->format('Ymd-His')
+                        ,'jenis_id'         => $history->jenis_id
+                        ,'jenis_sub_id'     => $history->jenis_sub_id
+                        ,'unit_tujuan_id'   => $history->unit_asal_id
+                        ,'unit_asal_id'     => $history->unit_tujuan_id
+                        ,'ukuran'           => $history->ukuran
+                        ,'qty'              => $history->qty
+                        ,'pic'              => Auth::user()->name
+                        ,'tgl_serah'        => $tgl
+                        ,'approval'         => 0
+                        ,'pinjam'           => 0
+                        ,'kembali'          => 1
+                        ,'status'           => 2
+                        ,'keterangan'       => $request->keterangan
+                        ,'created_by'       =>  Auth::user()->name
+                        ,'jenis_cuci'       => 'non-infeksius'
+                        
+                    ]);
+                        
+                        if($history->pinjam==0){
+                            $unitPinjam=NULL;
+                            $ket='-';
+                        }
+                        else{
+                            $unitPinjam=$history->unit_tujuan_id;
+                            $ket='Pinjam';
+                        }
+                        
+                        $this->response = LinenHistory::where('id', '=', $request->id)->update([
+                            'kembali'           =>  1
+                        ]);
+
+
+                        
+
+            $this->message = "Data berhasil Dikirim";
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
