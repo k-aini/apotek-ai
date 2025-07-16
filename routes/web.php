@@ -1825,12 +1825,14 @@ Route::group([
         Route::get('/formEdit', [LinenMutasiController::class, 'formEdit']);
         Route::post('/tableMain', [LinenMutasiController::class, 'tableMain']);
         Route::post('/tableMainUnit', [LinenMutasiController::class, 'tableMainUnit']);
+        Route::post('/tableMainSent', [LinenMutasiController::class, 'tableMainSent']);
         Route::post('/tableStock', [LinenMutasiController::class, 'tableStock']);
         Route::post('/tableStockLinen', [LinenMutasiController::class, 'tableStockLinen']);
         Route::get('/formListBarang', [LinenMutasiController::class, 'formListBarang']);
         Route::get('/formbarangLinen', [LinenMutasiController::class, 'formbarangLinen']);
         Route::get('/formMutasi', [LinenMutasiController::class, 'formMutasi']);
         Route::post('/validasiData', [LinenMutasiController::class, 'validasiData']);
+        Route::post('/kirimBalik', [LinenMutasiController::class, 'kirimBalik']);
 
         Route::middleware('can:Insert')->post('/insertMutasi', [LinenMutasiController::class, 'insertMutasi']);
         Route::middleware('can:Insert')->post('/insertMutasiLinen', [LinenMutasiController::class, 'insertMutasiLinen']);

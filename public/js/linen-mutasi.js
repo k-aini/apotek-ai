@@ -3,6 +3,7 @@ $(function () {
     $(".btn-refresh").click(function () {
         tableMain.ajax.reload();
         tableMainUnit.ajax.reload();
+        tableMainSent.ajax.reload();
     });
 
     /********************* TABLE MAIN (history) *******************/
@@ -73,7 +74,7 @@ $(function () {
         bProcessing: true,
         bServerSide: true,
         columnDefs: [{ orderable: false, targets: 6 }],
-        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        lengthMenu: [[25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             {
                 data: "unit",
@@ -88,11 +89,11 @@ $(function () {
                 render: data => data ? data.ukuran : "-"
             },
             { data: "qty" },
-            { data: "unit_tujuan" },   // HTML <select>
-            { data: "jumlah" },         // HTML <input type="number">
-            { data: "tgl_input" },        // HTML <input tanggal>
-            { data: "infeksius" },      // HTML <select>
-            { data: "keterangan" },     // HTML <textarea>
+            { data: "unit_tujuan" },   
+            { data: "jumlah" },         
+            { data: "tgl_input" },        
+            { data: "infeksius" },      
+            { data: "keterangan" },    
             { data: "btn" }
         ],
         order: [[0, "desc"], [1, "desc"]],
@@ -169,6 +170,70 @@ $(function () {
         });
     });
 
+    /********************* TABLE MAIN (history) *******************/
+    tableMainSent = $('#tableMainSent').DataTable({
+        bProcessing: true,
+        bServerSide: true,
+        columnDefs: [{
+            orderable: true,
+            targets: 1
+        }],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        columns: [
+            { data: "no_history" },
+            { data: "jenis_cuci" },
+            {
+                data: "jenis_sub",
+                render: data => data ? data.jenis_nama_sub : "-"
+            },
+            {
+                data: "jenis_sub",
+                render: data => data ? data.ukuran : "-"
+            },
+            { data: "qty" },
+            { data: "tgl_serah" },
+            {
+                data: "unit_tujuan",
+                render: data => data ? data.nama : "-"
+            },
+            {
+                data: "unit_asal",
+                render: data => data ? data.nama : "-"
+            },
+           
+            { data: "tgl_kirim" },
+            { data: "ketBalik" },   
+            { data: "pic" },
+            { data: "btn" }
+        ],
+        order: [[0, "desc"]],
+        ajax: {
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            beforeSend: function () {
+                if (tableMainSent.hasOwnProperty('settings')) {
+                    tableMainSent.settings()[0].jqXHR.abort();
+                }
+            },
+            url: base_url('linen-mutasi/tableMainSent'),
+            method: 'POST'
+        },
+        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        oLanguage: datatableLang
+    });
+
+    /* --- footer filter (tableMain) --- */
+    $('#tableMainSent tfoot th').each(function () {
+        const title = $('#tableMainSent tfoot th').eq($(this).index()).text();
+        $(this).html(title !== "ID" ? `<input type="text" class="form-control form-control-sm form-datatable" placeholder="Cari ${title}" />` : '');
+    });
+
+    tableMainSent.columns().every(function () {
+        const that = this;
+        $('input', this.footer()).on('keyup change', function () {
+            that.search(this.value).draw();
+        });
+    });
+
 });
 
 /********************* ACTION BUTTONS ***************************/
@@ -207,10 +272,10 @@ function deleteData(id) {
 
 function validasiData(id) {
     Swal.fire({
-        title: 'Konfirmasi Validasi',
+        title: 'Konfirmasi Approval',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Validasi',
+        confirmButtonText: 'Ya, Approval',
         cancelButtonText : 'Batal',
         reverseButtons   : true
     }).then((result) => {
@@ -229,8 +294,9 @@ function validasiData(id) {
                     enabled();
                     if (obj.metadata.code === 200) {
                         toastbs(obj.metadata.message, 'Berhasil', 'success');
-                        tableMain.ajax.reload(null, false);
-                        tableMainUnit.ajax.reload(null, false);
+                        tableMain.ajax.reload();
+                        tableMainUnit.ajax.reload();
+                        tableMainSent.ajax.reload();
                     } else {
                         toastbs(obj.metadata.message, 'Kesalahan', 'error');
                     }
@@ -314,8 +380,104 @@ $('#tableMainUnit').on('click', '.simpan-linen', function () {
         success: function (res) {
             if (res.metadata.code === 200) {
                 Swal.fire('Sukses', res.metadata.message, 'success');
-                $('#tableMainUnit').DataTable().ajax.reload(null, false);
-                $('#tableMain').DataTable().ajax.reload(null, false);
+                tableMain.ajax.reload();
+                tableMainUnit.ajax.reload();
+                tableMainSent.ajax.reload();
+            } else {
+                Swal.fire('Gagal', res.metadata.message, 'error');
+            }
+        },
+
+        error: function (xhr) {
+            Swal.fire(
+                'Error',
+                xhr.responseJSON?.metadata?.message || 'Terjadi kesalahan',
+                'error'
+            );
+        },
+
+        complete: function () {
+            $btn.prop('disabled', false);  
+        }
+    });
+});
+
+
+function kirimBalik(id) {
+    Swal.fire({
+        title: 'Konfirmasi Kirim Balik',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Kirim Balik Unit',
+        cancelButtonText : 'Batal',
+        reverseButtons   : true
+    }).then((result) => {
+        if (result.isConfirmed) {
+
+            $.ajax({
+                type: 'POST',
+                url : base_url('linen-mutasi/kirimBalik'),
+                data: {
+                    id,
+                    stat  : 'validate',
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                beforeSend: disabled,
+                success: function (obj) {
+                    enabled();
+                    if (obj.metadata.code === 200) {
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        tableMain.ajax.reload();
+                        tableMainUnit.ajax.reload();
+                        tableMainSent.ajax.reload();
+                    } else {
+                        toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                    }
+                },
+                error: function (event, textStatus, errorThrown) {
+                    pharseError(event, errorThrown);
+                }
+            });
+
+        }
+    });
+}
+
+
+$('#tableMainSent').on('click', '.kirim-balik', function () {
+   
+    const $btn = $(this);            
+    const id   = $btn.data('id');   
+
+    const tanggal       = $('.input-tgl_kirim[data-id="'+id+'"]').val();
+    const keterangan    = $('.textarea-ketBalik[data-id="'+id+'"]').val();
+
+
+    if (!tanggal) {
+        return Swal.fire('Peringatan', 'Tanggal wajib dipilih', 'warning');
+    }
+
+
+    $.ajax({
+        url : base_url('linen-mutasi/kirimBalik'),
+        type: 'POST',
+        data: {
+            id,
+            tgl_serah      : tanggal,       
+            keterangan,
+            _token         : $('meta[name="csrf-token"]').attr('content')
+        },
+
+        beforeSend: function () {
+            $btn.prop('disabled', true);    
+        },
+
+        success: function (res) {
+            if (res.metadata.code === 200) {
+                Swal.fire('Sukses', res.metadata.message, 'success');
+                tableMain.ajax.reload();
+                tableMainUnit.ajax.reload();
+                tableMainSent.ajax.reload();
             } else {
                 Swal.fire('Gagal', res.metadata.message, 'error');
             }
