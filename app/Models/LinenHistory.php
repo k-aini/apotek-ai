@@ -31,6 +31,7 @@ class LinenHistory extends Model
       ,'created_by'
       ,'updated_by'
       ,'jenis_cuci'
+      ,'kembali'
     ];
 
     protected $hidden = [];
