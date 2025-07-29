@@ -56,4 +56,4 @@
 <script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/rptlogistik.js?v='.rand(1,999)) }}"></script>
-@endpush
+@endpush 

@@ -137,6 +137,88 @@ class ApprovalmutasiLogistikController extends Controller
         ], $this->code);
     }
 
+    public function approveAll(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $status = $request->status; // statusid dari mutasi: 1 = OUT, 2 = IN, 3 = PINDAH RUANG
+            $user = Auth::user();
+
+            DB::beginTransaction();
+
+            $logistikKeluarItems = logistik_keluar::where('status', $status)
+                                ->whereIn('approval', [0, 1, 2])
+                                ->get();
+
+
+            foreach ($logistikKeluarItems as $item) {
+                $id_masuk = $item->id_masuk;
+                $brgKode = $item->brgKode;
+
+                $item->update([
+                    'approval'      => 3,
+                    'ApprovalKet'   => '-',
+                    'approval2_at'  => now(),
+                    'approval2_by'  => $user->username,
+                    'updated_by'    => $user->username,
+                ]);
+
+                $getInputLogistik = Inputlogistik::where('brgKode', $brgKode)->first();
+                $getLogistikMasuk = Logistik_masuk::where('id', $id_masuk)->first();
+
+                // Jika status mutasi adalah IN
+                if ($item->status == 2) {
+                    if ($item->kondisiId == 0 && $item->unitAwal == 0) {
+                        // Update stok dan qty_sisa
+                        $getLogistikMasuk->update([
+                            'qty_sisa' => $getLogistikMasuk->qty_sisa + $item->qty,
+                        ]);
+
+                        $getInputLogistik->update([
+                            'qtyKeluar' => $getInputLogistik->qtyKeluar - $item->qty,
+                            'brgStok'   => $getInputLogistik->brgStok + $item->qty,
+                        ]);
+                    } elseif ($item->kondisiId != 0) {
+                        // Jika kondisi rusak, simpan ke logistik_rusak
+                        Logistik_rusak::create([
+                            'idMutasi'    => $item->idMutasi,
+                            'brgKode'     => $item->brgKode,
+                            'qty'         => $item->qty,
+                            'unitAwal'    => $item->unitAwal,
+                            'unitTujuan'  => $item->unitTujuan,
+                            'tgl_mutasi'  => $item->tgl_mutasi,
+                            'brgHarga'    => $item->brgHarga,
+                            'created_by'  => $user->username,
+                            'aktif'       => 1,
+                        ]);
+                    }
+                }
+            }
+
+            DB::commit();
+            return response()->json([
+                'metadata' => [
+                    'message' => 'Semua data berhasil di-approve.',
+                    'code' => 200,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'metadata' => [
+                    'message' => errorMessage($e->getMessage()),
+                    'code' => 500,
+                ]
+            ]);
+        }
+    }
+
+    
+
+
     public function rejectData(Request $request)
     {
         try {
@@ -390,6 +472,8 @@ class ApprovalmutasiLogistikController extends Controller
             ->rawColumns(['valueket','btn', 'btn2'])
             ->make(true);
     }
+
+    
 
     
 }

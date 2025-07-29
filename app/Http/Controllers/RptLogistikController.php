@@ -316,7 +316,7 @@ class RptLogistikController extends Controller
         }
     
         return $logistik->get();
-    }
+    } 
     
 
    

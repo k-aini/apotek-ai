@@ -1010,6 +1010,8 @@ Route::group([
         Route::post('/tableMain3', [ApprovalmutasiLogistikController::class, 'tableMain3']);
         Route::post('/approveData', [ApprovalmutasiLogistikController::class, 'approveData']);
         Route::post('/rejectData', [ApprovalmutasiLogistikController::class, 'rejectData']);
+        Route::post('/approveAll', [ApprovalmutasiLogistikController::class, 'approveAll']);
+
     });
     
     //Route untuk permintaan logistik
