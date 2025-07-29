@@ -153,10 +153,7 @@
                     </div>
                 <div class="tab-pane fade" id="pills-ido" role="tabpanel" aria-labelledby="pills-ido-tab">
 
-                        <div class="ml-1 mb-4">
-                            <button class="btn btn-light btn-refresh-ido">Refresh</button>
-                            <button class="btn btn-warning" data-bs-toggle="modal" data-title="Validasi Data" data-post-id="" data-action-url="ppi/formExIdo" data-bs-target="#form-modal">Export Ido</button>
-                        </div>
+                        
 
                         <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{ url('rptppi/printDataIdo') }}">
                             <div class="row">
@@ -177,6 +174,7 @@
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-ido">Preview</button>
                                             <button type="submit" class="btn btn-danger btn-print-ido">Cetak</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-ido">Download Excel</button>
                                         </div>
                                     </div>
                                 </div>
@@ -239,5 +237,7 @@
 @push('script-default')
 <script src="{{  asset('/js/apexcharts.min.js')}}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/rptppi.js?v='.rand(1,9)) }}"></script>
 @endpush
