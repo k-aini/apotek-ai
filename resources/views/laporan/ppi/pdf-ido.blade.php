@@ -5,9 +5,10 @@
         <td>Ido/Tidak</td>
         <td>No RM</td>
         <td>Dokter</td>
+        <td>SP</td>
         <td>Diagnosa</td>
         <td>Tindakan</td>
-        <td>Kontrol</td>
+        <td>Kontrol</td> 
     </tr>
     
     @foreach($data as $val)
@@ -38,6 +39,7 @@
         <td>{{$ido}}</td>
         <td>{{$val->kd_pasien }}</td>
         <td>{{$val->nama_dokter }}</td>
+        <td>{{$val->spesialisasi_nama }}</td>
         <td>{{ $val->diagnosa }}</td>
         <td>{{ $val->tindakan }}</td>
         <td>{{ $kontrolStrings }}</td>
