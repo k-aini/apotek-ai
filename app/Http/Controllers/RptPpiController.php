@@ -449,10 +449,13 @@ class RptPpiController extends Controller
     private function getDataIdo($request) {
         $startDate = $request->tgl_mulai;
         $endDate = $request->tgl_selesai;
+        $data = PpiIdo::with('kontrol')
+        ->leftJoin(DB::raw('[KSHSEMARANG].[dbo].[DOKTER_SPESIAL] as ds'), 'ppiIdo.kd_dokter', '=', 'ds.FMSDOKTER_ID')
+        ->leftJoin(DB::raw('[KSHSEMARANG].[dbo].[SPESIALISASI] as sp'), 'ds.FMSSSPESIAL_ID', '=', 'sp.FMSPESIALISASI_ID')
+        ->whereBetween('tanggal', [$startDate, $endDate])
+        ->select('ppiIdo.*', 'sp.FMSPESIALISASIN as spesialisasi_nama')
+        ->get();
     
-        $data = PpiIdo::whereBetween('tanggal', [$startDate, $endDate])
-                ->with('kontrol')
-                ->get();
     
         return $data; 
     }
