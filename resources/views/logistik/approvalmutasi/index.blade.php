@@ -11,8 +11,9 @@
         <div class="card">
             <div class="card-body">
                 <h5>MUTASI OUT</h5>
+                <button class="btn btn-primary btn-allapprove-out">Approve All</button>
                 <div class="table-responsive">
-                    <table id="tableMain" class="display">
+                    <table id="tableMain" class="display"> 
                         <thead>
                             <tr>
                             <th style="width: 100px;text-align: center;">Nomor Mutasi</th>
@@ -48,6 +49,7 @@
                 </div>
 
                 <h5>MUTASI IN</h5>
+                <button class="btn btn-primary btn-allapprove-in">Approve All</button>
                 <div class="table-responsive">
                     <table id="tableMain2" class="display">
                         <thead>
@@ -85,6 +87,7 @@
                 </div>
 
                 <h5>PINDAH RUANG</h5>
+                <button class="btn btn-primary btn-allapprove-ruang">Approve All</button>
                 <div class="table-responsive">
                     <table id="tableMain3" class="display">
                         <thead>
