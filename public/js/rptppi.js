@@ -22,12 +22,16 @@ $(function () {
         previewDataCucilengkap();
     });
 
+    $(".btn-excel-ido").click(function () {
+        excelIdo();
+    });
+
 
     // $(".btn-print-apd").click(function () {}); 
     $(".btn-print-apd").click(function () {
         var bln_mulai = $('#bln_mulai_apd').val() || '';
         var bln_selesai = $('#bln_selesai_apd').val() || '';
-        var tindakan_apd = $('#tindakan_apd').val() || '';
+        var tindakan_apd = $('#tindakan_apd').val() || ''; 
         var unit_apd = $('#unit_apd').val() || '';
     
         // Konversi format tanggal
@@ -536,6 +540,34 @@ function previewDataCucilengkap(){
             console.error('Error: ', errorThrown);
         }
     });
+}
+
+function excelIdo() {
+    // Get all tables from the preview area (adjust selector as necessary)
+    var tables = document.querySelectorAll(".preview-data-ido table");
+
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Mutu" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_ido.xlsx");
 }
 
 
