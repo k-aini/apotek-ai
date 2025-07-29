@@ -24,7 +24,7 @@
         <td style="text-align: center;">{{$val->brgMerk}}</td>
         <td style="text-align: center;">{{$val->brgTipe}}</td>
         <td style="text-align: center;">{{$val->qty}}</td>
-        <td style="text-align: center;">{{ number_format($val->brgHarga * $val->qty, 0, ',', '.') }}</td>
+        <td style="text-align: center;">{{ number_format($val->brgHarga * $val->qty, 0, ',', ',') }}</td>
         <td style="text-align: center;">{{$val->nama_suplier}}</td>  
         <td style="text-align: center;">{{$val->rak_nama}}</td>
     </tr>

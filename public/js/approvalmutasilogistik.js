@@ -6,6 +6,19 @@ $(function () {
         tableMain3.ajax.reload();
     });
 
+    $('.btn-allapprove-out').on('click', function () {
+        approveAllData(1);
+    });
+
+    $('.btn-allapprove-in').on('click', function () {
+        approveAllData(2);
+    });
+
+    $('.btn-allapprove-ruang').on('click', function () {
+        approveAllData(3);
+    });
+    
+
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
         bServerSide: true,
@@ -231,54 +244,6 @@ function approvedata(id, status, role,id_masuk) {
     });
 }
 
-// function rejectdata(id, status, role,id_masuk) {
-//     if($('#ApprovalKet'+id).val() == ''){
-//         toastbs('Harap diisi keterangan reject sebelum klik tombol', 'Kesalahan', 'error');
-//     }else{
-//         swal({
-//             title: "Konfirmasi Reject",
-//             text: "Pastikan alasan sudah diberikan sebelum klik ok!",
-//             icon: "warning",
-//             buttons: true,
-//         }).then((result) => {
-//             if (result) {
-//                 $.ajax({
-//                     type: "POST",
-//                     url: base_url('approvalmutasilogistik/rejectData'),
-//                     data: {
-//                         "id"  : id,
-//                         "role": role,
-//                         "id_masuk":id_masuk,
-//                         "ket" : $('#ApprovalKet'+id).val()
-//                         , "stat": "delete"
-//                         , '_token': $('meta[name="csrf-token"]').attr('content')
-//                     },
-//                     success: function (obj) {
-//                         if (obj.metadata.code === 200) {
-//                             switch (status) {
-//                                 case 1:
-//                                     tableMain.ajax.reload();
-//                                   break;
-//                                 case 2:
-//                                     tableMain2.ajax.reload();
-//                                   break;
-//                                 case 3:
-//                                     tableMain3.ajax.reload();
-//                                   break;
-//                               }
-//                             toastbs(obj.metadata.message, 'Berhasil', 'success');
-//                         } else {
-//                             toastbs(obj.metadata.message, 'Kesalahan', 'error');
-//                         }
-//                     },
-//                     error: function (event, textStatus, errorThrown) {
-//                         pharseError(event, errorThrown);
-//                     }
-//                 }); 
-//             }
-//         });
-//     }
-// }
 
 function rejectdata(id,status, role,id_masuk) {
     swal({
@@ -348,6 +313,48 @@ function rejectdata(id,status, role,id_masuk) {
                 });
             }
             
+        }
+    });
+}
+
+function approveAllData(status) {
+    swal({
+        title: "Approve Semua?",
+        text: "Data yang tampil akan diapprove semua. Lanjutkan?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+    }).then((result) => {
+        if (result) {
+            $.ajax({
+                url: base_url('approvalmutasilogistik/approveAll'),
+                type: "POST",
+                data: {
+                    status: status,
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (obj) {
+                    if (obj.metadata.code === 200) {
+                        toastbs(obj.metadata.message, 'Berhasil', 'success');
+                        switch (status) {
+                            case 1:
+                                tableMain.ajax.reload();
+                                break;
+                            case 2:
+                                tableMain2.ajax.reload();
+                                break;
+                            case 3:
+                                tableMain3.ajax.reload();
+                                break;
+                        }
+                    } else {
+                        toastbs(obj.metadata.message, 'Gagal', 'error');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    pharseError(xhr, error);
+                }
+            });
         }
     });
 }
