@@ -435,7 +435,7 @@ class RptPpiController extends Controller
                     ->get();
         } else {
             $data = PpiTrnNilai::where('tindakan_nama', 'like', '%tajam%')
-                    ->where('unit_id', $request->unit_id)
+                    ->where('unit_id', $request->unit_benjam)
                     ->whereBetween('tanggal', [$startDate, $endDate])
                     ->selectRaw('*')
                     ->with('detail', 'unit', 'jenis', 'pegawai')
