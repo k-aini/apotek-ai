@@ -52,7 +52,7 @@ class DicomtojpgController extends Controller
             return redirect('');
         }
         try{
-            $apiUrl      = 'http://53.2.0.2:8042/instances';
+            $apiUrl      = 'http://53.2.0.8:8042/instances';
             $username    = 'KSHSEMARANG';
             $password    = 'Ksh3sm12g';
             $instances   = $array = explode(",", $request->instances);
@@ -151,7 +151,7 @@ class DicomtojpgController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-            $apiUrl      = 'http://53.2.0.2:8042/series';
+            $apiUrl      = 'http://53.2.0.8:8042/series';
             $username    = 'KSHSEMARANG';
             $password    = 'Ksh3sm12g';
             $series      = $array = explode(",", $request->series);
@@ -188,7 +188,7 @@ class DicomtojpgController extends Controller
             return redirect('');
         }
 
-            $apiUrl1 = 'http://53.2.0.2:8042/studies';
+            $apiUrl1 = 'http://53.2.0.8:8042/studies';
             $username = 'KSHSEMARANG';
             $password = 'Ksh3sm12g';
     
@@ -208,7 +208,7 @@ class DicomtojpgController extends Controller
             $study = [];
             $series = [];
             foreach ($res as $key => $r) {
-                $ch1= curl_init('http://53.2.0.2:8042/studies/'.$r);
+                $ch1= curl_init('http://53.2.0.8:8042/studies/'.$r);
     
                 curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(

@@ -110,7 +110,7 @@ class ErmRadiologyController extends Controller
     
     //         $credentials = base64_encode($username . ':' . $password);
     //         foreach($request->instances as $req){
-    //             $ch1 = curl_init('http://53.2.0.2:8042/instances/'.$req.'/file');
+    //             $ch1 = curl_init('http://53.2.0.8:8042/instances/'.$req.'/file');
     //             $fp = fopen(public_path("storage/DICOM/".date('Y-m-d')."-".$req.".dcm"), 'w');
 
     //             curl_setopt($ch1, CURLOPT_FILE, $fp);
