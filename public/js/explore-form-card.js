@@ -45,17 +45,58 @@
     });
 
     $('#notrans_show').on('select2:select', function (e) {
-        $('#tglBill').val(moment(e.params.data.tglmasuk).format('YYYY-MM-DD'));
-        $('#kdProdBill').val(e.params.data.kdbilling);
-        $('#namaprod').val(e.params.data.kdbillingn);
-        $('#unitBill').val(e.params.data.unit);
-        $('#orderidBill').val(e.params.data.no);
-        $('#transBill').val(e.params.data.notrans);
-        
+        $.ajax({
+            type: "POST",
+            url: base_url('explorer/checkBacaan'),
+            data: {
+                "trans": e.params.data.notrans
+                , "id": e.params.data.no
+                , "stat": "check"
+                , '_token': $('meta[name="csrf-token"]').attr('content')
+            },
+             beforeSend: function () {
+                disabled();
+            },
+            success: function (obj) {
+                enabled();
+                if (obj.metadata.code === 200) {
+                    if(obj.response.status == 205){
+                        $('#tglBill').val(moment(e.params.data.tglmasuk).format('YYYY-MM-DD'));
+                        $('#kdProdBill').val(e.params.data.kdbilling);
+                        $('#namaprod').val(e.params.data.kdbillingn);
+                        $('#unitBill').val(e.params.data.unit);
+                        $('#orderidBill').val(e.params.data.no);
+                        $('#transBill').val(e.params.data.notrans);
+                        $('#TIPE').val(e.params.data.notrans);
+                    }
+                    else{
+                        if(obj.response.data.MRHHASIL == '' || obj.response.data.MRHHASIL == '.' || obj.response.data.MRHHASIL == ','){
+                            $('#tglBill').val(moment(e.params.data.tglmasuk).format('YYYY-MM-DD'));
+                            $('#kdProdBill').val(e.params.data.kdbilling);
+                            $('#namaprod').val(e.params.data.kdbillingn);
+                            $('#unitBill').val(e.params.data.unit);
+                            $('#orderidBill').val(e.params.data.no);
+                            $('#transBill').val(e.params.data.notrans);
+                            $('#TIPE').val(e.params.data.notrans);
+                        }
+                        else{
+                            toastbs("Pilihan anda sudah terbaca, silahkan pilih yang lain", 'Informasi', 'warning');
+                            return;
+                        }
+                    }
+                } else {
+                    toastbs(obj.metadata.message, 'Kesalahan', 'error');
+                }
+            },
+            error: function (event, textStatus, errorThrown) {
+                enabled();
+                pharseError(event, errorThrown);
+            }
+        });
     });
 
     $(".btn-stone").click(function () {
-        window.open('http://53.2.0.2:8042/stone-webviewer/index.html?study='+$('#uid').val(), '_blank', 'width=800,height=600');
+        window.open('http://53.2.0.8:8042/stone-webviewer/index.html?study='+$('#uid').val(), '_blank', 'width=800,height=600');
     });
 
 });

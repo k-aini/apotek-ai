@@ -1329,6 +1329,7 @@ Route::group([
         'prefix' => 'explorer',
     ], function () {
         Route::get('/', [ExplorerOrthancController::class, 'index']);
+        Route::get('/formKirimRIS', [ExplorerOrthancController::class, 'formKirimRIS']);
         Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
         Route::get('/formKirimLink', [ExplorerOrthancController::class, 'formKirimLink']);
         Route::get('/formImport', [ExplorerOrthancController::class, 'formImport']);
@@ -1340,8 +1341,10 @@ Route::group([
         Route::get('/printLabel3/{trans}/{nomer}', [ExplorerOrthancController::class, 'printLabel3']);
         Route::get('/cetakBill', [ExplorerOrthancController::class, 'cetakBill']);
         Route::post('/getDetailLabel', [ExplorerOrthancController::class, 'getDetailLabel']);
+        Route::post('/checkBacaan', [ExplorerOrthancController::class, 'checkBacaan']);
         Route::post('/tableCetakBill', [ExplorerOrthancController::class, 'tableCetakBill']);
         Route::post('/tableLabel', [ExplorerOrthancController::class, 'tableLabel']);
+        Route::post('/tableKirimRIS', [ExplorerOrthancController::class, 'tableKirimRIS']);
         Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/importData', [ExplorerOrthancController::class, 'importData']);
         Route::middleware('can:Insert')->post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);

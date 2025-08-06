@@ -3685,7 +3685,7 @@ protected function pharseLogistikformutasi($items)
 
         $offset = ($page - 1) * $limit;
 
-            $apiUrl1 = 'http://53.2.0.2:8042/studies';
+            $apiUrl1 = 'http://53.2.0.8:8042/studies';
             $username = 'KSHSEMARANG';
             $password = 'Ksh3sm12g';
     
@@ -3705,7 +3705,7 @@ protected function pharseLogistikformutasi($items)
             curl_close($ch);
             $study = [];
             foreach ($res as $key => $r) {
-                $ch1= curl_init('http://53.2.0.2:8042/studies/'.$r);
+                $ch1= curl_init('http://53.2.0.8:8042/studies/'.$r);
     
                 curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
@@ -3773,7 +3773,7 @@ protected function pharseLogistikformutasi($items)
 
         $offset = ($page - 1) * $limit;
 
-        $apiUrl1 = 'http://53.2.0.2:8042/series';
+        $apiUrl1 = 'http://53.2.0.8:8042/series';
             $username = 'KSHSEMARANG';
             $password = 'Ksh3sm12g';
     
@@ -3792,7 +3792,7 @@ protected function pharseLogistikformutasi($items)
             curl_close($ch);
             $series = [];
             foreach ($res as $key => $r) {
-                $ch1= curl_init('http://53.2.0.2:8042/series/'.$r);
+                $ch1= curl_init('http://53.2.0.8:8042/series/'.$r);
     
                 curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
