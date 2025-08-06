@@ -60,13 +60,13 @@
     });
 
     $(".btn-osimis").click(function () {
-        window.open('http://53.2.0.2:8042/osimis-viewer/app/index.html?study='+$('#idStud').val(), '_blank', 'width=800,height=600');
+        window.open('http://53.2.0.8:8042/osimis-viewer/app/index.html?study='+$('#idStud').val(), '_blank', 'width=800,height=600');
     });
     $(".btn-stone").click(function () {
-        window.open('http://53.2.0.2:8042/stone-webviewer/index.html?study='+$('#uidStud').val(), '_blank', 'width=800,height=600');
+        window.open('http://53.2.0.8:8042/stone-webviewer/index.html?study='+$('#uidStud').val(), '_blank', 'width=800,height=600');
     });
     $(".btn-ohif").click(function () {
-        window.open('http://53.2.0.2:8042/ohif/viewer?url=../studies/'+$('#idStud').val()+'/ohif-dicom-json', '_blank', 'width=800,height=600');
+        window.open('http://53.2.0.8:8042/ohif/viewer?url=../studies/'+$('#idStud').val()+'/ohif-dicom-json', '_blank', 'width=800,height=600');
     });
 
     $("#tempPil").select2({
