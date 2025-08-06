@@ -85,7 +85,7 @@ class ExplorerOrthancController extends Controller
     //     $data       = TEMP_IMPORTDATA::where('TEMP_ID', $request->id)->first();
     //     $reader     = DB::table('TTD_DRRAD')->get();
 
-    //     $apiUrl = "http://53.2.0.2:8042/studies/{$data['TEMP_STUD']}";
+    //     $apiUrl = "http://53.2.0.8:8042/studies/{$data['TEMP_STUD']}";
     //     $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
 
     //     $response = Http::withHeaders([
@@ -93,7 +93,7 @@ class ExplorerOrthancController extends Controller
     //     ])->get($apiUrl)->json();
 
     //     if($response){
-    //         $apiseries = "http://53.2.0.2:8042/studies/{$data['TEMP_STUD']}/series";
+    //         $apiseries = "http://53.2.0.8:8042/studies/{$data['TEMP_STUD']}/series";
 
     //         $serieslist = Http::withHeaders([
     //             'Authorization' => 'Basic ' . $credentials,
@@ -163,6 +163,17 @@ class ExplorerOrthancController extends Controller
         ]);
     }
 
+    public function formKirimRIS(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        return view('k-dicom.explorer.form-kirim', [
+            'url' => url('/explorer/kirimData'),
+        ]);
+    }
+
     // public function cetakPerSeries(Request $request)
     // {
     //     return view('k-dicom.explorer.cetakseries', [
@@ -212,7 +223,7 @@ class ExplorerOrthancController extends Controller
             return redirect('');
         }
         $data = [];
-        $apiUrl = 'http://53.2.0.2:8042/studies';
+        $apiUrl = 'http://53.2.0.8:8042/studies';
         $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
 
         $response = Http::withHeaders([
@@ -228,14 +239,14 @@ class ExplorerOrthancController extends Controller
 
                 $dets = Http::withHeaders([
                     'Authorization' => 'Basic ' . $credentials,
-                ])->get("http://53.2.0.2:8042/studies/{$studId}")->json();
+                ])->get("http://53.2.0.8:8042/studies/{$studId}")->json();
                 
                 if($dets){
                     $idPat = $dets['PatientMainDicomTags']['PatientID'];
 
                     $detse = Http::withHeaders([
                         'Authorization' => 'Basic ' . $credentials,
-                    ])->get("http://53.2.0.2:8042/studies/{$studId}/series")->json();
+                    ])->get("http://53.2.0.8:8042/studies/{$studId}/series")->json();
 
                     if($detse){
                         $modality = $detse[0]['MainDicomTags']['Modality'] ?? '-';
@@ -313,7 +324,7 @@ class ExplorerOrthancController extends Controller
     //         }
 
     //         DB::beginTransaction();
-    //         $apiUrl = 'http://53.2.0.2:8042/studies';
+    //         $apiUrl = 'http://53.2.0.8:8042/studies';
     //         $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
 
     //         $response = Http::withHeaders([
@@ -329,14 +340,14 @@ class ExplorerOrthancController extends Controller
 
     //                 $studyDetails = Http::withHeaders([
     //                     'Authorization' => 'Basic ' . $credentials,
-    //                 ])->get("http://53.2.0.2:8042/studies/{$studyId}")->json();
+    //                 ])->get("http://53.2.0.8:8042/studies/{$studyId}")->json();
 
     //                 if ($studyDetails) {
     //                     $patientId = $studyDetails['PatientMainDicomTags']['PatientID'];
 
     //                     $seriesList = Http::withHeaders([
     //                         'Authorization' => 'Basic ' . $credentials,
-    //                     ])->get("http://53.2.0.2:8042/studies/{$studyId}/series")->json();
+    //                     ])->get("http://53.2.0.8:8042/studies/{$studyId}/series")->json();
 
     //                     $modality = $seriesList[0]['MainDicomTags']['Modality'] ?? '-';
     //                     $manufact = $seriesList[0]['MainDicomTags']['Manufacturer'] ?? '-';
@@ -426,6 +437,61 @@ class ExplorerOrthancController extends Controller
         ], $this->code);
     }
 
+    public function checkBacaan(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+
+            $validator = Validator::make($request->all(), [
+                'id'    => 'required',
+                'trans'    => 'required',
+            ]);
+        
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+
+            $data = RAD_HASIL::where('MRHNO_TRANSAKSI', $request->trans)->where('MRHNOMER', $request->id)->first();
+            if(!$data){
+                $this->response = [
+                    'status' => 205,
+                    'data'   => [],
+                ];
+                $message = 'Data belum terbaca';
+            }
+            else{
+                $this->response = [
+                    'status' => 200,
+                    'data'   => $data,
+                ];
+                $message = 'Data Berhasil didapat';
+            }
+        
+            $this->message = $message;
+        } catch (Exception $e) {
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+        
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function importData(Request $request)
     {
         try {
@@ -434,7 +500,7 @@ class ExplorerOrthancController extends Controller
             }
 
             DB::beginTransaction();
-            $apiUrl = 'http://53.2.0.2:8042/studies';
+            $apiUrl = 'http://53.2.0.8:8042/studies';
             $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
 
             foreach($request->data as $data){
@@ -447,7 +513,7 @@ class ExplorerOrthancController extends Controller
 
                     $seriesList = Http::withHeaders([
                         'Authorization' => 'Basic ' . $credentials,
-                    ])->get("http://53.2.0.2:8042/studies/{$data}/series")->json();
+                    ])->get("http://53.2.0.8:8042/studies/{$data}/series")->json();
 
                     $modality = $seriesList[0]['MainDicomTags']['Modality'] ?? '-';
                     $manufact = $seriesList[0]['MainDicomTags']['Manufacturer'] ?? '-';
@@ -572,8 +638,8 @@ class ExplorerOrthancController extends Controller
             DB::beginTransaction();
 
             $links = [
-                // "http://53.2.0.2:8042/ohif/viewer?url=../studies/".$request->ID_STUD."/ohif-dicom-json",
-                "http://53.2.0.2:8042/stone-webviewer/index.html?study=".$request->ID_STUDLONG
+                // "http://53.2.0.8:8042/ohif/viewer?url=../studies/".$request->ID_STUD."/ohif-dicom-json",
+                "http://53.2.0.8:8042/stone-webviewer/index.html?study=".$request->ID_STUDLONG
             ];
 
             $exist = RAD_LINKS::where('RD_NOTRANSAKSI', $request->TRANS)->where('RD_PRODUKID', $request->KD_PRODUK)->count();
@@ -943,7 +1009,7 @@ class ExplorerOrthancController extends Controller
     //         $credentials = base64_encode($username . ':' . $password);
     //         $response = Http::withHeaders([
     //             'Authorization' => 'Basic ' . $credentials,
-    //         ])->get('http://53.2.0.2:8042/studies/' . $request->idStud)->body();
+    //         ])->get('http://53.2.0.8:8042/studies/' . $request->idStud)->body();
             
     //         $res = json_decode($response, true);
             
@@ -1023,7 +1089,7 @@ class ExplorerOrthancController extends Controller
             DB::beginTransaction();
             $studLink = TEMP_IMPORTDATA::where('TEMP_ID', '=', $request->id)->first();
 
-            $apiUrl = 'http://53.2.0.2:8042/studies/'. $studLink->TEMP_STUD;
+            $apiUrl = 'http://53.2.0.8:8042/studies/'. $studLink->TEMP_STUD;
             $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
 
             $godelete = Http::withHeaders([
@@ -1353,6 +1419,50 @@ class ExplorerOrthancController extends Controller
                 FROM TRANSAKSIPASIEN AS a
                 INNER JOIN PASIEN AS e ON a.FTKD_PASIEN = e.KD_PASIEN
                 WHERE a.FTKD_UNIT = 'PK019' AND FTBATAL = 0");
+        return DataTables::of($data)
+        ->make(true);
+    }
+
+    public function tableKirimRIS(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        // return $request->tgl_transaksi;
+        $tgl    = date('Y-m-d H:i:s', strtotime($request->tgl_transaksi));
+        $status = $request->status;
+
+        switch ($status) {
+            case 'RJ':
+                $data = DB::connection('sqlsrv_bill_local')->table('KUNJUNGANPASIEN')
+                        ->join('TRANSAKSIPASIEN', 'KPNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
+                        ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
+                        ->join('POLIKLINIK', 'KPKD_POLY', '=', 'FMPKLINIK_ID')
+                        ->select("KPNO_TRANSAKSI", "KPKD_PASIEN", "KPTGL_PERIKSA", "KD_CUSTOMER", "FMPKLINIKN", "NAMAPASIEN", "TGL_LAHIR")
+                        ->where("KPTGL_PERIKSA", $tgl)
+                        ->whereNotIn("KPKD_POLY", ['PK018', 'PK019', 'PK020', 'PK029'])
+                        ->where("FTBATAL", 0);
+                break;
+            case 'RI':
+                $data = DB::connection('sqlsrv_bill_local')->table('PASIENRAWATINAP')->join('KAMAR', 'PRWIKD_KAMAR', '=', 'FMKKAMAR_ID')->join('PASIEN', 'PRWIKD_PASIEN', '=', 'KD_PASIEN')
+                        ->select("PRWINO_TRANSAKSI AS KPNO_TRANSAKSI", "PRWIKD_PASIEN AS KPKD_PASIEN", "PRWITGL_MASUK AS KPTGL_PERIKSA", "PRWIKD_CUSTOMER AS KD_CUSTOMER", "FMKNAMA_KAMAR AS FMPKLINIKN", "NAMAPASIEN", "TGL_LAHIR")
+                        ->where("PRWITGL_MASUK", $tgl)
+                        ->where("PRWITGL_KELUAR", NULL)
+                        ->where("PRWITGL_KELUAR", '>=', $tgl)
+                        ->orderBy("PRWINO_URUT", "DESC");
+                break;
+            default:
+                $data = DB::connection('sqlsrv_bill_local')->table('KUNJUNGANPASIEN')
+                        ->join('TRANSAKSIPASIEN', 'KPNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
+                        ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
+                        ->join('POLIKLINIK', 'KPKD_POLY', '=', 'FMPKLINIK_ID')
+                        ->select("KPNO_TRANSAKSI", "KPKD_PASIEN", "KPTGL_PERIKSA", "KD_CUSTOMER", "FMPKLINIKN", "NAMAPASIEN", "TGL_LAHIR")
+                        ->where("KPTGL_PERIKSA", $tgl)
+                        ->where("KPKD_POLY", 'PK019')
+                        ->where("FTBATAL", 0);
+                break;
+        }
+        
         return DataTables::of($data)
         ->make(true);
     }
