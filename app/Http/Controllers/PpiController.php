@@ -726,26 +726,26 @@ class PpiController extends Controller
             }
     
             foreach ($data as $record) {
-                if (!in_array($record->id_trans, $ppiIdo)) {
-                    if ($request->jenis_ok_ex == 'VK' || $request->jenis_ok_ex == 'POLI') {
-                        $jam_mulai                          = $record->jam_mulai;
-                        $jam_akhir                          = $record->jam_akhir;
-                        list($jam_mulai_h, $jam_mulai_m)    = explode(":", $jam_mulai);
-                        $detik_mulai                        = $jam_mulai_h * 3600 + $jam_mulai_m * 60;
-                        list($jam_akhir_h, $jam_akhir_m)    = explode(":", $jam_akhir);
-                        $detik_akhir                        = $jam_akhir_h * 3600 + $jam_akhir_m * 60;
-                        $durasi_detik                       = $detik_akhir - $detik_mulai;
-                        $durasi_jam                         = sprintf('%02d:%02d', ($durasi_detik / 3600), ($durasi_detik / 60 % 60));
-                    } else {
-                        if (strpos($record->durasi, ',') !== false) {
-                            // Convert each comma-separated value to HH:MM format
-                            $durasi_jam = implode(',', array_map(function($value) {
-                                return sprintf('%02d:00', $value);
-                            }, explode(',', $record->durasi)));
-                        } else {
-                            $durasi_jam = $record->durasi;
-                        }
-                    }
+                // if (!in_array($record->id_trans, $ppiIdo)) {
+                //     if ($request->jenis_ok_ex == 'VK' || $request->jenis_ok_ex == 'POLI') {
+                //         $jam_mulai                          = $record->jam_mulai;
+                //         $jam_akhir                          = $record->jam_akhir;
+                //         list($jam_mulai_h, $jam_mulai_m)    = explode(":", $jam_mulai);
+                //         $detik_mulai                        = $jam_mulai_h * 3600 + $jam_mulai_m * 60;
+                //         list($jam_akhir_h, $jam_akhir_m)    = explode(":", $jam_akhir);
+                //         $detik_akhir                        = $jam_akhir_h * 3600 + $jam_akhir_m * 60;
+                //         $durasi_detik                       = $detik_akhir - $detik_mulai;
+                //         $durasi_jam                         = sprintf('%02d:%02d', ($durasi_detik / 3600), ($durasi_detik / 60 % 60));
+                //     } else {
+                //         if (strpos($record->durasi, ',') !== false) {
+                //             // Convert each comma-separated value to HH:MM format
+                //             $durasi_jam = implode(',', array_map(function($value) {
+                //                 return sprintf('%02d:00', $value);
+                //             }, explode(',', $record->durasi)));
+                //         } else {
+                //             $durasi_jam = $record->durasi;
+                //         }
+                //     }
     
                     PpiIdo::create([
                         'asal_data'                     => $request->jenis_ok_ex,
@@ -823,7 +823,7 @@ class PpiController extends Controller
             } else {
                 $durasi_jam = $record->durasi;
             }
-
+ 
             $this->response = PpiIdo::create([
                 'asal_data'                 =>'OK',
                 'id_trans'                  => $record->id_trans,
