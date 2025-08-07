@@ -135,6 +135,9 @@ $(function () {
     $(".btn-excel-baru").click(function () {
         excelPasienBaru();
     });
+    $(".btn-excel-tindakan").click(function () {
+        excelTindakan();
+    });
     
 
     $("#unit_tindakan").select2({
@@ -610,6 +613,33 @@ function excelPasienBaru() {
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pasien_Baru_.xlsx");
+}
+
+function excelTindakan() {
+
+    var tables = document.querySelectorAll(".preview-data-tindakan");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Mutu" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Tindakan_KSH.xlsx");
 }
 
 
