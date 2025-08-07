@@ -626,7 +626,7 @@ function excelTindakan() {
     tables.forEach(function (table, index) {
         var ws = XLSX.utils.table_to_sheet(table);
 
-        var sheetName = "Mutu" + (index + 1); 
+        var sheetName = "Tindakan" + (index + 1); 
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
     });
     var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
