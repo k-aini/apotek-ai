@@ -133,7 +133,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div id="loading-tindakan" style="display: none; text-align: center;">
+                                <div id="loading-tindakan" style="display: none; text-align: center;"> 
                                     <img src="../storage/loading.gif" alt="Loading..." />
                                 </div>
                                 <div class="col-sm-12 mt-5 preview-data-tindakan table-responsive"></div>
