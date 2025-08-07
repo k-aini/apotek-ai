@@ -28,5 +28,5 @@
     @php
         
     @endphp
-    @endforeach
+    @endforeach 
 </table>
