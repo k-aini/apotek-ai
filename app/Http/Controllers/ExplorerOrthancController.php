@@ -470,11 +470,19 @@ class ExplorerOrthancController extends Controller
                 $message = 'Data belum terbaca';
             }
             else{
-                $this->response = [
-                    'status' => 200,
-                    'data'   => $data,
-                ];
-                $message = 'Data Berhasil didapat';
+                if (empty(trim($data->MRHHASIL))) {
+                    $this->response = [
+                        'status' => 205,
+                        'data'   => $data,
+                    ];
+                    $message = 'Data Berhasil didapat tetapi hasil masih kosong';
+                } else {
+                    $this->response = [
+                        'status' => 200,
+                        'data'   => $data,
+                    ];
+                    $message = 'Data Berhasil didapat';
+                }
             }
         
             $this->message = $message;
