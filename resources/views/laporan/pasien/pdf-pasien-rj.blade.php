@@ -11,7 +11,8 @@
         <td>KABUPATEN</td>
         <td>TGL KUNJUNGAN</td>
         <td>JENIS PASIEN</td>
-        <td>POLI</td>
+        <td>POLI</td> 
+        <td>DPJP</td> 
     </tr>
     @php
         $no = 1;
@@ -33,6 +34,7 @@
         <td>{{ \Carbon\Carbon::parse($val->tgl_kunjungan)->format('d-m-Y') }}</td>
         <td>{{$val->nama_asuransi}}</td>
         <td>{{$val->poli}}</td>
+        <td>{{$val->nama_dokter}}</td>
     </tr>
     @php
         $no++;
