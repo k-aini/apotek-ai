@@ -362,7 +362,7 @@ class RptMutuController extends Controller
         $indikator = $request->indikator;
         $unit_id = $request->unit;
     
-        // Get the indikator_ids from mutuKirimIndikator
+        // Get the indikator_ids from mutuKirimIndikator 
         $validIndikatorIds = MutuKirimIndikator::whereMonth('tanggal', $bulan)
             ->whereYear('tanggal', $tahun)
             ->pluck('indikator_id')
@@ -746,10 +746,7 @@ class RptMutuController extends Controller
             return redirect('');
         }
 
-        // Validasi input bulan_unit
-       
 
-        // Query data
         $data = MutuKirimIndikator::with(['jenis', 'mutuunit', 'unit', 'tipe', 'indikator', 'user'])
                 ->where('validasi_pj', 1);
 
