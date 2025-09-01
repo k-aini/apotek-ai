@@ -130,7 +130,7 @@
                                     <tr>
                                         <td>{{ $pemantauan['month_year'] }}</td>
                                         <td>{{$pemantauan['target']}}</td>
-                                        <!-- <td>{{$target->ukuran.' '.$target->standar}}</td> -->
+                                    
                                         <td>{{ isset($data['capaian']) ? number_format($data['capaian'], 2) : 'No data' }}</td>
                                         <td>{{ $data['total_num'] }}</td>
                                         <td>{{ $data['total_denum'] }}</td>
