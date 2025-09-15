@@ -13,6 +13,8 @@
         <td>JENIS PASIEN</td>
         <td>POLI</td> 
         <td>DPJP</td> 
+        <td>Kode Diagnosa</td> 
+        <td>Nama Diagnosa</td>
     </tr>
     @php
         $no = 1;
@@ -35,6 +37,8 @@
         <td>{{$val->nama_asuransi}}</td>
         <td>{{$val->poli}}</td>
         <td>{{$val->nama_dokter}}</td>
+        <td>{{$val->kodeDiagnosa}}</td>
+        <td>{{$val->namaDiagnosa}}</td> 
     </tr>
     @php
         $no++;
