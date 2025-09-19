@@ -70,11 +70,52 @@ $(function () {
     });
 
     /********************* TABLE MAIN UNIT (stok unit) *************/
+    // tableMainUnit = $('#tableMainUnit').DataTable({
+    //     bProcessing: true,
+    //     bServerSide: false,
+    //     columnDefs: [{ orderable: false, targets: 6 }],
+    //     lengthMenu: [[25, 50, 100, 250], [10, 25, 50, 100, 250]],
+    //     columns: [
+    //         {
+    //             data: "unit",
+    //             render: data => data ? data.nama : "-"
+    //         },
+    //         {
+    //             data: "jenis_sub",
+    //             render: data => data ? data.jenis_nama_sub : "-"
+    //         },
+    //         {
+    //             data: "jenis_sub",
+    //             render: data => data ? data.ukuran : "-"
+    //         },
+    //         { data: "qty" },
+    //         { data: "unit_tujuan" },   
+    //         { data: "jumlah" },         
+    //         { data: "tgl_input" },        
+    //         { data: "infeksius" },      
+    //         { data: "keterangan" },    
+    //         { data: "btn" }
+    //     ],
+    //     order: [[0, "desc"], [1, "desc"]],
+    //     ajax: {
+    //         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+    //         beforeSend: function () {
+    //             if (tableMainUnit.hasOwnProperty('settings')) {
+    //                 tableMainUnit.settings()[0].jqXHR.abort();
+    //             }
+    //         },
+    //         url: base_url('linen-mutasi/tableMainUnit'),
+    //         method: 'POST'
+    //     },
+    //     sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+    //     oLanguage: datatableLang
+    // });
+
     tableMainUnit = $('#tableMainUnit').DataTable({
-        bProcessing: true,
-        bServerSide: false,
+        processing: true,
+        serverSide: false, // client-side
         columnDefs: [{ orderable: false, targets: 6 }],
-        lengthMenu: [[25, 50, 100, 250], [10, 25, 50, 100, 250]],
+        lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]], // samakan
         columns: [
             {
                 data: "unit",
@@ -89,28 +130,26 @@ $(function () {
                 render: data => data ? data.ukuran : "-"
             },
             { data: "qty" },
-            { data: "unit_tujuan" },   
-            { data: "jumlah" },         
-            { data: "tgl_input" },        
-            { data: "infeksius" },      
-            { data: "keterangan" },    
+            { data: "unit_tujuan" },
+            { data: "jumlah" },
+            { data: "tgl_input" },
+            { data: "infeksius" },
+            { data: "keterangan" },
             { data: "btn" }
         ],
         order: [[0, "desc"], [1, "desc"]],
         ajax: {
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            beforeSend: function () {
-                if (tableMainUnit.hasOwnProperty('settings')) {
-                    tableMainUnit.settings()[0].jqXHR.abort();
-                }
-            },
             url: base_url('linen-mutasi/tableMainUnit'),
-            method: 'POST'
+            type: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+            // beforeSend dihapus karena tidak perlu
         },
-        sDom: "<'row'<'col-sm-6 mb-0' l ><'col-sm-6 mb-0 text-end'>> t <'row'<'col-sm-6 mb-0' i><'col-sm-6 mb-0 text-end' p>> ",
+        sDom: "<'row'<'col-sm-6 mb-0'l><'col-sm-6 mb-0 text-end'>>" +
+              "t" +
+              "<'row'<'col-sm-6 mb-0'i><'col-sm-6 mb-0 text-end'p>>",
         oLanguage: datatableLang
     });
-
+    
     /* --- footer filter (tableMainUnit) --- */
     $('#tableMainUnit tfoot th').each(function () {
         const title = $('#tableMainUnit tfoot th').eq($(this).index()).text();
