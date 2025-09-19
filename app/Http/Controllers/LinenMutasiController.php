@@ -535,7 +535,7 @@ class LinenMutasiController extends Controller
                     $query->where('unit_id', $user->unit)
                         ->orWhere('unit_pinjam', $user->unit);
                 })
-                ->with(['jenisSub', 'jenis', 'unit', 'unitPinjam'])
+                ->with(['jenisSub', 'jenis', 'unit', 'unitPinjam']) 
                 ->where('qty', '>', 0)
                 ->get();
         }
