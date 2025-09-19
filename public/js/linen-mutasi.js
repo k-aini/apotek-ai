@@ -9,7 +9,7 @@ $(function () {
     /********************* TABLE MAIN (history) *******************/
     tableMain = $('#tableMain').DataTable({
         bProcessing: true,
-        bServerSide: true,
+        bServerSide: false,
         columnDefs: [{
             orderable: true,
             targets: 1
