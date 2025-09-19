@@ -72,7 +72,7 @@ $(function () {
     /********************* TABLE MAIN UNIT (stok unit) *************/
     tableMainUnit = $('#tableMainUnit').DataTable({
         bProcessing: true,
-        bServerSide: true,
+        bServerSide: false,
         columnDefs: [{ orderable: false, targets: 6 }],
         lengthMenu: [[25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
