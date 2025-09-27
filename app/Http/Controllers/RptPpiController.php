@@ -67,11 +67,18 @@ class RptPpiController extends Controller
             }
             $groupedData[$month][] = $record;
         }
+        $nama_unit = null;
+        if (!empty($request->unit_cuci)) {
+            $nama_unit = DB::table('barang_unit')
+                ->where('id', $request->unit_cuci)
+                ->value('nama'); 
+        }
     
         return view('laporan.ppi.pdf-cuci', [
             'groupedData' => $groupedData,
             'tgl_mulai' => $request->tgl_mulai,
             'tgl_selesai' => $request->tgl_selesai,
+            'unit_cuci'   => $nama_unit,
         ]);
     }
     
@@ -165,6 +172,12 @@ class RptPpiController extends Controller
             }
             $groupedData[$month][] = $record;
         }
+        $nama_unit = null;
+        if (!empty($request->unit_cuci)) {
+            $nama_unit = DB::table('barang_unit')
+                ->where('id', $request->unit_cuci)
+                ->value('nama'); 
+        }
     
         $title = 'Invoice';
         $mpdf = new \Mpdf\Mpdf([
@@ -198,6 +211,7 @@ class RptPpiController extends Controller
             'groupedData' => $groupedData,
             'tgl_mulai' => $request->tgl_mulai,
             'tgl_selesai' => $request->tgl_selesai,
+            'unit_cuci'   => $nama_unit,
         ])->render();
     
         $mpdf->WriteHTML($html);
