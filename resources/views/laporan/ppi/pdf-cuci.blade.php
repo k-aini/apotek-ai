@@ -22,7 +22,7 @@
     </style>
 </head>
 <body>
-    <h3><center>KEPATUHAN PENGGUNAAN CUCI TANGAN</center></h3>
+    <h3><center>KEPATUHAN PENGGUNAAN CUCI TANGAN - {{ $unit_cuci }}</center></h3>
 
     @foreach($groupedData as $month => $data)
         @php

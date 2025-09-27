@@ -584,7 +584,16 @@ class LinenMutasiController extends Controller
                             Kirim
                         </button>';
             })
-            ->rawColumns([ 'unit_tujuan', 'jumlah', 'tgl_input', 'infeksius', 'keterangan', 'btn'])
+            ->addColumn('unit_nama', function ($row) {
+                return optional($row->unit)->nama ?? '-';
+            })
+            ->addColumn('jenis_nama_sub', function ($row) {
+                return optional($row->jenisSub)->jenis_nama_sub ?? '-';
+            })
+            ->addColumn('ukuran_sub', function ($row) {
+                return optional($row->jenisSub)->ukuran ?? '-';
+            })
+            ->rawColumns([ 'unit_tujuan', 'jumlah', 'tgl_input', 'infeksius', 'keterangan', 'btn','unit_nama','jenis_nama_sub','ukuran_sub'])
             ->make(true);
     }
 
