@@ -117,18 +117,9 @@ $(function () {
         columnDefs: [{ orderable: false, targets: 6 }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]], // samakan
         columns: [
-            {
-                data: "unit",
-                render: data => data ? data.nama : "-"
-            },
-            {
-                data: "jenis_sub",
-                render: data => data ? data.jenis_nama_sub : "-"
-            },
-            {
-                data: "jenis_sub",
-                render: data => data ? data.ukuran : "-"
-            },
+            { data: "unit_nama" },
+            { data: "jenis_nama_sub" },
+            { data: "ukuran_sub" },
             { data: "qty" },
             { data: "unit_tujuan" },
             { data: "jumlah" },
@@ -212,7 +203,7 @@ $(function () {
     /********************* TABLE MAIN (history) *******************/
     tableMainSent = $('#tableMainSent').DataTable({
         bProcessing: true,
-        bServerSide: true,
+        bServerSide: false,
         columnDefs: [{
             orderable: true,
             targets: 1

@@ -507,7 +507,7 @@ class RptPasienController extends Controller
                     $query .= " AND Jenis_pasien = 'J002' or Jenis_pasien = 'JSTK01'";
                     break;
                 case 5:
-                    $query .= " AND Jenis_pasien <> 'B001' AND Jenis_pasien <> 'XXX05'";
+                    $query .= " AND Jenis_pasien <> 'B001' AND Jenis_pasien <> 'XXX05'"; 
                     break;
             }
         }
