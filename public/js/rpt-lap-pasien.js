@@ -6,6 +6,7 @@ $(function () {
         previewDataPasien();
         previewDataFktp();
         previewDataBaru();
+        previewDataWaktu();
 
     });
     $(".btn-preview-keksh").click(function () {
@@ -35,6 +36,9 @@ $(function () {
     $(".btn-preview-baru").click(function () {
         previewDataBaru();
     });
+    $(".btn-preview-waktu").click(function () {
+        previewDataWaktu();
+    });
 
 
     // $(".btn-print-apd").click(function () {}); 
@@ -61,6 +65,14 @@ $(function () {
     });
 
     $("#poliklinik").select2({
+        placeholder: 'Pilih Poliklinik',
+        allowClear: true,
+        width: '100%',
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+    $("#poliklinik_waktu").select2({
         placeholder: 'Pilih Poliklinik',
         allowClear: true,
         width: '100%',
@@ -453,6 +465,32 @@ function previewDataBaru(){
     });
 }
 
+function previewDataWaktu(){ 
+    var bulan_waktu_start    = $('#bulan_waktu_start').val();
+    var bulan_waktu_end      = $('#bulan_waktu_end').val();
+    var poliklinik          = ($('#poliklinik_waktu').val() == null) ? '' : $('#poliklinik_waktu').val();
+
+    $.ajax({
+        type: "GET",
+        url: "/RptPasien/previewDataWaktu", 
+        data: {
+            "bulan_waktu_start"  : bulan_waktu_start,  
+            "bulan_waktu_end"    : bulan_waktu_end,
+            "poliklinik"        : poliklinik
+        },
+        beforeSend   : function()
+        {
+            $(".preview-data-waktu").html('');
+            $(".preview-data-waktu").html('<div align="center"><img src="../storage/loading.gif" width="45" height="45"></div>');
+        },
+        success: function (obj) {
+            $('.preview-data-waktu').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+        }
+    });
+}
+
 function excelKeKsh() {
 
     var tables = document.querySelectorAll(".preview-data table");
@@ -608,7 +646,7 @@ function excelPasienBaru() {
         var buf = new ArrayBuffer(s.length);
         var view = new Uint8Array(buf);
         for (var i = 0; i < s.length; i++) {
-            view[i] = s.charCodeAt(i) & 0xFF;
+            view[i] = s.charCodeAt(i) & 0xFF; 
         }
         return buf;
     }
