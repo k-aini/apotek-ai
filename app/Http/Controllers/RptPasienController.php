@@ -82,6 +82,13 @@ class RptPasienController extends Controller
             'request'   => $request,
         ]);
     }
+    public function previewDataWaktu(Request $request){
+        $data = $this->getDataWaktu($request);
+        return view('laporan.pasien.pdf-waktu', [
+            'data'      => $data,
+            'request'   => $request,
+        ]);
+    }
 
     public function printDataKeKsh(Request $request){
         $data = $this->getDataKeKsh($request);
@@ -276,76 +283,6 @@ class RptPasienController extends Controller
     }
 
 
-    // private function getDataDariKsh($request){
- 
-    //     $jenis_rujukan = $request->jenis_rujukan;
-    //     $tgl_mulai     = \Carbon\Carbon::parse($request->bulan_mulai_dariksh)->startOfDay()->format('Y-m-d H:i:s');
-    //     $tgl_selesai   = \Carbon\Carbon::parse($request->bulan_selesai_dariksh)->endOfDay()->format('Y-m-d H:i:s');
-    //   //dd($tgl_mulai,$tgl_selesai,$jenis_rujukan);
-    //     $query = "
-    //         SELECT 
-    //             s.SURAT_NOTRANS,
-    //             s.SURAT_NORM,
-    //             p.NAMAPASIEN,
-    //             s.SURAT_USER,
-    //             d.FMDNIP AS DOKTER_NIP,
-    //             s.SURAT_JENIS,
-    //             CASE 
-    //                 WHEN s.SURAT_JENIS = 1 THEN 'Rujuk Internal'
-    //                 WHEN s.SURAT_JENIS = 2 THEN 'Rujuk External'
-    //                 WHEN s.SURAT_JENIS = 3 THEN 'Rujuk Balik'
-    //                 ELSE 'Lainnya'
-    //             END AS SURAT_JENIS_DESC,
-    //             s.SURAT_TGL,
-    //             s.SURAT_NOKELUAR,
-    //             s.SURAT_NOKELUAR_D,
-    
-    //             -- Ekstrak nilai berdasarkan jenis surat dengan validasi
-    //             CASE 
-    //                 WHEN s.SURAT_JENIS = 1 AND CHARINDEX('\"dokter\":\"', s.SURAT_ISI) > 0 
-    //                     THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10, 
-    //                         CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10) 
-    //                         - CHARINDEX('\"dokter\":\"', s.SURAT_ISI) - 10)
-    //                 WHEN s.SURAT_JENIS = 2 AND CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) > 0
-    //                     THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11, 
-    //                         CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11) 
-    //                         - CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) - 11)
-    //                 WHEN s.SURAT_JENIS = 3 AND CHARINDEX('\"fktp\":\"', s.SURAT_ISI) > 0
-    //                     THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8, 
-    //                         CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8) 
-    //                         - CHARINDEX('\"fktp\":\"', s.SURAT_ISI) - 8)
-    //                 ELSE 'Tidak Ada Detail'
-    //             END AS detail,
-                
-    //             c.NAME AS CUSTOMER_NAME
-    //         FROM [EMR_RJ_SMG].[dbo].[t_surat] s
-    //         INNER JOIN [KSHSEMARANG].[dbo].[PASIEN] p 
-    //             ON s.SURAT_NORM COLLATE SQL_Latin1_General_CP1_CI_AS = 
-    //             p.kd_pasien COLLATE SQL_Latin1_General_CP1_CI_AS
-    //         INNER JOIN [KSHSEMARANG].[dbo].[DOKTER] d
-    //             ON s.SURAT_USER COLLATE SQL_Latin1_General_CP1_CI_AS = 
-    //             d.FMDNIP COLLATE SQL_Latin1_General_CP1_CI_AS
-    //         INNER JOIN [KSHSEMARANG].[dbo].[KUNJUNGANPASIEN] kp
-    //             ON kp.KPNO_TRANSAKSI COLLATE SQL_Latin1_General_CP1_CI_AS =
-    //             s.SURAT_NOTRANS COLLATE SQL_Latin1_General_CP1_CI_AS
-    //         INNER JOIN [KSHSEMARANG].[dbo].[CUSTOMER] c
-    //             ON kp.KD_CUSTOMER COLLATE SQL_Latin1_General_CP1_CI_AS = 
-    //             c.CUSID COLLATE SQL_Latin1_General_CP1_CI_AS
-    //         WHERE s.SURAT_TGL BETWEEN ? AND ?
-    //         " . ($jenis_rujukan !== '' ? "AND s.SURAT_JENIS = ?" : "") . "
-    //         ORDER BY s.SURAT_TGL
-    //     ";
-    
-    //     $params = [$tgl_mulai, $tgl_selesai];
-    
-    //     if ($jenis_rujukan !== '') {
-    //         $params[] = $jenis_rujukan;
-    //     }
-    
-    //     $data = DB::connection('sqlsrv_bill')->select(DB::raw($query), $params);
-    
-    //     return $data;
-    // }
 
     private function getDataDariKsh($request)
     {
@@ -713,5 +650,63 @@ class RptPasienController extends Controller
 
         return $data;
     }
+
+    private function getDataWaktu($request)
+{
+    $tgl_mulai   = \Carbon\Carbon::parse($request->bulan_waktu_start)->startOfDay()->format('Y-m-d');
+    $tgl_selesai = \Carbon\Carbon::parse($request->bulan_waktu_end)->endOfDay()->format('Y-m-d');
+    $poly        = $request->poliklinik;
+
+    $sql = "
+        SELECT 
+            a.NO_TRANSAKSI,
+            a.NO_ANTRIAN,
+            a.KD_POLY,
+            p.FMPKLINIKN,
+            CONVERT(date, a.TGL_PERIKSA) AS TGL_PERIKSA,
+            CONVERT(varchar(10), a.TGL_PERIKSA, 105) AS TGL_PERIKSA2, 
+            an.AKD_ANTRI,
+            an.ANO_URUT,
+            CONVERT(varchar(8), an.AJAM_DAFTAR, 108)     AS jam_ajgn,
+            CONVERT(varchar(8), an.AJAM_PELAYANAN, 108)  AS jam_admisi,
+            CONVERT(varchar(8), a.JAM_DATANG, 108)       AS jam_admisi2,
+            CONVERT(varchar(8), a.JAM_SELESAI, 108)      AS jam_poli,
+            CONVERT(varchar(8), ap.ANTRIJAM, 108)        AS jam_apotik_antri,
+            CONVERT(varchar(8), ap.ANTRIJAMPANGGIL, 108) AS jam_apotik_panggil,
+            CONVERT(varchar(8), ap.ANTRIJAMSELESAI, 108) AS jam_apotik_selesai
+        FROM ANTRIAN a
+        LEFT JOIN ANTRIADMISI an
+            ON an.AKD_ANTRI = LEFT(a.NO_ANTRIAN, 1)               
+           AND an.ANO_URUT  = CAST(SUBSTRING(a.NO_ANTRIAN, 3, 10) AS INT) 
+           AND CONVERT(date, an.ATGL_PERIKSA) = CONVERT(date, a.TGL_PERIKSA)
+        LEFT JOIN ANTRIANAPOTIK ap
+            ON ap.NOTRANSAKSI = a.NO_TRANSAKSI
+        INNER JOIN POLIKLINIK p
+            ON a.KD_POLY = p.FMPKLINIK_ID
+        WHERE CONVERT(date, a.TGL_PERIKSA) BETWEEN :tgl_mulai AND :tgl_selesai
+    ";
+
+    if ($poly != '') {
+        $sql .= " AND a.KD_POLY = :poly ";
+        $data = DB::connection('sqlsrv_bill')->select($sql, [
+            'tgl_mulai'   => $tgl_mulai,
+            'tgl_selesai' => $tgl_selesai,
+            'poly'        => $poly,
+        ]);
+    } else {
+        $data = DB::connection('sqlsrv_bill')->select($sql, [
+            'tgl_mulai'   => $tgl_mulai,
+            'tgl_selesai' => $tgl_selesai,
+        ]);
+    }
+
+    return $data;
+}
+
+    
+    
+    
+    
+    
     
 }
