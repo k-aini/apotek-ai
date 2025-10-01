@@ -20,7 +20,7 @@
         }
     </style>
 </head>
-<h3><center>KEPATUHAN PENGGUNAAN APD</center></h3>
+<h3><center>KEPATUHAN PENGGUNAAN APD - {{ $nama_unit }}</center></h3>
 <body>
     <table class="table table-bordered">
         <tr>
@@ -33,7 +33,7 @@
             <th colspan="2">Apron/Gown</th>
             <th colspan="2">Google/Face</th>
             <th colspan="2">Jumpsuit/Hazmat</th>
-            <th colspan="2">Sepatu Pelindung</th>
+            <th colspan="2">Sepatu Pelindung</th> 
             <th colspan="2">Total</th>
         </tr>
         <tr>

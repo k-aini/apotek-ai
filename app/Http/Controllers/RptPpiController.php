@@ -37,11 +37,18 @@ class RptPpiController extends Controller
 
     public function previewDataApd(Request $request){
         $data = $this->getDataApd($request);
+        $nama_unit = null;
+        if (!empty($request->unit_apd)) {
+            $nama_unit = DB::table('barang_unit')
+                ->where('id', $request->unit_apd)
+                ->value('nama'); 
+        }
         return view('laporan.ppi.pdf-apd', [
             'data' => $data,
             'tgl_mulai'     => $request->tgl_mulai,
             'tgl_selesai'   => $request->tgl_selesai,
-            'unit_apd'      => $request->unit_apd
+            'unit_apd'      => $request->unit_apd,
+            'nama_unit'     => $nama_unit
         ]);
     }
 
@@ -121,6 +128,11 @@ class RptPpiController extends Controller
         // if (!$data) {
         //     return redirect('');
         // }
+        if (!empty($request->unit_apd)) {
+            $nama_unit = DB::table('barang_unit')
+                ->where('id', $request->unit_apd)
+                ->value('nama'); 
+        }
         $title = 'Invoice';
         $mpdf = new Mpdf([
             'tempDir' =>  storage_path('framework'),
@@ -150,6 +162,7 @@ class RptPpiController extends Controller
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.ppi.pdf-apd', [
             'data' => $data,
+            'nama_unit'     => $nama_unit
         ]));
 
         $mpdf->Output();
