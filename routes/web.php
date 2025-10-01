@@ -2350,6 +2350,9 @@ Route::group([
 
         Route::get('/previewDataBaru', [RptPasienController::class, 'previewDataBaru']);
         Route::get('/printDataBaru', [RptPasienController::class, 'printDataBaru']);
+
+        Route::get('/previewDataWaktu', [RptPasienController::class, 'previewDataWaktu']);
+        Route::get('/printDataWaktu', [RptPasienController::class, 'printDataWaktu']);
         
     });
 
