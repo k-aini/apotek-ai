@@ -804,6 +804,45 @@ class MutuIndikatorController extends Controller
 
     
             // Validate the request data
+            // $validator = Validator::make($request->all(), [
+            //     'unit_id' => 'required',
+            //     'id_ind' => [
+            //         'required',
+            //         function ($attribute, $value, $fail) use ($request, $tgl, $frekuensi) {
+            //             $query = DB::table('mutuTrnIndikator')
+            //                 ->where('indikator_unit_id', $request->id_ind);
+    
+            //             if ($frekuensi == 'Harian') {
+            //                 $query->where('tgl_tran', $tgl);
+            //             } elseif ($frekuensi == 'Mingguan') {
+            //                 // Get the week number from the date
+            //                 $weekOfYear = $tgl->format('W');
+            //                 $query->whereRaw('WEEK(tgl_tran, 1) = ?', [$weekOfYear]);
+            //             } elseif ($frekuensi == 'Bulanan') {
+            //                 // Get the month from the date
+            //                 $month = $tgl->format('m');
+            //                 $query->whereMonth('tgl_tran', $month);
+            //             }
+    
+            //             if ($request->idedit) {
+            //                 $query->where('id', '!=', $request->idedit);
+            //             }
+    
+            //             $exists = $query->exists();
+    
+            //             if ($exists) {
+            //                 if ($frekuensi == 'Harian') {
+            //                     $fail('Untuk tanggal tersebut sudah di input.');
+            //                 } elseif ($frekuensi == 'Mingguan') {
+            //                     $fail('Data untuk minggu ini sudah diinput.');
+            //                 } elseif ($frekuensi == 'Bulanan') {
+            //                     $fail('Data untuk bulan ini sudah diinput.');
+            //                 }
+            //             }
+            //         },
+            //     ],
+            //     'tgl_tran' => 'required'
+            // ]);
             $validator = Validator::make($request->all(), [
                 'unit_id' => 'required',
                 'id_ind' => [
@@ -811,28 +850,34 @@ class MutuIndikatorController extends Controller
                     function ($attribute, $value, $fail) use ($request, $tgl, $frekuensi) {
                         $query = DB::table('mutuTrnIndikator')
                             ->where('indikator_unit_id', $request->id_ind);
-    
+            
                         if ($frekuensi == 'Harian') {
-                            $query->where('tgl_tran', $tgl);
+                            $query->whereDate('tgl_tran', $tgl);
                         } elseif ($frekuensi == 'Mingguan') {
-                            // Get the week number from the date
+                            // Get the week and year from the date
                             $weekOfYear = $tgl->format('W');
-                            $query->whereRaw('WEEK(tgl_tran, 1) = ?', [$weekOfYear]);
+                            $year = $tgl->format('Y');
+            
+                            $query->whereRaw('WEEK(tgl_tran, 1) = ?', [$weekOfYear])
+                                  ->whereYear('tgl_tran', $year);
                         } elseif ($frekuensi == 'Bulanan') {
-                            // Get the month from the date
+                            // Get the month and year from the date
                             $month = $tgl->format('m');
-                            $query->whereMonth('tgl_tran', $month);
+                            $year = $tgl->format('Y');
+            
+                            $query->whereMonth('tgl_tran', $month)
+                                  ->whereYear('tgl_tran', $year);
                         }
-    
+            
                         if ($request->idedit) {
                             $query->where('id', '!=', $request->idedit);
                         }
-    
+            
                         $exists = $query->exists();
-    
+            
                         if ($exists) {
                             if ($frekuensi == 'Harian') {
-                                $fail('Untuk tanggal tersebut sudah di input.');
+                                $fail('Untuk tanggal tersebut sudah diinput.');
                             } elseif ($frekuensi == 'Mingguan') {
                                 $fail('Data untuk minggu ini sudah diinput.');
                             } elseif ($frekuensi == 'Bulanan') {
@@ -843,6 +888,7 @@ class MutuIndikatorController extends Controller
                 ],
                 'tgl_tran' => 'required'
             ]);
+            
     
             $cek = MutuIndikator::where('id', $request->id)->first();
             if ($cek->formula == 1) {
