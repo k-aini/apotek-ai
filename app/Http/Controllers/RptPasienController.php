@@ -652,56 +652,67 @@ class RptPasienController extends Controller
     }
 
     private function getDataWaktu($request)
-{
-    $tgl_mulai   = \Carbon\Carbon::parse($request->bulan_waktu_start)->startOfDay()->format('Y-m-d');
-    $tgl_selesai = \Carbon\Carbon::parse($request->bulan_waktu_end)->endOfDay()->format('Y-m-d');
-    $poly        = $request->poliklinik;
+    {
+        $tgl_mulai   = \Carbon\Carbon::parse($request->bulan_waktu_start)->startOfDay()->format('Y-m-d');
+        $tgl_selesai = \Carbon\Carbon::parse($request->bulan_waktu_end)->endOfDay()->format('Y-m-d');
+        $poly        = $request->poliklinik;
 
-    $sql = "
-        SELECT 
-            a.NO_TRANSAKSI,
-            a.NO_ANTRIAN,
-            a.KD_POLY,
-            p.FMPKLINIKN,
-            CONVERT(date, a.TGL_PERIKSA) AS TGL_PERIKSA,
-            CONVERT(varchar(10), a.TGL_PERIKSA, 105) AS TGL_PERIKSA2, 
-            an.AKD_ANTRI,
-            an.ANO_URUT,
-            CONVERT(varchar(8), an.AJAM_DAFTAR, 108)     AS jam_ajgn,
-            CONVERT(varchar(8), an.AJAM_PELAYANAN, 108)  AS jam_admisi,
-            CONVERT(varchar(8), a.JAM_DATANG, 108)       AS jam_admisi2,
-            CONVERT(varchar(8), a.JAM_SELESAI, 108)      AS jam_poli,
-            CONVERT(varchar(8), ap.ANTRIJAM, 108)        AS jam_apotik_antri,
-            CONVERT(varchar(8), ap.ANTRIJAMPANGGIL, 108) AS jam_apotik_panggil,
-            CONVERT(varchar(8), ap.ANTRIJAMSELESAI, 108) AS jam_apotik_selesai
-        FROM ANTRIAN a
-        LEFT JOIN ANTRIADMISI an
-            ON an.AKD_ANTRI = LEFT(a.NO_ANTRIAN, 1)               
-           AND an.ANO_URUT  = CAST(SUBSTRING(a.NO_ANTRIAN, 3, 10) AS INT) 
-           AND CONVERT(date, an.ATGL_PERIKSA) = CONVERT(date, a.TGL_PERIKSA)
-        LEFT JOIN ANTRIANAPOTIK ap
-            ON ap.NOTRANSAKSI = a.NO_TRANSAKSI
-        INNER JOIN POLIKLINIK p
-            ON a.KD_POLY = p.FMPKLINIK_ID
-        WHERE CONVERT(date, a.TGL_PERIKSA) BETWEEN :tgl_mulai AND :tgl_selesai
-    ";
+        $sql = "
+            SELECT DISTINCT
+                a.NO_TRANSAKSI,
+                a.NO_ANTRIAN,
+                a.KD_POLY,
+                p.FMPKLINIKN,
+                CONVERT(date, a.TGL_PERIKSA) AS TGL_PERIKSA,
+                CONVERT(varchar(10), a.TGL_PERIKSA, 105) AS TGL_PERIKSA2,
+                an.AKD_ANTRI,
+                an.ANO_URUT,
+                CONVERT(varchar(8), an.AJAM_DAFTAR, 108) AS jam_ajgn,
+                CONVERT(varchar(8), an.AJAM_PELAYANAN, 108) AS jam_admisi,
+                CONVERT(varchar(8), a.JAM_DATANG, 108) AS jam_admisi2,
+                CONVERT(varchar(8), a.JAM_SELESAI, 108) AS jam_poli,
+                CONVERT(varchar(8), ap.ANTRIJAM, 108) AS jam_apotik_antri,
+                CONVERT(varchar(8), ap.ANTRIJAMPANGGIL, 108) AS jam_apotik_panggil,
+                CONVERT(varchar(8), ap.ANTRIJAMSELESAI, 108) AS jam_apotik_selesai,
+                ps.NAMAPASIEN AS nama_pasien,
+                d.FMDDOKTERN AS nama_dokter,
+                c.NAME AS nama_asuransi
+            FROM dbo.ANTRIAN a
+            LEFT JOIN dbo.ANTRIADMISI an 
+                ON an.AKD_ANTRI = LEFT(a.NO_ANTRIAN, 1) 
+            AND an.ANO_URUT = CAST(SUBSTRING(a.NO_ANTRIAN, 3, LEN(a.NO_ANTRIAN)) AS INT) 
+            AND CONVERT(date, an.ATGL_PERIKSA) = CONVERT(date, a.TGL_PERIKSA)
+            LEFT JOIN dbo.ANTRIANAPOTIK ap 
+                ON ap.NOTRANSAKSI = a.NO_TRANSAKSI
+            INNER JOIN dbo.POLIKLINIK p 
+                ON a.KD_POLY = p.FMPKLINIK_ID
+            INNER JOIN dbo.PASIEN ps 
+                ON a.KD_PASIEN = ps.KD_PASIEN
+            INNER JOIN dbo.KUNJUNGANPASIEN kp 
+                ON a.NO_TRANSAKSI = kp.KPNO_TRANSAKSI
+            INNER JOIN dbo.DOKTER d 
+                ON kp.KPKD_DOKTER = d.FMDDOKTER_ID
+            INNER JOIN dbo.CUSTOMER c 
+                ON kp.KD_CUSTOMER = c.CUSID
+            WHERE CONVERT(date, a.TGL_PERIKSA) BETWEEN :tgl_mulai AND :tgl_selesai
+        ";
 
-    if ($poly != '') {
-        $sql .= " AND a.KD_POLY = :poly ";
-        $data = DB::connection('sqlsrv_bill')->select($sql, [
-            'tgl_mulai'   => $tgl_mulai,
-            'tgl_selesai' => $tgl_selesai,
-            'poly'        => $poly,
-        ]);
-    } else {
-        $data = DB::connection('sqlsrv_bill')->select($sql, [
-            'tgl_mulai'   => $tgl_mulai,
-            'tgl_selesai' => $tgl_selesai,
-        ]);
+        if ($poly != '') {
+            $sql .= " AND a.KD_POLY = :poly ";
+            $data = DB::connection('sqlsrv_bill')->select($sql, [
+                'tgl_mulai'   => $tgl_mulai,
+                'tgl_selesai' => $tgl_selesai,
+                'poly'        => $poly,
+            ]);
+        } else {
+            $data = DB::connection('sqlsrv_bill')->select($sql, [
+                'tgl_mulai'   => $tgl_mulai,
+                'tgl_selesai' => $tgl_selesai,
+            ]);
+        }
+
+        return $data;
     }
-
-    return $data;
-}
 
     
     
