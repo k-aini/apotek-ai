@@ -1,7 +1,9 @@
 <table class="table table-bordered" border="1" style="width: 100%; border-collapse: collapse;">
     <tr style="background-color: #ADD8E6; font-weight: bold; text-align: center;">
         <td>No.</td>
-        <td>No TRANSAKSI</td>
+        <td>PASIEN</td>
+        <td>DPJP</td>
+        <td>PEMBAYARAN</td>
         <td>POLY</td>
         <td>TGL PERIKSA</td>
         <td>JAM ANJUNGAN</td>
@@ -18,7 +20,9 @@
     @foreach($data as $key => $val)
     <tr>
         <td style="text-align: center;">{{$no}}</td>
-        <td style="text-align: center;">{{$val->NO_TRANSAKSI}}</td>
+        <td style="text-align: center;">{{$val->nama_pasien}}</td>
+        <td style="text-align: center;">{{$val->nama_dokter}}</td>
+        <td style="text-align: center;">{{$val->nama_asuransi}}</td>
         <td style="text-align: center;">{{$val->FMPKLINIKN}}</td>
         <td style="text-align: center;">
             {{ \Carbon\Carbon::parse($val->TGL_PERIKSA)->format('d-m-Y') }}
