@@ -7,6 +7,7 @@ $(function () {
         previewDataFktp();
         previewDataBaru();
         previewDataWaktu();
+        previewDataSummary();
 
     });
     $(".btn-preview-keksh").click(function () {
@@ -38,6 +39,9 @@ $(function () {
     });
     $(".btn-preview-waktu").click(function () {
         previewDataWaktu();
+    });
+    $(".btn-preview-summary").click(function () {
+        previewDataSummary();
     });
 
 
@@ -73,6 +77,14 @@ $(function () {
         }
     });
     $("#poliklinik_waktu").select2({
+        placeholder: 'Pilih Poliklinik',
+        allowClear: true,
+        width: '100%',
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+    $("#poliklinik_summary").select2({
         placeholder: 'Pilih Poliklinik',
         allowClear: true,
         width: '100%',
@@ -152,6 +164,9 @@ $(function () {
     });
     $(".btn-excel-waktu").click(function () {
         excelPasienWaktu();
+    });
+    $(".btn-excel-summary").click(function () {
+        excelPasienSummary();
     });
     
 
@@ -494,6 +509,32 @@ function previewDataWaktu(){
     });
 }
 
+function previewDataSummary(){ 
+    var bulan_summary_start    = $('#bulan_summary_start').val();
+    var bulan_summary_end      = $('#bulan_summary_end').val();
+    var poliklinik          = ($('#poliklinik_summary').val() == null) ? '' : $('#poliklinik_summary').val();
+
+    $.ajax({
+        type: "GET",
+        url: "/RptPasien/previewDataSummary", 
+        data: {
+            "bulan_summary_start"  : bulan_summary_start,  
+            "bulan_summary_end"    : bulan_summary_end,
+            "poliklinik"        : poliklinik
+        },
+        beforeSend   : function()
+        {
+            $(".preview-data-summary").html('');
+            $(".preview-data-summary").html('<div align="center"><img src="../storage/loading.gif" width="45" height="45"></div>');
+        },
+        success: function (obj) {
+            $('.preview-data-summary').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+        }
+    });
+}
+
 function excelKeKsh() {
 
     var tables = document.querySelectorAll(".preview-data table");
@@ -716,4 +757,31 @@ function excelPasienWaktu() {
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Waktu_Tunggu.xlsx");
+}
+
+function excelPasienSummary() {
+
+    var tables = document.querySelectorAll(".preview-data-summary");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Summary Pasien" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF; 
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_summary_RJ.xlsx");
 }

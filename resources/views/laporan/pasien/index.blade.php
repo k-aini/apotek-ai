@@ -24,7 +24,8 @@
                     <li class="nav-item"><a class="nav-link" id="pills-pasien-tab" data-bs-toggle="pill" href="#pills-pasien" role="tab" aria-controls="pills-pasien" aria-selected="false"><i class="icofont icofont-crutches"></i>Laporan Jumlah Pasien RJ</a></li>      
                     <li class="nav-item"><a class="nav-link" id="pills-fktp-tab" data-bs-toggle="pill" href="#pills-fktp" role="tab" aria-controls="pills-fktp" aria-selected="false"><i class="icofont icofont-crutches"></i>Laporan Jumlah Pasien FKTP</a></li>      
                     <li class="nav-item"><a class="nav-link" id="pills-baru-tab" data-bs-toggle="pill" href="#pills-baru" role="tab" aria-controls="pills-baru" aria-selected="false"><i class="icofont icofont-newspaper"></i>Laporan Pasien Baru</a></li>
-                    <li class="nav-item"><a class="nav-link" id="pills-waktu-tab" data-bs-toggle="pill" href="#pills-waktu" role="tab" aria-controls="pills-waktu" aria-selected="false"><i class="icofont icofont-time"></i>Laporan Waktu Tunggu</a></li>      
+                    <li class="nav-item"><a class="nav-link" id="pills-waktu-tab" data-bs-toggle="pill" href="#pills-waktu" role="tab" aria-controls="pills-waktu" aria-selected="false"><i class="icofont icofont-time"></i>Laporan Waktu Tunggu</a></li>
+                    <li class="nav-item"><a class="nav-link" id="pills-summary-tab" data-bs-toggle="pill" href="#pills-summary" role="tab" aria-controls="pills-summary" aria-selected="false"><i class="icofont icofont-woman-bird"></i>Summary RJ</a></li>      
                 </ul>
             </div>
             <div class="card-body megaoptions-border-space-sm">
@@ -400,6 +401,46 @@
                                 </div>
                                 <div class="col-sm-4"></div>
                                 <div class="col-sm-12 mt-5 preview-data-waktu table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="pills-summary" role="tabpanel" aria-labelledby="pills-summary-tab">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDatasummary')}}">
+                            <div class="row">
+                                <div class="form-group">                           
+                                    <label>Filter Tanggal</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="bulan_summary_start" class="datepicker-here form-control digits" data-language="en"  data-date-format="dd-mm-yyyy" name="bulan_summary_start" value="{{ date('d-m-Y') }}" required>
+                                        <span class="input-group-text">S/D</span>
+                                        <input type="text" id="bulan_summary_end" class="datepicker-here form-control digits" data-language="en" data-date-format="dd-mm-yyyy" name="bulan_summary_end" value="{{ date('d-m-Y') }}" required>
+                                    </div>
+                                </div>  
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">                            
+                                    <label>POLI</label>
+                                        <div class="input-group mb-3">
+                                            <select name="poliklinik_summary" id="poliklinik_summary" class="form-select"> 
+                                                <option value=""></option>
+                                                @foreach($poli as $p)
+                                                    <option value="{{$p->FMPKLINIK_ID}}">{{$p->FMPKLINIKN}}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">                        
+                                    <div class="form-group"> 
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-summary">Preview</button>
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-summary">Download Excel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-summary table-responsive"></div>
                             </div>
                         </form>
                     </div>

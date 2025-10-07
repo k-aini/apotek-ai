@@ -2353,6 +2353,9 @@ Route::group([
 
         Route::get('/previewDataWaktu', [RptPasienController::class, 'previewDataWaktu']);
         Route::get('/printDataWaktu', [RptPasienController::class, 'printDataWaktu']);
+
+        Route::get('/previewDataSummary', [RptPasienController::class, 'previewDataSummary']);
+        Route::get('/printDataSummary', [RptPasienController::class, 'printDataSummary']);
         
     });
 
