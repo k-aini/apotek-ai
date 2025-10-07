@@ -90,6 +90,20 @@ class RptPasienController extends Controller
         ]);
     }
 
+    public function previewDataSummary(Request $request)
+    {
+        $data = $this->getDataSummary($request);
+
+        // Kelompokkan berdasarkan Poli
+        $groupedData = collect($data)->groupBy('POLI');
+
+        return view('laporan.pasien.pdf-summary', [
+            'data' => $groupedData,
+            'request' => $request
+        ]);
+    }
+
+
     public function printDataKeKsh(Request $request){
         $data = $this->getDataKeKsh($request);
         if (!$data) {
@@ -325,10 +339,6 @@ class RptPasienController extends Controller
     }
 
 
-
-    
-
-
     private function getDataTindakan($request) {
         $unit_tindakan = $request->unit_tindakan;
         $tgl_mulai = $request->bln_mulai_tindakan;
@@ -371,48 +381,6 @@ class RptPasienController extends Controller
     }
     
 
-    // private function getDataPasienRj($request) {
-    //     $unit_pasien_rj = $request->unit_pasien_rj;
-    //     $jenis_pasien   = $request->jenis_pasien;
-    //     $tgl_mulai      = $request->bln_mulai_rj;
-    //     $tgl_selesai    = $request->bln_selesai_rj;
-    //    // dd($tgl_mulai, $tgl_selesai);
-        
-    //     $query = "SELECT 
-    //                 *
-    //               FROM VW_KUNJUNGAN_PASIEN_RJ
-    //               WHERE tgl_kunjungan BETWEEN ? AND ?";
-    
-    //     $params = [$tgl_mulai, $tgl_selesai];
-    
-    //     if (!empty($unit_pasien_rj)) {
-    //         $query .= " AND kd_poli = ?";
-    //         $params[] = $unit_pasien_rj;
-    //     }
-
-    //     if (!empty($jenis_pasien)) {
-    //         if ($jenis_pasien == 1) {
-    //             $query .= " AND Jenis_pasien = 'B001'";
-    //         } elseif ($jenis_pasien == 2) {
-    //             $query .= " AND Jenis_pasien = 'XXX05'";
-    //         } elseif ($jenis_pasien == 3) {
-    //             $query .= " AND Jenis_pasien <> 'B001' AND [Jenis_pasien] <> 'XXX05'";
-    //         }
-    //     }
-
-
-    //     if (!empty($jenis_pasien)) {
-    //         $query .= " AND jenis_pasien = ?";
-    //         $params[] = $jenis_pasien;
-    //     }
-    
-    //     $query .= "
-    //               order by tgl_kunjungan";
-    
-    //     $data = DB::connection('sqlsrv_bill')->select(DB::raw($query), $params);
-        
-    //     return $data;
-    // }
     private function getDataPasienRj($request) {
         $unit_pasien_rj = $request->unit_pasien_rj;
         $jenis_pasien   = $request->jenis_pasien;
@@ -699,6 +667,86 @@ class RptPasienController extends Controller
 
         if ($poly != '') {
             $sql .= " AND a.KD_POLY = :poly ";
+            $data = DB::connection('sqlsrv_bill')->select($sql, [
+                'tgl_mulai'   => $tgl_mulai,
+                'tgl_selesai' => $tgl_selesai,
+                'poly'        => $poly,
+            ]);
+        } else {
+            $data = DB::connection('sqlsrv_bill')->select($sql, [
+                'tgl_mulai'   => $tgl_mulai,
+                'tgl_selesai' => $tgl_selesai,
+            ]);
+        }
+
+        return $data;
+    }
+
+    private function getDataSummary($request)
+    {
+        $tgl_mulai   = \Carbon\Carbon::parse($request->bulan_summary_start)->startOfDay()->format('Y-m-d');
+        $tgl_selesai = \Carbon\Carbon::parse($request->bulan_summary_end)->endOfDay()->format('Y-m-d');
+        $poly        = $request->poliklinik;
+
+        $sql = "
+                SELECT 
+                    CASE 
+                        WHEN c.CUSID = 'J002' THEN 'JASA RAHARJA COB BPJS'
+                        WHEN c.CUSID = 'JSTK01' THEN 'JASA RAHARJA COB BPJS TK'
+                        WHEN c.CUSID = 'B001' THEN 'BPJS KESEHATAN'
+                        WHEN c.CUSID = 'B003' THEN 'BPJS UHC'
+                        WHEN c.CUSID = 'BP002' THEN 'BPJS KETENAGAKERJAAN'
+                        ELSE 'ASURANSI'
+                    END AS ASURANSI,
+                    p.FMPKLINIKN AS POLI,
+            
+                    SUM(CASE 
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('1','LAKI-LAKI','L') 
+                        AND k.KPBARU = 1 THEN 1 ELSE 0 END) AS LAKI_BARU,
+            
+                    SUM(CASE 
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('1','LAKI-LAKI','L') 
+                        AND k.KPBARU = 2 THEN 1 ELSE 0 END) AS LAKI_LAMA,
+            
+                    SUM(CASE 
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('2','PEREMPUAN','P') 
+                        AND k.KPBARU = 1 THEN 1 ELSE 0 END) AS PEREMPUAN_BARU,
+            
+                    SUM(CASE 
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('2','PEREMPUAN','P') 
+                        AND k.KPBARU = 2 THEN 1 ELSE 0 END) AS PEREMPUAN_LAMA,
+            
+                    COUNT(*) AS TOTAL
+            
+                FROM 
+                    dbo.TRANSAKSIPASIEN t
+                    INNER JOIN dbo.KUNJUNGANPASIEN k ON t.FTNO_TRANSAKSI = k.KPNO_TRANSAKSI
+                    INNER JOIN dbo.PASIEN ps ON k.KPKD_PASIEN = ps.KD_PASIEN
+                    INNER JOIN dbo.POLIKLINIK p ON k.KPKD_POLY = p.FMPKLINIK_ID
+                    INNER JOIN dbo.CUSTOMER c ON c.CUSID = k.KD_CUSTOMER
+            
+                WHERE 
+                    t.FTBATAL = 0
+                    AND CONVERT(date, k.KPTGL_PERIKSA) BETWEEN :tgl_mulai AND :tgl_selesai
+            
+                GROUP BY 
+                    CASE 
+                        WHEN c.CUSID = 'J002' THEN 'JASA RAHARJA COB BPJS'
+                        WHEN c.CUSID = 'JSTK01' THEN 'JASA RAHARJA COB BPJS TK'
+                        WHEN c.CUSID = 'B001' THEN 'BPJS KESEHATAN'
+                        WHEN c.CUSID = 'B003' THEN 'BPJS UHC'
+                        WHEN c.CUSID = 'BP002' THEN 'BPJS KETENAGAKERJAAN'
+                        ELSE 'ASURANSI'
+                    END,
+                    p.FMPKLINIKN
+            
+                ORDER BY 
+                    p.FMPKLINIKN, ASURANSI
+            ";
+    
+
+        if ($poly != '') {
+            $sql .= " AND p.FMPKLINIK_ID = :poly ";
             $data = DB::connection('sqlsrv_bill')->select($sql, [
                 'tgl_mulai'   => $tgl_mulai,
                 'tgl_selesai' => $tgl_selesai,
