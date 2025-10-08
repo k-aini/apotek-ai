@@ -696,6 +696,7 @@ class RptPasienController extends Controller
                         WHEN c.CUSID = 'B001' THEN 'BPJS KESEHATAN'
                         WHEN c.CUSID = 'B003' THEN 'BPJS UHC'
                         WHEN c.CUSID = 'BP002' THEN 'BPJS KETENAGAKERJAAN'
+                        WHEN c.CUSID = 'XXX05' THEN 'UMUM'
                         ELSE 'ASURANSI'
                     END AS ASURANSI,
                     p.FMPKLINIKN AS POLI,
