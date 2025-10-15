@@ -2356,6 +2356,9 @@ Route::group([
 
         Route::get('/previewDataSummary', [RptPasienController::class, 'previewDataSummary']);
         Route::get('/printDataSummary', [RptPasienController::class, 'printDataSummary']);
+
+        Route::get('/previewDataKia', [RptPasienController::class, 'previewDataKia']);
+        Route::get('/printDataKia', [RptPasienController::class, 'printDataKia']);
         
     });
 
