@@ -59,6 +59,10 @@ $(function () {
      
     });
 
+    $(".btn-preview-kia").click(function () {
+        previewDataKia();
+    });
+
     $("#fktp_select").select2({
         placeholder: 'Pilih FKTP',
         allowClear: true,
@@ -168,7 +172,9 @@ $(function () {
     $(".btn-excel-summary").click(function () {
         excelPasienSummary();
     });
-    
+    $(".btn-excel-kia").click(function () {
+        excelPasienKia();
+    });
 
     $("#unit_tindakan").select2({
         placeholder: 'Pilih Poliklinik',
@@ -535,6 +541,31 @@ function previewDataSummary(){
     });
 }
 
+function previewDataKia(){ 
+    var bulan_kia_start    = $('#bulan_kia_start').val();
+    var bulan_kia_end      = $('#bulan_kia_end').val();
+
+    $.ajax({
+        type: "GET",
+        url: "/RptPasien/previewDataKia", 
+        data: {
+            "bulan_kia_start"  : bulan_kia_start,  
+            "bulan_kia_end"    : bulan_kia_end,
+        },
+        beforeSend   : function()
+        {
+            $(".preview-data-kia").html('');
+            $(".preview-data-kia").html('<div align="center"><img src="../storage/loading.gif" width="45" height="45"></div>');
+        },
+        success: function (obj) {
+            $('.preview-data-kia').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            // console.error("Error:", textStatus, errorThrown);
+        }
+    });
+}
+
 function excelKeKsh() {
 
     var tables = document.querySelectorAll(".preview-data table");
@@ -784,4 +815,31 @@ function excelPasienSummary() {
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_summary_RJ.xlsx");
+}
+
+function excelPasienKia() {
+
+    var tables = document.querySelectorAll(".preview-data-kia");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        var sheetName = "Pendapatan KIA" + (index + 1); 
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF; 
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pendapatan_KIA.xlsx");
 }

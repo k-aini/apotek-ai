@@ -26,6 +26,7 @@
                     <li class="nav-item"><a class="nav-link" id="pills-baru-tab" data-bs-toggle="pill" href="#pills-baru" role="tab" aria-controls="pills-baru" aria-selected="false"><i class="icofont icofont-newspaper"></i>Laporan Pasien Baru</a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-waktu-tab" data-bs-toggle="pill" href="#pills-waktu" role="tab" aria-controls="pills-waktu" aria-selected="false"><i class="icofont icofont-time"></i>Laporan Waktu Tunggu</a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-summary-tab" data-bs-toggle="pill" href="#pills-summary" role="tab" aria-controls="pills-summary" aria-selected="false"><i class="icofont icofont-woman-bird"></i>Summary RJ</a></li>      
+                    <li class="nav-item"><a class="nav-link" id="pills-kia-tab" data-bs-toggle="pill" href="#pills-kia" role="tab" aria-controls="pills-kia" aria-selected="false"><i class="icofont icofont-newspaper"></i>Laporan Pendapatan KIA</a></li>
                 </ul>
             </div>
             <div class="card-body megaoptions-border-space-sm">
@@ -441,6 +442,36 @@
                                 </div>
                                 <div class="col-sm-4"></div>
                                 <div class="col-sm-12 mt-5 preview-data-summary table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="pills-kia" role="tabpanel" aria-labelledby="pills-kia-tab">
+                        <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataKia')}}">
+                            <div class="row">
+                                <div class="form-group">                           
+                                    <label>Filter Tanggal</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="bulan_kia_start" class="datepicker-here form-control digits" data-language="en"  data-date-format="dd-mm-yyyy" name="bulan_kia_start" value="{{ date('d-m-Y') }}" required>
+                                        <span class="input-group-text">S/D</span>
+                                        <input type="text" id="bulan_kia_end" class="datepicker-here form-control digits" data-language="en" data-date-format="dd-mm-yyyy" name="bulan_kia_end" value="{{ date('d-m-Y') }}" required>
+                                    </div>
+                                </div>  
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">                        
+                                    <div class="form-group"> 
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-kia">Preview</button>
+                                            <!-- <button type="submit" class="btn btn-danger btn-print-keksh">Cetak</button> -->
+                                            <button type="button" id="downloadExcel" class="btn btn-primary btn-excel-kia">Download Excel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-12 mt-5 preview-data-kia table-responsive"></div>
                             </div>
                         </form>
                     </div>

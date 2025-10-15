@@ -103,6 +103,14 @@ class RptPasienController extends Controller
         ]);
     }
 
+    public function previewDataKia(Request $request){
+        $data = $this->getDataKia($request);
+        return view('laporan.pasien.pdf-kia', [
+            'data'      => $data,
+            'request'   => $request,
+        ]);
+    }
+
 
     public function printDataKeKsh(Request $request){
         $data = $this->getDataKeKsh($request);
@@ -764,7 +772,25 @@ class RptPasienController extends Controller
         return $data;
     }
 
-    
+    private function getDataKia($request){
+        $tgl_mulai      = \Carbon\Carbon::parse($request->bulan_kia_start)->startOfDay()->format('Y-m-d');
+        $tgl_selesai    = \Carbon\Carbon::parse($request->bulan_kia_end)->endOfDay()->format('Y-m-d');
+
+        $data = DB::connection('sqlsrv_bill')
+                    ->table('KUNJUNGANPASIEN')
+                    ->select('KPNO_TRANSAKSI', 'KPKD_PASIEN', 'NAMAPASIEN', 'KPTGL_PERIKSA', 'FMPKLINIKN', 'ALAMAT')
+                    ->join('TRANSAKSIPASIEN', 'KPNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
+                    ->join('TRANSAKSIPASIEND', 'FTNO_TRANSAKSI', '=', 'FDTNO_TRANSAKSI')
+                    ->join('PASIEN', 'KPKD_PASIEN', '=', 'KD_PASIEN')
+                    ->join('POLIKLINIK', 'KPKD_POLY', '=', 'FMPKLINIK_ID')
+                    ->where('FTBATAL', 0)
+                    ->whereNotIn('KPKD_POLY', ['PK011', 'PK018', 'PK019', 'PK020', 'PK026', 'PK034'])
+                    ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
+                    ->where('FDTKDPRODUKN', 'LIKE', '%BUKU KIA%')
+                    ->get();
+
+        return $data;
+    }
     
     
     
