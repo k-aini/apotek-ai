@@ -73,6 +73,9 @@
                     </div>
                     <div class="col-sm-4">
                     </div>
+                    <div id="loading-inout" style="display: none; text-align: center;"> 
+                         <img src="../storage/loading.gif" alt="Loading..." style="width:120px; height:auto;" />
+                     </div>
                     <div class="col-sm-12 mt-5 preview-data table-responsive">
                     </div>
                 </div>

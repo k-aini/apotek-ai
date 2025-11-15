@@ -1,4 +1,3 @@
-<h1 style="text-align: center;">Laporan {{$status}}  Bahan Makanan {{$jenis}} {{$tgl_mulai}} sampai {{$tgl_selesai}} Tahun {{date('Y', strtotime($tgl_selesai))}}</h1>
 
 <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
     <tr  bgcolor='#808080'>
@@ -22,7 +21,7 @@
         $total_harga = 0; 
     @endphp
     @if(count($data) > 0)
-    @foreach($data as $key => $val)
+    @foreach($data as $key => $val) 
     <tr>
         <td style="text-align: center;">{{$no}}</td>
         <td style="text-align: center;">{{ datetime_short_id($val->tanggal) }}</td>
