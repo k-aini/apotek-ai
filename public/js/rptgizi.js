@@ -183,6 +183,7 @@ function previewDataInOut(){
     var status      =$('#status').val();
     var jenis      =$('#jenis').val();
     var unit = $('#previewunit').val();
+    $('#loading-inout').show();
     $.ajax({
         type: "GET",
         url: base_url('RptGizi/previewDataInOut'),  
@@ -199,7 +200,12 @@ function previewDataInOut(){
         },
         error: function (event, textStatus, errorThrown) {
             pharseError(event, errorThrown);
-        }
+        },
+         complete: function() {
+            
+                $('#loading-inout').hide();
+            }
+        
     });
 }
 
