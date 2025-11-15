@@ -235,75 +235,164 @@ class RptGiziController extends Controller
 
 
 
-    public function printDataInOut(Request $request){
-        $data = $this->getDataInOut($request);
-        if (!$data) {
-            return redirect('');
-        }
-        $title = 'Invoice';
-        $mpdf = new Mpdf([
-            'tempDir' =>  storage_path('framework'),
-            'default_font' => 'Arial',
-        ]);
+    // public function printDataInOut(Request $request){
+    //     $data = $this->getDataInOut($request);
+    //     if (!$data) {
+    //         return redirect('');
+    //     }
+    //     $title = 'Invoice';
+    //     $mpdf = new Mpdf([
+    //         'tempDir' =>  storage_path('framework'),
+    //         'default_font' => 'Arial',
+    //     ]);
 
-        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-        $mpdf->setTitle($title);
-        $mpdf->SetHTMLHeader($header);
+    //     $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+    //     $mpdf->setTitle($title);
+    //     $mpdf->SetHTMLHeader($header);
 
-        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-        $mpdf->showWatermarkImage = true;
+    //     $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+    //     $mpdf->showWatermarkImage = true;
 
-        $mpdf->SetHTMLFooter('
-        <table width="100%">
-            <tr>
-                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-            </tr>
-        </table>');
+    //     $mpdf->SetHTMLFooter('
+    //     <table width="100%">
+    //         <tr>
+    //             <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+    //             <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+    //         </tr>
+    //     </table>');
 
-        $margin_left = 5;
-        $margin_right = 5;
-        $margin_top = 25;
-        $margin_bottom = 5;
-        $paper_type = 'Legal';
+    //     $margin_left = 5;
+    //     $margin_right = 5;
+    //     $margin_top = 25;
+    //     $margin_bottom = 5;
+    //     $paper_type = 'Legal';
 
-        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $statusText = '';
-        if ($request->status == 1) {
-            $statusText = 'Pembelian';
-            $mutasi     =1;
-        } else if ($request->status == 2) {
-            $statusText = 'Pengeluaran';
-            $mutasi     =0;
-        } else if ($request->status == 3) {
-            $statusText = 'Bahan Retur';
-            $mutasi     =0;
-        } else {
-            $statusText = 'Bahan Pemusnahan';
-            $mutasi     =0;
-        }
+    //     $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+    //     $statusText = '';
+    //     if ($request->status == 1) {
+    //         $statusText = 'Pembelian';
+    //         $mutasi     =1;
+    //     } else if ($request->status == 2) {
+    //         $statusText = 'Pengeluaran';
+    //         $mutasi     =0;
+    //     } else if ($request->status == 3) {
+    //         $statusText = 'Bahan Retur';
+    //         $mutasi     =0;
+    //     } else {
+    //         $statusText = 'Bahan Pemusnahan';
+    //         $mutasi     =0;
+    //     }
 
+
+    //         if ($request->jenis == 2) {
+    //             $jenis = 'Basah';
+    //         } else if ($request->jenis == 3) {
+    //             $jenis = 'Kering';
+    //         }
+    //         else{
+    //             $jenis = 'Basah-Kering';
+    //         }
+    //     $mpdf->WriteHTML(view('laporan.gizi.pdf-inout', [
+    //         'data'          => $data,
+    //         'tgl_mulai'     =>$request->tgl_mulai,
+    //         'tgl_selesai'   =>$request->tgl_selesai,
+    //         'status'        => $statusText,
+    //         'jenis'         =>$jenis,
+    //         'mutasi'        =>$mutasi,
+
+    //     ]));
+
+    //     $mpdf->Output();
+    // }
+
+    public function printDataInOut(Request $request)
+    {
+        try {
+
+            $data = $this->getDataInOut($request);
+            if (!$data) {
+                return redirect('');
+            }
+
+            if ($request->status == 1) {
+                $statusText = 'Pembelian';
+                $mutasi = 1;
+            } elseif ($request->status == 2) {
+                $statusText = 'Pengeluaran';
+                $mutasi = 0;
+            } elseif ($request->status == 3) {
+                $statusText = 'Bahan Retur';
+                $mutasi = 0;
+            } else {
+                $statusText = 'Bahan Pemusnahan';
+                $mutasi = 0;
+            }
 
             if ($request->jenis == 2) {
                 $jenis = 'Basah';
-            } else if ($request->jenis == 3) {
+            } elseif ($request->jenis == 3) {
                 $jenis = 'Kering';
-            }
-            else{
+            } else {
                 $jenis = 'Basah-Kering';
             }
-        $mpdf->WriteHTML(view('laporan.gizi.pdf-inout', [
-            'data'          => $data,
-            'tgl_mulai'     =>$request->tgl_mulai,
-            'tgl_selesai'   =>$request->tgl_selesai,
-            'status'        => $statusText,
-            'jenis'         =>$jenis,
-            'mutasi'        =>$mutasi,
 
-        ]));
+            $mpdf = new \Mpdf\Mpdf([
+                'tempDir' => storage_path('framework'),
+                'default_font' => 'Arial',
+                'format' => 'Legal'
+            ]);
 
-        $mpdf->Output();
+
+            $headerHTML = "
+                <h1 style='text-align:center;'>
+                    Laporan {$statusText} Bahan Makanan {$jenis}
+                    {$request->tgl_mulai} sampai {$request->tgl_selesai}
+                </h1>
+                <hr>
+            ";
+
+            $mpdf->WriteHTML($headerHTML);
+
+
+
+            $chunkSize = 1500;
+            $chunks = $data->chunk($chunkSize);   
+
+
+            foreach ($chunks as $index => $chunk) 
+            {
+                if ($index > 0) {
+                    $mpdf->AddPage();
+                }
+
+                // render tabel dengan chunk data
+                $html = view('laporan.gizi.pdf-inout', [
+                    'data'        => $chunk,
+                    'tgl_mulai'   => $request->tgl_mulai,
+                    'tgl_selesai' => $request->tgl_selesai,
+                    'status'      => $statusText,
+                    'jenis'       => $jenis,
+                    'mutasi'      => $mutasi,
+                ])->render();
+
+                $mpdf->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
+            }
+
+            return $mpdf->Output();
+
+        } catch (\Throwable $e) {
+
+            return response()->json([
+                "error" => true,
+                "msg"   => $e->getMessage(),
+                "line"  => $e->getLine()
+            ], 500);
+        }
     }
+
+
+
+
 
     public function printDataComstock(Request $request){
         $data = $this->getDataComstock($request);
@@ -586,7 +675,7 @@ class RptGiziController extends Controller
         return $gizi;
     }
 
-    private function getDataKsmart($request){
+    private function getDataKsmart($request){ 
             $tgl_selesai1 = dateconvert($request->tgl_selesai);
             $tgl_selesai = Carbon::parse($tgl_selesai1)->addDay()->format('Y-m-d');
 
