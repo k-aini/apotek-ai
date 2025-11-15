@@ -74,6 +74,13 @@
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-4">
+                <label class="form-label">Pilih Template</label> 
+                <input type="hidden" id="temphidden" name="temphidden">
+                <select name="tempPil" id="tempPil" class="form-select" ></select>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-4">
                 <label class="form-label">BACAAN</label>
                 <textarea rows="10" name="template" id="template" class="form-control" placeholder="BACAAN RADIOLOGI">{{ isset($data_bill['MRHHASIL']) ? $data_bill['MRHHASIL'] : '' }}</textarea>
             </div>
