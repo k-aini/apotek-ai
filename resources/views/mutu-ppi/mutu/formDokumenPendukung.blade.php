@@ -16,8 +16,8 @@
                 <input class="form-control @error('document') is-invalid @enderror" 
                     type="file" 
                     id="document" 
-                    name="document[]" 
-                    accept=".pdf" 
+                    name="document[]"  
+                    accept=".pdf, .xls, .xlsx"
                     multiple 
                     required>
                 @error('document')

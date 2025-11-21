@@ -370,6 +370,7 @@ class RptLogistikController extends Controller
     private function getDataHisMasuk($request){
         $logistik = Logistik_masuk::with('barang')
                                     ->where('brgKode',$request->logistik_masuk)
+                                    ->whereRaw("brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
                                     ->get();
         return $logistik;
     }
@@ -377,6 +378,7 @@ class RptLogistikController extends Controller
         $logistik = Logistik_keluar::with(['barang','unit'])
                                     ->where('brgKode',$request->logistik_keluar)
                                     ->where('approval',3)
+                                    ->whereRaw("tgl_mutasi BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
                                     ->get();
         return $logistik;
     }
