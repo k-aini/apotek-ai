@@ -33,15 +33,26 @@
                                     </div>
                             </div>
                         </div>
+                        <div class="col-sm-12">
+                            <div class="form-group"> 
+                                <label>Filter Tanggal</label>
+                                <div class="input-group mb-6">
+                                    <input class="form-control calendar" type="text" name="tgl_mulai_hisKel" id="tgl_mulai_hisKel" value="{{date('01-01-Y')}}" required>
+                                    <span class="input-group-text">S/D</span>
+                                    <input class="form-control calendar" type="text" name="tgl_selesai_hisKel" id="tgl_selesai_hisKel" value="{{date('d-m-Y')}}" required>
+                                </div>
+                            </div>
+                        </div>
                     </div> 
                 <div class="row">
                     <div class="col-sm-4">
                     </div>
                     <div class="col-sm-4">                        
                         <div class="form-group"> 
-                            <div class="input-group mb-3">
+                            <div class="input-group mb-6">
                                 <button type="button" class="btn btn-light btn-preview-keluar">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print-keluar">Cetak</button>
+                                <button type="button" id="downloadExcelHisKel" class="btn btn-primary btn-excel-hisKel">Download Excel</button>
                             </div>
                         </div>
                     </div>
@@ -59,6 +70,10 @@
 @endsection
 
 @push('script-default')
+<script src="{{  asset('/js/apexcharts.min.js')}}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/Rptlogistik.js?v='.rand(1,999)) }}"></script>
 <script>
     document.getElementById('kategori').addEventListener('change', function() {
