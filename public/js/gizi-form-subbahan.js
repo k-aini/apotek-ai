@@ -20,6 +20,7 @@ $(function () {
             {"data": "id"},
             {"data": "nama"},
             {"data": "stat"},
+            {"data": "satuan"},
             {"data": "btn"}
         ],  
         order: [
@@ -140,4 +141,33 @@ function deleteDetail(id) {
             });
         }
     });
+}
+
+function getSatuan(id) {
+    if (id) {
+        var satuan_id = $('#satuan_id');
+        $.ajax({
+            url: base_url('reference/getBarangSatuan'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 250,
+            data: {
+                id: id
+            },
+            beforeSend: function () {
+
+            },
+        }).then(function (data) {
+            $.each(data.results, function (i, val) {
+                var option = new Option(val.text, val.id, true, true);
+                satuan_id.append(option).trigger('change');
+            });
+            satuan_id.trigger({
+                type: 'change.select2',
+                params: {
+                    data: data
+                }
+            });
+        });
+    }
 }

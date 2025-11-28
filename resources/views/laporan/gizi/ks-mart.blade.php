@@ -15,6 +15,7 @@
                     <button class="btn btn-success btn-ksmart" data-title="Laporan Ks-Mart"  data-action-url="{{ url('RptGizi/pembelian') }}" > Laporan All Pembalian </button>
                     <button class="btn btn-secondary btn-mutasi-inout" data-title="Laporan Gizi"  data-action-url="{{ url('RptGizi') }}" > Laporan Gizi Masuk Dan Keluar </button>
                     <button class="btn btn-primary btn-comstock" data-title="Laporan Comstock"  data-action-url="{{ url('RptGizi/comstock') }}" > Laporan Comstock </button>
+                    <button class="btn btn-warning btn-his_kel" data-title="History bahan keluar"  data-action-url="{{ url('RptGizi/hiskel') }}" >History Keluar</button>
             </div>
 
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataKsmart')}}">

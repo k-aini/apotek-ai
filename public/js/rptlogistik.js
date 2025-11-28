@@ -83,6 +83,9 @@ $(function () {
     $(".btn-preview-stock").click(function () {
         previewDataStock();
     });
+    $(".btn-preview-stockKeu").click(function () {
+        previewDataStockKeu();
+    });
 
 
     $(".btn-preview-bhp").click(function () {
@@ -151,6 +154,10 @@ $(function () {
         window.location.href = url;
       });
     $('.btn-stock').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+    $('.btn-stock_keu').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
@@ -258,10 +265,33 @@ function previewDataInOut(){
 
 function previewDataStock(){
     var jenis           =$('#jenis').val();
-    var kategori        =$('#kategori').val();
+    var kategori        = $('#kategori').is(':checked') ? 1 : 0; 
+    var tgl_mulai       = $('#tgl_mulai').val();
+    var tgl_selesai     = $('#tgl_selesai').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataStock'),  
+        data: { 
+            "jenis"             :   jenis,
+            "kategori"          :   kategori,
+            "tgl_mulai"         : tgl_mulai,
+            "tgl_selesai"       : tgl_selesai
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+function previewDataStockKeu(){
+    var jenis           =$('#jenis').val();
+    var kategori        =$('#kategori').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('Rptlogistik/previewDataStockKeu'),  
         data: {
             "jenis"             :   jenis,
             "kategori"          :   kategori
