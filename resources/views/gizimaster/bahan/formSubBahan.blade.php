@@ -20,6 +20,16 @@
                 </select>
             </div>
         </div>
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">Satuan</label>
+                    <select class="form-control" name="satuan_id" id="satuan_id">
+                        @foreach($satuan as $val)
+                            <option value="{{$val->satuan}}" {{ isset($data['satuan']) && $data['satuan']==$val->satuan ? 'selected' : '' }}>{{$val->satuan}}</option>
+                        @endforeach
+                    </select>
+            </div>
+        </div>
     </div>
 
     <div class="form-group">
@@ -39,6 +49,7 @@
             <tr>
                 <th style="width: 90px;text-align: center;">ID</th>
                 <th style="text-align: center;">Nama Sub </th>
+                <th style="text-align: center;">Satuan </th>
                 <th style="width: 90px;text-align: center;">Status</th>
                 <th style="width: 200px;text-align: center;">Aksi</th>
             </tr>
@@ -48,6 +59,7 @@
                 <th>ID Sub </th>
                 <th>Nama Sub </th>
                 <th>Status</th>
+                <th>Satuan</th>
                 <th>ID</th>
             </tr> 
         </tfoot>

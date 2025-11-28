@@ -53,6 +53,10 @@ class RptGiziController extends Controller
         return view('laporan.gizi.pembelian', [      
         ]);
     }
+    public function hiskel(){
+        return view('laporan.gizi.hiskel', [      
+        ]);
+    }
    
 
     public function previewData(Request $request){
@@ -191,6 +195,16 @@ class RptGiziController extends Controller
             'gizibahan'         => $gizibahan
         ]);
     }
+    public function previewDataHiskel(Request $request){
+        $data = $this->getDataHiskel($request);
+        $gizibahan = $request->gizibahan;
+        return view('laporan.gizi.pdf-pembelian', [
+            'data'              => $data,
+            'gizibahan'         => $gizibahan,
+            'tgl_mulai'         =>$request->tgl_mulai,
+            'tgl_selesai'       =>$request->tgl_selesai,
+        ]);
+    }
   
     
 
@@ -233,77 +247,6 @@ class RptGiziController extends Controller
         $mpdf->Output();
     }
 
-
-
-    // public function printDataInOut(Request $request){
-    //     $data = $this->getDataInOut($request);
-    //     if (!$data) {
-    //         return redirect('');
-    //     }
-    //     $title = 'Invoice';
-    //     $mpdf = new Mpdf([
-    //         'tempDir' =>  storage_path('framework'),
-    //         'default_font' => 'Arial',
-    //     ]);
-
-    //     $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
-    //     $mpdf->setTitle($title);
-    //     $mpdf->SetHTMLHeader($header);
-
-    //     $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
-    //     $mpdf->showWatermarkImage = true;
-
-    //     $mpdf->SetHTMLFooter('
-    //     <table width="100%">
-    //         <tr>
-    //             <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
-    //             <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
-    //         </tr>
-    //     </table>');
-
-    //     $margin_left = 5;
-    //     $margin_right = 5;
-    //     $margin_top = 25;
-    //     $margin_bottom = 5;
-    //     $paper_type = 'Legal';
-
-    //     $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-    //     $statusText = '';
-    //     if ($request->status == 1) {
-    //         $statusText = 'Pembelian';
-    //         $mutasi     =1;
-    //     } else if ($request->status == 2) {
-    //         $statusText = 'Pengeluaran';
-    //         $mutasi     =0;
-    //     } else if ($request->status == 3) {
-    //         $statusText = 'Bahan Retur';
-    //         $mutasi     =0;
-    //     } else {
-    //         $statusText = 'Bahan Pemusnahan';
-    //         $mutasi     =0;
-    //     }
-
-
-    //         if ($request->jenis == 2) {
-    //             $jenis = 'Basah';
-    //         } else if ($request->jenis == 3) {
-    //             $jenis = 'Kering';
-    //         }
-    //         else{
-    //             $jenis = 'Basah-Kering';
-    //         }
-    //     $mpdf->WriteHTML(view('laporan.gizi.pdf-inout', [
-    //         'data'          => $data,
-    //         'tgl_mulai'     =>$request->tgl_mulai,
-    //         'tgl_selesai'   =>$request->tgl_selesai,
-    //         'status'        => $statusText,
-    //         'jenis'         =>$jenis,
-    //         'mutasi'        =>$mutasi,
-
-    //     ]));
-
-    //     $mpdf->Output();
-    // }
 
     public function printDataInOut(Request $request)
     {
@@ -350,6 +293,12 @@ class RptGiziController extends Controller
                 </h1>
                 <hr>
             ";
+        $mpdf->SetHTMLFooter('
+            <div style="text-align: right; font-size: 10px;">
+                Dicetak tanggal : '.date('d-m-Y H:i').' | Halaman {PAGENO}/{nb}
+            </div>
+        ');
+
 
             $mpdf->WriteHTML($headerHTML);
 
@@ -359,7 +308,7 @@ class RptGiziController extends Controller
             $chunks = $data->chunk($chunkSize);   
 
 
-            foreach ($chunks as $index => $chunk) 
+            foreach ($chunks as $index => $chunk)  
             {
                 if ($index > 0) {
                     $mpdf->AddPage();
@@ -389,9 +338,6 @@ class RptGiziController extends Controller
             ], 500);
         }
     }
-
-
-
 
 
     public function printDataComstock(Request $request){
@@ -580,6 +526,50 @@ class RptGiziController extends Controller
         $mpdf->Output();
     }
 
+    public function printDataHiskel(Request $request){
+        $data = $this->getDataHiskel($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Invoice';
+        $mpdf = new Mpdf([
+            'tempDir' =>  storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My RS', 'Jl. puri anjasmoro', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/storage/image/image-14.png'), 0.1,);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left = 5;
+        $margin_right = 5;
+        $margin_top = 25;
+        $margin_bottom = 5;
+        $paper_type = 'Legal';
+
+        $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $gizibahan = $request->gizibahan;
+        $mpdf->WriteHTML(view('laporan.gizi.pdf-hiskel', [
+            'data'              => $data,
+            'gizibahan'         =>$gizibahan,
+            'tgl_mulai'         =>$request->tgl_mulai,
+            'tgl_selesai'       =>$request->tgl_selesai,
+        ]));
+
+        $mpdf->Output();
+    }
+
     private function getData($request){
         $gizi = RptGizi::with(['jenis','supplier'])
             ->whereRaw(" brgTanggalTerima BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
@@ -718,6 +708,22 @@ class RptGiziController extends Controller
     
         return $gizi;
     }
+
+    private function getDataHiskel($request){
+        $gizibahan = $request->gizibahan;
+
+        $gizi = GiziBahanOut::select('*')
+            ->when(!empty($gizibahan), function ($q) use ($gizibahan) {
+                $q->where('gizibahan_sub_id', $gizibahan);
+            })
+            ->whereRaw(" tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
+            ->orderBy('nama','asc')
+            ->orderBy('tgl_keluar','asc')
+            ->get(); 
+
+        return $gizi;
+    }
+
     
 
     

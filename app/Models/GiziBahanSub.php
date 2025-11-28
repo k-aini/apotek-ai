@@ -15,6 +15,7 @@ class GiziBahanSub extends Model
         'id',
         'nama',
         'stat',
+        'satuan',
         'created_by', 
         'updated_by'
     ];

@@ -2542,6 +2542,7 @@ protected function pharseLogistikformutasi($items)
                 'id'                    => $value->id,
                 'gizibahan_id'          =>$value->gizibahan_id,
                 'nama'                  =>$value->nama,
+                'satuan'                =>$value->satuan,
                 'text'                  => $value->id . ' - ' . $value->nama,
             );
         }
