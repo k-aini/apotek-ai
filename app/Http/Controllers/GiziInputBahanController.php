@@ -172,6 +172,7 @@ class GiziInputBahanController extends Controller
                     $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
                         'stock_blmValidasi'        => $stockBlm,
                         'updated_by'               => Auth::user()->username, 
+                        'satuan_id'                => $request->satuan_id
                     ]);
             } 
                     else {
