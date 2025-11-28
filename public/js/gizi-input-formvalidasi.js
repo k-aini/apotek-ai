@@ -27,10 +27,11 @@ $(function () {
             {
                 "data": "harga",
                 render: function (data, type, row) {
-                    return numeral(data).format('0,0');
+                    return numeral(data).format('0,0.000');
                 },
                 className: 'text-center'
             },
+
             {
                 "data": "total_harga",
                 render: function (data, type, row) {
