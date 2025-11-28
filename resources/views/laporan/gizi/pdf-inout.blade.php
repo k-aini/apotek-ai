@@ -7,10 +7,11 @@
         <td style="width: 250px;">Nama</td>
         <td style="width: 80px;">Jumlah Barang</td>
         <td style="width: 120px;">Satuan</td>
+        <td style="width: 120px;">Harga Satuan</td>
         <td style="width: 120px;">Total Harga</td>
         
         @if($mutasi == 1)
-        <td>Suplier</td>
+        <td>Suplier</td> 
         @endif
   
         
@@ -29,6 +30,7 @@
         <td style="text-align: center;">{{$val->nama}}</td>
         <td style="text-align: center;">{{$val->qty}}</td>
         <td style="text-align: center;">{{$val->satuan}}</td>
+        <td style="text-align: left;">Rp {{ number_format($val->harga, 2, ',', '.') }},-</td>
         <td style="text-align: left;">Rp {{ number_format($val->total_harga, 0, ',', '.') }},-</td>
        
         @if($mutasi == 1)
@@ -49,6 +51,6 @@
 
     <tr>
         <td colspan="{{ $mutasi == 1 ? '6' : '5' }}">Total Harga</td>
-        <td style="text-align: left;" colspan="2">Rp {{ number_format($total_harga, 0, ',', '.') }},-</td>
+        <td style="text-align: left;" colspan="3">Rp {{ number_format($total_harga, 0, ',', '.') }},-</td>
     </tr>
 </table>

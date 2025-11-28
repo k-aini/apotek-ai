@@ -1069,13 +1069,16 @@ Route::group([
         Route::get('/mutasi_inout', [RptLogistikController::class, 'mutasi_inout']);   
         Route::get('/hisKeluar', [RptLogistikController::class, 'hisKeluar']);
         Route::get('/hisMasuk', [RptLogistikController::class, 'hisMasuk']);
+        Route::get('/stockKeu', [RptLogistikController::class, 'stockKeu']);
 
         Route::get('/previewData', [RptLogistikController::class, 'previewData']);
         Route::get('/previewDataBhp', [RptLogistikController::class, 'previewDataBhp']);
-        Route::get('/previewDataStock', [RptLogistikController::class, 'previewDataStock']);
+        Route::get('/previewDataStock', [RptLogistikController::class, 'previewDataStock']); 
         Route::get('/previewDataInOut', [RptLogistikController::class, 'previewDataInOut']);
         Route::get('/previewDataHisMasuk', [RptLogistikController::class, 'previewDataHisMasuk']);
         Route::get('/previewDataHisKeluar', [RptLogistikController::class, 'previewDataHisKeluar']);
+        Route::get('/previewDataStockKeu', [RptLogistikController::class, 'previewDataStockKeu']);
+        
 
         Route::get('/printData', [RptLogistikController::class, 'printData']);
         Route::get('/printDataInOut', [RptLogistikController::class, 'printDataInOut']);
@@ -1083,6 +1086,7 @@ Route::group([
         Route::get('/printDataBhp', [RptLogistikController::class, 'printDataBhp']);
         Route::get('/printDataHisMasuk', [RptLogistikController::class, 'printDataHisMasuk']);
         Route::get('/printDataHisKeluar', [RptLogistikController::class, 'printDataHisKeluar']);
+        Route::get('/printDataStockKeu', [RptLogistikController::class, 'printDataStockKeu']);
     });
 
 
@@ -1415,6 +1419,7 @@ Route::group([
         Route::get('/ksmart', [RptGiziController::class, 'ksmart']);
         Route::get('/stock', [RptGiziController::class, 'stock']);
         Route::get('/pembelian', [RptGiziController::class, 'pembelian']);
+        Route::get('/hiskel', [RptGiziController::class, 'hiskel']);
 
         Route::get('/previewDataInOut', [RptGiziController::class, 'previewDataInOut']);
         Route::get('/previewDataPembalian', [RptGiziController::class, 'previewDataPembalian']);
@@ -1426,6 +1431,8 @@ Route::group([
         Route::get('/previewDataStock', [RptGiziController::class, 'previewDataStock']);
         Route::get('/printDataStock', [RptGiziController::class, 'printDataStock']);
         Route::get('/printDataPembelian', [RptGiziController::class, 'printDataPembelian']);
+        Route::get('/previewDataHiskel', [RptGiziController::class, 'previewDataHiskel']);
+        Route::get('/printDataHiskel', [RptGiziController::class, 'printDataHiskel']);
     });
 
     Route::group([

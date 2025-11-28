@@ -76,20 +76,20 @@
                                             <div class="col-sm-3">
                                                 <div class="form-group mb-3">
                                                     <label class="form-label">Satuan</label>
-                                                    <select class="form-control" name="satuan_id" id="satuan_id">
-                                                        @foreach($satuan as $val)
-                                                        <option value="{{$val->satuan}}" {{ isset($data['satuan']) && $data['satuan']==$val->satuan ? 'selected' : '' }}>{{$val->satuan}}</option>
-                                                        @endforeach
-                                                    </select>
+
+                                                    <input type="text" name="satuan_id" class="form-control" id="satuan_id" required readonly />
+                                                    
                                                 </div>
                                             </div>
                                             <!-- Harga -->
                                             <div class="col-sm-3">
                                                 <div class="form-group mb-3">
-                                                    <label class="form-label">Harga</label><small>*satuan</small>
-                                                    <input type="text" class="form-control money" name="harga" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required />
+                                                    
                                                     <label class="form-label">Total Harga</label>
                                                     <input type="text" class="form-control money" name="total_harga" id="total_harga" value="" required />
+
+                                                    <label class="form-label">Harga</label><small>*satuan</small>
+                                                    <input type="text" class="form-control money" name="harga" id="harga" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required readonly />
                                                 </div>
                                             </div>
                                             <!-- Supplier -->
@@ -212,10 +212,12 @@
                                             <!-- Harga -->
                                             <div class="col-sm-3">
                                                 <div class="form-group mb-3">
-                                                    <label class="form-label">Harga</label><small>*satuan</small>
-                                                    <input type="text" class="form-control money" name="harga2" id="harga2" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required />
+                                                    
                                                     <label class="form-label">Total Harga</label>
                                                     <input type="text" class="form-control money" name="total_harga2" id="total_harga2" value="" required />
+
+                                                    <label class="form-label">Harga</label><small>*satuan</small>
+                                                    <input type="text" class="form-control money" name="harga2" id="harga2" value="{{ isset($data['harga']) ? $data['harga'] : '' }}" required readonly/>
                                                 </div>
                                             </div>
                                             <!-- Supplier -->
@@ -289,23 +291,47 @@
 
 @push('script-default')
 <script>
+    function toNumber(value) {
+        if (!value) return 0;
+        return parseFloat(value.toString().replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    function formatDisplay(value) {
+        if (value === "" || value === null) return "";
+        value = value.toString();
+        value = value.replace('.', ',');
+        return value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
     $(document).ready(function() {
-        $('#qty, #harga').on('input', function() {
-            var qty = $('#qty').val();
-            var harga = $('#harga').val();
-            var total_harga = qty * harga;
-            $('#total_harga').val(total_harga);
+
+
+        $('#total_harga, #qty').on('input', function() {
+            var total = toNumber($('#total_harga').val());
+            var qty   = toNumber($('#qty').val());
+            var harga = 0;
+
+            if (qty > 0) {
+                harga = total / qty;
+            }
+
+            $('#harga').val(formatDisplay(harga.toFixed(3)));
+        });
+
+        // FORM 2
+        $('#total_harga2, #qty2').on('input', function() {
+            var total = toNumber($('#total_harga2').val());
+            var qty   = toNumber($('#qty2').val());
+            var harga2 = 0;
+
+            if (qty2 > 0) {
+                harga2 = total / qty2;
+            }
+
+            $('#harga2').val(formatDisplay(harga2.toFixed(3)));
         });
     });
 
-    $(document).ready(function() {
-        $('#qty2, #harga2').on('input', function() {
-            var qty2 = $('#qty2').val();
-            var harga2 = $('#harga2').val();
-            var total_harga2 = qty2 * harga2;
-            $('#total_harga2').val(total_harga2);
-        });
-    });
 </script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{  asset('/js/gizi-input.js?v='.rand(1,9)) }}"></script>
