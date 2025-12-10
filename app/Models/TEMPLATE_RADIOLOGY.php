@@ -11,11 +11,10 @@ class TEMPLATE_RADIOLOGY extends Model
     use HasFactory;
     protected $table = 'TEMPLATE_RADIOLOGY';
     protected $primaryKey = 'idTemp';
+    protected $keyType = 'string';
     protected $fillable = [
         'idTemp',
-        'kdKlass',
-        'kdProduk',
-        'nmProduk',
+        'nmTemplate',
         'template',
          
         'created_at',
