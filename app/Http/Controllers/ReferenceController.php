@@ -4490,26 +4490,26 @@ protected function pharseLogistikformutasi($items)
 
         $offset = ($page - 1) * $limit;
 
-        $num_data = DB::table('TEMPLATE_RADIOLOGY')->select(['kdProduk']);
+        $num_data = DB::table('TEMPLATE_RADIOLOGY')->select(['nmTemplate']);
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('kdProduk', $request->id);
+            $num_data->where('nmTemplate', $request->id);
         } else {
             $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(kdProduk) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(nmTemplate) like '%" . strtolower($q) . "%'");
             });
         }
         $total_count = $num_data->count();
         $row_data = DB::table('TEMPLATE_RADIOLOGY')->select('*');
 
         if (isset($request->id) && $request->id) {
-            $row_data->where('kdProduk', $request->id);
+            $row_data->where('nmTemplate', $request->id);
         } else {
             $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(nmProduk) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(nmTemplate) like '%" . strtolower($q) . "%'");
             });
         }
-        $row_data->orderBy('kdProduk', 'DESC');
+        $row_data->orderBy('nmTemplate', 'DESC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -4531,10 +4531,10 @@ protected function pharseLogistikformutasi($items)
             $res_array = [];
             foreach ($items as $value) {
                 $res_array[] = array(
-                    'id'                => $value->kdProduk,
-                    'nama'              => $value->nmProduk,
+                    'id'                => $value->idTemp,
+                    'nama'              => $value->nmTemplate,
                     'templ'             => $value->template,
-                    'text'              => $value->kdProduk . ' - ' . $value->nmProduk,
+                    'text'              => $value->nmTemplate,
                 );
             }
             return $res_array;

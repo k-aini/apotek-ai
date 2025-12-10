@@ -99,6 +99,44 @@
         window.open('http://53.2.0.8:8042/stone-webviewer/index.html?study='+$('#uid').val(), '_blank', 'width=800,height=600');
     });
 
+    $("#tempPil").select2({
+        placeholder: 'Pilih Template',
+        dropdownParent: $("#form-modal"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getTemplateRadiologi'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
+    $('#tempPil').on('select2:select', function (e) {
+        ('#template').text(e.params.data.templ);
+    });
+
 });
 
 function submit() {
