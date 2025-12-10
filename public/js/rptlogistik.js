@@ -15,7 +15,7 @@ $(function () {
                     page: params.page || 1,
                     limit: 10
                 };
-                return query;
+                return query; 
             },
             processResults: function (data, params) {
                 params.page = params.page || 1;
@@ -83,6 +83,9 @@ $(function () {
     $(".btn-preview-stock").click(function () {
         previewDataStock();
     });
+    $(".btn-preview-stockKeu").click(function () {
+        previewDataStockKeu();
+    });
 
 
     $(".btn-preview-bhp").click(function () {
@@ -94,6 +97,15 @@ $(function () {
     $(".btn-preview-masuk").click(function () {
         previewDataHisMasuk();
     });
+
+    $(".btn-excel-hisMas").click(function () {
+        excelHisMasuk();
+    });
+
+    $(".btn-excel-hisKel").click(function () {
+        excelHisKel();
+    });
+
     
     $(".btn-print").click(function () {
         
@@ -142,6 +154,10 @@ $(function () {
         window.location.href = url;
       });
     $('.btn-stock').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+    $('.btn-stock_keu').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
     });
@@ -249,10 +265,33 @@ function previewDataInOut(){
 
 function previewDataStock(){
     var jenis           =$('#jenis').val();
-    var kategori        =$('#kategori').val();
+    var kategori        = $('#kategori').is(':checked') ? 1 : 0; 
+    var tgl_mulai       = $('#tgl_mulai').val();
+    var tgl_selesai     = $('#tgl_selesai').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataStock'),  
+        data: { 
+            "jenis"             :   jenis,
+            "kategori"          :   kategori,
+            "tgl_mulai"         : tgl_mulai,
+            "tgl_selesai"       : tgl_selesai
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+function previewDataStockKeu(){
+    var jenis           =$('#jenis').val();
+    var kategori        =$('#kategori').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('Rptlogistik/previewDataStockKeu'),  
         data: {
             "jenis"             :   jenis,
             "kategori"          :   kategori
@@ -288,12 +327,16 @@ function previewDataBhp(){
     });
 }
 function previewDataHisMasuk(){
-    var logistik_masuk           =$('#logistik_masuk').val();
+    var logistik_masuk      =$('#logistik_masuk').val();
+    var tgl_mulai           = $('#tgl_mulai_hisMas').val();
+    var tgl_selesai         = $('#tgl_selesai_hisMas').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataHisMasuk'),  
         data: {
             "logistik_masuk"        : logistik_masuk,
+            "tgl_mulai"             : tgl_mulai,
+            "tgl_selesai"           : tgl_selesai
         },
         success: function (obj) {
             console.log(obj);
@@ -305,12 +348,17 @@ function previewDataHisMasuk(){
     });
 }
 function previewDataHiskeluar(){
-    var logistik_keluar           =$('#logistik_keluar').val();
+    var logistik_keluar     =$('#logistik_keluar').val();
+    var tgl_mulai           = $('#tgl_mulai_hisKel').val();
+    var tgl_selesai         = $('#tgl_selesai_hisKel').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataHisKeluar'),  
         data: {
             "logistik_keluar"       : logistik_keluar,
+            "tgl_mulai"             : tgl_mulai,
+            "tgl_selesai"           : tgl_selesai
+            
         },
         success: function (obj) {
             console.log(obj);
@@ -373,4 +421,48 @@ function excelStock() {
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Stock_Logistik.xlsx");
+}
+
+function excelHisMasuk() {
+    var table = document.querySelector(".preview-data table");
+
+    if (!table) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    var ws = XLSX.utils.table_to_sheet(table);
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Data");
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "HisMasuk_Logistik.xlsx");
+}
+
+function excelHisKel() {
+    var table = document.querySelector(".preview-data table");
+
+    if (!table) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    var ws = XLSX.utils.table_to_sheet(table);
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Data");
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "HisKeluar_Logistik.xlsx");
 }

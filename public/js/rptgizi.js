@@ -41,6 +41,7 @@ $(function () {
         previewDataKsmart();
         previewDataStock();
         previewDataPembelian();
+        previewDataHiskel();
     });
     $(".btn-preview").click(function () {
         previewData();
@@ -60,6 +61,9 @@ $(function () {
     }); 
     $(".btn-preview-pembelian").click(function () {
         previewDataPembelian();
+    });
+    $(".btn-preview-hiskel").click(function () {
+        previewDataHiskel();
     }); 
    
 
@@ -124,6 +128,11 @@ $(function () {
         window.location.href = url;
     });
 
+    $('.btn-his_kel').click(function() {
+        var url = $(this).data('action-url');
+        window.location.href = url;
+    });
+
     $("#previewunit").select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
@@ -183,6 +192,7 @@ function previewDataInOut(){
     var status      =$('#status').val();
     var jenis      =$('#jenis').val();
     var unit = $('#previewunit').val();
+    $('#loading-inout').show();
     $.ajax({
         type: "GET",
         url: base_url('RptGizi/previewDataInOut'),  
@@ -199,7 +209,12 @@ function previewDataInOut(){
         },
         error: function (event, textStatus, errorThrown) {
             pharseError(event, errorThrown);
-        }
+        },
+         complete: function() {
+            
+                $('#loading-inout').hide();
+            }
+        
     });
 }
 
@@ -273,6 +288,28 @@ function previewDataPembelian(){
         url: base_url('RptGizi/previewDataPembalian'),  
         data: {
             "gizibahan"       : gizibahan 
+        },
+        success: function (obj) {
+            console.log(obj);
+            $('.preview-data').html(obj);
+        },
+        error: function (event, textStatus, errorThrown) {
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+function previewDataHiskel(){
+    var gizibahan      =$('#gizibahan').val();
+    var tgl_mulai   = $('#tgl_mulai').val();
+    var tgl_selesai = $('#tgl_selesai').val();
+    $.ajax({
+        type: "GET",
+        url: base_url('RptGizi/previewDataHiskel'),  
+        data: {
+            "gizibahan"         : gizibahan,
+            "tgl_mulai"         : tgl_mulai,
+            "tgl_selesai"       : tgl_selesai
         },
         success: function (obj) {
             console.log(obj);

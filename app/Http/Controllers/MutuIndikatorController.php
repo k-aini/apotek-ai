@@ -1018,9 +1018,6 @@ class MutuIndikatorController extends Controller
                 'check'             => 'required',
                 'do'                => 'required',
                 'action'            => 'required',
-                'langkah'           => 'required',
-                'masalah'           => 'required',
-                'upaya'             => 'required',
                 'penanggungjawab'   => 'required',
             ]);
     
@@ -1168,9 +1165,9 @@ class MutuIndikatorController extends Controller
                     'cek'               =>$request->check, 
                     'action'            =>$request->action, 
                     'do'                =>$request->do, 
-                    'masalah'           =>$request->masalah,
-                    'langkah'           =>$request->langkah, 
-                    'upaya'             =>$request->upaya, 
+                    'masalah'           =>'-',
+                    'langkah'           =>'-', 
+                    'upaya'             =>'-', 
                     'penanggungjawab'   =>$request->penanggungjawab, 
                     'kepala'            =>$request->kepala, 
                     'bulan'             =>$parts[1], 
@@ -1226,9 +1223,6 @@ class MutuIndikatorController extends Controller
                 'cek'               => 'required',
                 'do'                => 'required',
                 'action'            => 'required',
-                'langkah'           => 'required',
-                'masalah'           => 'required',
-                'upaya'             => 'required',
             ]);
     
             if ($validator->fails()) {
@@ -1251,9 +1245,9 @@ class MutuIndikatorController extends Controller
                         'cek'        => $request->cek, 
                         'action'     => $request->action, 
                         'do'         => $request->do, 
-                        'masalah'    => $request->masalah,
-                        'langkah'    => $request->langkah, 
-                        'upaya'      => $request->upaya, 
+                        'masalah'    => '-',
+                        'langkah'    => '-', 
+                        'upaya'      => '-', 
                         'updated_by' => Auth::user()->name,
                     ]);
     
@@ -1409,10 +1403,11 @@ class MutuIndikatorController extends Controller
 
             // Validator for multiple files
             $validator = Validator::make($request->all(), [
-                'dok_pendukung_by' => 'required|string',
-                'bulan_tahun'      => 'required',
-                'document.*'       => 'file|mimes:pdf', 
-                'id'               => 'required',
+                'dok_pendukung_by'  => 'required|string',
+                'bulan_tahun'       => 'required',
+                // 'document.*'       => 'file|mimes:pdf', 
+                'document.*'        => 'file|mimes:pdf,xls,xlsx',
+                'id'                => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -1432,8 +1427,6 @@ class MutuIndikatorController extends Controller
             $date = Carbon::createFromFormat('m-Y', $bulanTahun);
             $monthTwoDigits = $date->format('m');
             
-            //dd($request->id,$request->bulan_tahun,$date->month);
-            // Check if data exists in MutuKirimIndikator for the specified month and year
             $laporan = MutuKirimIndikator::where('indikator_unit_id', $request->id)
                 ->whereMonth('tanggal', $date->month)
                 ->whereYear('tanggal', $date->year)
@@ -1450,16 +1443,6 @@ class MutuIndikatorController extends Controller
                     'response' => [],
                 ], 200);
             }
-            // if (!empty($laporan->dok_pendukung)) {
-            //     DB::rollBack();
-            //     return response()->json([
-            //         'metadata' => [
-            //             'message' => 'Dokumen pendukung untuk bulan tersebut sudah pernah di upload.',
-            //             'code' => 201,
-            //         ],
-            //         'response' => [],
-            //     ], 200);
-            // }
 
             $existingDocuments = json_decode($laporan->dok_pendukung, true) ?? [];
 
@@ -1477,22 +1460,6 @@ class MutuIndikatorController extends Controller
             $allDocuments = array_merge($existingDocuments, $newDocuments);
             $filePath = json_encode($allDocuments); 
 
-        //     $documents = [];
-        // if ($request->hasFile('document')) {
-        //     $counter = 1; 
-        //     foreach ($request->file('document') as $file) {
-        //         $fileName = $laporan->id . '-' . $counter . '.' . $file->getClientOriginalExtension();
-        //         $file->move(public_path('storage/mutuPendukung'), $fileName);
-        //         $documents[] = $fileName;
-        //         $counter++; 
-        //     }
-        // }
-
-
-            // Convert the array of file names to JSON
-            //$filePath = json_encode($documents);
-
-            // Update the MutuKirimIndikator with the document paths
             $this->response = $laporan->update([
                 'dok_pendukung'    => $filePath,
                 'dok_pendukung_by' => $request->dok_pendukung_by,

@@ -29,7 +29,7 @@ class GiziInputBahanController extends Controller
 
     public function __construct()
     {
-        $this->middleware('auth');
+        $this->middleware('auth'); 
         $this->pembayaran = [
             'Jatuh Tempo',
             'Cash',
@@ -141,16 +141,15 @@ class GiziInputBahanController extends Controller
             }
 
             DB::beginTransaction();
-           
-            //dd($request->tgl_beli);
+            // normalize angka format Indonesia ke format numeric
+                $harga = 0;
+                if ($request->qty > 0) {
+                    $harga = number_format($request->total_harga / $request->qty, 3, '.', '');
+                }
+   
             if ($request->id) 
             {
-               // dd($request->tgl_beli);
-              
-               
-                
-                // Now $tgl should be in the format 'Y-m-d' and can be used in your database queries.
-                
+          
                 $total=($request->harga)*($request->qty);
                     $this->response = GiziBahanInput::where('id', '=', $request->id)->update([
                         'qty'                   => $request->qty,
@@ -161,7 +160,7 @@ class GiziInputBahanController extends Controller
                         'supplier_id'           => $request->supplier_id,
                         'pembayaran'            => $request->pembayaran,
                         'satuan'                => $request->satuan_id,
-                        'harga'                 => $request->harga,
+                        'harga'                 => $harga,
                         'total_harga'           => $request->total_harga,
                         'keterangan'            => $request->keterangan,
                         'tgl_beli'              => $formattedTglForDatabase,
@@ -173,6 +172,7 @@ class GiziInputBahanController extends Controller
                     $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
                         'stock_blmValidasi'        => $stockBlm,
                         'updated_by'               => Auth::user()->username, 
+                        'satuan_id'                => $request->satuan_id
                     ]);
             } 
                     else {
@@ -192,7 +192,7 @@ class GiziInputBahanController extends Controller
                     'qty'                       => $request->qty,
                     'qty_sisa'                  => $request->qty,
                     'satuan'                    => $request->satuan_id,
-                    'harga'                     => $request->harga,
+                    'harga'                     => $harga,
                     'total_harga'               => $request->total_harga,
                     'tgl_beli'                  => $formattedTglForDatabase,
                     'pembayaran'                => $request->pembayaran,
@@ -292,7 +292,7 @@ class GiziInputBahanController extends Controller
             
                 
                 //dd($tgl,$request->id2,$request->gizibahan_sub_id2,$request->qty2);
-                
+                $harga = $request->total_harga2/$request->qty2;
                     $this->response = GiziBahanInput::where('id', '=', $request->id2)->update([
                         'qty'                   => $request->qty2,
                         'qty_sisa'              => $request->qty2,
@@ -302,7 +302,7 @@ class GiziInputBahanController extends Controller
                         'supplier_id'           => $request->supplier_id2,
                         'pembayaran'            => $request->pembayaran2,
                         'satuan'                => $request->satuan_id2,
-                        'harga'                 => $request->harga2,
+                        'harga'                 => $harga,
                         'total_harga'           => $request->total_harga2,
                         'keterangan'            => $request->keterangan2,
                         'tgl_beli'              => $tgl,
