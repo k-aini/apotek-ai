@@ -13,8 +13,7 @@ $(function () {
         }],
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
-            {"data": "kdProduk"},
-            {"data": "nmProduk"},
+            {"data": "nmTemplate"},
             {"data": "detailtemplate"},
             {"data": "btn"}
         ],
