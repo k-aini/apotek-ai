@@ -1,43 +1,46 @@
 <h1 style="text-align: center;">Laporan Stock Logistik</h1>
 
+
+
 <table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
     <tr bgcolor='#808080'>
         <td style="width: 40px;">No.</td>
-        <td style="width: 100px;">jenis</td>
-        <td style="width: 100px;">Type</td>
-        <td style="width: 200px;">Nama</td>
-        <td style="width: 50px;">Stock</td>
+        <td style="width: 40px;">Nama Barang.</td>
+        
+        <td style="width: 50px;">Stock Awal</td>
         <td style="width: 50px;">Total Stock Masuk</td>
         <td style="width: 50px;">Total Stock Keluar</td>
-        <td style="width: 80px;">Satuan</td>
+        <td style="width: 50px;">Stock Sekarang</td>
+        <td style="width: 50px;">Satuan</td>
+        <td style="width: 50px;">Supplier</td>
+
         <td style="width: 80px;">Harga Satuan</td>
-        <td style="width: 80px;">Harga Stock Total</td>
-        <td style="width: 80px;">RAK</td>
-        <td style="width: 80px;">Suplier</td>
+        <td style="width: 80px;">Harga Total</td>
     </tr>
-    @php
-        $no = 1;
-    @endphp
-    @if(count($data) > 0)
-        @foreach($data as $val)
-            @php
-                // Calculate Harga Stock Total
-                $hargaStokTotal = $val->brgStok * $val->brgHarga;
-            @endphp
-            <tr>
-                <td style="text-align: center;">{{$no++}}</td>
-                <td style="text-align: center;">{{$val->brgJenis}}</td>
-                <td style="text-align: center;">{{$val->type}}</td>
-                <td style="text-align: center;">{{$val->brgNama}}</td>
-                <td style="text-align: center;">{{$val->brgStok}}</td>
-                <td style="text-align: center;">{{ $val->qty ?? '' }}</td>
-                <td style="text-align: center;">{{ $val->qtyKeluar ?? '' }}</td>
-                <td style="text-align: center;">{{ $val->brgSatuan ?? '' }}</td>
-                <td style="text-align: center;">Rp {{ number_format($val->brgHarga, 0, ',', '.') }},-</td>
-                <td style="text-align: center;">Rp {{ number_format($hargaStokTotal, 0, ',', '.') }},-</td>
-                <td style="text-align: center;">{{ $val->nama_rak ?? '' }}</td>
-                <td style="text-align: center;">{{ $val->nama_sup ?? '' }}</td>
-            </tr>
-        @endforeach
-    @endif
+
+    @php $no = 1; @endphp
+    
+    @foreach($data as $val)
+    <tr>
+        <td style="text-align:center;">{{ $no++ }}</td>
+
+        <td style="text-align:center;">{{ $val->nama_barang }}</td>
+        <td style="text-align:center;">{{ $val->saldo_awal }}</td>
+        <td style="text-align:center;">{{ $val->masuk_periode }}</td>
+        <td style="text-align:center;">{{ $val->keluar_periode }}</td>
+        <td style="text-align:center; font-weight:bold;">{{ $val->saldo_akhir }}</td>
+        <td style="text-align:center;">{{ $val->brgSatuan }}</td>
+        <td style="text-align:center;">{{ $val->supplier_nama }}</td>
+
+        <td style="text-align:right;">
+            Rp {{ number_format($val->harga_satuan,0,',','.') }}
+        </td>
+
+        <td style="text-align:right; font-weight:bold;">
+            Rp {{ number_format($val->saldo_akhir * $val->harga_satuan,0,',','.') }}
+        </td>
+    </tr>
+    @endforeach
 </table>
+
+

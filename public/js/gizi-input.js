@@ -18,7 +18,7 @@ $(function () {
                 };
                 return query;
             },
-            processResults: function (data, params) {
+            processResults: function (data, params) { 
                 params.page = params.page || 1;
                 return {
                     results: data.results,
@@ -160,7 +160,7 @@ $(function () {
         $("#tgl_beli").val(data.tgl_beli);
         $("#pembayaran").val(data.pembayaran);
         $("#total_harga").val(data.total_harga);
-        //$("#satuan").val(data.satuan);
+        $("#satuan_id").val(data.satuan);
         getSatuan(data.satuan.satuan);
         $("#harga").val(data.harga);
         $("#keterangan").val(data.keterangan);
@@ -242,6 +242,7 @@ $(function () {
                             $("#tgl_beli2").val(data.tgl_beli);
                             $("#pembayaran2").val(data.pembayaran);
                             $("#total_harga2").val(data.total_harga);
+                            $("#satuan_id2").val(data.satuan);
                             getSatuan2(data.satuan.satuan);
                             $("#harga2").val(data.harga);
                             $("#keterangan2").val(data.keterangan);
@@ -258,12 +259,14 @@ $(function () {
 $('#gizibahan_sub_id').on('select2:select', function (e) {
     $('#nama').val(e.params.data.nama );
     $('#gizibahan_id').val(e.params.data.gizibahan_id);
+    $('#satuan_id').val(e.params.data.satuan);
 });
 
 $('#gizibahan_sub_id2').on('select2:select', function (e) {
     $('#nama2').val(e.params.data.nama );
     $('#gizibahan_id2').val(e.params.data.gizibahan_id);
     $('#gizibahan_edit').val(e.params.data.id);
+    $('#satuan_id2').val(e.params.data.satuan);
 });
 
 $("#supplier_id").select2({
@@ -334,73 +337,73 @@ $("#supplier_id2").select2({
     }
 });
 
-$("#satuan_id").select2({
-    placeholder: 'Pilih Supplier',
+// $("#satuan_id").select2({
+//     placeholder: 'Pilih satuan',
     
-    allowClear: true,
-    width: '100%',
-    ajax: {
-        url: base_url('reference/getBarangSatuan'),
-        type: 'GET',
-        dataType: 'json',
-        delay: 500,
-        data: function (params) {
-            var query = {
-                q: params.term,
-                page: params.page || 1,
-                limit: 10
-            };
-            return query;
-        },
-        processResults: function (data, params) {
-            params.page = params.page || 1;
-            return {
-                results: data.results,
-                pagination: {
-                    more: (params.page * 10) < data.total_count
-                }
-            };
-        },
-        cache: true
-    },
-    escapeMarkup: function (markup) {
-        return markup;
-    }
-});
+//     allowClear: true,
+//     width: '100%',
+//     ajax: {
+//         url: base_url('reference/getBarangSatuan'),
+//         type: 'GET',
+//         dataType: 'json',
+//         delay: 500,
+//         data: function (params) {
+//             var query = {
+//                 q: params.term,
+//                 page: params.page || 1,
+//                 limit: 10
+//             };
+//             return query;
+//         },
+//         processResults: function (data, params) {
+//             params.page = params.page || 1;
+//             return {
+//                 results: data.results,
+//                 pagination: {
+//                     more: (params.page * 10) < data.total_count
+//                 }
+//             };
+//         },
+//         cache: true
+//     },
+//     escapeMarkup: function (markup) {
+//         return markup;
+//     }
+// });
 
-$("#satuan_id2").select2({
-    placeholder: 'Pilih Supplier',
+// $("#satuan_id2").select2({
+//     placeholder: 'Pilih Satuan',
     
-    allowClear: true,
-    width: '100%',
-    ajax: {
-        url: base_url('reference/getBarangSatuan'),
-        type: 'GET',
-        dataType: 'json',
-        delay: 500,
-        data: function (params) {
-            var query = {
-                q: params.term,
-                page: params.page || 1,
-                limit: 10
-            };
-            return query;
-        },
-        processResults: function (data, params) {
-            params.page = params.page || 1;
-            return {
-                results: data.results,
-                pagination: {
-                    more: (params.page * 10) < data.total_count
-                }
-            };
-        },
-        cache: true
-    },
-    escapeMarkup: function (markup) {
-        return markup;
-    }
-});
+//     allowClear: true,
+//     width: '100%',
+//     ajax: {
+//         url: base_url('reference/getBarangSatuan'),
+//         type: 'GET',
+//         dataType: 'json',
+//         delay: 500,
+//         data: function (params) {
+//             var query = {
+//                 q: params.term,
+//                 page: params.page || 1,
+//                 limit: 10
+//             };
+//             return query;
+//         },
+//         processResults: function (data, params) {
+//             params.page = params.page || 1;
+//             return {
+//                 results: data.results,
+//                 pagination: {
+//                     more: (params.page * 10) < data.total_count
+//                 }
+//             };
+//         },
+//         cache: true
+//     },
+//     escapeMarkup: function (markup) {
+//         return markup;
+//     }
+// });
 
 
 
@@ -568,39 +571,39 @@ function getSupplier2(id) {
     }
 }
 
-function getSatuan2(id) {
-    if (id) {
-        console.log('test');
-        var satuan_id2 = $('#satuan_id2');
-        $.ajax({
-            url: base_url('reference/getBarangSatuan'),
-            type: 'GET',
-            dataType: 'json',
-            delay: 250,
-            data: {
-                id: id
-            },
-            beforeSend: function () {
+// function getSatuan2(id) {
+//     if (id) {
+//         console.log('test');
+//         var satuan_id2 = $('#satuan_id2');
+//         $.ajax({
+//             url: base_url('reference/getBarangSatuan'),
+//             type: 'GET',
+//             dataType: 'json',
+//             delay: 250,
+//             data: {
+//                 id: id
+//             },
+//             beforeSend: function () {
 
-            },
-        }).then(function (data) {
+//             },
+//         }).then(function (data) {
 
-            // create the option and append to Select2
-            $.each(data.results, function (i, val) {
-                var option = new Option(val.text, val.id, true, true);
-                satuan_id2.append(option).trigger('change');
-            });
+//             // create the option and append to Select2
+//             $.each(data.results, function (i, val) {
+//                 var option = new Option(val.text, val.id, true, true);
+//                 satuan_id2.append(option).trigger('change');
+//             });
 
-            // manually trigger the `select2:select` event
-            satuan_id2.trigger({
-                type: 'change.select2',
-                params: {
-                    data: data
-                }
-            });
-        });
-    }
-}
+//             // manually trigger the `select2:select` event
+//             satuan_id2.trigger({
+//                 type: 'change.select2',
+//                 params: {
+//                     data: data
+//                 }
+//             });
+//         });
+//     }
+// }
 
 
 

@@ -16,9 +16,9 @@
                     <button class="btn btn-primary btn-mutasi-inout" data-title="Mutasi IN/OUT"  data-action-url="{{ url('Rptlogistik/mutasi_inout') }}" >Mutasi In/Out</button>
                     <button class="btn btn-success btn-bhp" data-title="Laporan Bhp"  data-action-url="{{ url('Rptlogistik/bhp_pakai') }}" >Laporan BHP </button>
                     <button class="btn btn-warning btn-his-keluar" data-title="Histori Keluar"  data-action-url="{{ url('Rptlogistik/hisKeluar') }}" >History Keluar </button>
-            </div>
+            </div><button class="btn btn-secondary btn-stock_keu" data-title="Stok Keuangan"  data-action-url="{{ url('Rptlogistik/stockKeu') }}" >History Bulanan</button>
 
-            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('Rptlogistik/printDataHisMasuk')}}">
+            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('Rptlogistik/printDataHisMasuk')}}"> 
                 <div class="row">
                                          
                     <div class="form-group">                                         
@@ -32,15 +32,27 @@
                                     </div>
                             </div>
                         </div>
+                        <div class="col-sm-12">
+                            <div class="form-group"> 
+                                <label>Filter Tanggal</label>
+                                <div class="input-group mb-6">
+                                    <input class="form-control calendar" type="text" name="tgl_mulai_hisMas" id="tgl_mulai_hisMas" value="{{date('01-01-Y')}}" required>
+                                    <span class="input-group-text">S/D</span>
+                                    <input class="form-control calendar" type="text" name="tgl_selesai_hisMas" id="tgl_selesai_hisMas" value="{{date('d-m-Y')}}" required>
+                                </div>
+                            </div>
+                        </div>
                     </div> 
                 <div class="row">
                     <div class="col-sm-4">
                     </div>
-                    <div class="col-sm-4">                        
+                    <div class="col-sm-6">                        
                         <div class="form-group"> 
-                            <div class="input-group mb-3">
+                            <div class="input-group mb-6">
+                                <br/>
                                 <button type="button" class="btn btn-light btn-preview-masuk">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print-masuk">Cetak</button>
+                                <button type="button" id="downloadExcelHisMas" class="btn btn-primary btn-excel-hisMas">Download Excel</button>
                             </div>
                         </div>
                     </div>
@@ -58,6 +70,10 @@
 @endsection
 
 @push('script-default')
+<script src="{{  asset('/js/apexcharts.min.js')}}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/Rptlogistik.js?v='.rand(1,999)) }}"></script>
 <script>
     document.getElementById('kategori').addEventListener('change', function() {

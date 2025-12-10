@@ -180,7 +180,7 @@
                                 <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="action" id="action" required>{{ isset($data['action']) ? $data['action'] : '' }}</textarea>
                             </div>
                         </div>
-                        <div class="col-sm-12">
+                        <!-- <div class="col-sm-12">
                             <div class="form-group mb-3">
                                 <label class="form-label">LANGKAH KERJA UNTUK MENCAPAI TARGET</label>
                                 <textarea rows="12" class="form-control" autocomplete="on" placeholder="Langkah" name="langkah" id="langkah" required>{{ isset($data['do']) ? $data['do'] : '' }}</textarea>
@@ -197,7 +197,7 @@
                                 <label class="form-label">UPAYA PERBAIKAN</label>
                                 <textarea rows="12" class="form-control" autocomplete="on" placeholder="Action/ACT" name="upaya" id="upaya" required>{{ isset($data['upaya']) ? $data['upaya'] : '' }}</textarea>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="col-sm-6">
                             <div class="form-group mb-3">
                                 <label class="form-label">Penanggungjawab Mutu Unit</label>

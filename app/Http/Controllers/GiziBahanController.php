@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\GiziBahan;
 use App\Models\GiziBahanSub;
+use App\Models\BarangSatuan;
 use Yajra\DataTables\DataTables;
 use Exception;
 use Illuminate\Validation\Rule;
@@ -64,7 +65,7 @@ class GiziBahanController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            $validator = Validator::make($request->all(), [
+            $validator = Validator::make($request->all(), [ 
                 'nama' => 'required|string|unique:gizibahan',
             ]);
 
@@ -252,9 +253,10 @@ class GiziBahanController extends Controller
         }
 
         return view('gizimaster.bahan.formSubBahan', [
-            'url' => url('/gizibahan/submitSubBahan'),
-            'stat' => $this->stat,
-            'gizibahan_id' => $request->id,
+            'url'               => url('/gizibahan/submitSubBahan'),
+            'stat'              => $this->stat,
+            'satuan'            => BarangSatuan::all(),
+            'gizibahan_id'      => $request->id,
         ]);
     }
 
@@ -267,6 +269,7 @@ class GiziBahanController extends Controller
         ->select([
             'gizibahan_sub.gizibahan_id',
             'gizibahan_sub.nama',
+            'gizibahan_sub.satuan',
             'gizibahan_sub.stat',
             'gizibahan_sub.id',
         ]);
@@ -289,67 +292,140 @@ class GiziBahanController extends Controller
             ->make(true);
     }
 
-    public function submitSubBahan(Request $request)
+    // public function submitSubBahan(Request $request)
+    // {
+    //     try {
+    //         if (!$request->ajax()) { 
+    //             return redirect('');
+    //         }
+    //         $validator = Validator::make($request->all(), [
+    //             //'kode' => 'required|string|unique:gizibahan_sub',
+    //             'nama' => 'required|string|unique:gizibahan_sub',   
+    //         ]);
+
+    //         if ($validator->fails()) {
+    //             $errors = json_decode($validator->errors(), true);
+    //             $this->res_code = 201;
+    //             return response()->json([
+    //                 'metadata' => array(
+    //                     'message' => errorValidasi($validator->errors()),
+    //                     'code' => $this->res_code,
+    //                 ),
+    //                 'response' => $errors,
+    //             ], 200);
+    //         }
+            
+    //         DB::beginTransaction();
+    //         $exist = GiziBahanSub::where('id', $request->id)->first();
+    //         if($exist){
+    //             $this->response = GiziBahanSub::where('id', $request->id)
+    //             ->update([
+    //                 'gizibahan_id'      => $request->gizibahan_id,
+    //                 'nama'              => $request->nama,
+    //                 'satuan'            => $request->satuan_id,
+    //                 'stat'              => $request->stat,
+    //             ]);
+    //             $this->message = "Data berhasil diupdate";
+    //         }else{
+    //             $this->response = GiziBahanSub::create([
+    //                 'gizibahan_id'  => $request->gizibahan_id,
+    //                 'satuan'        => $request->satuan_id,
+    //                 'nama'          => $request->nama,
+    //                 'stat'          => $request->stat,
+    //             ]);
+    //             $this->message = "Data berhasil disimpan";
+    //         }
+
+    //         DB::commit();
+    //     } catch (Exception $e) {
+    //         DB::rollBack();
+    //         $this->message = errorMessage($e->getMessage());
+    //         $this->res_code = 201;
+            
+    //     }
+
+
+    //     return response()->json([
+    //         'metadata' => array(
+    //             'message' => $this->message,
+    //             'code' => $this->res_code,
+    //         ),
+    //         'response' => $this->response,
+    //     ], 200);
+    // }
+
+
+public function submitSubBahan(Request $request)
     {
         try {
             if (!$request->ajax()) { 
                 return redirect('');
             }
+
+           //dd($request->satuan_id);
             $validator = Validator::make($request->all(), [
-                //'kode' => 'required|string|unique:gizibahan_sub',
-                'nama' => 'required|string|unique:gizibahan_sub',   
+                'nama' => [
+                    'required',
+                    'string',
+                    Rule::unique('gizibahan_sub')->ignore($request->id),
+                ],
             ]);
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 $this->res_code = 201;
                 return response()->json([
-                    'metadata' => array(
+                    'metadata' => [
                         'message' => errorValidasi($validator->errors()),
                         'code' => $this->res_code,
-                    ),
+                    ],
                     'response' => $errors,
                 ], 200);
             }
             
             DB::beginTransaction();
+
+            // 2. UPDATE atau CREATE
             $exist = GiziBahanSub::where('id', $request->id)->first();
-            if($exist){
-                $this->response = GiziBahanSub::where('id', $request->id)
-                ->update([
-                    'gizibahan_id'  => $request->gizibahan_id,
-                    'nama'          => $request->nama,
-                    //'kode'          => $request->kode,
-                    'stat'          => $request->stat,
+            
+            if ($exist) {
+                $this->response = $exist->update([
+                    'gizibahan_id'      => $request->gizibahan_id,
+                    'nama'              => $request->nama,
+                    'satuan'            => $request->satuan_id,
+                    'stat'              => $request->stat,
                 ]);
+
                 $this->message = "Data berhasil diupdate";
-            }else{
+            } else {
                 $this->response = GiziBahanSub::create([
                     'gizibahan_id'  => $request->gizibahan_id,
-                    //'kode'          => $request->kode,
+                    'satuan'        => $request->satuan_id,
                     'nama'          => $request->nama,
                     'stat'          => $request->stat,
                 ]);
+
                 $this->message = "Data berhasil disimpan";
             }
 
             DB::commit();
-        } catch (Exception $e) {
+            $this->res_code = 200;
+
+        } catch (\Exception $e) {
             DB::rollBack();
             $this->message = errorMessage($e->getMessage());
             $this->res_code = 201;
-            
         }
 
-
         return response()->json([
-            'metadata' => array(
+            'metadata' => [
                 'message' => $this->message,
                 'code' => $this->res_code,
-            ),
+            ],
             'response' => $this->response,
         ], 200);
     }
+
 
     public function deleteSubBahan(Request $request)
     {
