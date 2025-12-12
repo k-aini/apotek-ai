@@ -160,17 +160,22 @@ class RptPpiController extends Controller
         $paper_type = 'Legal'; 
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-        $mpdf->WriteHTML(view('laporan.ppi.pdf-apd', [
-            'data' => $data,
-            'nama_unit'     => $nama_unit
-        ]));
+        $html = '<h3 style="text-align:center; margin-bottom:10px;">
+            KEPATUHAN PENGGUNAAN APD - '. $nama_unit .'
+                </h3>';
 
+        $html .= view('laporan.ppi.pdf-apd', [
+            'data'      => $data,
+            'nama_unit' => $nama_unit
+        ])->render();
+
+        $mpdf->WriteHTML($html);
         $mpdf->Output();
     }
 
     
 
-    public function printDataCuci(Request $request) {
+    public function printDataCuci(Request $request) { 
         $data = $this->getDataCuci($request);
         if (!$data) {
             return redirect('');
