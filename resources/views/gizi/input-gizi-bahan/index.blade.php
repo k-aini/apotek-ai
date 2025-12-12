@@ -291,46 +291,62 @@
 
 @push('script-default')
 <script>
-    function toNumber(value) {
-        if (!value) return 0;
-        return parseFloat(value.toString().replace(/\./g, '').replace(',', '.')) || 0;
-    }
+function toNumber(value) {
+    if (!value) return 0;
+    return parseFloat(value.toString().replace(/\./g, '').replace(/,/g, '.')) || 0;
+}
 
-    function formatDisplay(value) {
-        if (value === "" || value === null) return "";
-        value = value.toString();
-        value = value.replace('.', ',');
-        return value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    }
+function formatDisplayNumber(num) {
 
-    $(document).ready(function() {
+    if (num === "" || num === null || typeof num === 'undefined') return "";
+    var n = typeof num === 'number' ? num : parseFloat(num.toString().replace(',', '.')) || 0;
+    var fixed = n.toFixed(3);
+    var parts = fixed.split('.');
+    var intPart = parts[0];
+    var decPart = parts[1];
 
+    intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-        $('#total_harga, #qty').on('input', function() {
-            var total = toNumber($('#total_harga').val());
-            var qty   = toNumber($('#qty').val());
-            var harga = 0;
+    return intPart + ',' + decPart;
+}
 
-            if (qty > 0) {
-                harga = total / qty;
-            }
+$(document).ready(function() {
 
-            $('#harga').val(formatDisplay(harga.toFixed(3)));
-        });
+    // FORM 1
+    $('#total_harga, #qty').on('input', function() {
+        var total = toNumber($('#total_harga').val());
+        var qty   = toNumber($('#qty').val());
+        var harga = 0;
 
-        // FORM 2
-        $('#total_harga2, #qty2').on('input', function() {
-            var total = toNumber($('#total_harga2').val());
-            var qty   = toNumber($('#qty2').val());
-            var harga2 = 0;
+        if (qty > 0) {
+            harga = total / qty;
+        }
 
-            if (qty2 > 0) {
-                harga2 = total / qty2;
-            }
-
-            $('#harga2').val(formatDisplay(harga2.toFixed(3)));
-        });
+        $('#harga').val(formatDisplayNumber(harga));
     });
+
+    $('#total_harga2, #qty2').on('input', function() {
+        var total2 = toNumber($('#total_harga2').val());
+        var qty2   = toNumber($('#qty2').val());
+        var harga2 = 0;
+
+        if (qty2 > 0) {
+            harga2 = total2 / qty2;
+        }
+
+        $('#harga2').val(formatDisplayNumber(harga2));
+    });
+
+    $('#harga, #harga2').on('focus', function() {
+        var v = $(this).val();
+        $(this).val(v.toString().replace(/\./g, '').replace(',', '.'));
+    }).on('blur', function() {
+        var v = toNumber($(this).val());
+        $(this).val(formatDisplayNumber(v));
+    });
+
+});
+
 
 </script>
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
