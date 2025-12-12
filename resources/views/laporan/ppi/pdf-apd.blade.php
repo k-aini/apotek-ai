@@ -15,13 +15,13 @@
             text-align: center;
         }
         th {
-            background-color: #808080;
+            background-color: #808080; 
             color: white;
         }
     </style>
 </head>
-<h3><center>KEPATUHAN PENGGUNAAN APD - {{ $nama_unit }}</center></h3>
 <body>
+    <h3><center>KEPATUHAN PENGGUNAAN APD - {{ $nama_unit }}</center></h3>
     <table class="table table-bordered">
         <tr>
             <th rowspan="2">Tanggal</th>

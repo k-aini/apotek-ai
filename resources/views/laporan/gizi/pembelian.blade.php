@@ -18,7 +18,7 @@
                     <button class="btn btn-warning btn-his_kel" data-title="History bahan keluar"  data-action-url="{{ url('RptGizi/hiskel') }}" >History Keluar</button>
             </div>
 
-            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataPembelian')}}">
+            <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptGizi/printDataHiskel')}}">
                 <div class="row">
                                          
                     <div class="form-group">                                         

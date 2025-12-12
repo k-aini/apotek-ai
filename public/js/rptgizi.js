@@ -86,6 +86,9 @@ $(function () {
     $(".btn-print-pembelian").click(function () {
         
     });
+    $(".btn-print-hiskel").click(function () {
+        
+    });
 
     $('#tgl_mulai').on("selectDate", function (e) {
         // $(".btn-preview").click();
@@ -187,10 +190,10 @@ function previewData(){
 }
 
 function previewDataInOut(){
-    var tgl_mulai   = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
-    var status      =$('#status').val();
-    var jenis      =$('#jenis').val();
+    var tgl_mulai       = $('#tgl_mulai').val();
+    var tgl_selesai     = $('#tgl_selesai').val();
+    var status          = $('#status').val();
+    var jenis           = $('#jenis').val();
     var unit = $('#previewunit').val();
     $('#loading-inout').show();
     $.ajax({
@@ -300,9 +303,9 @@ function previewDataPembelian(){
 }
 
 function previewDataHiskel(){
-    var gizibahan      =$('#gizibahan').val();
-    var tgl_mulai   = $('#tgl_mulai').val();
-    var tgl_selesai = $('#tgl_selesai').val();
+    var gizibahan       =$('#gizibahan').val();
+    var tgl_mulai       = $('#tgl_mulai').val();
+    var tgl_selesai     = $('#tgl_selesai').val();
     $.ajax({
         type: "GET",
         url: base_url('RptGizi/previewDataHiskel'),  
