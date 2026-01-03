@@ -198,7 +198,7 @@ class RptGiziController extends Controller
     public function previewDataHiskel(Request $request){
         $data = $this->getDataHiskel($request);
         $gizibahan = $request->gizibahan;
-        return view('laporan.gizi.pdf-pembelian', [
+        return view('laporan.gizi.pdf-hiskel', [
             'data'              => $data,
             'gizibahan'         => $gizibahan,
             'tgl_mulai'         =>$request->tgl_mulai,
@@ -716,7 +716,7 @@ class RptGiziController extends Controller
             ->when(!empty($gizibahan), function ($q) use ($gizibahan) {
                 $q->where('gizibahan_sub_id', $gizibahan);
             })
-            ->whereRaw(" tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
+            ->whereRaw("tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
             ->orderBy('nama','asc')
             ->orderBy('tgl_keluar','asc')
             ->get(); 

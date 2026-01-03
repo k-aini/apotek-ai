@@ -30,7 +30,7 @@
         <td style="text-align: center;">{{$val->nama}}</td>
         <td style="text-align: center;">{{$val->qty}}</td>
         <td style="text-align: center;">{{$val->satuan}}</td>
-        <td style="text-align: left;">Rp {{ number_format($val->harga, 2, ',', '.') }},-</td>
+        <td style="text-align: left;">Rp {{ number_format(($val->total_harga / max($val->qty, 1)), 2, ',', '.') }},-</td>
         <td style="text-align: left;">Rp {{ number_format($val->total_harga, 0, ',', '.') }},-</td>
        
         @if($mutasi == 1)

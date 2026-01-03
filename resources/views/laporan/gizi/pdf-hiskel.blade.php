@@ -4,11 +4,11 @@
     <tr bgcolor='#808080'>
         <td style="width: 40px;">No.</td>
         <td style="width: 200px;">Nama Barang</td>
-        <td style="width: 50px;">Tanggal pembelian</td>
+        <td style="width: 50px;">Tanggal Keluar</td>
         <td style="width: 50px;">Jumlah barang</td>
         <td style="width: 50px;">Harga</td>
         <td style="width: 80px;">User input</td>
-        <td style="width: 80px;">User validasi</td>
+        <td style="width: 80px;">User validasi</td> 
     </tr>
     @php
         $no = 1;
