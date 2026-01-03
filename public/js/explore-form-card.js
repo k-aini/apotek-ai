@@ -134,7 +134,7 @@
     });
 
     $('#tempPil').on('select2:select', function (e) {
-        ('#template').text(e.params.data.templ);
+        $('#template').val(e.params.data.templ);
     });
 
 });
