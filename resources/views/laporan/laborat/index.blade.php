@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @push('style-default')
+<link rel="stylesheet" type="text/css" href="{{ asset('/theme/cuba/assets/css/vendors/datatables.css') }}">
 @endpush
 
 @section('content')
@@ -9,6 +10,9 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
+                <button class="btn btn-pill btn-outline-info" data-bs-toggle="modal" data-title="Cetak Data GDT Billing" data-post-id="" data-action-url="rptlab/formCetakGDT" data-bs-target="#form-modal">
+                    Cetak GDT
+                </button>
                 <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('rptlab/printData')}}">
                     <div class="row">
                         <div class="col-sm-4">
@@ -53,5 +57,6 @@
 @endsection
 
 @push('script-default')
-<script src="{{  asset('/js/rptlaborat.js?v='.rand(1,999)) }}"></script>
+<script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{  asset('/js/rptlaborat.js?v='.rand(1,99)) }}"></script>
 @endpush
