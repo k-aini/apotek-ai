@@ -2386,9 +2386,11 @@ Route::group([
         'prefix' => 'rptlab',
     ], function () {
         Route::get('/', [RptLaboratoriumController::class, 'index']);
-
+        Route::get('/formCetakGDT', [RptLaboratoriumController::class, 'formCetakGDT']);
+        Route::post('/tableListPasien', [RptLaboratoriumController::class, 'tableListPasien']);
         Route::get('/previewData', [RptLaboratoriumController::class, 'previewData']);
         Route::get('/printData', [RptLaboratoriumController::class, 'printData']);
+        Route::get('/cetakDataGDT', [RptLaboratoriumController::class, 'cetakDataGDT']);
         
     });
 
