@@ -347,7 +347,35 @@ class RptLogistikController extends Controller
 
                 SELECT 
                     CASE 
-                        WHEN bl.brgNama LIKE '%cetakan%' THEN 'CETAKAN'
+                        WHEN bl.brgNama LIKE '%cetakan%' or
+                            bl.brgNama LIKE '%ASSESMEN%' OR
+                            bl.brgNama LIKE '%AMPLOP%' OR
+                            bl.brgNama LIKE '%ASESMEN%' OR
+                            bl.brgNama LIKE '%KWITANSI%' OR
+                            bl.brgNama LIKE '%BUKU OPERAN%' OR
+                            bl.brgNama LIKE '%BUKTI%' OR
+                            bl.brgNama LIKE '%REGISTER%' OR
+                            bl.brgNama LIKE '%REGISTRASI%' OR
+                            bl.brgNama LIKE '%FORM%' OR
+                            bl.brgNama LIKE 'INFORMASI %' OR
+                            bl.brgNama LIKE '%IDENTITAS%' OR
+                            bl.brgNama LIKE '%LEMBAR%' OR
+                            bl.brgNama LIKE '%/ AMPLOP%' OR
+                            bl.brgNama LIKE '%CUSTOM%' OR
+                            bl.brgNama LIKE '%HASIL PEMERIKSAAN%' OR
+                            bl.brgNama LIKE '%PERSETUJUAN %' OR
+                            bl.brgNama LIKE '%PERMINTAAN%' OR
+                            bl.brgNama LIKE '%PENDAFTARAN%' OR
+                            bl.brgNama LIKE '%PERNYATAAN%' OR
+                            bl.brgNama LIKE '%PERSIAPAN%' OR
+                            bl.brgNama LIKE '%PERSETUJUAN%' OR
+                            bl.brgNama LIKE '%PENYELENGGARAAN%' OR
+                            bl.brgNama LIKE '%RESUME%' OR
+                            bl.brgNama LIKE '%REKONSILIASI%' OR
+                            bl.brgNama LIKE '%PERNYATAAN%' OR
+                            bl.brgNama LIKE '%SALINAN%' OR
+                            bl.brgNama LIKE '%TESTER M%' OR
+                            bl.brgNama LIKE '%SURAT%'  THEN 'CETAKAN'
                         WHEN bl.brgNama LIKE '%sabun%' 
                         OR bl.brgNama LIKE '%gula%' 
                         OR bl.brgNama LIKE '%mie%' 
@@ -356,7 +384,24 @@ class RptLogistikController extends Controller
                         OR bl.brgNama LIKE '%DISINFECTANT%' 
                         OR bl.brgNama LIKE '%kacang%' 
                         OR bl.brgNama LIKE '%minyak%' 
-                        OR bl.brgNama LIKE '%PLASTIK%' 
+                        OR bl.brgNama LIKE '%PLASTIK%'
+                        OR bl.brgNama LIKE '%benang%'
+                        OR bl.brgNama LIKE '%cotton%'
+                        OR bl.brgNama LIKE '%COVER BED%'
+                        OR bl.brgNama LIKE '%SNACK%'
+                        OR bl.brgNama LIKE '%GEL R%'
+                        OR bl.brgNama LIKE '%GLADE%'
+                        OR bl.brgNama LIKE '%KAMPERT%'
+                        OR bl.brgNama LIKE '%KANEBO%'
+                        OR bl.brgNama LIKE '%KANTONG%'
+                        OR bl.brgNama LIKE '%KRESEK%'
+                        OR bl.brgNama LIKE '%KRIM %'
+                        OR bl.brgNama LIKE '%CUP%'
+                        OR bl.brgNama LIKE '%REFILL%'
+                        OR bl.brgNama LIKE '%VIT %'
+                        OR bl.brgNama LIKE '%KARTU PARKIR%'
+                        OR bl.brgNama LIKE '%SABUT %'
+                        OR bl.brgNama LIKE '%TEH TONG%'
                         OR bl.brgNama LIKE '%HANDWASH%' 
                         OR bl.brgNama LIKE '%LIFEBUOY%' 
                         OR bl.brgNama LIKE '%SIKAT%' 
@@ -382,13 +427,14 @@ class RptLogistikController extends Controller
                     END AS jenis,
 
                     m.brgKode,
-                    MAX(bl.brgNama)     AS nama_barang,
-                    MAX(bl.brgMerk)     AS merk,
-                    MAX(bl.brgSatuan)   AS brgSatuan,
-                    MAX(bs.nama)        AS supplier_nama,
-                    MAX(bl.brgTipe)     AS brgTipe,
+                    MAX(bl.brgNama)   AS nama_barang,
+                    MAX(bl.brgMerk)   AS merk,
+                    MAX(bl.brgSatuan) AS brgSatuan,
+                    MAX(bs.nama)      AS supplier_nama,
+                    MAX(bl.brgTipe)   AS brgTipe,
 
-                    MAX(lm.rak_id) AS rak_id,
+                    MAX(lm.rak_id)    AS rak_id,
+                    MAX(br.nama)     AS nama_rak,     
 
                     MAX(
                         CASE 
@@ -425,6 +471,9 @@ class RptLogistikController extends Controller
 
                 LEFT JOIN barang_supplier bs 
                     ON bs.id = lm.brgSupp
+
+                LEFT JOIN barang_rak br          
+                    ON br.id = lm.rak_id
 
                 LEFT JOIN (
                     SELECT brgKode, SUM(qty) qty_masuk_awal
@@ -469,8 +518,8 @@ class RptLogistikController extends Controller
                     COALESCE(masuk_periode.qty_masuk_periode,0),
                     COALESCE(keluar_periode.qty_keluar_periode,0),
                     bl.brgNama
+                ";
 
-            ";
 
             // EKSEKUSI QUERY
             $stock = DB::select(DB::raw($sqlAll), $bindings);
