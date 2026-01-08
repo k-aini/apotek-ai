@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@push('style-default')
+@push('style-default') 
 @endpush
 
 @section('content')

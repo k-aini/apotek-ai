@@ -7,6 +7,7 @@
         <td style="width: 40px;">No.</td>
         <td style="width: 40px;">Nama Barang</td>
         <td style="width: 40px;">Type</td>
+        <td style="width: 40px;">jenis</td>
         <td style="width: 40px;">Rack</td>
         <td style="width: 50px;">Stock Awal</td>
         <td style="width: 50px;">Total Stock Masuk</td>
@@ -25,7 +26,8 @@
         <td style="text-align:center;">{{ $no++ }}</td>
         <td style="text-align:center;">{{ $val->nama_barang }}</td>
         <td style="text-align:center;">{{ $val->brgTipe }}</td>
-        <td style="text-align:center;">{{ 'Rak '.$val->rak_id }}</td>
+        <td style="text-align:center;">{{ $val->jenis }}</td>
+        <td style="text-align:center;">{{ $val->nama_rak }}</td>
         <td style="text-align:center;">{{ $val->saldo_awal }}</td>
         <td style="text-align:center;">{{ $val->masuk_periode }}</td>
         <td style="text-align:center;">{{ $val->keluar_periode }}</td>
