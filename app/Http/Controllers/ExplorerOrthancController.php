@@ -1534,7 +1534,7 @@ class ExplorerOrthancController extends Controller
 
         $ttd = DB::table('TTD_DRRAD')->where('namaDokter', '=', $data->FMDDOKTERN)->first();
 
-        $barcode = TEMP_IMPORTDATA::select('TEMP_BC')->where('TEMP_TRANS', $data->MRHNO_TRANSAKSI)->first();
+        $barcode = TEMP_IMPORTDATA::select('TEMP_BC')->where('TEMP_TRANS', $data->MRHNO_TRANSAKSI)->where('TEMP_NOMER', $data->MRHNOMER)->first();
 
         $mpdf->WriteHTML(view('k-dicom.explorer.pdf-card', [
             'bacaan'    => nl2br($data->MRHHASIL),
@@ -1896,7 +1896,7 @@ class ExplorerOrthancController extends Controller
                     ->join('KUNJUNGANPASIEN', 'MRHNO_TRANSAKSI', '=', 'KPNO_TRANSAKSI')
                     ->join('DOKTER', 'KPKD_DOKTER', '=', 'FMDDOKTER_ID')
                     ->join('PASIEN', 'MRHKD_PASIEN', '=', 'KD_PASIEN')
-                    ->select('NAMAPASIEN', 'MRHNO_TRANSAKSI', 'MRHKD_PASIEN', 'TGL_LAHIR', 'KPJAM_MASUK', 'KPKD_DOKTERPENGIRIMN', 'JENIS_KELAMIN', 'FMDDOKTERN', 'MRHTGL_MASUK', 'MRHHASIL', 'ALAMAT')
+                    ->select('NAMAPASIEN', 'MRHNO_TRANSAKSI', 'MRHKD_PASIEN', 'TGL_LAHIR', 'KPJAM_MASUK', 'KPKD_DOKTERPENGIRIMN', 'JENIS_KELAMIN', 'FMDDOKTERN', 'MRHTGL_MASUK', 'MRHHASIL', 'ALAMAT', 'MRHNOMER')
                     ->where('MRHNO_TRANSAKSI', $request->trans)
                     ->where('MRHNOMER', $request->nomer)
                     ->first();
