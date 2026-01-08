@@ -214,11 +214,13 @@ class RptLaboratoriumController extends Controller
                 $kodeProduk = $produk->FDTKDPRODUKN;
                 $qty = (int) $produk->FDTQTY;
                 $jenisKelamin = $val->JENIS_KELAMIN;
+                $harga = $produk->FDTDEBET;
 
                 if (!isset($produkArray[$kodeProduk])) {
                     $produkArray[$kodeProduk] = [
                         'namaproduk' => $kodeProduk,
                         'jumlah'     => $qty,
+                        'harga_satuan' => $harga,
                         'pasien'     => [
                             'L' => [],
                             'P' => [],
