@@ -371,8 +371,11 @@ class RptLogistikController extends Controller
                             bl.brgNama LIKE '%PERSETUJUAN%' OR
                             bl.brgNama LIKE '%PENYELENGGARAAN%' OR
                             bl.brgNama LIKE '%RESUME%' OR
+                            bl.brgNama LIKE '%CATATAN %' OR
                             bl.brgNama LIKE '%REKONSILIASI%' OR
-                            bl.brgNama LIKE '%PERNYATAAN%' OR
+                            bl.brgNama LIKE '%kartu%' OR
+                            bl.brgNama LIKE '%order%' OR
+                            
                             bl.brgNama LIKE '%SALINAN%' OR
                             bl.brgNama LIKE '%TESTER M%' OR
                             bl.brgNama LIKE '%SURAT%'  THEN 'CETAKAN'
@@ -397,11 +400,11 @@ class RptLogistikController extends Controller
                         OR bl.brgNama LIKE '%KRESEK%'
                         OR bl.brgNama LIKE '%KRIM %'
                         OR bl.brgNama LIKE '%CUP%'
-                        OR bl.brgNama LIKE '%REFILL%'
+                        OR bl.brgNama LIKE 'REFILL%'
                         OR bl.brgNama LIKE '%VIT %'
-                        OR bl.brgNama LIKE '%KARTU PARKIR%'
+                        
                         OR bl.brgNama LIKE '%SABUT %'
-                        OR bl.brgNama LIKE '%TEH TONG%'
+                        OR bl.brgNama LIKE '%TEH%'
                         OR bl.brgNama LIKE '%HANDWASH%' 
                         OR bl.brgNama LIKE '%LIFEBUOY%' 
                         OR bl.brgNama LIKE '%SIKAT%' 
@@ -413,6 +416,9 @@ class RptLogistikController extends Controller
                         OR bl.brgNama LIKE '%SUNLIGHT%' 
                         OR bl.brgNama LIKE '%BABY%' 
                         OR bl.brgNama LIKE '%KAPUR%' 
+                        OR bl.brgNama LIKE '%KARBOL%'
+                        OR bl.brgNama LIKE '%KUNCI%'
+                        OR bl.brgNama LIKE '%OBAT%'
                         OR bl.brgNama LIKE '%SPRAY%' 
                         OR bl.brgNama LIKE '%PENGHARUM%' 
                         OR bl.brgNama LIKE '%PEMBASMI%' 
