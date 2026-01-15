@@ -15,6 +15,8 @@
         <td>DPJP</td> 
         <td>Kode Diagnosa</td> 
         <td>Nama Diagnosa</td>
+        <td>Status Rawat</td>
+        <td>Total Harga</td>
     </tr>
     @php
         $no = 1;
@@ -39,6 +41,8 @@
         <td>{{$val->nama_dokter}}</td>
         <td>{{$val->kodeDiagnosa}}</td>
         <td>{{$val->namaDiagnosa}}</td> 
+        <td>{{$val->STATUS_RAWAT}}</td>
+        <td>Rp. {{ number_format($val->TOTAL_HARGA, 0, ',', '.') }},-</td>
     </tr>
     @php
         $no++;
