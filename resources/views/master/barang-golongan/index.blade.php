@@ -21,12 +21,14 @@
                         <thead>
                             <tr>
                                 <th>Nama Golongan</th>
+                                <th>Unit</th>
                                 <th style="width: 150px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
                                 <th>Nama Golongan</th>
+                                <th>Unit</th>
                                 <th>ID</th>
                             </tr>
                         </tfoot>

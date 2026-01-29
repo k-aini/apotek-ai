@@ -9,7 +9,7 @@ $(function () {
         allowClear: true,
         width: '100%',
         ajax: {
-            url: base_url('reference/getJenis'),
+            url: base_url('reference/getJenis'), 
             type: 'GET',
             dataType: 'json',
             delay: 500,

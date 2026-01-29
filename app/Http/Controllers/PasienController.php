@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Pasien;
+use App\Models\Referral;
+use App\Models\Bank;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\DataTables;
@@ -276,6 +278,194 @@ class PasienController extends Controller
         ], $this->code);
     }
 
+
+    public function formAddReferral(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $lastKode = DB::connection('sqlsrv_bill')->table('REFerral')->orderBy('id', 'desc')->value('id');
+        $angkaBaru = $lastKode ? ((int) substr($lastKode, 1)) + 1 : 1;
+        $newID = 'D' . str_pad($angkaBaru, 5, '0', STR_PAD_LEFT);
+        return view('master.pasien.formReferral', [
+            'url' => url('/pasien/insertDataReferral'),
+            'newID' => $newID,
+        ]);
+    }
+
+    public function formEditReferral(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = Referral::where('ID', $request->id)->first();
+        return view('master.pasien.formReferral', [
+            'url' => url('/pasien/updateDataReferral'),
+            'data' => $data,
+            'newID' => null
+        ]);
+    }
+
+    public function insertDataReferral(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'nama_referral'     => 'required',
+                'klinik'            => 'required',
+                'id_referral'       => 'required|max:10',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $alamat = $request->input('alamat'); 
+            $telp   = $request->input('no_telp');
+
+            $this->response = Referral::create([
+                'ID'            => $request->id_referral,
+                'NAMA_DOKTER'   => $request->nama_referral,
+                'KLINIK'        => $request->klinik,
+                'TELP'          => $telp[0] ?? null,
+                'TELP2'         => $telp[1] ?? null,
+                'ALAMAT'        => isset($alamat[0]) ? $alamat[0] : null,
+                'ALAMAT2'       => isset($alamat[1]) ? $alamat[1] : null,
+                'ALAMAT3'       => isset($alamat[2]) ? $alamat[2] : null,
+                'BANK'          => $request->bank,
+                'NOREK'         => $request->norek,
+               // 'CREATED_AT'    => now(), 
+                'CREATED_BY'    => Auth::user()->name
+            ]);
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function updateDataReferral(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'nama_referral'   => 'required',
+                'klinik'     => 'required|max:20',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $alamat = $request->input('alamat');
+            $telp   = $request->input('no_telp'); 
+
+            Referral::where('ID', $request->id_referral)->update([
+                'NAMA_DOKTER' => $request->nama_referral,
+                'ALAMAT'      => $alamat[0] ?? null,
+                'ALAMAT2'     => $alamat[1] ?? null,
+                'ALAMAT3'     => $alamat[2] ?? null,
+                'TELP'        => $telp[0] ?? null,
+                'TELP2'       => $telp[1] ?? null,
+                'KLINIK'      => $request->klinik,
+                'BANK'        => $request->bank,
+                'NOREK'       => $request->norek,
+                // 'UPDATED_AT'  => now(),
+                'UPDATED_BY'  => Auth::user()->id
+            ]);
+
+            $this->message = "Data berhasil diupdate";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function deleteDataReferral(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $this->response = Referral::where('ID', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
@@ -289,13 +479,13 @@ class PasienController extends Controller
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
-                    ' data-post-id="' . $data->id . '"' .
+                    ' data-post-id="' . $data->KD_PASIEN . '"' .
                     ' data-action-url="pasien/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
                     '<button class="btn btn-danger btn-sm"' .
-                    ' onclick="deleteData(\'' . $data->id . '\');">' .
+                    ' onclick="deleteData(\'' . $data->KD_PASIEN . '\');">' .
                     'Hapus' .
                     '</button>' .
                     '</div>' .
@@ -305,4 +495,40 @@ class PasienController extends Controller
             ->rawColumns(['btn'])
             ->make(true);
     }
+
+    public function tableMainReferral(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $data = Referral::query(); 
+
+        return DataTables::of($data)
+            ->addColumn('btn', function ($row) {
+                $id = $row->ID; 
+
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group">' .
+                    '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Edit Data"' .
+                    ' data-post-id="' . $id . '"' . 
+                    ' data-action-url="pasien/formEditReferral"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Edit' .
+                    '</button>' .
+                    '<button class="btn btn-danger btn-sm"' .
+                    ' onclick="deleteDataReferral(\'' . $id . '\');">' .
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    
 }

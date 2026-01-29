@@ -22,17 +22,12 @@
             <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('Rptlogistik/printDataStock')}}">
                 <div class="row">
                                          
-                    <div class="form-group">                                         
+                    <div class="form-group">                                          
                         <div class="col-sm-12">  
                             <div class="form-group">                           
                                 <label>KATEGORI</label>
                                     <div class="input-group mb-3">
-                                        <select class="form-control" name="jenis" id="jenis">
-                                            <option value="ALL">Pilih Kategori</option>                                     
-                                            <option value="ATK">ATK</option>
-                                            <option value="BHP">BHP</option> 
-                                            <option value="CETAKAN">CETAKAN</option>
-                                        </select>
+                                         <select class="form-select" name="jenis_lap" id="jenis_lap"> </select>
                                     </div>
                             </div>
                         </div>

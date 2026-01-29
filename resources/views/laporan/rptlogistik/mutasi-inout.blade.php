@@ -43,13 +43,7 @@
                                     @endforeach
                                 </select>
                                 <span class="input-group-text">Kategori</span>
-                                <select class="form-select" name="jenis_in" id="jenis_in">
-                                    <option value="ALL">ALL</option>                                     
-                                    <option value="ATK">ATK</option>
-                                    <option value="BHP">BHP</option> 
-                                    <option value="CETAKAN">CETAKAN</option>
-                                </select>
-                                
+                                 <select class="form-select" name="jenis_lap" id="jenis_lap"> </select>
                             </div>
                         </div>
                     </div>

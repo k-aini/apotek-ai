@@ -21,8 +21,8 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Pegawai</label>
-                <input type="text" class="form-control" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}" required />
-            </div>
+                <select class="form-control" name="nama" id="nama" required></select>
+            </div> 
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">

@@ -334,6 +334,7 @@ Route::group([
         Route::get('/getKategori', [ReferenceController::class, 'getKategori']);
         Route::get('/getRuangan', [ReferenceController::class, 'getRuangan']);
         Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
+        Route::get('/getRptGolongan', [ReferenceController::class, 'getRptGolongan']);
         // Route::get('/getGolongan', function (Request $request) {
         //     return getGolongan($request->kat_id);
         // });
@@ -392,6 +393,8 @@ Route::group([
         Route::get('/getUnitMutu', [ReferenceController::class, 'getUnitMutu']);
         Route::get('/getRak', [ReferenceController::class, 'getRak']);
         Route::get('/getPoliklinik', [ReferenceController::class, 'getPoliklinik']);
+        Route::get('/getMitra', [ReferenceController::class, 'getMitra']);
+        Route::get('/getBank', [ReferenceController::class, 'getBank']);
         
     });
 
@@ -586,11 +589,17 @@ Route::group([
     ], function () {
         Route::get('/', [PasienController::class, 'index']);
         Route::post('/tableMain', [PasienController::class, 'tableMain']);
+        Route::post('/tableMainReferral', [PasienController::class, 'tableMainReferral']);
         Route::get('/formAdd', [PasienController::class, 'formAdd']);
+        Route::get('/formAddReferral', [PasienController::class, 'formAddReferral']);
         Route::get('/formEdit', [PasienController::class, 'formEdit']);
+        Route::get('/formEditReferral', [PasienController::class, 'formEditReferral']);
         Route::middleware('can:Insert')->post('/insertData', [PasienController::class, 'insertData']);
+        Route::middleware('can:Insert')->post('/insertDataReferral', [PasienController::class, 'insertDataReferral']);
         Route::middleware('can:Update')->post('/updateData', [PasienController::class, 'updateData']);
+        Route::middleware('can:Update')->post('/updateDataReferral', [PasienController::class, 'updateDataReferral']);
         Route::middleware('can:Delete')->post('/deleteData', [PasienController::class, 'deleteData']);
+        Route::middleware('can:Delete')->post('/deleteDataReferral', [PasienController::class, 'deleteDataReferral']);
     });
 
     // Route untuk modul tindakan

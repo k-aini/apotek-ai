@@ -4,6 +4,7 @@
         <td style="width: 150px;">Tanggal Masuk</td>
         <td style="width: 150px;">Kode Barang</td>
         <td style="width: 120px;">Nama Barang</td>
+        <td style="width: 120px;">Kategori</td>
         <td style="width: 80px;">Merk</td>
         <td style="width: 250px;">Tipe</td>
         <td style="width: 150px;">Jumlah</td>
@@ -21,6 +22,7 @@
         <td style="text-align: center;">{{ datetime_short_id($val->brgTanggalTerima) }}</td>
         <td style="text-align: center;">{{$val->brgKode}}</td>
         <td style="text-align: center;">{{$val->brgNama}}</td>
+        <td style="text-align: center;">{{$val->nama_kategori}}</td>
         <td style="text-align: center;">{{$val->brgMerk}}</td>
         <td style="text-align: center;">{{$val->brgTipe}}</td>
         <td style="text-align: center;">{{$val->qty}}</td>

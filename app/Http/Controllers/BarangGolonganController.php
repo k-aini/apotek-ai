@@ -193,21 +193,18 @@ class BarangGolonganController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-
-        //DB::enableQueryLog();
        
-        $data = BarangGolongan::with([])->select([
+        $data = BarangGolongan::with(['unit'])->select([
             'barang_golongan.*'
         ]);
 
-        // Misal 1 adalah group id administrator
         $user    = Auth::user();
-        if(($user->group_id == 1 || $user->group_id == 3 || $user->group_id == 6 || $user->group_id == 4) ){
+        if(( $user->group_id == 3 || $user->group_id == 4) ){
             $data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
-        }
-         
-       
-       // $data = BarangGolongan::all();
+        } else if ($user->group_id == 1 || $user->group_id == 6  )
+         {
+
+         }
         return DataTables::of($data)
             ->addColumn('btn', function ($data) {
                 $btn = '<center>' .
