@@ -9,7 +9,7 @@
                 <input type="hidden" id="brgKat" >
                 <input type="hidden" id="brgGol" >
                 <input type="hidden" id="brgJenis_hidden" value="{{ isset($data['brgJenis']) ? $data['brgJenis'] : '' }}">
-                <select name="brgJenis" id="brgJenis" class="form-select "></select>
+                <select name="brgJenis" id="brgJenis" class="form-select "></select> 
             </div>
         </div>
         <div class="col-sm-3">

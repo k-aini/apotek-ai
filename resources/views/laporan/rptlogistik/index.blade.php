@@ -30,12 +30,8 @@
                                 <span class="input-group-text">S/D</span>
                                 <input class="form-control calendar" type="text" name="tgl_selesai" id="tgl_selesai" value="{{date('d-m-Y')}}" required>
                                 <span class="input-group-text">Kategori</span>
-                                <select class="form-select" name="jenis_lap" id="jenis_lap">
-                                    <option value="ALL">Pilih Kategori</option>                                     
-                                    <option value="ATK">ATK</option>
-                                    <option value="BHP">BHP</option> 
-                                    <option value="CETAKAN">CETAKAN</option>
-                                </select>
+                                <select class="form-select" name="jenis_lap" id="jenis_lap"> </select>
+                <br/><br/>
                                 <button type="button" class="btn btn-light btn-preview">Preview</button>
                                 <button type="submit" class="btn btn-danger btn-print">Cetak</button>
                                 <button type="button" id="downloadExcel" class="btn btn-primary btn-excel">Download Excel</button>

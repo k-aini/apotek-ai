@@ -1,7 +1,41 @@
 $(function () {
+    $("#jenis_lap").select2({
+        placeholder: 'Pilih Jenis',
+        dropdownParent: $("#form_print"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getRptGolongan'), 
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        }
+    });
+
 
     $("#logistik_keluar").select2({
-        placeholder: 'Masukkan Nomor/Nama Barang',
+        placeholder: 'Masukkan Nomor/Nama Barang', 
         allowClear: true,
         width: 'resolve',
         ajax: {
@@ -241,7 +275,7 @@ function previewDataInOut(){
     var status      =$('#status').val();
     var unit_tujuan =$('#unit_tujuan').val();
     var unit        =$('#previewunit').val();
-    var jenis_in    =$('#jenis_in').val();
+    var jenis_in    =$('#jenis_lap').val();
     $.ajax({
         type: "GET",
         url: base_url('Rptlogistik/previewDataInOut'), 
@@ -264,7 +298,7 @@ function previewDataInOut(){
 }
 
 function previewDataStock(){
-    var jenis           =$('#jenis').val();
+    var jenis           =$('#jenis_lap').val();
     var kategori        = $('#kategori').is(':checked') ? 1 : 0; 
     var tgl_mulai       = $('#tgl_mulai').val();
     var tgl_selesai     = $('#tgl_selesai').val();

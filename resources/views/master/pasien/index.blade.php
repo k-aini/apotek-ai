@@ -10,35 +10,76 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="ml-1 mb-4">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="pasien/formAdd" data-bs-target="#form-modal">
-                        Tambah
-                    </button>
-                    <button class="btn btn-light btn-refresh">Refresh</button>
-                </div>
-                <div class="table-responsive">
-                    <table id="tableMain" class="display">
-                        <thead>
-                            <tr>
-                                <th style="width: 100px;text-align: center;">No. RM</th>
-                                <th>Nama Pasien</th>
-                                <th style="width: 100px;text-align: center;">Tanggal Lahir</th>
-                                <th style="width: 100px;text-align: center;">No. Telp</th>
-                                <th style="width: 150px;text-align: center;">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tfoot>
-                            <tr>
-                                <th>No. RM</th>
-                                <th>Nama Pasien</th>
-                                <th>Tanggal Lahir</th>
-                                <th>No. Telp</th>
-                                <th>ID</th>
-                            </tr>
-                        </tfoot>
-                        <tbody>
-                        </tbody>
-                    </table>
+                <ul class="nav nav-pills" id="pills-icontab" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" id="pills-iconhome-tab" data-bs-toggle="pill" href="#pills-iconhome" role="tab" aria-controls="pills-iconhome" aria-selected="true"><i class="icofont icofont-prescription"></i></i>Pasien</a></li>
+                    <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-bandage"></i> Referral Code</a></li>
+                </ul>
+                <br/><hr/>
+                <div class="tab-content" id="pills-icontabContent">
+                    <div class="tab-pane fade show active" id="pills-iconhome" role="tabpanel" aria-labelledby="pills-iconhome-tab">
+                        <div class="ml-1 mb-4">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="pasien/formAdd" data-bs-target="#form-modal">
+                                Tambah
+                            </button>
+                            <button class="btn btn-light btn-refresh">Refresh</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tableMain" class="display">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;text-align: center;">No. RM</th>
+                                        <th>Nama Pasien</th>
+                                        <th style="width: 100px;text-align: center;">Tanggal Lahir</th>
+                                        <th style="width: 100px;text-align: center;">No. Telp</th>
+                                        <th style="width: 150px;text-align: center;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    <tr>
+                                        <th>No. RM</th>
+                                        <th>Nama Pasien</th>
+                                        <th>Tanggal Lahir</th>
+                                        <th>No. Telp</th>
+                                        <th>ID</th>
+                                    </tr>
+                                </tfoot>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="pills-iconprofile" role="tabpanel" aria-labelledby="pills-iconprofile-tab">
+                        <div class="ml-1 mb-4">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="pasien/formAddReferral" data-bs-target="#form-modal">
+                                Tambah
+                            </button>
+                            <button class="btn btn-light btn-refreshReferral">Refresh</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tableMainReferral" class="display">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;text-align: center;">kode</th>
+                                        <th>Nama Dokter</th>
+                                        <th style="width: 100px;text-align: center;">Nama Klinik</th>
+                                        <th style="width: 100px;text-align: center;">Phone</th>
+                                        <th style="width: 150px;text-align: center;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    <tr>
+                                        <th>kode</th>
+                                        <th>Nama Dokter</th>
+                                        <th>Nama Klinik</th>
+                                        <th>Phone</th>
+                                        <th>ID</th>
+                                    </tr>
+                                </tfoot>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -1616,52 +1616,43 @@ class ReferenceController extends Controller
 
         $offset = ($page - 1) * $limit;
 
-        
+        $query = DB::table('barang_golongan')
+                    ->join('barang_unit', 'barang_unit.id', '=', 'barang_golongan.created_unit')
+                    ->select('barang_golongan.*', 'barang_unit.nama as nama_unit');
+
         $unituser = Auth::user()->unit;
-        if($unituser!= 5 || $unituser!= 6){
-            $num_data = DB::table('barang_golongan')->select(['nama']);
-        }
-        else{
-            $num_data = DB::table('barang_golongan')->select(['nama', 'created_unit'])->where('created_unit', '=', $unituser);
-        }
+        if ($unituser == 5 || $unituser == 6) {
+                $query->where('barang_golongan.created_unit', '=', $unituser);
+            }
 
 
-        if (isset($request->id) && $request->id) {
-            $num_data->where('nama', $request->id);
+        if ($request->has('id') && $request->id) {
+            $query->where('barang_golongan.id', $request->id);
         } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-            });
+            if (!empty($q)) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->whereRaw("lower(barang_golongan.nama) like ?", ['%' . strtolower($q) . '%']);
+                });
+            }
         }
-        $total_count = $num_data->count();
-        $unituser = Auth::user()->unit;
-        if($unituser!= 5 || $unituser!= 6){
-            $row_data = DB::table('barang_golongan')->select('*');
-        }
-        else{
-            $row_data = DB::table('barang_golongan')->select('*')->where('created_unit', '=', $unituser);
-        }
+      
+        $total_count = $query->count();
 
-        if (isset($request->id) && $request->id) {
-            $row_data->where('nama', $request->id);
-        } else {
-            $row_data->where(function ($query) use ($q) {
-                $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-            });
-        }
-        $row_data->orderBy('nama', 'ASC');
-        $row_data->offset($offset)->limit($limit);
+        $items = $query->orderBy('barang_golongan.nama', 'ASC')
+                    ->offset($offset)
+                    ->limit($limit)
+                    ->get();
 
-        $items = $row_data->get();
-        if (count($items) > 0) {
+        if ($items->count() > 0) {
             $d_arr = $this->pharseGolongan($items);
             $incomplete_results = true;
         }
-        $data = array(
+
+        $data = [
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        );
+        ];
 
         return json_encode($data);
     }
@@ -1672,14 +1663,15 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id' => $value->id,
-                'text' => $value->id . ' - ' . $value->nama,
+                'text' => $value->id . ' - ' . $value->nama. ' - ' . $value->nama_unit,
             );
         }
         return $res_array;
     }
 
-    public function getJenis(Request $request) 
+    public function getRptGolongan(Request $request)
     {
+
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
@@ -1688,59 +1680,105 @@ class ReferenceController extends Controller
 
         $offset = ($page - 1) * $limit;
 
+        $query = DB::table('barang_golongan')
+                    ->join('barang_unit', 'barang_unit.id', '=', 'barang_golongan.created_unit')
+                    ->select('barang_golongan.*', 'barang_unit.nama as nama_unit')
+                    ->where ('barang_unit.id','=',6);
 
-        //$num_data = DB::table('barang_jenis')->select(['id']);
-             if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) )
-                 {
-                    $num_data = DB::table('barang_jenis')->select(['id']);
-                   $num_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
-                }
-                else {
-                    $num_data = DB::table('barang_jenis')->select(['id']);
-                 }
-               
+        $unituser = Auth::user()->unit; 
 
 
-        if (isset($request->id) && $request->id) {
-            $num_data->where('id', $request->id);
+        if ($request->has('id') && $request->id) {
+            $query->where('barang_golongan.id', $request->id);
         } else {
-            $num_data->where(function ($query) use ($q) {
-                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-            });
+            if (!empty($q)) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->whereRaw("lower(barang_golongan.nama) like ?", ['%' . strtolower($q) . '%']);
+                });
+            }
         }
-        $total_count = $num_data->count();
-        
-        $row_data = DB::table('barang_jenis')->select('*');
+      
+        $total_count = $query->count();
 
-        if((Auth::user()->group_id==3) || (Auth::user()->group_id==4) || (Auth::user()->group_id==6) )
-                 {
-                    //$num_data = DB::table('barang_jenis')->select(['id']);
-                   $row_data->whereRaw(" created_unit  ='".Auth::user()->unit."'");
-                }
+        $items = $query->orderBy('barang_golongan.nama', 'ASC')
+                    ->offset($offset)
+                    ->limit($limit)
+                    ->get();
 
-        if (isset($request->id) && $request->id) {
-            $row_data->where('id', $request->id);
-        } else {
-            $row_data->where(function ($query) use ($q) {
-                $query->WhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-            });
-        }
-
-        $row_data->orderBy('id', 'ASC');
-        $row_data->offset($offset)->limit($limit);
-
-        $items = $row_data->get();
-        if (count($items) > 0) {
-            $d_arr = $this->pharseJenis($items);
+        if ($items->count() > 0) {
+            $d_arr = $this->pharseRptGolongan($items);
             $incomplete_results = true;
         }
-        $data = array(
+
+        $data = [
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        );
+        ];
 
         return json_encode($data);
+    }
+
+    protected function pharseRptGolongan($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id' => $value->id,
+                'text' => $value->id . ' - ' . $value->nama. ' - ' . $value->nama_unit,
+            );
+        }
+        return $res_array;
+    }
+
+
+    public function getJenis(Request $request) 
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = $request->get('q', '');
+        $limit = $request->get('limit', 10);
+        $page = $request->get('page', 1);
+        $offset = ($page - 1) * $limit;
+
+        $query = DB::table('barang_jenis')
+            ->join('barang_unit', 'barang_unit.id', '=', 'barang_jenis.created_unit')
+            ->select('barang_jenis.*', 'barang_unit.nama as nama_unit');
+
+        $user = Auth::user();
+        if ($user->group_id == 3 || $user->group_id == 4) {
+            $query->where('barang_jenis.created_unit', '=', $user->unit);
+        }
+
+        if ($request->filled('id')) {
+            $query->where('barang_jenis.id', $request->id);
+        } else {
+            if (!empty($q)) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->whereRaw("lower(barang_jenis.nama) like ?", ['%' . strtolower($q) . '%']);
+                });
+            }
+        }
+
+        $total_count = $query->count();
+
+        $items = $query->orderBy('barang_jenis.id', 'ASC')
+                    ->offset($offset)
+                    ->limit($limit)
+                    ->get();
+
+        if ($items->count() > 0) {
+            $d_arr = $this->pharseJenis($items);
+            $incomplete_results = true;
+        }
+
+        $data = [
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ];
+
+        return response()->json($data);
     }
 
     protected function pharseJenis($items)
@@ -1749,7 +1787,7 @@ class ReferenceController extends Controller
         foreach ($items as $value) {
             $res_array[] = array(
                 'id' => $value->id,
-                'text' => $value->id . ' - ' . $value->nama,
+                'text' => $value->id . ' - ' . $value->nama.'-'.$value->nama_unit,
                 'kat' =>  $value->kat_id,
                 'gol' =>  $value->gol_id,
             );
@@ -2522,7 +2560,7 @@ protected function pharseLogistikformutasi($items)
 
         $items = $row_data->get();
         if (count($items) > 0) {
-            $d_arr = $this->pharseGizibahan($items);
+            $d_arr = $this->pharseGizibahan($items); 
             $incomplete_results = true;
         }
         $data = array(
@@ -5359,8 +5397,136 @@ protected function pharseLogistikformutasi($items)
     }
 
 
-    
+    public function getMitra(Request $request)
+    {
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = $request->get('q', '');
+        $limit = $request->get('limit', 5);
+        $page = $request->get('page', 1);
+        $offset = ($page - 1) * $limit;
 
+        $existingNik = Pegawai::pluck('kode')->toArray();
+
+        $query = DB::connection('sqlsrv_hrd')
+                    ->table('TbSdm')
+                    ->join('TbSdmTelepon', 'TbSdm.Nik', '=', 'TbSdmTelepon.TLPNik');
+
+        if (!empty($existingNik)) {
+            $query->whereNotIn('TbSdm.Nik', $existingNik);
+        }
+
+        if ($request->filled('id')) {
+            $query->where('TbSdm.Nik', $request->id); 
+        } else {
+            $query->where(function ($query) use ($q) {
+                $query->whereRaw("lower(TbSdm.Nik) like ?", ["%" . strtolower($q) . "%"])
+                    ->orWhereRaw("lower(TbSdm.Nama) like ?", ["%" . strtolower($q) . "%"])
+                    ->orWhereRaw("lower(TbSdm.Alamat) like ?", ["%" . strtolower($q) . "%"]);
+            });
+        }
+
+        $total_count = $query->count();
+
+        $items = $query->select('TbSdm.Nik', 'TbSdm.Nama', 'TbSdm.Alamat', 'TbSdmTelepon.TLPNoTlp') 
+                    ->orderBy('TbSdm.Nama', 'ASC')
+                    ->offset($offset)
+                    ->limit($limit)
+                    ->get();
+
+        if ($items->count() > 0) {
+            $d_arr = $this->pharseMitra($items);
+            $incomplete_results = true;
+        }
+
+        return response()->json([
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ]); 
+    }
+
+    protected function pharseMitra($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'     => $value->Nama,
+                'nik'   => $value->Nik,
+                'alamat' => $value->Alamat,
+                'notlp'  => $value->TLPNoTlp, 
+                'text'   => $value->Nik . ' - ' . $value->Nama,
+            );
+        }
+        return $res_array;
+    }
+
+    public function getBank(Request $request)
+    {
+
+        $d_arr = [];
+        $incomplete_results = false;
+        $q = (isset($request->q)) ? $request->q : '';
+        $limit =  (isset($request->limit)) ? $request->limit : '5';
+        $page = (isset($request->page)) ? $request->page : '1';
+
+        $offset = ($page - 1) * $limit;
+        $num_data = DB::connection('sqlsrv_bill')
+                        ->table('BANK')
+                        ->select('ID');
+
+
+        if (isset($request->id) && $request->id) {
+            $num_data->where('ID', $request->id);
+        } else {
+            $num_data->where(function ($query) use ($q) {
+                $query  ->whereRaw("lower(ID) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(NAMA) like '%" . strtolower($q) . "%'");
+            });
+        }
+        $total_count = $num_data->count();
+        $row_data = DB::connection('sqlsrv_bill')
+                    ->table('BANK')
+                    ->select('*');
+
+        if (isset($request->id) && $request->id) {
+            $row_data->where('ID', $request->id);
+        } else {
+            $row_data->where(function ($query) use ($q) {
+                $query->whereRaw("lower(ID) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(NAMA) like '%" . strtolower($q) . "%'");
+            });
+        }
+
+        $row_data->orderBy('NAMA', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        if (count($items) > 0) {
+            $d_arr = $this->pharseBank($items);
+            $incomplete_results = true;
+        }
+        $data = array(
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        );
+
+        return json_encode($data);
+    }
+
+    protected function pharseBank($items)
+    {
+        $res_array = [];
+        foreach ($items as $value) {
+            $res_array[] = array(
+                'id'            => $value->ID,
+                'text'          => $value->ID . ' - ' . $value->NAMA,
+                'nama'          => $value->NAMA,
+            );
+        }
+        return $res_array;
+    }
 }
 
 
