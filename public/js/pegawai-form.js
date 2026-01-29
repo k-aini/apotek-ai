@@ -7,6 +7,50 @@ $(function () {
         cekPoli();
     });
 
+    $("#nama").select2({
+        placeholder: 'Masukkan Nama Mitra',
+        allowClear: true,
+        width: '100%',
+        dropdownParent: $('#form-modal'),
+        ajax: {
+            url: base_url('reference/getMitra'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                var query = {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+                return query;
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true,
+        },
+        escapeMarkup: function (markup) {
+            return markup;
+        },
+    });
+
+    $('#nama').on('select2:select', function (e) {
+        var data = e.params.data; 
+        $('#kode').val(data.nik);      
+        $('#alamat').val(data.alamat); 
+        $('#telp').val(data.notlp);    
+    });
+    $('#nama').on('select2:unselect', function (e) {
+        $('#kode, #telp, #alamat').val('');
+    });
+
     $("#poli_id").select2({
         placeholder: 'Masukkan Nama Poli',
         allowClear: true,

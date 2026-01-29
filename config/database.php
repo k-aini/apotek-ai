@@ -155,6 +155,21 @@ return [
             'encrypt'=>'false',
             'trust_server_sertificate'=>'true',
         ],
+        'sqlsrv_hrd' => [
+            'driver' => 'sqlsrv',
+            'url' => env('DATABASE_URL'),
+            'host' => env('HRD_DB_HOST', 'localhost'),
+            'port' => env('HRD_DB_PORT', '1433'),
+            'database' => env('HRD_DB_DATABASE', 'forge'),
+            'username' => env('HRD_DB_USERNAME', 'forge'),
+            'password' => env('HRD_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            // 'collation' => 'utf8_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'encrypt'=>'false',
+            'trust_server_certificate'=>'true',
+        ],
 
     ],
 

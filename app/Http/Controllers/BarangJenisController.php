@@ -36,9 +36,11 @@ class BarangJenisController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        $user = Auth::user();
         return view('master.barang-jenis.form', [
             'url' => url('/barang-jenis/insertData'),
             'editdata' => 0,
+            'user'     => $user,
         ]);
     }
 
@@ -47,11 +49,13 @@ class BarangJenisController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+        $user = Auth::user();
         $data = BarangJenis::where('id', $request->id)->first();
         return view('master.barang-jenis.form', [
             'url' => url('/barang-jenis/updateData'),
             'data' => $data,
             'editdata' => 1,
+            'user'     => $user,
         ]);
     }
 
@@ -66,6 +70,7 @@ class BarangJenisController extends Controller
             $validator = Validator::make($request->all(), [
                 'nama_jenis_barang'     => 'required',
                 'user_input'            => Auth::user()->name,
+                'unit_id'               => 'required',
                 'image'                 =>'image|file|max:1024', 
             ]);
  
@@ -89,10 +94,10 @@ class BarangJenisController extends Controller
             $getkategori = BarangGolongan::where('id', '=', $request->golongan)->first();
             $this->response = BarangJenis::create([
                 'nama'          => $request->nama_jenis_barang,
-                'user_input'    =>auth::user()->name,
-                'kat_id'        =>$getkategori->kat_id,
-                'gol_id'        =>$request->golongan,
-                'created_unit'  =>auth::user()->unit,
+                'user_input'    => $request->unit_id,
+                'kat_id'        => $getkategori->kat_id,
+                'gol_id'        => $request->golongan,
+                'created_unit'  => auth::user()->unit,
  
             ]);
             //dd($this->response->id);
@@ -222,7 +227,7 @@ class BarangJenisController extends Controller
         }
 
         
-        $data = BarangJenis::select([
+        $data = BarangJenis::with(['unit'])->select([ 
             '*',
         ]);
                 $user    = Auth::user();

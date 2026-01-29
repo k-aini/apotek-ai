@@ -10,7 +10,7 @@
         width: '100%',
         dropdownParent: $('#form-modal'),
         ajax: {
-            url: base_url('reference/getGolongan'), 
+            url: base_url('reference/getGolongan'),  
             type: 'GET',
             dataType: 'json',
             delay: 500,
