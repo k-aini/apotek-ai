@@ -9,32 +9,61 @@ class Pasien extends Model
 {
     use HasFactory;
     protected $table = 'pasien';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'KD_PASIEN'; 
     protected $fillable = [
-        'no_rm', 
-        'nama_pasien', 
-        'no_identitas',
-        'asuransi_id', // Skip 
-        'no_asuransi', // Skip 
-        'tmp_lahir', 
-        'tgl_lahir', 
-        'jenis_kelamin', 
-        'agama', 
-        'pekerjaan', 
-        'gol_darah', 
-        'pendidikan',  // Skip 
-        'alamat', 
-        'prov_id', 
-        'kota_id', 
-        'kec_id', 
-        'kel_id', 
-        'no_telp', 
-        'email', 
-        'alergi', 
-        'penyakit', 
-        'foto', 
-        'user_id',
+        'KD_PASIEN'
+      ,'KD_PASIENOLD'
+      ,'KD_KELURAHAN'
+      ,'KD_PENDIDIKAN'
+      ,'KD_PEKERJAAN'
+      ,'KD_PERUSAHAAN'
+      ,'KD_PERUSAHAANCOB'
+      ,'NAMAPASIEN'
+      ,'FIRSTNAME'
+      ,'LASTNAME'
+      ,'TGL_LAHIR'
+      ,'GOL_DARAH'
+      ,'JENIS_KELAMIN'
+      ,'STATUS_MARITA'
+      ,'AGAMA'
+      ,'ALAMAT'
+      ,'ALAMATSKRG'
+      ,'KOTA'
+      ,'TELEPON'
+      ,'KD_POS'
+      ,'KD_ASURANSI'
+      ,'NO_ASURANSI'
+      ,'JABATAN'
+      ,'TANDA_PENGENAL'
+      ,'NO_PENGENAL'
+      ,'NIP'
+      ,'KETERANGAN'
+      ,'KODE_LAMA'
+      ,'WNI'
+      ,'NAMA_KELUARGA'
+      ,'TEMPAT_LAHIR'
+      ,'PEMEGANG_ASURANSI'
+      ,'PANGKAT_POLRI'
+      ,'KESAT_POLRI'
+      ,'JENISPASIEN'
+      ,'STATUS'
+      ,'DEPARTEMEN'
+      ,'AKTIF'
+      ,'DBV'
+      ,'VALID'
+      ,'KARTU'
+      ,'email'
+      ,'FB'
+      ,'IDKARD'
+      ,'GENERALCONSENT'
+      ,'KD_PERUSAHAANCOB2'
+      ,'CHKFINGER'
+      ,'IHS'
+      ,'SH_CONSENT'
+      ,'SH_NAMA'
+      ,'STSPOLIS'
+      ,'IMAGE'
     ];
-
+    protected $connection = 'sqlsrv_bill';
     protected $hidden = [];
 }

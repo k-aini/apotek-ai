@@ -35,6 +35,23 @@
                 <select name="golongan" id="golongan" class="form-select" required></select>
             </div>
     </div>
+    @if($user->group_id == 3 || $user->group_id == 4)
+        <input type="hidden" name="unit_id" value="{{ $user->unit }}">
+
+    @else
+        <div class="col-sm-12">
+            <div class="form-group mb-3">
+                <label class="form-label">Unit</label>
+                <select name="unit_id" id="unit_id" class="form-select" required>
+                    <option value="">-- Pilih Unit --</option>
+                    <option value="5">Unit Aset</option>
+                    <option value="6">Unit Logistik</option>
+                </select>
+            </div>
+        </div>
+
+    @endif
+    
 
     <div class="form-group">
         <button type="submit" class="btn btn-primary btn-sm btn-submit">

@@ -18,8 +18,8 @@ $(function () {
         lengthMenu: [[10, 25, 50, 100, 250], [10, 25, 50, 100, 250]],
         columns: [
             {"data": "nama"},
-            {"data": "image"},
-
+            {"data": "unit.nama"},
+            {"data": "image"}, 
             {"data": "btn"}
         ],
         order: [

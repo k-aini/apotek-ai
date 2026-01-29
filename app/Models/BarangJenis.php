@@ -21,4 +21,9 @@ class BarangJenis extends Model
     ];
 
     protected $hidden = [];
+
+    public function unit()
+    {
+        return $this->belongsTo('App\Models\BarangUnit', 'created_unit', 'id');
+    }
 }

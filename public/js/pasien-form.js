@@ -1,4 +1,11 @@
 $(function () {
+    $(".btn-refresh").click(function () {
+        tableMain.ajax.reload();
+    });
+    $(".btn-refreshReferral").click(function () {
+        tableMainReferral.ajax.reload();
+    });
+
     $(".btn-submit").click(function () {
         submit();
     });
@@ -19,6 +26,8 @@ $(function () {
         getKota();
     }
 });
+
+
 
 function getKota() {
     $.ajax({
@@ -48,7 +57,7 @@ function getKota() {
         error: function (event, textStatus, errorThrown) {
             pharseError(event, errorThrown);
         }
-    });
+    }); 
 }
 
 function getKecamatan() {
@@ -151,3 +160,136 @@ function submit() {
         }
     });
 }
+
+function submit() {
+    $("#form_referral").ajaxForm({
+        type: "POST",
+        url: $("#form_referral").attr('action'),
+        data: {
+            "request": true
+        },
+        beforeSend: function (result) {
+            disabled();
+        },
+        success: function (obj) {
+            enabled();
+            if (obj.metadata.code === 200) {
+                toastbs(obj.metadata.message, 'Berhasil', 'success');
+                if ($.fn.DataTable.isDataTable('#tableMainReferral')) {
+                    $('#tableMainReferral').DataTable().ajax.reload();
+                }
+                $('#form_referral').modal("hide");
+            } else {
+                toastbs(obj.metadata.message, 'Kesalahan', 'error');
+            }
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+            pharseError(event, errorThrown);
+        }
+    });
+}
+
+$(document).ready(function() {
+    
+    var bankSelect = $("#bank").select2({
+        placeholder: 'Pilih Bank',
+        dropdownParent: $("#form_referral"),
+        allowClear: true,
+        width: '100%',
+        ajax: {
+            url: base_url('reference/getBank'),
+            type: 'GET',
+            dataType: 'json',
+            delay: 500,
+            data: function (params) {
+                return {
+                    q: params.term,
+                    page: params.page || 1,
+                    limit: 10
+                };
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: (params.page * 10) < data.total_count
+                    }
+                };
+            },
+            cache: true
+        }
+    });
+
+    if (typeof global_data_bank !== 'undefined' && global_data_bank !== "") {
+        var newOption = new Option(global_data_bank, global_data_bank, true, true);
+        bankSelect.append(newOption).trigger('change');
+    }
+
+    var max_fields = 2; 
+    var wrapper_addr = $("#additional-address-container");
+    var add_button_addr = $("#add-alamat");
+    
+    var x = $(".extra-address").length; 
+
+    $(add_button_addr).off().on('click', function(e) {
+        e.preventDefault();
+        if (x < max_fields) {
+            x++;
+            var label_num = x + 1; 
+            $(wrapper_addr).append(`
+                <div class="col-sm-12 extra-address mb-3 animated fadeIn">
+                    <div class="form-group">
+                        <label class="form-label d-flex justify-content-between">
+                            Alamat ${label_num}
+                            <a href="javascript:void(0)" class="text-danger remove-field"><small>Hapus</small></a>
+                        </label>
+                        <textarea rows="2" class="form-control" name="alamat[]"></textarea>
+                    </div>
+                </div>
+            `);
+        } else {
+            alert('Maksimal hanya 3 alamat.');
+        }
+    });
+
+    $(wrapper_addr).on("click", ".remove-field", function(e) {
+        e.preventDefault();
+        $(this).closest('.extra-address').remove();
+        x--;
+    });
+
+    var max_telp = 2; 
+    var wrapper_telp = $("#additional-telp-container");
+    var add_button_telp = $("#add-telp");
+
+    var y = $(".extra-telp").length; 
+
+    $(add_button_telp).off().on('click', function(e) {
+        e.preventDefault();
+        if (y < max_telp) {
+            y++;
+            var label_num = y + 1;
+            $(wrapper_telp).append(`
+                <div class="col-sm-12 extra-telp mb-3 animated fadeIn">
+                    <div class="form-group">
+                        <label class="form-label d-flex justify-content-between">
+                            No. Telp ${label_num}
+                            <a href="javascript:void(0)" class="text-danger remove-telp"><small>Hapus</small></a>
+                        </label>
+                        <input type="text" class="form-control" name="no_telp[]" />
+                    </div>
+                </div>
+            `);
+        } else {
+            alert('Maksimal hanya 3 nomor telepon.');
+        }
+    });
+
+    $(wrapper_telp).on("click", ".remove-telp", function(e) {
+        e.preventDefault();
+        $(this).closest('.extra-telp').remove();
+        y--;
+    });
+});
