@@ -13,6 +13,7 @@
                 <ul class="nav nav-pills" id="pills-icontab" role="tablist">
                     <li class="nav-item"><a class="nav-link active" id="pills-iconhome-tab" data-bs-toggle="pill" href="#pills-iconhome" role="tab" aria-controls="pills-iconhome" aria-selected="true"><i class="icofont icofont-prescription"></i></i>Pasien</a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-iconprofile-tab" data-bs-toggle="pill" href="#pills-iconprofile" role="tab" aria-controls="pills-iconprofile" aria-selected="false"><i class="icofont icofont-bandage"></i> Referral Code</a></li>
+                    <li class="nav-item"><a class="nav-link" id="tipe-referral-tab" data-bs-toggle="pill" href="#pills-iconprotipe" role="tab" aria-controls="pills-iconprotipe" aria-selected="false"><i class="icofont icofont-bird"></i>Tipe Referral</a></li>
                 </ul>
                 <br/><hr/>
                 <div class="tab-content" id="pills-icontabContent">
@@ -60,8 +61,9 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 100px;text-align: center;">kode</th>
-                                        <th>Nama Dokter</th>
+                                        <th>Perujuk</th>
                                         <th style="width: 100px;text-align: center;">Nama Klinik</th>
+                                        <th style="width: 100px;text-align: center;">Tipe</th>
                                         <th style="width: 100px;text-align: center;">Phone</th>
                                         <th style="width: 150px;text-align: center;">Aksi</th>
                                     </tr>
@@ -69,9 +71,41 @@
                                 <tfoot>
                                     <tr>
                                         <th>kode</th>
-                                        <th>Nama Dokter</th>
+                                        <th>Perujuk</th>
                                         <th>Nama Klinik</th>
+                                        <th>Tipe</th>
                                         <th>Phone</th>
+                                        <th>ID</th>
+                                    </tr>
+                                </tfoot>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="pills-iconprotipe" role="tabpanel" aria-labelledby="tipe-referral-tab">
+                        <div class="ml-1 mb-4">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-title="Tambah Data" data-post-id="" data-action-url="pasien/formAddReferralTipe" data-bs-target="#form-modal">
+                                Tambah
+                            </button>
+                            <button class="btn btn-light btn-refreshReferralTipe">Refresh</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tableMainReferralTipe" class="display">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;text-align: center;">kode</th>
+                                        <th style="width: 100px;text-align: center;">Nama Tipe</th>
+                                        <th style="width: 100px;text-align: center;">bonus</th>
+                                        <th style="width: 150px;text-align: center;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    <tr>
+                                        <th>kode</th>
+                                        <th>Nama Klinik</th>
+                                        <th>Nama Tipe</th>
                                         <th>ID</th>
                                     </tr>
                                 </tfoot>

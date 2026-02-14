@@ -15,6 +15,7 @@ class Referral extends Model
     protected $fillable = [
         'ID'
       ,'NAMA_DOKTER' 
+      ,'TIPE'
       ,'KLINIK'
       ,'TELP'
       ,'ALAMAT'
