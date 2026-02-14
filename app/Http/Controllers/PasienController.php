@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\Pasien;
 use App\Models\Referral;
 use App\Models\Bank;
+use App\Models\ReferralTipe;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\DataTables;
@@ -290,6 +291,8 @@ class PasienController extends Controller
         return view('master.pasien.formReferral', [
             'url' => url('/pasien/insertDataReferral'),
             'newID' => $newID,
+            'tipe' => ReferralTipe::all(),
+            
         ]);
     }
 
@@ -302,7 +305,8 @@ class PasienController extends Controller
         return view('master.pasien.formReferral', [
             'url' => url('/pasien/updateDataReferral'),
             'data' => $data,
-            'newID' => null
+            'newID' => null,
+            'tipe' => ReferralTipe::all(),
         ]);
     }
 
@@ -315,6 +319,7 @@ class PasienController extends Controller
             $validator = Validator::make($request->all(), [
                 'nama_referral'     => 'required',
                 'klinik'            => 'required',
+                'tipe'            => 'required',
                 'id_referral'       => 'required|max:10',
             ]);
 
@@ -327,7 +332,7 @@ class PasienController extends Controller
                         'code' => $this->code,
                     ),
                     'response' => $errors,
-                ], $this->code);
+                ], 200);
             }
             DB::beginTransaction();
             $alamat = $request->input('alamat'); 
@@ -336,6 +341,7 @@ class PasienController extends Controller
             $this->response = Referral::create([
                 'ID'            => $request->id_referral,
                 'NAMA_DOKTER'   => $request->nama_referral,
+                'TIPE'          => $request->tipe,
                 'KLINIK'        => $request->klinik,
                 'TELP'          => $telp[0] ?? null,
                 'TELP2'         => $telp[1] ?? null,
@@ -401,10 +407,11 @@ class PasienController extends Controller
                 'TELP'        => $telp[0] ?? null,
                 'TELP2'       => $telp[1] ?? null,
                 'KLINIK'      => $request->klinik,
+                'TIPE'        => $request->tipe,
                 'BANK'        => $request->bank,
                 'NOREK'       => $request->norek,
                 // 'UPDATED_AT'  => now(),
-                'UPDATED_BY'  => Auth::user()->id
+                'UPDATED_BY'  => Auth::user()->name
             ]);
 
             $this->message = "Data berhasil diupdate";
@@ -448,6 +455,171 @@ class PasienController extends Controller
             }
             DB::beginTransaction();
             $this->response = Referral::where('ID', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function formAddReferralTipe(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $lastKode = DB::connection('sqlsrv_bill')->table('REFERRAL_TIPE')->orderBy('id', 'desc')->value('id');
+        $angkaBaru = $lastKode ? ((int) substr($lastKode, 1)) + 1 : 1;
+        $newID = 'T' . str_pad($angkaBaru, 5, '0', STR_PAD_LEFT);
+        return view('master.pasien.formReferralTipe', [
+            'url' => url('/pasien/insertDataReferralTipe'),
+            'newID' => $newID,
+        ]);
+    }
+
+    public function formEditReferralTipe(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = ReferralTipe::where('ID', $request->id)->first();
+        return view('master.pasien.formReferralTipe', [
+            'url' => url('/pasien/updateDataReferralTipe'),
+            'data' => $data,
+            'newID' => null
+        ]);
+    }
+
+    public function insertDataReferralTipe(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'nama'     => 'required',
+                'id'       => 'required|max:10',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $this->response = ReferralTipe::create([
+                'ID'            => $request->id,
+                'NAMA'          => $request->nama,
+                'BONUS'         => $request->BONUS,
+                'CREATED_BY'    => Auth::user()->name
+            ]);
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function updateDataReferralTipe(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'nama'      => 'required',
+                'id'     => 'required|max:20',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            ReferralTipe::where('ID', $request->id)->update([
+                'NAMA'          => $request->nama,
+                'BONUS'         => $request->BONUS,
+                'UPDATED_BY'    => Auth::user()->id
+            ]);
+
+            $this->message = "Data berhasil diupdate";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function deleteDataReferralTipe(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $this->response = ReferralTipe::where('ID', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();
         } catch (Exception $e) {
@@ -520,6 +692,40 @@ class PasienController extends Controller
                     '</button>' .
                     '<button class="btn btn-danger btn-sm"' .
                     ' onclick="deleteDataReferral(\'' . $id . '\');">' .
+                    'Hapus' .
+                    '</button>' .
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function tableMainReferralTipe(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $data = ReferralTipe::query(); 
+
+        return DataTables::of($data)
+            ->addColumn('btn', function ($row) {
+                $id = $row->ID; 
+
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group">' .
+                    '<button class="btn btn-info btn-sm"' .
+                    ' data-bs-toggle="modal"' .
+                    ' data-title="Edit Data"' .
+                    ' data-post-id="' . $id . '"' . 
+                    ' data-action-url="pasien/formEditReferralTipe"' .
+                    ' data-bs-target="#form-modal">' .
+                    'Edit' .
+                    '</button>' .
+                    '<button class="btn btn-danger btn-sm"' .
+                    ' onclick="deleteDataReferralTipe(\'' . $id . '\');">' .
                     'Hapus' .
                     '</button>' .
                     '</div>' .
