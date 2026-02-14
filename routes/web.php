@@ -585,21 +585,27 @@ Route::group([
 
     // Route untuk modul pasien
     Route::group([
-        'prefix' => 'pasien',
+        'prefix' => 'pasien',  
     ], function () {
         Route::get('/', [PasienController::class, 'index']);
         Route::post('/tableMain', [PasienController::class, 'tableMain']);
         Route::post('/tableMainReferral', [PasienController::class, 'tableMainReferral']);
+        Route::post('/tableMainReferralTipe', [PasienController::class, 'tableMainReferralTipe']);
         Route::get('/formAdd', [PasienController::class, 'formAdd']);
         Route::get('/formAddReferral', [PasienController::class, 'formAddReferral']);
+        Route::get('/formAddReferralTipe', [PasienController::class, 'formAddReferralTipe']);
         Route::get('/formEdit', [PasienController::class, 'formEdit']);
         Route::get('/formEditReferral', [PasienController::class, 'formEditReferral']);
+        Route::get('/formEditReferralTipe', [PasienController::class, 'formEditReferralTipe']);
         Route::middleware('can:Insert')->post('/insertData', [PasienController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/insertDataReferral', [PasienController::class, 'insertDataReferral']);
+        Route::middleware('can:Insert')->post('/insertDataReferralTipe', [PasienController::class, 'insertDataReferralTipe']);
         Route::middleware('can:Update')->post('/updateData', [PasienController::class, 'updateData']);
         Route::middleware('can:Update')->post('/updateDataReferral', [PasienController::class, 'updateDataReferral']);
+         Route::middleware('can:Update')->post('/updateDataReferralTipe', [PasienController::class, 'updateDataReferralTipe']);
         Route::middleware('can:Delete')->post('/deleteData', [PasienController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deleteDataReferral', [PasienController::class, 'deleteDataReferral']);
+        Route::middleware('can:Delete')->post('/deleteDataReferralTipe', [PasienController::class, 'deleteDataReferralTipe']);
     });
 
     // Route untuk modul tindakan
@@ -2355,7 +2361,7 @@ Route::group([
         Route::get('/printDataTindakan', [RptPasienController::class, 'printDataTindakan']);
         
 
-        Route::get('/previewDataPasienRj', [RptPasienController::class, 'previewDataPasienRj']);
+        Route::get('/previewDataPasienRj', [RptPasienController::class, 'previewDataPasienRj']); 
         Route::get('/printDataPasienRj', [RptPasienController::class, 'printDataPasienRj']);
 
         Route::get('/previewDataRujukRi', [RptPasienController::class, 'previewDataRujukRi']);
