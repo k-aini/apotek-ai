@@ -14,10 +14,24 @@
                 <small class="text-muted">*Generated otomatis oleh sistem</small>
             </div>
         </div>
-        <div class="col-sm-12">
+        <div class="col-sm-6">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Referral</label>
                 <input type="text" class="form-control" name="nama_referral" id="nama_referral" value="{{ isset($data['NAMA_DOKTER']) ? $data['NAMA_DOKTER'] : '' }}" required />
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Tipe</label>
+                <select class="form-control" name="tipe" id="tipe">
+                    <option value="">-- Pilih Tipe --</option>
+                    @foreach($tipe as $val)
+                        <option value="{{$val->ID}}"
+                            {{ old('tipe', $data->TIPE ?? '') == $val->ID ? 'selected' : '' }}>
+                            {{$val->NAMA}}
+                        </option>
+                    @endforeach
+                </select>
             </div>
         </div>
         <div class="col-sm-12">
@@ -89,7 +103,7 @@
         
 
     <div class="form-group">
-        <button type="submit" class="btn btn-primary btn-sm btn-submit">
+        <button type="submit" class="btn btn-primary btn-sm btn-submitReferral">
             Simpan
         </button>
         <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
@@ -99,8 +113,5 @@
 </form>
 <script>
     var global_data_bank = "{{ $data['BANK'] ?? '' }}";
-    var kota_id = "{{ isset($data['kota_id']) ? ($data['kota_id']) : '' }}";
-    var kec_id  = "{{ isset($data['kec_id']) ? ($data['kec_id']) : '' }}";
-    var kel_id  = "{{ isset($data['kel_id']) ? ($data['kel_id']) : '' }}";
 </script>
 <script src="{{  asset('/js/pasien-form.js?v=') . rand(1,9) }}"></script>
