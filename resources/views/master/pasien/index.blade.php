@@ -97,7 +97,9 @@
                                     <tr>
                                         <th style="width: 100px;text-align: center;">kode</th>
                                         <th style="width: 100px;text-align: center;">Nama Tipe</th>
-                                        <th style="width: 100px;text-align: center;">bonus</th>
+                                        <th style="width: 100px;text-align: center;">Bonus</th>
+                                         <th style="width: 100px;text-align: center;">%</th>
+                                         <th style="width: 100px;text-align: center;">Max</th>
                                         <th style="width: 150px;text-align: center;">Aksi</th>
                                     </tr>
                                 </thead>
@@ -105,7 +107,9 @@
                                     <tr>
                                         <th>kode</th>
                                         <th>Nama Klinik</th>
-                                        <th>Nama Tipe</th>
+                                        <th>Bonus</th>
+                                        <th>%</th>
+                                        <th>max</th>
                                         <th>ID</th>
                                     </tr>
                                 </tfoot>
