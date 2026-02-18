@@ -123,6 +123,8 @@ $(function () {
             },
             { "data": "NAMA" }, 
             { "data": "BONUS" },
+            { "data": "PERCENT_VALUE" },
+            { "data": "MAX_NOMINAL" },
             { "data": "btn" }
         ],
         order: [

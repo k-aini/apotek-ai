@@ -326,3 +326,36 @@ $(document).ready(function() {
         y--;
     });
 });
+
+
+$(document).on("change", "#tipe_bonus", function () {
+
+    let value = $(this).val();
+
+    if (value === "nominal") {
+        $("#form_nominal").show();
+        $("#form_percent").hide();
+
+        $("#bonus_nominal").prop("required", true);
+        $("#percent_value").prop("required", false);
+        $("#max_nominal").prop("required", false);
+
+    } else if (value === "percent") {
+        $("#form_nominal").hide();
+        $("#form_percent").show();
+
+        $("#bonus_nominal").prop("required", false);
+        $("#percent_value").prop("required", true);
+        $("#max_nominal").prop("required", true);
+
+    } else {
+        $("#form_nominal").hide();
+        $("#form_percent").hide();
+    }
+});
+
+
+$(document).on("shown.bs.modal", ".modal", function () {
+    $("#tipe_bonus").trigger("change");
+});
+
