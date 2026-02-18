@@ -507,9 +507,18 @@ class PasienController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'nama'     => 'required',
-                'id'       => 'required|max:10',
+                'nama'      => 'required',
+                'id'        => 'required|max:10',
+                'tipe_bonus'=> 'required'
             ]);
+            if ($request->tipe_bonus == 'nominal') {
+                $rules['BONUS'] = 'required|numeric|min:0';
+            }
+
+            if ($request->tipe_bonus == 'percent') {
+                $rules['percent_value'] = 'required|numeric|min:0|max:100';
+                $rules['max_nominal']   = 'required|numeric|min:0';
+            }
 
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
@@ -527,7 +536,10 @@ class PasienController extends Controller
             $this->response = ReferralTipe::create([
                 'ID'            => $request->id,
                 'NAMA'          => $request->nama,
-                'BONUS'         => $request->BONUS,
+                'TIPE_BONUS'    => $request->tipe_bonus,
+                'BONUS'         => $request->tipe_bonus == 'nominal' ? $request->BONUS : 0,
+                'PERCENT_VALUE' => $request->tipe_bonus == 'percent' ? $request->percent_value : 0,
+                'MAX_NOMINAL'   => $request->tipe_bonus == 'percent' ? $request->max_nominal : 0,
                 'CREATED_BY'    => Auth::user()->name
             ]);
 
@@ -558,8 +570,16 @@ class PasienController extends Controller
             $validator = Validator::make($request->all(), [
                 'nama'      => 'required',
                 'id'     => 'required|max:20',
+                'tipe_bonus' => 'required|in:nominal,percent',
             ]);
+            if ($request->tipe_bonus == 'nominal') {
+                $rules['BONUS'] = 'required|numeric|min:0';
+            }
 
+            if ($request->tipe_bonus == 'percent') {
+                $rules['percent_value'] = 'required|numeric|min:0|max:100';
+                $rules['max_nominal']   = 'required|numeric|min:0';
+            }
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 $this->code = 202;
@@ -575,7 +595,10 @@ class PasienController extends Controller
 
             ReferralTipe::where('ID', $request->id)->update([
                 'NAMA'          => $request->nama,
-                'BONUS'         => $request->BONUS,
+                'TIPE_BONUS'    => $request->tipe_bonus,
+                'BONUS'         => $request->tipe_bonus == 'nominal' ? $request->BONUS : 0,
+                'PERCENT_VALUE' => $request->tipe_bonus == 'percent' ? $request->percent_value : 0,
+                'MAX_NOMINAL'   => $request->tipe_bonus == 'percent' ? $request->max_nominal : 0,
                 'UPDATED_BY'    => Auth::user()->id
             ]);
 
