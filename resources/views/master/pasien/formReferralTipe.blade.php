@@ -14,6 +14,7 @@
                 <small class="text-muted">*Generated otomatis oleh sistem</small>
             </div>
         </div>
+        
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Tipe</label>
@@ -22,10 +23,55 @@
         </div>
         <div class="col-sm-12">
             <div class="form-group mb-3">
-                <label class="form-label d-flex justify-content-between">
-                    Nominal
-                </label>
-                <input type="number" class="form-control" name="BONUS" value="{{ isset($data['BONUS']) ? $data['BONUS'] : '' }}" />
+                <label class="form-label">Tipe Perhitungan</label>
+                <select class="form-select" name="tipe_bonus" id="tipe_bonus" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="nominal" {{ isset($data['TIPE_BONUS']) && $data['TIPE_BONUS']=='nominal' ? 'selected' : '' }}>Nominal</option>
+                    <option value="percent" {{ isset($data['TIPE_BONUS']) && $data['TIPE_BONUS']=='percent' ? 'selected' : '' }}>Percent</option>
+                </select>
+            </div>
+        </div>
+        <!-- NOMINAL -->
+       <div class="col-sm-12 {{ isset($data['TIPE_BONUS']) && $data['TIPE_BONUS']=='nominal' ? '' : 'd-none' }}" 
+     id="form_nominal">
+
+            <div class="form-group mb-3">
+                <label class="form-label">Nominal</label>
+                <input type="number" 
+                    class="form-control" 
+                    name="BONUS" 
+                    id="bonus_nominal"
+                    value="{{ isset($data['BONUS']) ? $data['BONUS'] : '' }}">
+            </div>
+        </div>
+
+        <!-- PERCENT -->
+        <!-- <div class="col-sm-12" id="form_percent" style="display:none;"> -->
+        <div class="col-sm-12 {{ isset($data['TIPE_BONUS']) && $data['TIPE_BONUS']=='percent' ? '' : 'd-none' }}" id="form_percent">
+
+            <div class="form-group mb-3">
+                <label class="form-label">Percent</label>
+                <div class="input-group">
+                    <input type="number" 
+                        class="form-control" 
+                        name="percent_value" 
+                        id="percent_value"
+                        max="100"
+                        min="0"
+                        value="{{ isset($data['PERCENT_VALUE']) ? $data['PERCENT_VALUE'] : '' }}">
+                    <span class="input-group-text">%</span>
+                </div>
+                <small class="text-muted">Maksimal 100%</small>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Maksimal Nominal</label>
+                <input type="number" 
+                    class="form-control" 
+                    name="max_nominal" 
+                    id="max_nominal"
+                    placeholder="Contoh: 4000000"
+                    value="{{ isset($data['MAX_NOMINAL']) ? $data['MAX_NOMINAL'] : '' }}">
             </div>
         </div>
         
