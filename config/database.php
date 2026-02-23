@@ -171,22 +171,6 @@ return [
             'trust_server_certificate'=>'true',
         ],
 
-        'sqlsrv_bill_local' => [
-            'driver' => 'sqlsrv',
-            'url' => env('DATABASE_URL'),
-            'host' => env('BILL_DB_HOST_LOCAL', 'localhost'),
-            'port' => env('BILL_DB_PORT_LOCAL', '1433'),
-            'database' => env('BILL_DB_DATABASE_LOCAL', 'forge'),
-            'username' => env('BILL_DB_USERNAME_LOCAL', 'forge'),
-            'password' => env('BILL_DB_PASSWORD_LOCAL', ''),
-            'charset' => 'utf8',
-            // 'collation' => 'utf8_unicode_ci',
-            'prefix' => '',
-            'prefix_indexes' => true,
-            'encrypt'=>'false',
-            'trust_server_sertificate'=>'true',
-        ],
-
     ],
 
     /*

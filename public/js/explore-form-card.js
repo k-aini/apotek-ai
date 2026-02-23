@@ -134,12 +134,7 @@
     });
 
     $('#tempPil').on('select2:select', function (e) {
-        if (CKEDITOR.instances.hasOwnProperty('template')) {
-            CKEDITOR.instances.template.setData(e.params.data.templ);
-        }
-        else{
-            $('#template').text(e.params.data.templ);
-        }
+        $('#template').val(e.params.data.templ);
     });
 
 });
