@@ -5196,7 +5196,7 @@ protected function pharseLogistikformutasi($items)
         $q = (isset($request->q)) ? $request->q : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
-
+        
         $offset = ($page - 1) * $limit;
 
             $num_data = MutuUnit::select(['id']);
@@ -5208,10 +5208,13 @@ protected function pharseLogistikformutasi($items)
             if (isset($request->id) && $request->id) {
                 $num_data->where('id', $request->id);
             } else {
-                $num_data->where(function ($query) use ($q) {
-                    $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-                });
+                if (!empty($q)) {
+                    $num_data->where(function ($query) use ($q) {
+                        $query->whereRaw("lower(id) IN ($q)");
+                        // $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                        //     ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                    });
+                }
             }
             $total_count = $num_data->count();
             $row_data = MutuUnit::select('*');
@@ -5224,15 +5227,18 @@ protected function pharseLogistikformutasi($items)
             if (isset($request->id) && $request->id) {
                 $row_data->where('id', $request->id);
             } else {
-                $row_data->where(function ($query) use ($q) {
-                    $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-                });
+                if (!empty($q)) {
+                    $row_data->where(function ($query) use ($q) {
+                        $query->whereRaw("lower(id) IN ($q)");
+                        // $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                        //     ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                    });
+                }
             }
 
             $row_data->orderBy('id', 'ASC');
             $row_data->offset($offset)->limit($limit);
-
+            
             $items = $row_data->get();
             if (count($items) > 0) {
                 $d_arr = $this->pharseMutuUnit($items);

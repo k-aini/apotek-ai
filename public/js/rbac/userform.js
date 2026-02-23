@@ -81,13 +81,6 @@ $(function () {
         }
     });
 
-    // if (typeof selectedUnitMutu !== 'undefined' && selectedUnitMutu.length > 0) {
-    //     $.each(selectedUnitMutu, function(index, value) {
-    //         var option = new Option(value, value, true, true);
-    //         $('#unitMutu').append(option).trigger('change');
-    //     });
-    // }
-
     getUserGroup();
 });
 
@@ -105,7 +98,6 @@ function SetAutoSelect2(url, idx, field){
         }),
         dataType: "json",
         success: function(data) {
-            // console.log(data);
           if (data.results[0].id) {
             // Set selected
             var $newOption = $("<option selected='selected'></option>").val(data.results[0].id).text(data.results[0].text);
@@ -129,7 +121,6 @@ function SetAutoSelect3(url, idx, field){
         },
         dataType: "json",
         success: function(data) {
-            // console.log(data);
             if (data.total_count > 0) {
                 // Set selected
                 data.results.forEach(value => {
