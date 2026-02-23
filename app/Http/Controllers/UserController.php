@@ -1,0 +1,391 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Groups;
+use App\Models\Pegawai;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Hash;
+use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
+
+use App\Models\User;
+use App\Models\Unit;
+use Exception;
+use Illuminate\Validation\Rule;
+
+class UserController extends Controller
+{
+    //
+    protected $message = 'Data berhasil di proses';
+    protected $code = 200;
+    protected $response = array();
+    protected $data = array();
+
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->data['is_active'] = [ 
+            '1' => 'Aktif',
+            '0' => 'Tidak',
+        ];
+    }
+
+    public function index()
+    {
+        return view('rbac.user.index', []);
+    }
+    public function profile()
+    {
+        return view('rbac.user.profile', [
+            'pegawai' => Pegawai::firstWhere('id', Auth::user()->pegawai_id),
+        ]);
+    }
+
+    public function formAdd(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        return view('rbac.user.form', [
+            'url' => url('/user/insertData'),
+            'is_active' => $this->data['is_active'],
+            'pegawai_id' => Pegawai::all(),
+            'selected_unit_mutu' => [],
+            'editable' => 0,
+        ]);
+    }
+
+    public function formEdit(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $data = User::selectRaw('*')->where('id', $request->id)->first();
+        $selected_unit_mutu = json_decode($data->unit_mutu, true);
+        return view('rbac.user.form', [
+            'url' => url('/user/updateData'),
+            'is_active' => $this->data['is_active'],
+            'pegawai_id' => Pegawai::all(),
+            'data' => $data,
+            'selected_unit_mutu' => $selected_unit_mutu,
+            'editable' => 1,
+        ]);
+    }
+
+    public function tableMain(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        $table = User::with(['groups'])->select(['users.*']);
+        return DataTables::of($table)
+
+        ->addColumn('btn', function ($data) {
+            $btn = '<center>' .
+                '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
+                
+            if ($data->is_active == 1) {
+                // Non-active user
+                $btn .= '<a onclick="nonaktifData(\'' . $data->id . '\');" style="color:black;"><center><i class="icofont icofont-ui-unlock"></i></center></a>';
+            } else {
+                // Active user
+                $btn .= '<a onclick="aktifkanData(\'' . $data->id . '\');" style="color:pink;"><center><i class="icofont icofont-ui-lock"></i></center></a>';
+            }
+        
+            // Continue with other buttons
+            $btn .= '<a onclick="clickedit(event)" style="color:green;margin-right: 10px;"' .
+                ' data-bs-toggle="modal"' .
+                ' data-title="Edit Data : ' . $data->name . '"' .
+                ' data-post-id="' . $data->id . '"' .
+                ' data-action-url="user/formEdit"' .
+                ' data-bs-target="#form-modal"><center><i class="icofont icofont-edit"></i></center></a>' .
+        
+                '<a onclick="deleteData(\'' . $data->id . '\');" style="color:red;"><center><i class="icofont icofont-trash"></i></center></a>' .
+                '</div>' .
+                '</center>';
+            
+            return $btn;
+        })
+
+         
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
+    public function getUserGroup(Request $request)
+    {
+        $group = Groups::all();
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $group,
+        ], $this->code);
+    }
+
+    public function insertData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'name'      => ['required', 'string', 'max:255'],
+                'group_id'  => ['required', 'numeric'],
+                'email'     => ['required', 'string', 'email', 'max:255', 'unique:users'],
+                'username'  => ['required', 'string', 'max:20', 'unique:users'],
+                'password'  => ['required', 'string', 'min:4'],
+                'unit'      => ['required', 'numeric'],
+                'unit_name' => ['required', 'string', 'max:255'],
+                'unitMutu'  => ['required', 'array'],
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            // throw new Exception($request->unit_id);
+            DB::beginTransaction();
+            
+            $this->response = User::create([
+                'email_verified_at' => date('Y-m-d H:i:s'),
+                'name'              => $request->name,
+                'username'          => $request->username,
+                'email'             => $request->email,
+                'password'          => Hash::make($request->password),
+                'group_id'          => $request->group_id,
+                'pegawai_id'        => $request->pegawai_id,
+                'unit'              => $request->unit,
+                'unit_name'         => $request->unit_name,
+                'unit_mutu'         => json_encode($request->unitMutu),
+                // 'unit_mutu'         => $request->unitMutu,
+            ]);
+
+            $this->message = "Data berhasil disimpan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function updateData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id'        => ['required', 'numeric'],
+                'name'      => ['required', 'string', 'max:255'],
+                'group_id'  => ['required', 'numeric'],
+                'email'     => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->id)],
+                'username'  => ['required', 'string', 'max:20', Rule::unique('users')->ignore($request->id)],
+                'unit'      => ['required', 'numeric'],
+                'unit_name' => ['required', 'string', 'max:255'],
+                'unitMutu'  => ['required', 'array'],
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            
+            $this->response = User::where('id', '=', $request->id)->update([
+                'name'              => $request->name,
+                'group_id'          => $request->group_id,
+                'email'             => $request->email,
+                'username'          => $request->username,
+                'pegawai_id'        => $request->pegawai_id,
+                'unit'              => $request->unit,
+                'unit_name'         => $request->unit_name,
+                'unit_mutu'         => json_encode($request->unitMutu),
+                // 'unit_mutu'         => $request->unitMutu,
+            ]);
+
+            if (isset($request->password) && $request->password) {
+                User::where('id', '=', $request->id)->update([
+                    'password' => Hash::make($request->password),
+                ]);
+            }
+
+            $this->message = "Data berhasil diupdate";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+
+
+    public function deleteData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+            $this->response = User::where('id', '=', $request->id)->delete();
+            $this->message = "Data berhasil dihapus";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function nonaktifData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $this->response = User::where('id', '=', $request->id)->update([
+                'is_active'      => 0
+            ]);
+            $this->message = "User berhasil dinon-aktifkan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+
+    public function aktifkanData(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'id' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                $errors = json_decode($validator->errors(), true);
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => array(
+                        'message' => errorValidasi($validator->errors()),
+                        'code' => $this->code,
+                    ),
+                    'response' => $errors,
+                ], $this->code);
+            }
+            DB::beginTransaction();
+
+            $this->response = User::where('id', '=', $request->id)->update([
+                'is_active'      => 1
+            ]);
+            $this->message = "User berhasil diaktifkan-aktifkan";
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code = 202;
+        }
+
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'code' => $this->code,
+            ),
+            'response' => $this->response,
+        ], $this->code);
+    }
+    
+}

@@ -1,0 +1,83 @@
+<form name="form_mutasiawal" id="form_mutasiawal" autocomplete="off" method="POST" action="{{$url}}">
+    @csrf
+    <input type="hidden" name="mbId" id="mbId" value="{{ isset($data['mbId']) ? $data['mbId'] : '' }}">
+    <input type="hidden" name="username" id="username" value="{{ $username }}">
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Tujuan Unit</label>
+                <input type="hidden" id="mbUnitNama" name="mbUnitNama" value="{{ isset($data['mbUnitNama']) ? $data['mbUnitNama'] : '' }}">
+                <input type="hidden" id="mbUnit_hidden" name="mbUnit_hidden" value="{{ isset($data['mbUnit']) ? $data['mbUnit'] : '' }}">
+                <select name="mbUnit" id="mbUnit" class="form-select "></select>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">Nama Barang</label>
+                <input type="hidden" id="mbAsalUnit" name="mbAsalUnit" value="{{ isset($data['mbAsalUnit']) ? $data['mbAsalUnit'] : $unitid }}">
+                <input type="hidden" id="mbAsalUnitNama" name="mbAsalUnitNama" value="{{ isset($data['mbAsalUnitNama']) ? $data['mbAsalUnitNama'] : $unitname }}">
+                <input type="hidden" id="mbBrgId_hidden" name="mbBrgId_hidden" value="{{ isset($data['mbBrgId']) ? $data['mbBrgId'] : '' }}">
+                <select name="mbBrgId" id="mbBrgId" class="form-select "></select>
+            </div>
+        </div>
+
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Tanggal mutasi</label>
+                <input type="date" class="form-control" name="mbTanggalMutasi" id="mbTanggalMutasi" value="{{ isset($data['mbTanggalMutasi']) ? $data['mbTanggalMutasi'] : date('Y-m-d') }}" required />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">No. Mutasi</label>
+                <input type="text" readonly class="form-control" name="mbNoMutasi" id="mbNoMutasi" value="{{ isset($data['mbNoMutasi']) ? $data['mbNoMutasi'] : '' }}" required />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Nama Barang</label>
+                <input type="hidden" class="form-control" name="mbBrgKode" id="mbBrgKode" value="{{ isset($data['mbBrgKode']) ? $data['mbBrgKode'] : '' }}" required />
+                <input type="text" readonly class="form-control" name="mbBrgNama" id="mbBrgNama" value="{{ isset($data['mbBrgNama']) ? $data['mbBrgNama'] : '' }}" required />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group mb-3">
+                <label class="form-label">Kode Barang</label>
+                <input type="text" readonly class="form-control" name="mbBrgKodeMutasi" id="mbBrgKodeMutasi" value="{{ isset($data['mbBrgKodeMutasi']) ? $data['mbBrgKodeMutasi'] : '' }}" required />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-sm btn-submit">
+                    Simpan
+                </button>
+                <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table id="tableDetailAwal" class="display">
+            <thead>
+                <tr>
+                    <th style="width: 150px;text-align: center;">Nomor Mutasi</th>
+                    <th style="width: 150px;text-align: center;">Kode Barang</th>
+                    <th style="width: 150px;text-align: center;">Nama Barang</th>
+                    <th style="width: 100px;text-align: center;">Tanggal Mutasi</th>
+                    <th style="width: 100px;text-align: center;">Asal Unit</th>
+                    <th style="width: 100px;text-align: center;">Unit Tujuan</th>
+                    <th style="width: 150px;text-align: center;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</form>
+<script>
+    // var barang_jenis_id = "{{ isset($data['barang_jenis_id']) ? $data['barang_jenis_id'] : '' }}";
+    // var barang_kategori_id = "{{ isset($data['barang_kategori_id']) ? $data['barang_kategori_id'] : '' }}";
+    // var satuan = "{{ isset($data['satuan']) ? $data['satuan'] : '' }}";
+</script>
+<script src="{{  asset('/js/mutasiout-formawal.js?v=') . rand(1,9) }}"></script>
