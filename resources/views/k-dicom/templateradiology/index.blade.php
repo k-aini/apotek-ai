@@ -21,15 +21,13 @@
                     <table id="tableMain" class="display">
                         <thead>
                             <tr>
-                                <th>Kode Produk</th>
-                                <th>Nama Produk</th>
+                                <th>Nama Template</th>
                                 <th style="width: 100px;text-align: center;">Template</th>
                                 <th style="width: 80px;text-align: center;">Aksi</th>
                             </tr>
                         </thead>
                         <tfoot>
                             <tr>
-                                <th>Kode Produk</th>
                                 <th>Nama Produk</th>
                                 <th>ID</th>
                             </tr>

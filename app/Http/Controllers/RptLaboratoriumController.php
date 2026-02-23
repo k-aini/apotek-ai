@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Mpdf\Mpdf;
+use Yajra\DataTables\DataTables;
 use Carbon\Carbon;
 
 class RptLaboratoriumController extends Controller
@@ -22,6 +23,12 @@ class RptLaboratoriumController extends Controller
     
     public function index(){
         return view('laporan.laborat.index', []);
+    }
+
+     public function formCetakGDT(){
+         return view('laporan.laborat.form', [
+            'url'      => url('/rptlab/cetakDataGDT'),
+        ]);
     }
 
     public function previewData(Request $request){
@@ -73,6 +80,114 @@ class RptLaboratoriumController extends Controller
         $mpdf->Output();
     }
 
+    public function cetakDataGDT(Request $request){
+        $data = $this->getDataGDT($request);
+        if (!$data) {
+            return redirect('');
+        }
+        $title = 'Hasil Pemeriksaan GDT '.$data[0]->GDTNO_TRANSAKSI;
+        $mpdf = new Mpdf([
+            'tempDir' => storage_path('framework'),
+            'default_font' => 'Arial',
+            'format' => 'A4',
+            'margin_left' => 15,
+            'margin_right' => 15,
+            'margin_top' => 60,    // Sesuaikan dengan tinggi Kop + Info Pasien
+            'margin_bottom' => 30,
+            'margin_header' => 5,
+            'margin_footer' => 10,
+            'shrink_tables_to_fit' => 0,
+        ]);
+
+        $mpdf->SetTitle($title);
+
+        $headerHtml = '
+        <div style="text-align: center;">
+            <img src="' . public_path("storage/image/kop_atas_bintang1.jpg") . '" style="width: 100%;">
+        </div>
+
+        <table width="100%" style="font-size: 8pt; border: 1px solid #000; padding: 5px; border-collapse: collapse;">
+            <tr>
+                <td width="15%" style="border-bottom: 1px solid #000;">NO. RM</td>
+                <td width="35%" style="border-bottom: 1px solid #000;">: ' . $data[0]->KPKD_PASIEN . '</td>
+                <td width="20%" style="border-bottom: 1px solid #000;">TGL. PERIKSA</td>
+                <td width="30%" style="border-bottom: 1px solid #000;">: ' . \Carbon\Carbon::parse($data[0]->FTTGL_TRANSAKSI)->format('d F Y') . '</td>
+            </tr>
+            <tr>
+                <td>NAMA</td>
+                <td><strong>: ' . $data[0]->NAMAPASIEN . '</strong></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>TGL. LAHIR</td>
+                <td>: ' . \Carbon\Carbon::parse($data[0]->TGL_LAHIR)->format('d F Y') . '</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td valign="top">ALAMAT</td>
+                <td colspan="3">: ' . $data[0]->ALAMAT . '</td>
+            </tr>
+        </table>
+        
+        <div style="text-align: center; font-weight: bold; margin-top: 10px; border: 1px solid #000; padding: 3px;">
+            HASIL PEMERIKSAAN LABORATORIUM GULA DARAH TEPI
+        </div>';
+        $mpdf->SetHTMLHeader($headerHtml);
+
+        $footer = '
+        <table width="100%" style="border-top: 1px solid #000; font-size: 9pt;">
+            <tr>
+                <td width="70%">Dicetak: {DATE d F Y H:i:s} | Oleh: ' . Auth::user()->name . '</td>
+                <td width="30%" style="text-align: right;">Halaman {PAGENO} dari {nbpg}</td>
+            </tr>
+        </table>';
+        $mpdf->SetHTMLFooter($footer);
+
+        $mpdf->SetAutoPageBreak(true, 35);
+
+        $ttd = DB::table('TTD_LAB')->where('name', '=', $data[0]->FMDDOKTERN)->first();
+
+        $html = view('laporan.laborat.pdfgdt', [
+            'data'      => $data,
+            'ttd'       => public_path("storage/itDaily/lab/".$ttd->QR),
+        ])->render();
+
+        $mpdf->WriteHTML($html);
+        $mpdf->Output($title . ".pdf", 'I');
+    }
+
+    public function tableListPasien(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $data = DB::connection('sqlsrv_bill')
+            ->table('LAB_HASIL_GDT')
+            ->join('TRANSAKSIPASIEN', 'FTNO_TRANSAKSI', '=', 'GDTNO_TRANSAKSI')
+            ->join('PASIEN', 'FTKD_PASIEN', '=', 'KD_PASIEN')
+            ->join('KUNJUNGANPASIEN', 'GDTNO_TRANSAKSI', '=', 'KPNO_TRANSAKSI')
+            ->join('DOKTER', 'KPKD_DOKTER', '=', 'FMDDOKTER_ID')
+            ->where('KPKD_POLY', 'PK018')
+            ->where('FTBATAL', 0)
+            ->orderBy('FTTGL_TRANSAKSI', 'DESC')
+            ->get();
+
+        return DataTables::of($data)
+            ->addColumn('btn', function ($data) {
+                $btn = '<center>' .
+                    '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
+                    '<a onclick="printGDT(\'' . $data->GDTNO_TRANSAKSI . '\');" style="color:blue;" title="Print Hasil Pemeriksaan GDT"><center><i class="icon-printer"></i></center></a>'.
+                    '</div>' .
+                    '</center>';
+                return $btn;
+            })
+            ->rawColumns(['btn'])
+            ->make(true);
+    }
+
     private function getData($request){
         $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
@@ -99,11 +214,13 @@ class RptLaboratoriumController extends Controller
                 $kodeProduk = $produk->FDTKDPRODUKN;
                 $qty = (int) $produk->FDTQTY;
                 $jenisKelamin = $val->JENIS_KELAMIN;
+                $harga = $produk->FDTDEBET;
 
                 if (!isset($produkArray[$kodeProduk])) {
                     $produkArray[$kodeProduk] = [
                         'namaproduk' => $kodeProduk,
                         'jumlah'     => $qty,
+                        'harga_satuan' => $harga,
                         'pasien'     => [
                             'L' => [],
                             'P' => [],
@@ -130,5 +247,19 @@ class RptLaboratoriumController extends Controller
         }
 
         return $produkArray;
+    }
+
+    private function getDataGDT($request){
+        $data = DB::connection('sqlsrv_bill')
+            ->table('LAB_HASIL_GDT')
+            ->join('TRANSAKSIPASIEN', 'FTNO_TRANSAKSI', '=', 'GDTNO_TRANSAKSI')
+            ->join('PASIEN', 'FTKD_PASIEN', '=', 'KD_PASIEN')
+            ->join('KUNJUNGANPASIEN', 'GDTNO_TRANSAKSI', '=', 'KPNO_TRANSAKSI')
+            ->join('DOKTER', 'KPKD_DOKTER', '=', 'FMDDOKTER_ID')
+            ->where('FTBATAL', 0)
+            ->where('GDTNO_TRANSAKSI', '=', $request->idRad)
+            ->orderBy('FTTGL_TRANSAKSI', 'DESC')
+            ->get();
+        return $data;        
     }
 }

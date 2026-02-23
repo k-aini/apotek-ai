@@ -32,44 +32,10 @@ class TemplateRadiologyController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $parent = DB::connection('sqlsrv_bill')
-            ->table('KLAS_PRODUK')
-            ->select('FMKKLAS_ID','FMKKLASN', 'PARENT', 'FMPPOSFLAG', 'LEVEL', 'FMKJENISTARIP')
-            ->where('PARENT', '=', 'IDK04')
-            ->where('FMKJENISTARIP', '=', 'TA')
-            ->get();
-
-        foreach ($parent as $p) {
-            $sub1q = DB::connection('sqlsrv_bill')
-                ->table('KLAS_PRODUK')
-                ->select('FMKKLAS_ID','FMKKLASN', 'PARENT', 'FMPPOSFLAG', 'LEVEL', 'FMKJENISTARIP')
-                ->where('PARENT', '=', $p->FMKKLAS_ID)
-                ->where('FMKJENISTARIP', '=', 'TA')
-                ->get();
-
-            $sub1 = [];
-
-            foreach ($sub1q as $s1) {
-                $sub2q = DB::connection('sqlsrv_bill')
-                    ->table('KLAS_PRODUK')
-                    ->select('FMKKLAS_ID','FMKKLASN', 'PARENT', 'FMPPOSFLAG', 'LEVEL', 'FMKJENISTARIP')
-                    ->where('PARENT', '=', $s1->FMKKLAS_ID)
-                    ->where('FMKJENISTARIP', '=', 'TA')
-                    ->get();
-
-                $sub2 = $sub2q->toArray();
-
-                $s1->sub2 = $sub2;
-                $sub1[] = $s1;
-            }
-
-            $p->sub1 = $sub1;
-        }
 
         return view('k-dicom.templateradiology.form', [
             'url'    => url('/templateradiology/insertData'),
-            'parent' => $parent,
-            'editable' => 0,
+            'editable' => 1,
         ]);
     }
 
@@ -78,7 +44,7 @@ class TemplateRadiologyController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = TEMPLATE_RADIOLOGY::where('kdProduk', $request->id)->first();
+        $data = TEMPLATE_RADIOLOGY::where('idTemp', $request->id)->first();
         return view('k-dicom.templateradiology.form', [
             'url' => url('/templateradiology/updateData'),
             'data' => $data,
@@ -91,11 +57,11 @@ class TemplateRadiologyController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = TEMPLATE_RADIOLOGY::where('kdProduk', $request->id)->first();
+        $data = TEMPLATE_RADIOLOGY::where('idTemp', $request->id)->first();
         return view('k-dicom.templateradiology.form', [
             'url' => '',
             'data' => $data,
-            'editable' => 3,
+            'editable' => 0,
         ]);
     }
 
@@ -106,7 +72,8 @@ class TemplateRadiologyController extends Controller
                 return redirect('');
             }
             $validator = Validator::make($request->all(), [
-                'kdProduk'     => 'required',
+                'nmTemplate'   => 'required',
+                'template'     => 'required',
             ]);
 
             if ($validator->fails()) {
@@ -123,10 +90,8 @@ class TemplateRadiologyController extends Controller
             DB::beginTransaction();
 
             $this->response = TEMPLATE_RADIOLOGY::create([
-                'idTemp'        => md5($request->kdProduk),
-                'kdProduk'      => $request->kdProduk,
-                'kdKlass'       => $request->kdKlass,
-                'nmProduk'      => $request->nmProduk,
+                'idTemp'        => md5($request->nmTemplate),
+                'nmTemplate'    => $request->nmTemplate,
                 'template'      => $request->template,
                 'created_by'    => auth::user()->username,
             ]);
@@ -173,6 +138,7 @@ class TemplateRadiologyController extends Controller
             DB::beginTransaction();
 
             $this->response = TEMPLATE_RADIOLOGY::where('idTemp', '=', $request->id)->update([
+                'nmTemplate'    => $request->nmTemplate,
                 'template'      => $request->template,
                 'updated_by'    => auth::user()->username,
             ]);
@@ -244,12 +210,13 @@ class TemplateRadiologyController extends Controller
         $data = TEMPLATE_RADIOLOGY::all();
         return DataTables::of($data)
         ->addColumn('detailtemplate', function ($data) {
+            $dataId = htmlspecialchars($data->idTemp, ENT_QUOTES, 'UTF-8');
             $detailtemplate = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                 '<button class="btn btn-success btn-sm"' .
                 ' data-bs-toggle="modal"' .
                 ' data-title="Lihat Template"' .
-                ' data-post-id="' .$data->kdProduk . '"' .
+                " data-post-id='{$dataId}' ".
                 ' data-action-url="templateradiology/formDetail"' .
                 ' data-bs-target="#form-modal">' .
                 'Lihat Template' .
@@ -258,18 +225,19 @@ class TemplateRadiologyController extends Controller
             return $detailtemplate;
         })
             ->addColumn('btn', function ($data) {
+                $dataId = htmlspecialchars($data->idTemp, ENT_QUOTES, 'UTF-8');
                 $btn = '<center>' .
                     '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
                     '<button class="btn btn-info btn-sm"' .
                     ' data-bs-toggle="modal"' .
                     ' data-title="Edit Data"' .
-                    ' data-post-id="' . $data->kdProduk . '"' .
+                    " data-post-id='{$dataId}' " .
                     ' data-action-url="templateradiology/formEdit"' .
                     ' data-bs-target="#form-modal">' .
                     'Edit' .
                     '</button>' .
                     '<button class="btn btn-danger btn-sm"' .
-                    ' onclick="deleteData(\'' . $data->kdProduk . '\');">' .
+                    ' onclick="deleteData(\'' . $dataId . '\');">' .
                     'Hapus' .
                     '</button>' .
                     '</div>' .
@@ -277,31 +245,6 @@ class TemplateRadiologyController extends Controller
                 return $btn;
             })
             ->rawColumns(['detailtemplate','btn'])
-            ->make(true);
-    }
-
-    public function tableProduct(Request $request)
-    {
-        if (!$request->ajax()) {
-            return redirect('');
-        }
-        if(isset($request->idklas)){
-            $data = DB::connection('sqlsrv_bill')
-            ->table('PRODUK')
-            ->select('FMPPRODUK_ID','FMPKLAS_ID', 'FMPPRODUKN', 'FMPJENISTARIP')
-            ->where('FMPKLAS_ID', '=', $request->idklas)
-            ->where('FMPJENISTARIP', '=', $request->jnstarip)
-            ->get();
-        }
-        else{
-            $data = DB::connection('sqlsrv_bill')
-            ->table('PRODUK')
-            ->select('FMPPRODUK_ID','FMPKLAS_ID', 'FMPPRODUKN', 'FMPJENISTARIP')
-            ->where('FMPKLAS_ID', '=', 'ITKSH3SMG')
-            ->where('FMPJENISTARIP', '=', 'ITKSH3SMG')
-            ->get();
-        }
-        return DataTables::of($data)
             ->make(true);
     }
 }

@@ -81,19 +81,19 @@ $(function () {
         }
     });
 
-    if (typeof selectedUnitMutu !== 'undefined' && selectedUnitMutu.length > 0) {
-        $.each(selectedUnitMutu, function(index, value) {
-            var option = new Option(value, value, true, true);
-            $('#unitMutu').append(option).trigger('change');
-        });
-    }
+    // if (typeof selectedUnitMutu !== 'undefined' && selectedUnitMutu.length > 0) {
+    //     $.each(selectedUnitMutu, function(index, value) {
+    //         var option = new Option(value, value, true, true);
+    //         $('#unitMutu').append(option).trigger('change');
+    //     });
+    // }
 
     getUserGroup();
 });
 
 if($('#editable').val() == 1){
     SetAutoSelect2("reference/getUnit", $('#unit_hidden').val(), "unit");
-    // SetAutoSelect3("reference/getMutuUnit", $('#unitMutu_hidden').val(), "unitMutu");
+    SetAutoSelect3("reference/getMutuUnit", $('#unitMutu_hidden').val(), "unitMutu");
 }
 
 function SetAutoSelect2(url, idx, field){
@@ -122,21 +122,25 @@ function SetAutoSelect3(url, idx, field){
         type: "GET",
         url: url,
         data: ({
-          q: idx,
+          q: idx.replace(/[\[\]"]/g, ''),
         }),
+        beforeSend: function () {
+            $('#' + field).val(null).trigger('change');
+        },
         dataType: "json",
         success: function(data) {
             // console.log(data);
-          if (data.results[0].id) {
-            // Set selected
-            var $newOption = $("<option selected='selected'></option>").val(data.results[0].id).text(data.results[0].text);
-            $("#" + field).append($newOption).trigger('change');
-          } else {
-            $('#' + field).val(null).trigger('change');
-          }
-  
+            if (data.total_count > 0) {
+                // Set selected
+                data.results.forEach(value => {
+                    var $newOption = $("<option selected='selected'></option>").val(value.id).text(value.text);
+                    $("#" + field).append($newOption).trigger('change');
+                });
+            } else {
+                $('#' + field).val(null).trigger('change');
+            }
         }
-      });
+    });
 }
 
 function submit() {
