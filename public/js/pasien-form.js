@@ -329,32 +329,35 @@ $(document).ready(function() {
 
 
 $(document).on("change", "#tipe_bonus", function () {
-
     let value = $(this).val();
 
     if (value === "nominal") {
-        $("#form_nominal").show();
-        $("#form_percent").hide();
+        $("#form_nominal").removeClass("d-none");
+        $("#form_percent").addClass("d-none");
 
         $("#bonus_nominal").prop("required", true);
         $("#percent_value").prop("required", false);
         $("#max_nominal").prop("required", false);
 
     } else if (value === "percent") {
-        $("#form_nominal").hide();
-        $("#form_percent").show();
+        $("#form_nominal").addClass("d-none");
+        $("#form_percent").removeClass("d-none");
 
         $("#bonus_nominal").prop("required", false);
         $("#percent_value").prop("required", true);
         $("#max_nominal").prop("required", true);
 
     } else {
-        $("#form_nominal").hide();
-        $("#form_percent").hide();
+        $("#form_nominal").addClass("d-none");
+        $("#form_percent").addClass("d-none");
+
+        $("#bonus_nominal").prop("required", false);
+        $("#percent_value").prop("required", false);
+        $("#max_nominal").prop("required", false);
     }
 });
 
-
+// Trigger change saat modal muncul (sudah benar)
 $(document).on("shown.bs.modal", ".modal", function () {
     $("#tipe_bonus").trigger("change");
 });
