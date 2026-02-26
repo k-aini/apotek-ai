@@ -64,13 +64,11 @@ class MutuIndikatorController extends Controller
             $akses = 0;
         }
         
-
         return view('mutu-ppi.mutu.index', [
             'unit'                  => $unit,
             'jenis'                 => $jenis,
             'akses'                 => $akses,
             'url2'                   => url('/indikator/insertData')
-
         ]);
     }
 
@@ -104,8 +102,7 @@ class MutuIndikatorController extends Controller
         $unit   = ($user->unit == 1 || $user->unit == 70) ? BarangUnit::all() : $user->unit;
         $jenis  = MutuJenis::all();
         $tipe   =  MutuTipe::all();
-        $data = MutuIndikator::selectRaw('*')
-                            ->where('id', $request->id)->first();
+        $data = MutuIndikator::selectRaw('*')->where('id', $request->id)->first();
         $selected_units = json_decode($data->unit, true);
         //$selected_units = is_array($selected_units) ? $selected_units : [];
         return view('mutu-ppi.mutu.form', [
@@ -1773,29 +1770,26 @@ class MutuIndikatorController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
+
         $user = Auth::user();
+
         if($user->unit == 1 || $user->unit == 82){
             if($request->unit_id==''){
                 $data = '';
-    
             }
             else{
                 $data = MutuIndikatorUnit::selectRaw('*') 
                 ->with(['indikator','unit','indikator.jenis','laporan']) 
-                ->where('unit_id', $request->unit_id)
-                ;
+                ->where('unit_id', $request->unit_id);
             }
         }
         else {
             $data = MutuIndikatorUnit::selectRaw('*') 
                 ->with(['indikator','unit','indikator.jenis','laporan'])
-                ->where('unit_id', $user->unit_mutu);
+                ->whereIn('unit_id', json_decode($user->unit_mutu, true));
         }
         
-       
-                    
-                return DataTables::of($data) 
-
+        return DataTables::of($data) 
             ->addColumn('btn', function ($data) use ($request) {
                 $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
                     ->where('validasi_pj', 0)

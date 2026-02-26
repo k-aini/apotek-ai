@@ -58,33 +58,35 @@
                 <label>Unit Mutu</label>
                 <div class="form-line">
                     <input type="hidden" class="form-control" name="unitMutu_hidden" id="unitMutu_hidden" value="{{ isset($data['unit_mutu']) ? $data['unit_mutu'] : '' }}" />
-                    <select class="form-control" name="unitMutu" id="unitMutu">
-                    </select>
+                    <select class="form-select" name="unitMutu[]" id="unitMutu" multiple></select>
+                    {{-- <select class="form-control" name="unitMutu" id="unitMutu"></select> --}}
                 </div>
-            </div>
-            <div class="form-group mb-3" style="display: none;">
-                <label>Status Pengguna</label>
-                <div class="form-line">
-                    <select class="form-control" name="is_active" id="is_active">
-                        @foreach($is_active as $key => $val)
-                            <option value="{{$key}}">{{$val}}</option>
-                        @endforeach
-                    </select>
+                <div class="form-group mb-3" style="display: none;">
+                    <label>Status Pengguna</label>
+                    <div class="form-line">
+                        <select class="form-control" name="is_active" id="is_active">
+                            @foreach($is_active as $key => $val)
+                                <option value="{{$key}}">{{$val}}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="form-group mb-3">
-        <button type="submit" class="btn btn-primary btn-sm btn-submit">
-            Simpan
-        </button>
-        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
-            Tutup
-        </button>
+        <div class="form-group mb-3">
+            <button type="submit" class="btn btn-primary btn-sm btn-submit">
+                Simpan
+            </button>
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" aria-label="Close">
+                Tutup
+            </button>
+        </div>
     </div>
 </form>
 <script>
     var group_id = "{{(isset($data['group_id'])) ? $data['group_id'] : ''}}";
+    var selectedUnitMutu = JSON.parse('{!! addslashes(json_encode($selected_unit_mutu)) !!}');
 </script>
-<script src="{{  asset('/js/rbac/userform.js?v=') . rand(1,9) }}"></script>
+<script src="{{  asset('/js/rbac/userform.js?v=') . time() }}"></script>
+{{-- <script src="{{  asset('/js/rbac/userform.js?v=') . rand(1,9) }}"></script> --}}
+

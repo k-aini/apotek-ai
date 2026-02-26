@@ -23,11 +23,43 @@ class RptPasienController extends Controller
     }
     
     public function index(){
-        $data  = $this->getDataFktp();
-        $data1 = $this->getDataPoli();
+        $data_db = $this->getDataFktp();
+        $data_poli = $this->getDataPoli();
+        $data_gathering_asklin = [
+            "Klinik Mardi Mulya",
+            "Klinik Gunung Muria Medica",
+            "Klinik Saka Sasmitra",
+            "Klinik Karyo Sih",
+            "Klinik PKU Muhammadiyah",
+            "Klinik Mulia Husada I",
+            "Klinik Dwi Puspita Pedurungan",
+            "Klinik Dwi Puspita I",
+            "Klinik Sana Medika",
+            "Klinik Delima Sehat",
+            "Klinik Puri Laras",
+            "Klinik Puri Saras",
+            "Klinik Nayaka Husada 3",
+            "Klinik Dwi Puspita 2",
+            "Klinik Ibu Teresa",
+            "Klinik Selaras",
+            "Klinik Citra Medika",
+            "Klinik Ultra Medica",
+            "Klinik Nur Aini",
+            "Klinik Rahmat Medika",
+            "Klinik Sehat Utama",
+            "Klinik Diponegoro I",
+            "Klinik Indosehat Prima",
+            "Klinik Dyah Medika",
+            "Klinik PHC Pedurungan",
+            "Klinik Jaya Medika",
+            "Klinik Yuda Medika",
+            "Klinik Setiabudi",
+        ];
+        $data_fktp = \Arr::sort(array_merge($data_db, $data_gathering_asklin));
+        
         return view('laporan.pasien.index', [
-            'data' => $data,
-            'poli' => $data1,
+            'data' => $data_fktp,
+            'poli' => $data_poli,
         ]);
     }
 
