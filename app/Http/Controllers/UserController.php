@@ -54,6 +54,7 @@ class UserController extends Controller
             'url' => url('/user/insertData'),
             'is_active' => $this->data['is_active'],
             'pegawai_id' => Pegawai::all(),
+            'selected_unit_mutu' => [],
             'editable' => 0,
         ]);
     }
@@ -63,12 +64,14 @@ class UserController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = User::where('id', $request->id)->first();
+        $data = User::selectRaw('*')->where('id', $request->id)->first();
+        $selected_unit_mutu = json_decode($data->unit_mutu, true);
         return view('rbac.user.form', [
             'url' => url('/user/updateData'),
             'is_active' => $this->data['is_active'],
             'pegawai_id' => Pegawai::all(),
             'data' => $data,
+            'selected_unit_mutu' => $selected_unit_mutu,
             'editable' => 1,
         ]);
     }
@@ -138,8 +141,8 @@ class UserController extends Controller
                 'username'  => ['required', 'string', 'max:20', 'unique:users'],
                 'password'  => ['required', 'string', 'min:4'],
                 'unit'      => ['required', 'numeric'],
-                'unitMutu'  => ['required', 'numeric'],
                 'unit_name' => ['required', 'string', 'max:255'],
+                'unitMutu'  => ['required', 'array'],
             ]);
 
             if ($validator->fails()) {
@@ -155,7 +158,7 @@ class UserController extends Controller
             }
             // throw new Exception($request->unit_id);
             DB::beginTransaction();
-
+            
             $this->response = User::create([
                 'email_verified_at' => date('Y-m-d H:i:s'),
                 'name'              => $request->name,
@@ -166,7 +169,8 @@ class UserController extends Controller
                 'pegawai_id'        => $request->pegawai_id,
                 'unit'              => $request->unit,
                 'unit_name'         => $request->unit_name,
-                'unit_mutu'         => $request->unitMutu
+                'unit_mutu'         => json_encode($request->unitMutu),
+                // 'unit_mutu'         => $request->unitMutu,
             ]);
 
             $this->message = "Data berhasil disimpan";
@@ -197,11 +201,11 @@ class UserController extends Controller
                 'id'        => ['required', 'numeric'],
                 'name'      => ['required', 'string', 'max:255'],
                 'group_id'  => ['required', 'numeric'],
-                'unitMutu'  => ['required', 'numeric'],
                 'email'     => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->id)],
                 'username'  => ['required', 'string', 'max:20', Rule::unique('users')->ignore($request->id)],
                 'unit'      => ['required', 'numeric'],
                 'unit_name' => ['required', 'string', 'max:255'],
+                'unitMutu'  => ['required', 'array'],
             ]);
 
             if ($validator->fails()) {
@@ -216,7 +220,7 @@ class UserController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
-
+            
             $this->response = User::where('id', '=', $request->id)->update([
                 'name'              => $request->name,
                 'group_id'          => $request->group_id,
@@ -225,7 +229,8 @@ class UserController extends Controller
                 'pegawai_id'        => $request->pegawai_id,
                 'unit'              => $request->unit,
                 'unit_name'         => $request->unit_name,
-                'unit_mutu'         => $request->unitMutu
+                'unit_mutu'         => json_encode($request->unitMutu),
+                // 'unit_mutu'         => $request->unitMutu,
             ]);
 
             if (isset($request->password) && $request->password) {

@@ -48,11 +48,9 @@
                                 <div class="col-sm-4">
                                     <div class="mb-3">
                                         <label class="form-label">Unit<small>(wajib)</small></label>
-
-                                        @if (Auth::user()->unit == 1||Auth::user()->unit == 82||Auth::user()->group_id== 14||Auth::user()->group_id== 11)
+                                        @if (Auth::user()->unit == 1 || Auth::user()->unit == 82 || Auth::user()->group_id == 14 || Auth::user()->group_id == 11)
                                             <select class="form-control" name="unit_id" id="unit_id">
                                                 <option value="">-- Pilih Unit --</option>
-                                               
                                             </select>
                                         @else
                                             <input type="hidden" class="form-control" name="unit_id" id="unit_id" value="{{ Auth::user()->unit }}" readonly  />

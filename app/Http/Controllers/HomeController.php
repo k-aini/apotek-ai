@@ -791,23 +791,17 @@ public function index(){
                             CASE 
                                 WHEN SUM(dbo.mutuTrnIndikator.denum) > 0 THEN 
                                     (SUM(dbo.mutuTrnIndikator.num) / CAST(SUM(dbo.mutuTrnIndikator.denum) AS FLOAT)) * 100
-                                ELSE 
-                                    0
+                                ELSE 0
                             END
-                        ELSE 
-                            SUM(dbo.mutuTrnIndikator.num)
+                        ELSE SUM(dbo.mutuTrnIndikator.num)
                     END AS nilai
-                FROM 
-                    dbo.mutuIndikator
-                INNER JOIN 
-                    dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id
-                    WHERE
-                                    MONTH(dbo.mutuTrnIndikator.tgl_tran) = ?
-                                    AND YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?
-                GROUP BY 
-                    dbo.mutuIndikator.nama, 
-                    dbo.mutuIndikator.formula",
-                [$date->month, $date->year]);
+                FROM  dbo.mutuIndikator
+                INNER JOIN dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id
+                WHERE MONTH(dbo.mutuTrnIndikator.tgl_tran) = ?
+                AND YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?
+                GROUP BY dbo.mutuIndikator.nama, dbo.mutuIndikator.formula",
+                [$date->month, $date->year]
+            );
 
             return response()->json($data);
 
@@ -988,9 +982,9 @@ public function index(){
     {
         try {
             $bulanTahun = $request->input('bulan_tahun');
-            $unit_mutu=Auth::user()->unit_mutu;
-
-
+            // $unit_mutu = Auth::user()->unit_mutu;
+            $unit_mutu = implode(',', json_decode(Auth::user()->unit_mutu, true));
+            
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
                 throw new \Exception('Invalid date format.');
             }
@@ -998,17 +992,28 @@ public function index(){
             $date = Carbon::createFromFormat('m-Y', $bulanTahun);
 
             $data = DB::select("
-                SELECT        dbo.mutuIndikator.nama, SUM(dbo.mutuTrnIndikator.num) AS total_num, SUM(dbo.mutuTrnIndikator.denum) AS total_denum, dbo.mutuIndikator.formula, 
-                         CASE WHEN dbo.mutuIndikator.formula = 1 THEN CASE WHEN SUM(dbo.mutuTrnIndikator.denum) > 0 THEN (SUM(dbo.mutuTrnIndikator.num) / CAST(SUM(dbo.mutuTrnIndikator.denum) AS FLOAT)) 
-                         * 100 ELSE 0 END ELSE SUM(dbo.mutuTrnIndikator.num) END AS nilai, dbo.mutuUnit.id AS unit_mutu
-                    FROM            dbo.mutuIndikator INNER JOIN
-                                            dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id INNER JOIN
-                                            dbo.mutuIndikatorUnit ON dbo.mutuTrnIndikator.indikator_unit_id = dbo.mutuIndikatorUnit.id INNER JOIN
-                                            dbo.mutuUnit ON dbo.mutuIndikatorUnit.unit_id = dbo.mutuUnit.id
-                    WHERE        (MONTH(dbo.mutuTrnIndikator.tgl_tran) = ?) AND (YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?)
-                    and dbo.mutuUnit.id=?
-                    GROUP BY dbo.mutuIndikator.nama, dbo.mutuIndikator.formula, dbo.mutuUnit.id",
-                [$date->month, $date->year, $unit_mutu]);
+                SELECT
+                    dbo.mutuIndikator.nama, 
+                    SUM(dbo.mutuTrnIndikator.num) AS total_num, 
+                    SUM(dbo.mutuTrnIndikator.denum) AS total_denum, 
+                    dbo.mutuIndikator.formula, 
+                    CASE 
+                        WHEN dbo.mutuIndikator.formula = 1 THEN 
+                        CASE 
+                            WHEN SUM(dbo.mutuTrnIndikator.denum) > 0 THEN (SUM(dbo.mutuTrnIndikator.num) / CAST(SUM(dbo.mutuTrnIndikator.denum) AS FLOAT)) * 100
+                            ELSE 0 
+                        END 
+                        ELSE SUM(dbo.mutuTrnIndikator.num)
+                    END AS nilai, 
+                    dbo.mutuUnit.id AS unit_mutu
+                FROM dbo.mutuIndikator 
+                INNER JOIN dbo.mutuTrnIndikator ON dbo.mutuIndikator.id = dbo.mutuTrnIndikator.indikator_id 
+                INNER JOIN dbo.mutuIndikatorUnit ON dbo.mutuTrnIndikator.indikator_unit_id = dbo.mutuIndikatorUnit.id 
+                INNER JOIN dbo.mutuUnit ON dbo.mutuIndikatorUnit.unit_id = dbo.mutuUnit.id
+                WHERE (MONTH(dbo.mutuTrnIndikator.tgl_tran) = ?) AND (YEAR(dbo.mutuTrnIndikator.tgl_tran) = ?) AND dbo.mutuUnit.id IN ($unit_mutu)
+                GROUP BY dbo.mutuIndikator.nama, dbo.mutuIndikator.formula, dbo.mutuUnit.id",
+                [$date->month, $date->year]
+            );
 
             return response()->json($data);
 
@@ -1025,47 +1030,45 @@ public function index(){
         }
 
         // Extract the month and year from the request
-         $bulan_tahun = $request->bulan_tahun;
-         $unit_mutu=Auth::user()->unit_mutu;
-
-       // $bulan_tahun ='08-2024';
+        $bulan_tahun = $request->bulan_tahun;
+        // $unit_mutu = Auth::user()->unit_mutu;
+        $unit_mutu = implode(',', json_decode(Auth::user()->unit_mutu, true));
+        
+        // $bulan_tahun ='08-2024';
         $dateParts = explode('-', $bulan_tahun); 
         $month = $dateParts[0];
         $year = $dateParts[1];
 
         $data = DB::select("
-                SELECT  
-                dbo.mutuUnit.nama, 
+            SELECT
+                dbo.mutuUnit.nama,
                 dbo.mutuUnit.id AS unit_mutu,
-                dbo.mutuKirimIndikator.tanggal, 
-                dbo.mutuIndikator.nama AS nama_indikator, 
-                dbo.mutuKirimIndikator.capaian, 
-                dbo.mutuKirimIndikator.telat, 
-                dbo.mutuKirimIndikator.bulan, 
-                dbo.mutuKirimIndikator.tahun, 
+                dbo.mutuKirimIndikator.tanggal,
+                dbo.mutuIndikator.nama AS nama_indikator,
+                dbo.mutuKirimIndikator.capaian,
+                dbo.mutuKirimIndikator.telat,
+                dbo.mutuKirimIndikator.bulan,
+                dbo.mutuKirimIndikator.tahun,
                 dbo.mutuUnit.id AS unit_id,
                 dbo.mutuKirimIndikator.validasi_pj,
-                CASE 
+                CASE
                     WHEN MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ? THEN 0
                     ELSE 1
                 END AS is_previous_month
-            FROM 
-                dbo.mutuKirimIndikator 
-            INNER JOIN 
-                dbo.mutuIndikator ON dbo.mutuKirimIndikator.indikator_id = dbo.mutuIndikator.id 
-            RIGHT OUTER JOIN 
-                dbo.mutuUnit ON dbo.mutuKirimIndikator.unit_id = dbo.mutuUnit.id
-            WHERE 
-                dbo.mutuUnit.id = ? AND
-                (
-                    (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
-                    OR (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
-                    OR dbo.mutuKirimIndikator.tanggal IS NULL
-                );", [$month, $year,$unit_mutu, $month, $year, $month - 1, $year]);
+            FROM dbo.mutuKirimIndikator
+            INNER JOIN dbo.mutuIndikator ON dbo.mutuKirimIndikator.indikator_id = dbo.mutuIndikator.id
+            RIGHT OUTER JOIN dbo.mutuUnit ON dbo.mutuKirimIndikator.unit_id = dbo.mutuUnit.id
+            WHERE dbo.mutuUnit.id IN ($unit_mutu) AND
+            (
+                (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
+                OR (MONTH(dbo.mutuKirimIndikator.tanggal) = ? AND YEAR(dbo.mutuKirimIndikator.tanggal) = ?)
+                OR dbo.mutuKirimIndikator.tanggal IS NULL
+            );",
+            [$month, $year, $month, $year, $month - 1, $year]
+        );
 
 
         return Datatables()::of($data)
-
         ->addColumn('unit', function ($data) {
             $link = '<center>' .
                 '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -1081,19 +1084,18 @@ public function index(){
                 '</center>';
             return $link;
         })
-           
-            ->addColumn('pengiriman', function ($data) {
-                if($data->telat==1){
-                    $pengiriman='Telat kirim';
-                }
-                else{
-                    $pengiriman='Tepat Waktu';
-                }
-                return $pengiriman;
-            })
-            
-            ->rawColumns(['pengiriman'])
-            ->make(true);
+        ->addColumn('pengiriman', function ($data) {
+            if($data->telat==1){
+                $pengiriman='Telat kirim';
+            }
+            else{
+                $pengiriman='Tepat Waktu';
+            }
+            return $pengiriman;
+        })
+        ->rawColumns(['pengiriman'])
+        ->escapeColumns([])
+        ->make(true);
     } 
     
 

@@ -18,7 +18,7 @@ $(function () {
             type: 'GET',
             dataType: 'json',
             delay: 500,
-            data: function (params) { 
+            data: function (params) {
                 var query = {
                     q: params.term,
                     page: params.page || 1,
@@ -42,7 +42,6 @@ $(function () {
         }, 
         templateSelection: formatSelection
     }).on('select2:select', function (e) {
-
         var selectedUnitId = e.params.data.id;
         tableMain.ajax.reload(null, true);
     });
@@ -160,20 +159,3 @@ function deleteData(idunit, idIndikator,unit_id) {
         }
     });
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-
- 
-
