@@ -2368,72 +2368,57 @@ protected function pharseLogistikformutasi($items)
     }
 
 
+    
+
     public function getUserMutu(Request $request)
     {
         $d_arr = [];
         $incomplete_results = false;
-        $q = $request->q ?? '';
-        $limit = $request->limit ?? 5;
-        $page = $request->page ?? 1;
-        $unit_id = $request->unit_id; // Retrieve the unit_id from the request
+
+        $q        = $request->q ?? '';
+        $limit    = $request->limit ?? 5;
+        $page     = $request->page ?? 1;
+        $unit_id  = $request->unit_id;
 
         $offset = ($page - 1) * $limit;
 
-        // Base query for counting total results
-        $num_data = DB::table('users')->select(['id'])
-                        ->where('is_active',1) ;
+        $baseQuery = DB::table('users')
+            ->where('is_active', 1);
 
-        if (isset($request->id) && $request->id) {
-            $num_data->where('id', $request->id); 
+        if (!empty($request->id)) {
+            $baseQuery->where('id', $request->id);
         } else {
-            // Apply search and unit filter
-            $num_data->where(function ($query) use ($q, $unit_id) {
-                if (!empty($q)) {
-                    $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
-                }
-                if (!empty($unit_id)) {
-                    $query->where('unit', $unit_id);
-                }
-            });
+
+            if (!empty($q)) {
+                $baseQuery->where(function ($query) use ($q) {
+                    $query->whereRaw("LOWER(id) LIKE ?", ['%' . strtolower($q) . '%'])
+                        ->orWhereRaw("LOWER(name) LIKE ?", ['%' . strtolower($q) . '%']);
+                });
+            }
+
+            if (!empty($unit_id)) {
+                $baseQuery->where('unit_mutu', 'LIKE', '%"'.$unit_id.'"%');
+            }
         }
 
-        $total_count = $num_data->count();
+        $total_count = (clone $baseQuery)->count();
 
-        // Query to get the actual data
-        $row_data = DB::table('users')->select('*')
-        ->where('is_active',1);
+        $items = $baseQuery
+            ->orderBy('id', 'ASC')
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
 
-        if (isset($request->id) && $request->id) {
-            $row_data->where('id', $request->id);
-        } else {
-            // Apply search and unit filter
-            $row_data->where(function ($query) use ($q, $unit_id) {
-                if (!empty($q)) {
-                    $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
-                }
-                    $query->where('unit_mutu', $unit_id);
-            });
-        }
-
-        $row_data->orderBy('id', 'ASC');
-        $row_data->offset($offset)->limit($limit);
-
-        $items = $row_data->get();
-
-        if (count($items) > 0) {
+        if ($items->count() > 0) {
             $d_arr = $this->pharseUserMutu($items);
-            $incomplete_results = count($items) < $total_count;
+            $incomplete_results = ($offset + $limit) < $total_count;
         }
 
-        $data = [
+        return response()->json([
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        ];
-
-        return json_encode($data);
+        ]);
     }
 
 
