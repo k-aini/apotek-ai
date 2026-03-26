@@ -20,7 +20,6 @@
     <div class="col-lg-12">
         <div class="card">
             <div class="card-body">
-
                 <div class="table-responsive">
                     <table id="tableAbsen" class="display">
                         <thead>
@@ -29,6 +28,7 @@
                                 <th>Jabatan </th>
                                 <th>Jam Masuk </th>
                                 <th>Jam Keluar</th>
+                                <th>Tanda Tangan</th>
                                 <th style="width: 150px;text-align: center;">Status</th>
                             </tr>
                         </thead>
@@ -38,6 +38,7 @@
                                 <th>Jabatan </th>
                                 <th>Jam Masuk </th>
                                 <th>Jam Keluar</th>
+                                <th>Tanda Tangan</th>
                                 <th>Status</th>
                             </tr>
                         </tfoot>
@@ -53,5 +54,5 @@
 
 @push('script-default')
 <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-<script src="{{  asset('/js/absen-masuk.js') }}"></script>
+<script src="{{  asset('/js/absen-masuk.js?v=' . time()) }}"></script>
 @endpush

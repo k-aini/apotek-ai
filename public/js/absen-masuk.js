@@ -1,7 +1,7 @@
 $(function () {
     setInterval(function() {
         tableAbsen.ajax.reload();
-    }, 3000);
+    }, 5000);
     var id_booking = $('#id_booking').val();
 
     tableAbsen = $('#tableAbsen').DataTable({
@@ -17,6 +17,7 @@ $(function () {
             {"data": "group_nama"},  
             {"data": "jam_masuk1"},
             {"data": "jam_keluar1"},
+            {"data": "signature"},
             {"data": "status"},
         ],
         order: [
