@@ -76,7 +76,7 @@
             <button type="button" class="btn btn-danger btn-delete-all">Hapus all peserta</button>
         </div>
 </form>
-    <div class="table-responsive mt-3">
+<div class="table-responsive mt-3">
     <table id="tableDetail" class="display">
         <thead>
             <tr>
@@ -100,4 +100,5 @@
 </div>
 
 
-<script src="{{ asset('/js/bookingrapat-peserta.js?v=') . rand(1,9) }}"></script>
+{{-- <script src="{{ asset('/js/bookingrapat-peserta.js?v=') . rand(1,9) }}"></script> --}}
+<script src="{{ asset('/js/bookingrapat-peserta.js?v=') . time() }}"></script>

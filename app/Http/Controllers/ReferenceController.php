@@ -2409,7 +2409,26 @@ protected function pharseLogistikformutasi($items)
             ->limit($limit)
             ->get();
 
-        if ($items->count() > 0) {
+        if (isset($request->id) && $request->id) {
+            $baseQuery->where('id', $request->id);
+        } else {
+            // Apply search and unit filter
+            $baseQuery->where(function ($query) use ($q, $unit_id) {
+                if (!empty($q)) {
+                    $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                        ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'")
+                        ->whereRaw("unit_mutu LIKE '%" . $unit_id . "%'");
+                }
+                // $query->where('unit_mutu', $unit_id);
+            });
+        }
+
+        $baseQuery->orderBy('id', 'ASC');
+        $row_dabaseQueryta->offset($offset)->limit($limit);
+
+        $items = $baseQuery->get();
+
+        if (count($items) > 0) {
             $d_arr = $this->pharseUserMutu($items);
             $incomplete_results = ($offset + $limit) < $total_count;
         }
@@ -5194,11 +5213,19 @@ protected function pharseLogistikformutasi($items)
                 $num_data->where('id', $request->id);
             } else {
                 if (!empty($q)) {
-                    $num_data->where(function ($query) use ($q) {
-                        $query->whereRaw("lower(id) IN ($q)");
-                        // $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                        //     ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-                    });
+                    if (preg_match('/[a-zA-Z]/', $q)) {
+                        $num_data->where(function ($query) use ($q) {
+                            $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                        });
+                    } else {
+                        $num_data->where(function ($query) use ($q) {
+                            $query->whereRaw("lower(id) IN ($q)");
+                        });
+                    }
+                    // $num_data->where(function ($query) use ($q) {
+                    //     $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    //         ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                    // });
                 }
             }
             $total_count = $num_data->count();
@@ -5213,11 +5240,19 @@ protected function pharseLogistikformutasi($items)
                 $row_data->where('id', $request->id);
             } else {
                 if (!empty($q)) {
-                    $row_data->where(function ($query) use ($q) {
-                        $query->whereRaw("lower(id) IN ($q)");
-                        // $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                        //     ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
-                    });
+                    if (preg_match('/[a-zA-Z]/', $q)) {
+                        $row_data->where(function ($query) use ($q) {
+                            $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                        });
+                    } else {
+                        $row_data->where(function ($query) use ($q) {
+                            $query->whereRaw("lower(id) IN ($q)");
+                        });
+                    }
+                    // $row_data->where(function ($query) use ($q) {
+                    //     $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    //         ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                    // });
                 }
             }
 

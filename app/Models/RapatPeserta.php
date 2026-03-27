@@ -27,6 +27,7 @@ class RapatPeserta extends Model
         'created_by',
         'updated_by',
         'alasan',
+        'signature',
     ];
 
     protected $hidden = [];

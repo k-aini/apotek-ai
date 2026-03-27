@@ -168,7 +168,7 @@ $(document).ready(function () {
     $(".calendar").datepicker({
         dateFormat: "dd-mm-yyyy",  
         maxDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()),  
-        minDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 11), 
+        minDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 60), 
         defaultDate: new Date(),  
         changeMonth: true,  
         changeYear: true  

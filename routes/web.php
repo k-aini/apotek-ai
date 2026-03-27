@@ -2423,3 +2423,286 @@ Route::group([
     });
 
 });
+
+Route::prefix('absensi-rapat')->group(function () {
+    Route::get('/getGroup', function (Request $request) {
+        $d_arr = [];
+        $incomplete_results = false;
+
+        $validator = Illuminate\Support\Facades\Validator::make($request->all(), [
+            'q' => 'string|max:100',
+            'limit' => 'required|integer',
+            'page' => 'required|integer',
+            'id_booking' => 'required|string|max:50',
+        ]);
+        
+        if ($validator->fails()) {
+            $errors = json_decode($validator->errors(), true);
+
+            return response()->json([
+                'metadata' => array(
+                    'message' => errorValidasi($validator->errors()),
+                    'code' => 202,
+                ),
+                'response' => $errors
+            ], 202);
+        }
+
+        $q = $request->q ?? '';
+        $limit = $request->limit ?? 5;
+        $page = $request->page ?? 1;
+        $id_booking = $request->id_booking;
+
+        $offset = ($page - 1) * $limit;
+
+        $row_data = Illuminate\Support\Facades\DB::table('groups')
+        ->select(['groups.id', 'groups.name'])
+        ->join('absensi_detail', 'absensi_detail.id_group', '=', 'groups.id')
+        ->where('absensi_detail.id_booking', '=', $id_booking)
+        ->groupBy(['groups.id', 'groups.name']);
+
+        $row_data->where(function ($query) use ($q) {
+            if (!empty($q)) {
+                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+            }
+        });
+
+        $total_count = $row_data->count();
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        
+        if (count($items) > 0) {
+            foreach ($items as $value) {
+                $d_arr[] = array(
+                    'id' => $value->id,
+                    'text' => $value->name,
+                    'name' => $value->name,
+                );
+            }
+            $incomplete_results = count($items) < $total_count;
+        }
+
+        $data = [
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ];
+
+        return json_encode($data);
+    });
+
+    Route::get('/getPeserta', function (Request $request) {
+        $d_arr = [];
+        $incomplete_results = false;
+
+        $validator = Illuminate\Support\Facades\Validator::make($request->all(), [
+            'q' => 'string|max:100',
+            'limit' => 'required|integer',
+            'page' => 'required|integer',
+            'tipe_peserta' => 'required|integer',
+            'group_peserta' => 'integer',
+            'id_booking' => 'required|string|max:50',
+        ]);
+        
+        if ($validator->fails()) {
+            $errors = json_decode($validator->errors(), true);
+            
+            return response()->json([
+                'metadata' => array(
+                    'message' => errorValidasi($validator->errors()),
+                    'code' => 202,
+                ),
+                'response' => $errors,
+            ], 202);
+        }
+
+        $q = $request->q ?? '';
+        $limit = $request->limit ?? 5;
+        $page = $request->page ?? 1;
+        $tipe_peserta = $request->tipe_peserta ?? 0;
+        $group_peserta = $request->group_peserta ?? 0;
+        $id_booking = $request->id_booking;
+
+        $offset = ($page - 1) * $limit;
+
+        $row_data = null;
+        if ($tipe_peserta == 1) {
+            $row_data = Illuminate\Support\Facades\DB::table('absensi_detail')->select([
+                'absensi_detail.id', 'absensi_detail.id_user', 'absensi_detail.id_group', 'absensi_detail.group_nama', 'absensi_detail.nama'
+            ])
+            ->join('users', 'users.id', '=', 'absensi_detail.id_user')
+            ->join('pegawai', 'pegawai.id', '=', 'users.pegawai_id')
+            ->where('id_booking', $id_booking)
+            ->where('pegawai.tipepegawai', 'Struktural')
+            ->whereNull('absen_masuk');
+        } else if ($tipe_peserta == 2) {
+            $row_data = App\Models\RapatPeserta::select([
+                'id', 'id_user', 'id_group', 'group_nama', 'nama'
+            ])->where('id_booking', $id_booking)
+            ->where('id_group', $group_peserta)
+            ->with('group:name')
+            ->whereNull('absen_masuk');
+        }
+
+        $row_data->where(function ($query) use ($q) {
+            if (!empty($q)) {
+                $query
+                    ->whereRaw("lower(id_user) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+            }
+        });
+
+        $total_count = $row_data->count();
+
+        $row_data->orderBy('id', 'ASC');
+        $row_data->offset($offset)->limit($limit);
+
+        $items = $row_data->get();
+        
+        if (count($items) > 0) {
+            foreach ($items as $value) {
+                $d_arr[] = array(
+                    'id' => $value->id_user,
+                    'text' => $value->nama,
+                    // 'text' => $value->id_group ? $value->group_nama . ' - ' . $value->nama : $value->nama,
+                    'name' => $value->nama,
+                );
+            }
+            $incomplete_results = count($items) < $total_count;
+        }
+
+        $data = [
+            'total_count' => $total_count,
+            'incomplete_results' => $incomplete_results,
+            'results' => $d_arr,
+        ];
+
+        return json_encode($data);
+    });
+
+    Route::get('/{id_booking?}', function ($id_booking = null) {
+        if (!preg_match('/^[a-f0-9]{32}$/i', $id_booking)) {
+            return redirect('login');
+        }
+
+        $data_rapat = App\Models\Rapat::select([
+            'id', 'id_booking', 'id_ruangan', 'jenis_rapat', 'tgl', 'jam_mulai', 'jam_selesai', 'pic', 'pembicara', 'tema'
+        ])->whereRaw("CONVERT(VARCHAR(32), HashBytes('MD5', id_booking), 2) = '$id_booking'")->first();
+        
+        return view('rapat.booking.absen_tanpa_login', [
+            'url' => url('/absensi-rapat/updateAbsen'),
+            'rapat' => $data_rapat,
+        ]);
+    });
+
+    Route::post('/updateAbsen', function (Request $request) {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+
+        $code = 202;
+        
+        $validator = Illuminate\Support\Facades\Validator::make($request->all(), [
+            'id_booking' => 'required|string|max:50',
+            'peserta_rapat' => [Illuminate\Validation\Rule::when($request->peserta_luar == 0, ['required', 'integer'])],
+            'peserta_luar' => [Illuminate\Validation\Rule::when($request->peserta_luar == 1, ['required', 'string'])],
+            'signature' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    // Cek apakah string diawali dengan format data image
+                    if (!str_starts_with($value, 'data:image/png;base64,') && 
+                        !str_starts_with($value, 'data:image/jpeg;base64,')) {
+                        $fail('Format tanda tangan tidak valid.');
+                    }
+                    // Cek ukuran (Opsional: Misal maksimal 2MB dalam bentuk string)
+                    if (strlen($value) > 2000000) {
+                        $fail('Ukuran tanda tangan terlalu besar.');
+                    }
+                },
+            ]
+        ]);
+
+        if ($validator->fails()) {
+            $errors = json_decode($validator->errors(), true);
+            $code = 202;
+            return response()->json([
+                'metadata' => array(
+                    'message' => errorValidasi($validator->errors()),
+                    'code' => $code,
+                ),
+                'response' => $errors,
+            ], $code);
+        }
+        
+        try {
+            Illuminate\Support\Facades\DB::beginTransaction();
+            // Cek Rapat
+            $rapat = App\Models\Rapat::select([
+                'id', 'id_booking', 'id_ruangan', 'jenis_rapat', 'tgl', 'jam_mulai', 'jam_selesai', 'pic', 'pembicara', 'tema'
+            ])->where('id_booking', $request->id_booking)->first();
+
+            $jamMulai = $rapat->jam_mulai;
+            $jamMasuk = Illuminate\Support\Facades\DB::raw("convert(nvarchar, getdate(), 108)");
+
+            if ($jamMasuk > $jamMulai) {
+                $telat = 1;
+            } else {
+                $telat = 0;
+            }
+
+            $signature = str_replace(' ', '+', $request->signature);
+            
+            if ($request->isOutsideParticipant == 0) {
+                // Cek Daftar Peserta Rapat
+                $peserta = App\Models\RapatPeserta::select([
+                    'id', 'id_user', 'id_group', 'group_nama', 'nama'
+                ])->where('id_booking', $request->id_booking)->where('id_user', $request->peserta_rapat)->first();
+                
+                if(!$peserta){
+                    throw new Exception("ID Peserta Tidak Ditemukan!");
+                }
+
+                App\Models\RapatPeserta::where('id_booking', $rapat->id_booking)
+                ->where('id_user', $peserta->id_user)
+                ->update([
+                    'absen_masuk'   => Illuminate\Support\Facades\DB::raw("convert(nvarchar, getdate(), 108)"),
+                    'telat'         => $telat,
+                    'signature'     => $signature,
+                ]);
+            } else if ($request->isOutsideParticipant == 1) {
+                $id_user = App\CustomClass\CodeGenerator::generatePesertaLuar();
+                
+                $peserta = App\Models\RapatPeserta::create([
+                    'id_booking'    => $request->id_booking,
+                    'id_user'       => $id_user,
+                    'nama'          => $request->peserta_luar,
+                    'id_group'      => 15,
+                    'group_nama'    => 'LUAR',
+                    'absen_masuk'   => Illuminate\Support\Facades\DB::raw("convert(nvarchar, getdate(), 108)"),
+                    'telat'         => $telat,
+                    'signature'     => $signature,
+                    'created_by'    => $id_user,
+                ]);
+            }
+
+            Illuminate\Support\Facades\DB::commit();
+            $message = "Data berhasil disimpan";
+        } catch (Exception $e) {
+            Illuminate\Support\Facades\DB::rollBack();
+            $message = errorMessage($e->getMessage());
+            $code = 202;
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $message,
+                'code' => $code,
+            ),
+            'response' => $peserta,
+        ], $code);
+    });
+});
