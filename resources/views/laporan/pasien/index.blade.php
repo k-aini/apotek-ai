@@ -27,6 +27,7 @@
                     <li class="nav-item"><a class="nav-link" id="pills-waktu-tab" data-bs-toggle="pill" href="#pills-waktu" role="tab" aria-controls="pills-waktu" aria-selected="false"><i class="icofont icofont-time"></i>Laporan Waktu Tunggu</a></li>
                     <li class="nav-item"><a class="nav-link" id="pills-summary-tab" data-bs-toggle="pill" href="#pills-summary" role="tab" aria-controls="pills-summary" aria-selected="false"><i class="icofont icofont-woman-bird"></i>Summary RJ</a></li>      
                     <li class="nav-item"><a class="nav-link" id="pills-kia-tab" data-bs-toggle="pill" href="#pills-kia" role="tab" aria-controls="pills-kia" aria-selected="false"><i class="icofont icofont-newspaper"></i>Laporan Pendapatan KIA</a></li>
+                    <li class="nav-item"><a class="nav-link" id="pills-bor-tab" data-bs-toggle="pill" href="#pills-bor" role="tab" aria-controls="pills-bor" aria-selected="false"><i class="icofont icofont-bed-patient"></i>BOR Rawat Inap</a></li>
                 </ul>
             </div>
             <div class="card-body megaoptions-border-space-sm">
@@ -449,20 +450,20 @@
                     <div class="tab-pane fade" id="pills-kia" role="tabpanel" aria-labelledby="pills-kia-tab">
                         <form name="form_print" id="form_print" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataKia')}}">
                             <div class="row">
-                                <div class="form-group">                           
+                                <div class="form-group">
                                     <label>Filter Tanggal</label>
                                     <div class="input-group mb-3">
                                         <input type="text" id="bulan_kia_start" class="datepicker-here form-control digits" data-language="en"  data-date-format="dd-mm-yyyy" name="bulan_kia_start" value="{{ date('d-m-Y') }}" required>
                                         <span class="input-group-text">S/D</span>
                                         <input type="text" id="bulan_kia_end" class="datepicker-here form-control digits" data-language="en" data-date-format="dd-mm-yyyy" name="bulan_kia_end" value="{{ date('d-m-Y') }}" required>
                                     </div>
-                                </div>  
+                                </div>
                             </div>
-                            
+
                             <div class="row">
                                 <div class="col-sm-4"></div>
-                                <div class="col-sm-6">                        
-                                    <div class="form-group"> 
+                                <div class="col-sm-6">
+                                    <div class="form-group">
                                         <div class="input-group mb-6">
                                             <button type="button" class="btn btn-light btn-preview-kia">Preview</button>
                                             <!-- <button type="submit" class="btn btn-danger btn-print-keksh">Cetak</button> -->
@@ -472,6 +473,50 @@
                                 </div>
                                 <div class="col-sm-4"></div>
                                 <div class="col-sm-12 mt-5 preview-data-kia table-responsive"></div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="pills-bor" role="tabpanel" aria-labelledby="pills-bor-tab">
+                        <form name="form_bor" id="form_bor" autocomplete="off" target="_blank" method="GET" action="{{url('RptPasien/printDataBor')}}">
+                            <div class="row">
+                                <div class="form-group">
+                                    <label>Filter Tanggal</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="tgl_mulai_bor" class="datepicker-here form-control digits" data-language="en" data-date-format="dd-mm-yyyy" name="tgl_mulai_bor" value="{{ date('d-m-Y') }}" required>
+                                        <span class="input-group-text">S/D</span>
+                                        <input type="text" id="tgl_selesai_bor" class="datepicker-here form-control digits" data-language="en" data-date-format="dd-mm-yyyy" name="tgl_selesai_bor" value="{{ date('d-m-Y') }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label>Unit Rawat Inap (Kamar)</label>
+                                    <div class="input-group mb-3">
+                                        <select name="kamar_bor" id="kamar_bor" class="form-select">
+                                            <option value="">-- SEMUA KAMAR --</option>
+                                            @foreach($kamar as $k)
+                                                <option value="{{ $k->FMKAMAR_ID }}">{{ $k->FMKAMARN }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4"></div>
+                                <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <div class="input-group mb-6">
+                                            <button type="button" class="btn btn-light btn-preview-bor">Preview</button>
+                                            <button type="submit" class="btn btn-danger btn-print-bor">Cetak</button>
+                                            <button type="button" class="btn btn-primary btn-excel-bor">Download Excel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="loading-bor" style="display: none; text-align: center;">
+                                    <img src="../storage/loading.gif" alt="Loading..." />
+                                </div>
+                                <div class="col-sm-12 mt-5 preview-data-bor table-responsive"></div>
                             </div>
                         </form>
                     </div>
@@ -488,4 +533,28 @@
 <script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/rpt-lap-pasien.js?v='.rand(1,9)) }}"></script>
+<script>
+$(function () {
+    $("#kamar_bor").select2({
+        placeholder: 'Pilih Kamar',
+        allowClear: true,
+        width: '100%'
+    });
+
+    $(".btn-print-bor").click(function (e) {
+        var tgl_mulai   = moment($('#tgl_mulai_bor').val(), 'DD-MM-YYYY').format('YYYY-MM-DD');
+        var tgl_selesai = moment($('#tgl_selesai_bor').val(), 'DD-MM-YYYY').format('YYYY-MM-DD');
+        var kamar       = $('#kamar_bor').val() || '';
+
+        var form = $('#form_bor');
+        form.find('input[type="hidden"]').remove();
+        form.append('<input type="hidden" name="tgl_mulai_bor" value="' + tgl_mulai + '">');
+        form.append('<input type="hidden" name="tgl_selesai_bor" value="' + tgl_selesai + '">');
+        if (kamar) {
+            form.append('<input type="hidden" name="kamar_bor" value="' + kamar + '">');
+        }
+        form.submit();
+    });
+});
+</script>
 @endpush
