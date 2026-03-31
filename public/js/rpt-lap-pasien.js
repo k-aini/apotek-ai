@@ -63,6 +63,14 @@ $(function () {
         previewDataKia();
     });
 
+    $(".btn-preview-bor").click(function () {
+        previewDataBor();
+    });
+
+    $(".btn-excel-bor").click(function () {
+        excelBor();
+    });
+
     $("#fktp_select").select2({
         placeholder: 'Pilih FKTP',
         allowClear: true,
@@ -828,7 +836,7 @@ function excelPasienKia() {
     tables.forEach(function (table, index) {
         var ws = XLSX.utils.table_to_sheet(table);
 
-        var sheetName = "Pendapatan KIA" + (index + 1); 
+        var sheetName = "Pendapatan KIA" + (index + 1);
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
     });
     var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
@@ -837,9 +845,64 @@ function excelPasienKia() {
         var buf = new ArrayBuffer(s.length);
         var view = new Uint8Array(buf);
         for (var i = 0; i < s.length; i++) {
-            view[i] = s.charCodeAt(i) & 0xFF; 
+            view[i] = s.charCodeAt(i) & 0xFF;
         }
         return buf;
     }
     saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_Pendapatan_KIA.xlsx");
+}
+
+function previewDataBor() {
+    var tgl_mulai   = $('#tgl_mulai_bor').val();
+    var tgl_selesai = $('#tgl_selesai_bor').val();
+    var kamar       = ($('#kamar_bor').val() == null) ? '' : $('#kamar_bor').val();
+
+    var start = moment(tgl_mulai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+    var end   = moment(tgl_selesai, 'DD-MM-YYYY').format('YYYY-MM-DD');
+
+    $('#loading-bor').show();
+
+    $.ajax({
+        type: "GET",
+        url: base_url('RptPasien/previewDataBor'),
+        data: {
+            "tgl_mulai_bor"   : start,
+            "tgl_selesai_bor" : end,
+            "kamar_bor"       : kamar
+        },
+        success: function (response) {
+            $('.preview-data-bor').html(response);
+        },
+        error: function (event, textStatus, errorThrown) {
+            console.log('Error:', errorThrown);
+        },
+        complete: function () {
+            $('#loading-bor').hide();
+        }
+    });
+}
+
+function excelBor() {
+    var tables = document.querySelectorAll(".preview-data-bor table");
+    if (!tables || tables.length === 0) {
+        alert('No data available to download.');
+        return;
+    }
+    var wb = XLSX.utils.book_new();
+    tables.forEach(function (table, index) {
+        var ws = XLSX.utils.table_to_sheet(table);
+        var sheetName = "BOR RI" + (index + 1);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+    var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+    function s2ab(s) {
+        var buf = new ArrayBuffer(s.length);
+        var view = new Uint8Array(buf);
+        for (var i = 0; i < s.length; i++) {
+            view[i] = s.charCodeAt(i) & 0xFF;
+        }
+        return buf;
+    }
+    saveAs(new Blob([s2ab(wbout)], { type: "application/octet-stream" }), "Laporan_BOR_Rawat_Inap.xlsx");
 }

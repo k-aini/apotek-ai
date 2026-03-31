@@ -25,6 +25,7 @@ class RptPasienController extends Controller
     public function index(){
         $data_db = $this->getDataFktp();
         $data_poli = $this->getDataPoli();
+        $data_kamar = $this->getListKamar();
         $data_gathering_asklin = [
             "Klinik Mardi Mulya",
             "Klinik Gunung Muria Medica",
@@ -58,8 +59,9 @@ class RptPasienController extends Controller
         $data_fktp = \Arr::sort(array_merge($data_db, $data_gathering_asklin));
         
         return view('laporan.pasien.index', [
-            'data' => $data_fktp,
-            'poli' => $data_poli,
+            'data'  => $data_fktp,
+            'poli'  => $data_poli,
+            'kamar' => $data_kamar,
         ]);
     }
 
@@ -804,6 +806,228 @@ class RptPasienController extends Controller
         }
 
         return $data;
+    }
+
+    public function previewDataBor(Request $request){
+        set_time_limit(300);
+        ini_set('max_execution_time', 300);
+        $data        = $this->getDataBor($request);
+        $kamar       = $request->kamar_bor;
+        $kamar_label = $this->getKamarLabel($kamar);
+        return view('laporan.pasien.pdf-bor', [
+            'data'        => $data,
+            'kamar'       => $kamar,
+            'kamar_label' => $kamar_label,
+            'request'     => $request,
+        ]);
+    }
+
+    public function printDataBor(Request $request){
+        set_time_limit(300);
+        ini_set('max_execution_time', 300);
+        $data        = $this->getDataBor($request);
+        $kamar       = $request->kamar_bor;
+        $kamar_label = $this->getKamarLabel($kamar);
+        $title       = 'Laporan BOR Rawat Inap';
+
+        $mpdf = new Mpdf([
+            'tempDir'      => storage_path('framework'),
+            'default_font' => 'Arial',
+        ]);
+
+        $header = headerPdf($title, 'My KSH Semarang', 'Jl. Puri Anjasmoro No.G1 / 28, Tawangsari', 'Semarang');
+        $mpdf->setTitle($title);
+        $mpdf->SetHTMLHeader($header);
+
+        $mpdf->SetWatermarkImage(public_path('/images/logo-watermark.png'), 0.1);
+        $mpdf->showWatermarkImage = true;
+
+        $mpdf->SetHTMLFooter('
+        <table width="100%">
+            <tr>
+                <td width="70%"><i><small>Dicetak Tanggal : {DATE d-m-Y H:i:s} , Oleh : ' . Auth::user()->name . '</small></i></td>
+                <td width="30%" style="text-align: right;"><i><small>Halaman {PAGENO} / Dari {nbpg}</small></i></td>
+            </tr>
+        </table>');
+
+        $margin_left   = 5;
+        $margin_right  = 5;
+        $margin_top    = 25;
+        $margin_bottom = 5;
+        $paper_type    = 'Legal';
+
+        $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
+        $mpdf->WriteHTML(view('laporan.pasien.pdf-bor', [
+            'data'        => $data,
+            'kamar'       => $kamar,
+            'kamar_label' => $kamar_label,
+            'request'     => $request,
+        ]));
+
+        $mpdf->Output();
+    }
+
+    private function getDataBor($request){
+        $tgl_mulai   = \Carbon\Carbon::parse($request->tgl_mulai_bor)->format('Y-m-d');
+        $tgl_selesai = \Carbon\Carbon::parse($request->tgl_selesai_bor)->format('Y-m-d');
+        $kamar       = $request->kamar_bor;
+
+        $kamar_filter = '';
+        $params = [$tgl_selesai, $tgl_mulai];
+
+        if (!empty($kamar)) {
+            $kamar_filter = 'AND z.FMKKAMARINDUK = ?';
+            $params[]     = $kamar;
+        }
+
+        // GROUP BY NoTransaksi: satu pasien bisa pindah kamar (PRWINO_URUT 0,1,2,...)
+        // Ambil TGL_MASUK paling awal, TGL_KELUAR paling akhir, KeluarRS dari RM1
+        // Gunakan PRWITGL_KELUAR (bukan TglPulang di RM1) sebagai tanggal keluar sensus
+        $sql = "SELECT
+                    b.PRWINO_TRANSAKSI                                                   AS TRANSAKSI_ID,
+                    CAST(MIN(b.PRWITGL_MASUK)  AS DATE)                                  AS TGL_MASUK,
+                    MIN(b.PRWITGL_MASUK)                                                 AS DT_MASUK,
+                    MIN(b.PRWIKPJAM_MASUK)                                               AS JAM_MASUK,
+                    CAST(MAX(b.PRWITGL_KELUAR) AS DATE)                                  AS TGL_KELUAR,
+                    MAX(b.PRWITGL_KELUAR)                                                AS DT_KELUAR,
+                    MAX(b.PRWIJAM_KELUAR)                                                AS JAM_KELUAR,
+                    MAX(ISNULL(a.KeluarRS, 0))                                           AS KELUARRS
+                FROM PASIENRAWATINAP b WITH(NOLOCK)
+                LEFT JOIN RM1   a WITH(NOLOCK) ON a.NoTransaksi  = b.PRWINO_TRANSAKSI
+                LEFT JOIN kamar z WITH(NOLOCK) ON z.FMKKAMAR_ID  = b.PRWIKD_KAMAR
+                WHERE CAST(b.PRWITGL_MASUK AS DATE) <= ?
+                AND  (b.PRWITGL_KELUAR IS NULL OR CAST(b.PRWITGL_KELUAR AS DATE) >= ?)
+                $kamar_filter
+                GROUP BY b.PRWINO_TRANSAKSI";
+
+        $raw = DB::connection('sqlsrv_bill')->select($sql, $params);
+
+        // Nama bulan Indonesia
+        $bulan_indo = [
+            1=>'JANUARI',2=>'FEBRUARI',3=>'MARET',4=>'APRIL',
+            5=>'MEI',6=>'JUNI',7=>'JULI',8=>'AGUSTUS',
+            9=>'SEPTEMBER',10=>'OKTOBER',11=>'NOVEMBER',12=>'DESEMBER',
+        ];
+
+        $rows   = [];
+        $current = \Carbon\Carbon::parse($tgl_mulai)->startOfDay();
+        $end     = \Carbon\Carbon::parse($tgl_selesai)->startOfDay();
+
+        $tot_awal = $tot_masuk = $tot_hidup = $tot_le48 = $tot_gt48 = $tot_keluar = 0;
+
+        while ($current <= $end) {
+            $date = $current->format('Y-m-d');
+
+            $pasien_awal = $pasien_masuk = $keluar_hidup = $mati_le48 = $mati_gt48 = 0;
+
+            foreach ($raw as $p) {
+                $tgl_masuk  = is_string($p->TGL_MASUK)  ? $p->TGL_MASUK  : (string)$p->TGL_MASUK;
+                $tgl_keluar = is_null($p->TGL_KELUAR)   ? null : (is_string($p->TGL_KELUAR) ? $p->TGL_KELUAR : (string)$p->TGL_KELUAR);
+
+                // PASIEN AWAL: masuk sebelum hari ini & belum keluar / keluar hari ini atau setelah
+                if ($tgl_masuk < $date && ($tgl_keluar === null || $tgl_keluar >= $date)) {
+                    $pasien_awal++;
+                }
+
+                // PASIEN MASUK: masuk tepat hari ini
+                if ($tgl_masuk === $date) {
+                    $pasien_masuk++;
+                }
+
+                // PASIEN KELUAR: keluar tepat hari ini
+                if ($tgl_keluar !== null && $tgl_keluar === $date) {
+                    $keluarrs = (int)$p->KELUARRS;
+
+                    if (in_array($keluarrs, [1, 2, 4])) {
+                        $keluar_hidup++;
+                    } elseif ($keluarrs === 3) {
+                        // Hitung durasi rawat dalam jam
+                        // PRWIKPJAM_MASUK format DB: '1900-01-01 22:50:36.000' (ambil time saja)
+                        // PRWITGL_MASUK format DB: '2026-02-10 00:00:00.000' (ambil date saja)
+                        try {
+                            $str_jam_masuk  = (string)$p->JAM_MASUK;
+                            $str_jam_keluar = (string)$p->JAM_KELUAR;
+                            // Ambil bagian HH:mm:ss dari string datetime
+                            $jam_masuk  = strlen($str_jam_masuk)  >= 19 ? substr($str_jam_masuk,  11, 8) : '00:00:00';
+                            $jam_keluar = strlen($str_jam_keluar) >= 19 ? substr($str_jam_keluar, 11, 8) : '00:00:00';
+                            $tgl_m      = substr((string)$p->DT_MASUK,  0, 10);
+                            $tgl_k      = substr((string)$p->DT_KELUAR, 0, 10);
+                            $dt_masuk   = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $tgl_m . ' ' . $jam_masuk);
+                            $dt_keluar  = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $tgl_k . ' ' . $jam_keluar);
+                            $hours      = abs($dt_masuk->diffInHours($dt_keluar));
+                        } catch (\Throwable $ex) {
+                            $hours = 999; // jika gagal parse, anggap >= 48 jam
+                        }
+                        ($hours <= 48) ? $mati_le48++ : $mati_gt48++;
+                    }
+                }
+            }
+
+            $total_keluar = $keluar_hidup + $mati_le48 + $mati_gt48;
+            $pasien_sisa  = ($pasien_awal + $pasien_masuk) - $total_keluar;
+
+            $tot_awal   += $pasien_awal;
+            $tot_masuk  += $pasien_masuk;
+            $tot_hidup  += $keluar_hidup;
+            $tot_le48   += $mati_le48;
+            $tot_gt48   += $mati_gt48;
+            $tot_keluar += $total_keluar;
+
+            $rows[] = [
+                'tanggal'      => $current->day,
+                'bulan'        => $bulan_indo[$current->month],
+                'pasien_awal'  => $pasien_awal,
+                'pasien_masuk' => $pasien_masuk,
+                'keluar_hidup' => $keluar_hidup,
+                'mati_le48'    => $mati_le48,
+                'mati_gt48'    => $mati_gt48,
+                'total_keluar' => $total_keluar,
+                'pasien_sisa'  => $pasien_sisa,
+            ];
+
+            $current->addDay();
+        }
+
+        return [
+            'rows'   => $rows,
+            'totals' => [
+                'tot_awal'   => $tot_awal,
+                'tot_masuk'  => $tot_masuk,
+                'tot_hidup'  => $tot_hidup,
+                'tot_le48'   => $tot_le48,
+                'tot_gt48'   => $tot_gt48,
+                'tot_keluar' => $tot_keluar,
+                'tot_sisa'   => $tot_awal + $tot_masuk - $tot_keluar,
+            ],
+        ];
+    }
+
+    private function getListKamar(){
+        try {
+            return DB::connection('sqlsrv_bill')
+                ->table('KAMAR_INDUK')
+                ->select('FMKAMAR_ID', 'FMKAMARN')
+                ->whereNotNull('FMKAMARN')
+                ->where('FMKAMARN', '<>', '')
+                ->orderBy('FMKAMARN')
+                ->get();
+        } catch (\Exception $e) {
+            return collect([]);
+        }
+    }
+
+    private function getKamarLabel($kamar_id){
+        if (empty($kamar_id)) return 'ALL';
+        try {
+            $row = DB::connection('sqlsrv_bill')
+                ->table('KAMAR_INDUK')
+                ->select('FMKAMARN')
+                ->where('FMKAMAR_ID', $kamar_id)
+                ->first();
+            return $row ? $row->FMKAMARN : $kamar_id;
+        } catch (\Exception $e) {
+            return $kamar_id;
+        }
     }
 
     private function getDataKia($request){
