@@ -2381,7 +2381,10 @@ Route::group([
 
         Route::get('/previewDataKia', [RptPasienController::class, 'previewDataKia']);
         Route::get('/printDataKia', [RptPasienController::class, 'printDataKia']);
-        
+
+        Route::get('/previewDataBor', [RptPasienController::class, 'previewDataBor']);
+        Route::get('/printDataBor', [RptPasienController::class, 'printDataBor']);
+
     });
 
     Route::group([
