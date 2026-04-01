@@ -2384,18 +2384,18 @@ protected function pharseLogistikformutasi($items)
                         ->where('is_active',1) ;
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('id', $request->id); 
+            $num_data->where('id', $request->id);
         } else {
             // Apply search and unit filter
-            $num_data->where(function ($query) use ($q, $unit_id) {
-                if (!empty($q)) {
+            if (!empty($q)) {
+                $num_data->where(function ($query) use ($q) {
                     $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
                         ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
-                }
-                if (!empty($unit_id)) {
-                    $query->where('unit', $unit_id);
-                }
-            });
+                });
+            }
+            if (!empty($unit_id)) {
+                $num_data->whereRaw("unit_mutu LIKE '%" . $unit_id . "%'");
+            }
         }
 
         $total_count = $num_data->count();
@@ -2408,14 +2408,15 @@ protected function pharseLogistikformutasi($items)
             $row_data->where('id', $request->id);
         } else {
             // Apply search and unit filter
-            $row_data->where(function ($query) use ($q, $unit_id) {
-                if (!empty($q)) {
+            if (!empty($q)) {
+                $row_data->where(function ($query) use ($q) {
                     $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                        ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'")
-                        ->whereRaw("unit_mutu LIKE '%" . $unit_id . "%'");
-                }
-                // $query->where('unit_mutu', $unit_id);
-            });
+                        ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+                });
+            }
+            if (!empty($unit_id)) {
+                $row_data->whereRaw("unit_mutu LIKE '%" . $unit_id . "%'");
+            }
         }
 
         $row_data->orderBy('id', 'ASC');
