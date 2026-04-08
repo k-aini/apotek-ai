@@ -1,144 +1,120 @@
-<hr>
-<table width="100%" border="0">
+<hr style="height:2px; border:none; background-color:black;">
+<table width="100%">
   <tbody>
     <tr>
-<td width="8%"> </td>
-      <td width="2%"> </td>
-      <td width="12%"> </td>
-      <td width="1%"></td>
-      <td width="47%"> </td>
-      <td width="20%"> </td>
-      <td width="10%"> </td>
-</tr>
-    <tr>
-      <td> Lamp</td>
-      <td>: </td>
-      <td> 1</td>
-      <td></td>
-      <td> </td>
-      <td> </td>
-      <td> </td>
-</tr>
-    <tr>
-      <td> Hal</td>
-      <td>: </td>
-      <td colspan="4">Undangan</td>
-      <!-- <td></td>
-      <td> </td>
-      <td> </td>
-      <td> </td> -->
-</tr>
-    <tr>
-      <td> </td>
-      <td> </td>
-      <td> </td>
-      <td></td>
-      <td> </td>
-      <td> </td>
-      <td> </td>
-</tr>
-    <tr>
-      <td> </td>
-      <td colspan="6">Kepada Yth,<br>
-	  {{$data->jenisrapat->nama}} &nbsp; RS Keluarga Sehat III Semarang<br>
-		di -</td>
-      
-</tr>
-    <tr>
-      <td> </td>
-      <td> </td>
-      <td>tempat</td>
-      <td></td>
-      <td> </td>
-      <td> </td>
-      <td> </td>
-</tr>
-    <tr>
-	    <td height="20"></td>
-	    <td colspan="6">&nbsp;</td>
+      <td width="5%"></td>
+      <td width="6%"></td>
+      <td width="6%"></td>
+      <td width="2%"></td>
+      <td width="10%"></td>
+      <td width="2%"></td>
+      <td width="38%"></td>
+      <td width="26%"></td>
+      <td width="5%"></td>
     </tr>
     <tr>
-      <td> </td>
-      <td colspan="4"> Dengan hormat,  </td>
-      <td> </td>
-      <td> </td>
-</tr>
+      <td></td>
+      <td colspan="2">Lampiran</td>
+      <td>:</td>
+      <td colspan="4">1</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td colspan="2">Hal</td>
+      <td>:</td>
+      <td colspan="4">Undangan {{ $data->tema }}</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td colspan="9">&nbsp;</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td colspan="7">
+        Kepada Yth,
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td colspan="7">{{ $data->jenisrapat->nama }} RS Keluarga Sehat III Semarang</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td colspan="7">di tempat</td>
+      <td></td>
+    </tr>
+    <tr>
+	    <td colspan="9">&nbsp;</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td colspan="7">Dimohon kehadiran Bapak/lbu pada:</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td colspan="2"></td>
+      <td colspan="3">Tanggal</td>
+      <td>:</td>
+      <td colspan="2">{{ $tanggal }}</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td colspan="2"></td>
+      <td colspan="3">Jam</td>
+      <td>:</td>
+      <td colspan="2">{{ $f1 . ' — ' . $f2 }} WIB</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td colspan="2"></td>
+      <td colspan="3">Tempat</td>
+      <td>:</td>
+      <td colspan="2">{{ $data->nama }}</td>
+      <td></td>
+    </tr>
 	  <tr>
-      <td> </td>
-      <td colspan="6">{{$data->tema}} , maka akan dilaksanakan rapat pada :</td>
-      
-</tr>
-	  <tr>
-      <td> </td>
-      <td> </td>
-      <td>Tanggal<br>
-		  Pukul<br>
-		  Tempat<br>
-		  Tema</td>
+      <td colspan="2"></td>
+      <td colspan="3">Tema</td>
       <td>:<br>
-		  :<br>
-		  :<br>
-		  :<br></td>
-      <td colspan="3">
-        {{$tanggal}}<br>
-        {{$f1.'-'.$f2}} WIB<br>
-        {{$data->tema}}<br>
-        .<br>  </td>
+      <td colspan="2">{{ $data->tema }}</td>
+      <td></td>
+    </tr>
+    <tr>
+	    <td colspan="9">&nbsp;</td>
     </tr>
 	  <tr>
-      <td> </td>
-      <td> </td>
-      <td> </td>
       <td></td>
-      <td> </td>
-      <td> </td>
-      <td> </td>
-</tr>
+      <td colspan="7">
+        Demikian informasi ini kami sampaikan. Besar harapan kami agar Bapak/Ibu dapat hadir <strong>tepat waktu</strong>. Atas perhatian dan kerja sama Bapak/Ibu, kami sampaikan terima kasih.
+      </td>
+      <td></td>
+    </tr>
+    <tr>
+	    <td colspan="9">&nbsp;</td>
+    </tr>
 	  <tr>
-	    <td></td>
+      <td></td>
 	    <td colspan="6">&nbsp;</td>
+      <td>{{'Semarang, ' . $tanggal}}  </td>
+      <td></td>
     </tr>
-	  <tr>
-      <td> </td>
-      <td colspan="6">
-        Demikian yang dapat kami sampaikan mohon dapat hadir <strong>tepat waktu</strong>. Atas perhatian dan kerjasamanya kami mengucapkan terima kasih.
-        </td>
-</tr>
-	  <tr>
-      <td height="35"> </td>
-      <td> </td>
-      <td> </td>
-      <td></td>
-      <td> </td>
-      <td> </td>
-      <td> </td>
-</tr>
-	   <tr>
-      <td height="26"> </td>
-      <td> </td>
-      <td> </td>
-      <td>&nbsp;</td>
-      <td>&nbsp;</td>
-      <td colspan="2">{{'Semarang,'.$tanggal}}  </td>
+    <tr>
+	    <td colspan="9">&nbsp;</td>
     </tr>
-	  
-	  <tr>
-      <td height="150"> </td>
-      <td> </td>
-      <td> </td>
+    <tr>
+	    <td colspan="9">&nbsp;</td>
+    </tr>
+    <tr>
+	    <td colspan="9">&nbsp;</td>
+    </tr>
+    <tr>
       <td></td>
-      <td> </td>
-      <td> </td>
-      <td> </td>
-</tr>
-<tr>
-      <td> </td>
-      <td> </td>
-      <td> </td>
+	    <td colspan="6">&nbsp;</td>
+      <td>{{ $data->pic }}</td>
       <td></td>
-      <td> </td>
-      <!-- <td> </td> -->
-      <td colspan="2">{{$data->pic}}</td>
-</tr>
+    </tr>
   </tbody>
 </table>

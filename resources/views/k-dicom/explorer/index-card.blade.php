@@ -14,7 +14,7 @@
     </div>
     <div class="col-5">
         @if($val == 1)
-            <button class="btn btn-pill btn-outline-secondary" data-bs-toggle="modal" data-title="Import Data" data-post-id="" data-action-url="explorer/formImport" data-bs-target="#form-modal">
+            <button class="btn btn-pill btn-outline-secondary" data-bs-toggle="modal" data-title="Import Data" data-post-id="" data-action-url="explorer/formImportStudies" data-bs-target="#form-modal">
                 Import Data
             </button>
             <button class="btn btn-pill btn-outline-light btn-refresh">Refresh Data</button>
@@ -143,5 +143,6 @@
 
 @push('script-default')
     <script src="{{ asset('/theme/cuba/assets/js/datatable/datatables/jquery.dataTables.min.js') }}"></script>
-    <script src="{{  asset('/js/explorer-card.js?v=') . rand(1,99) }}"></script>
+    {{-- <script src="{{  asset('/js/explorer-card.js?v=') . rand(1,99) }}"></script> --}}
+    <script src="{{  asset('/js/explorer-card.js?v=') . time() }}"></script>
 @endpush
