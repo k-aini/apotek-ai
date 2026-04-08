@@ -271,6 +271,129 @@ class ExplorerOrthancController extends Controller
         ]);
     }
 
+    public function formImportStudies(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        
+        $data = [];
+        $apiUrl = 'http://53.2.0.8:8042/tools/find';
+        $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
+        $formattedDate = date('Ymd');
+        
+        $response = Http::withHeaders([
+            'Authorization' => 'Basic ' . $credentials,
+        ])->post($apiUrl, [
+            'Level' => 'Study',
+            'Query' => [
+                'StudyDate' => $formattedDate,
+            ]
+        ])->json();
+
+        if ($response) {
+            foreach ($response as $studId) {
+                $exist = TEMP_IMPORTDATA::where('TEMP_STUD', '=', $studId)->exists();
+                if($exist){
+                    continue;
+                }
+
+                $dets = Http::withHeaders([
+                    'Authorization' => 'Basic ' . $credentials,
+                ])->get("http://53.2.0.8:8042/studies/{$studId}")->json();
+                
+                if($dets){
+                    $idPat = $dets['PatientMainDicomTags']['PatientID'];
+
+                    $detse = Http::withHeaders([
+                        'Authorization' => 'Basic ' . $credentials,
+                    ])->get("http://53.2.0.8:8042/studies/{$studId}/series")->json();
+
+                    if($detse){
+                        $modality = $detse[0]['MainDicomTags']['Modality'] ?? '-';
+                        $manufact = $detse[0]['MainDicomTags']['Manufacturer'] ?? '-';
+
+                        $data[] = [
+                            'studid'        => $studId,
+                            'patid'         => $idPat,
+                            'name'          => $dets['PatientMainDicomTags']['PatientName'],
+                            'date'          => date('Y-m-d', strtotime($dets['MainDicomTags']['StudyDate'])),
+                            'desc'          => $dets['MainDicomTags']['StudyDescription'] ?? $manufact,
+                            'moda'          => $modality,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return view('k-dicom.explorer.importdata', [
+            'url' => url('/explorer/formImportStudies'),
+            'data' => $data,
+        ]);
+    }
+
+    public function tableImportStudies(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('');
+        }
+        
+        $data = [];
+        $apiUrl = 'http://53.2.0.8:8042/tools/find';
+        $credentials = base64_encode('KSHSEMARANG:K5hT!gaSm$g');
+        $formattedDate = date('Ymd', strtotime($request->studies_date));
+        
+        $response = Http::withHeaders([
+            'Authorization' => 'Basic ' . $credentials,
+        ])->post($apiUrl, [
+            'Level' => 'Study',
+            'Query' => [
+                'StudyDate' => $formattedDate,
+            ]
+        ])->json();
+
+        if ($response) {
+            foreach ($response as $studId) {
+                $exist = TEMP_IMPORTDATA::where('TEMP_STUD', '=', $studId)->exists();
+                if($exist){
+                    continue;
+                }
+
+                $dets = Http::withHeaders([
+                    'Authorization' => 'Basic ' . $credentials,
+                ])->get("http://53.2.0.8:8042/studies/{$studId}")->json();
+                
+                if($dets){
+                    $idPat = $dets['PatientMainDicomTags']['PatientID'];
+
+                    $detse = Http::withHeaders([
+                        'Authorization' => 'Basic ' . $credentials,
+                    ])->get("http://53.2.0.8:8042/studies/{$studId}/series")->json();
+
+                    if($detse){
+                        $modality = $detse[0]['MainDicomTags']['Modality'] ?? '-';
+                        $manufact = $detse[0]['MainDicomTags']['Manufacturer'] ?? '-';
+
+                        $data[] = [
+                            'studid'        => $studId,
+                            'patid'         => $idPat,
+                            'name'          => $dets['PatientMainDicomTags']['PatientName'],
+                            'date'          => date('Y-m-d', strtotime($dets['MainDicomTags']['StudyDate'])),
+                            'desc'          => $dets['MainDicomTags']['StudyDescription'] ?? $manufact,
+                            'moda'          => $modality,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return response()->json([
+            'metadata' => array(
+                'message' => $this->message,
+                'data' => $data,
+            ),
+            'response' => $this->response,
+        ], 200);
+    }
+
     // public function getBacaan(Request $request)
     // {
     //     try {
