@@ -3,12 +3,12 @@
 
 
 <body>
-<h2 style="text-align: center;">LIST PESERTA RAPAT</h2>
-<table class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
-    <tr  bgcolor='#808080'>
-        <th style="width: 40px;text-align: center;">No.</th>
-        <th style="width: 150px;text-align: center;">Peserta</th>
-        <th style="width: 150px;text-align: center;">Unit</th>
+<h2 style="text-align: center;">Daftar Peserta Rapat</h2>
+<table class="table table-bordered" border="1" style="width: 100%; border-collapse: collapse;">
+    <tr bgcolor='#808080'>
+        <th style="width: 5%; text-align: center;">No</th>
+        <th style="width: 65%; padding-left: 6px;">Peserta</th>
+        <th style="width: 30%; padding-left: 6px;">Unit</th>
     </tr>
     @php
         $no = 1;
@@ -16,8 +16,8 @@
     @foreach($peserta as $val)
     <tr>
         <td style="text-align: center;">{{$no}}</td>
-        <td style="text-align: left;">{{ $val->nama }}</td>
-        <td style="text-align: left;">{{ $val->unit_name }}</td>
+        <td style="text-align: left; padding-left: 6px;">{{ $val->nama }}</td>
+        <td style="text-align: left; padding-left: 6px;">{{ $val->unit_name }}</td>
     </tr>
     @php
         $no++;
