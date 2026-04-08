@@ -1129,6 +1129,7 @@ Route::group([
         Route::post('/tablePembatalan', [BookingRapatController::class, 'tablePembatalan']);
         Route::post('/tableIzin', [BookingRapatController::class, 'tableIzin']);
         Route::post('/tableDetail', [BookingRapatController::class, 'tableDetail']);
+        Route::post('/tableUnitPeserta', [BookingRapatController::class, 'tableUnitPeserta']);
         Route::post('/tableAbsen/{id_booking}', [BookingRapatController::class, 'tableAbsen']);
         Route::post('/tableHasil', [BookingRapatController::class, 'tableHasil']);
         Route::post('/tableUndanganLuar', [BookingRapatController::class, 'tableUndanganLuar']);
@@ -1174,6 +1175,7 @@ Route::group([
         Route::middleware('can:Delete')->post('/deleteData', [BookingRapatController::class, 'deleteData']);
         Route::middleware('can:Delete')->post('/deletePeserta', [BookingRapatController::class, 'deletePeserta']);
         Route::middleware('can:Delete')->post('/deleteAllPeserta', [BookingRapatController::class, 'destroyAllPeserta']);
+        Route::middleware('can:Delete')->post('/deleteUnitPeserta', [BookingRapatController::class, 'deleteUnitPeserta']);
     });
     // Route untuk modul jadwal rapat
     Route::group([
@@ -1352,6 +1354,7 @@ Route::group([
         Route::get('/formDetail', [ExplorerOrthancController::class, 'formDetail']);
         Route::get('/formKirimLink', [ExplorerOrthancController::class, 'formKirimLink']);
         Route::get('/formImport', [ExplorerOrthancController::class, 'formImport']);
+        Route::get('/formImportStudies', [ExplorerOrthancController::class, 'formImportStudies']);
         Route::get('/formLabel', [ExplorerOrthancController::class, 'formLabel']);
         Route::get('/formTandaTerima', [ExplorerOrthancController::class, 'formTandaTerima']);
         Route::get('/printBacaan/{trans}/{nomer}', [ExplorerOrthancController::class, 'printBacaan']);
@@ -1364,6 +1367,7 @@ Route::group([
         Route::post('/tableCetakBill', [ExplorerOrthancController::class, 'tableCetakBill']);
         Route::post('/tableLabel', [ExplorerOrthancController::class, 'tableLabel']);
         Route::post('/tableKirimRIS', [ExplorerOrthancController::class, 'tableKirimRIS']);
+        Route::post('/tableImportStudies', [ExplorerOrthancController::class, 'tableImportStudies']);
         Route::middleware('can:Insert')->post('/insertData', [ExplorerOrthancController::class, 'insertData']);
         Route::middleware('can:Insert')->post('/importData', [ExplorerOrthancController::class, 'importData']);
         Route::middleware('can:Insert')->post('/generateQR', [ExplorerOrthancController::class, 'generateQR']);
@@ -1767,7 +1771,7 @@ Route::group([
         Route::middleware('can:Update')->post('/aktifkanData', [SosialMasterController::class, 'aktifkanData']);
     });
 
-// Master linen
+    // Master linen
     Route::group([
         'prefix' => 'linenJenis',
     ], function () {
@@ -2428,7 +2432,7 @@ Route::group([
 });
 
 Route::prefix('absensi-rapat')->group(function () {
-    Route::get('/getGroup', function (Request $request) {
+    Route::get('/getUnit', function (Request $request) {
         $d_arr = [];
         $incomplete_results = false;
 
@@ -2458,16 +2462,16 @@ Route::prefix('absensi-rapat')->group(function () {
 
         $offset = ($page - 1) * $limit;
 
-        $row_data = Illuminate\Support\Facades\DB::table('groups')
-        ->select(['groups.id', 'groups.name'])
-        ->join('absensi_detail', 'absensi_detail.id_group', '=', 'groups.id')
+        $row_data = Illuminate\Support\Facades\DB::table('barang_unit')
+        ->select(['barang_unit.id', 'barang_unit.nama'])
+        ->join('absensi_detail', 'absensi_detail.id_unit', '=', 'barang_unit.id')
         ->where('absensi_detail.id_booking', '=', $id_booking)
-        ->groupBy(['groups.id', 'groups.name']);
+        ->groupBy(['barang_unit.id', 'barang_unit.nama']);
 
         $row_data->where(function ($query) use ($q) {
             if (!empty($q)) {
-                $query->whereRaw("lower(id) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(name) like '%" . strtolower($q) . "%'");
+                $query->whereRaw("lower(barang_unit.id) like '%" . strtolower($q) . "%'")
+                    ->orWhereRaw("lower(barang_unit.nama) like '%" . strtolower($q) . "%'");
             }
         });
 
@@ -2482,8 +2486,8 @@ Route::prefix('absensi-rapat')->group(function () {
             foreach ($items as $value) {
                 $d_arr[] = array(
                     'id' => $value->id,
-                    'text' => $value->name,
-                    'name' => $value->name,
+                    'text' => $value->nama,
+                    'name' => $value->nama,
                 );
             }
             $incomplete_results = count($items) < $total_count;
@@ -2507,7 +2511,7 @@ Route::prefix('absensi-rapat')->group(function () {
             'limit' => 'required|integer',
             'page' => 'required|integer',
             'tipe_peserta' => 'required|integer',
-            'group_peserta' => 'integer',
+            'id_unit' => 'integer',
             'id_booking' => 'required|string|max:50',
         ]);
         
@@ -2527,7 +2531,7 @@ Route::prefix('absensi-rapat')->group(function () {
         $limit = $request->limit ?? 5;
         $page = $request->page ?? 1;
         $tipe_peserta = $request->tipe_peserta ?? 0;
-        $group_peserta = $request->group_peserta ?? 0;
+        $id_unit = $request->id_unit ?? 0;
         $id_booking = $request->id_booking;
 
         $offset = ($page - 1) * $limit;
@@ -2535,7 +2539,7 @@ Route::prefix('absensi-rapat')->group(function () {
         $row_data = null;
         if ($tipe_peserta == 1) {
             $row_data = Illuminate\Support\Facades\DB::table('absensi_detail')->select([
-                'absensi_detail.id', 'absensi_detail.id_user', 'absensi_detail.id_group', 'absensi_detail.group_nama', 'absensi_detail.nama'
+                'absensi_detail.id', 'absensi_detail.id_user', 'absensi_detail.nama', 'absensi_detail.id_unit', 'absensi_detail.unit_name'
             ])
             ->join('users', 'users.id', '=', 'absensi_detail.id_user')
             ->join('pegawai', 'pegawai.id', '=', 'users.pegawai_id')
@@ -2543,19 +2547,19 @@ Route::prefix('absensi-rapat')->group(function () {
             ->where('pegawai.tipepegawai', 'Struktural')
             ->whereNull('absen_masuk');
         } else if ($tipe_peserta == 2) {
-            $row_data = App\Models\RapatPeserta::select([
-                'id', 'id_user', 'id_group', 'group_nama', 'nama'
-            ])->where('id_booking', $id_booking)
-            ->where('id_group', $group_peserta)
-            ->with('group:name')
+            $row_data = Illuminate\Support\Facades\DB::table('absensi_detail')->select([
+                'absensi_detail.id', 'absensi_detail.id_user', 'absensi_detail.nama', 'absensi_detail.id_unit', 'absensi_detail.unit_name'
+            ])
+            ->where('id_booking', $id_booking)
+            ->where('id_unit', $id_unit)
             ->whereNull('absen_masuk');
         }
 
         $row_data->where(function ($query) use ($q) {
             if (!empty($q)) {
                 $query
-                    ->whereRaw("lower(id_user) like '%" . strtolower($q) . "%'")
-                    ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
+                ->WhereRaw("lower(absensi_detail.nama) like '%" . strtolower($q) . "%'")
+                ->orWhereRaw("lower(absensi_detail.unit_name) like '%" . strtolower($q) . "%'");
             }
         });
 
@@ -2570,8 +2574,8 @@ Route::prefix('absensi-rapat')->group(function () {
             foreach ($items as $value) {
                 $d_arr[] = array(
                     'id' => $value->id_user,
-                    'text' => $value->nama,
-                    // 'text' => $value->id_group ? $value->group_nama . ' - ' . $value->nama : $value->nama,
+                    // 'text' => $value->nama,
+                    'text' => $value->id_unit ? $value->unit_name . ' - ' . $value->nama : $value->nama,
                     'name' => $value->nama,
                 );
             }

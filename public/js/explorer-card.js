@@ -20,8 +20,8 @@ function importdata(){
         type: "POST",
         url: base_url('explorer/importData'),
         data: {
-             "stat": "importdata"
-            , '_token': $('meta[name="csrf-token"]').attr('content')
+            "stat": "importdata", 
+            '_token': $('meta[name="csrf-token"]').attr('content'),
         },
         beforeSend: function (result) {
             disabled();

@@ -1,8 +1,9 @@
 $(function () {
     var checkall = document.getElementById('checkAll');
-    var boxes    = document.querySelectorAll('input[type="checkbox"]');
-
+    
     checkall.addEventListener('change', function() {
+        var boxes = document.querySelectorAll('input[type="checkbox"]');
+        
         boxes.forEach(function(checkbox) {
             checkbox.checked = checkall.checked;
         });
@@ -45,4 +46,49 @@ function Submit(){
             }
         });
     }
+}
+
+function getDataStudies() {
+    $.ajax({
+        type: "POST",
+        url: base_url('explorer/tableImportStudies'),
+        data: {
+            "stat": "importdata", 
+            '_token': $('meta[name="csrf-token"]').attr('content'),
+            'studies_date': $('#studies_date').val(),
+        },
+        beforeSend: function (result) {
+            disabled();
+        },
+        success: function (res) {
+            enabled();
+            let html = '';
+            let data = res.metadata.data;
+
+            if (data.length > 0) {
+                data.forEach(function(d) {
+                        html += `
+                            <tr>
+                                <td>${d.patid}</td>
+                                <td>${d.name}</td>
+                                <td>${d.date}</td>
+                                <td>${d.desc}</td>
+                                <td>${d.moda}</td>
+                                <td style="text-align: center;">
+                                    <input class="form-check-input" id="studId" type="checkbox" value="${d.studid}">
+                                </td>
+                            </tr>
+                        `;
+                    });
+            } else {
+                html = '<tr><td colspan="6" class="font-danger" style="text-align: center"><i class="icofont icofont-warning-alt"></i> Data Tidak Ditemukan</td></tr>';
+            }
+
+            $('#tableImport tbody').html(html);
+        },
+        error: function (event, textStatus, errorThrown) {
+            enabled();
+            pharseError(event, errorThrown);
+        }
+    });
 }

@@ -13,8 +13,8 @@ class RapatPeserta extends Model
     protected $fillable = [
         'id_booking',
         'id_user',
-        'nama',
         'id_group',
+        'nama',
         'group_nama',
         'absen_masuk',
         'telat',
@@ -28,6 +28,8 @@ class RapatPeserta extends Model
         'updated_by',
         'alasan',
         'signature',
+        'id_unit',
+        'unit_name',
     ];
 
     protected $hidden = [];
