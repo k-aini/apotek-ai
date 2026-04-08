@@ -277,9 +277,18 @@ const stopDrawing = () => {
 canvas.addEventListener('mousedown', startDrawing);
 canvas.addEventListener('mousemove', draw);
 canvas.addEventListener('mouseup', stopDrawing);
-
-canvas.addEventListener('touchstart', startDrawing);
-canvas.addEventListener('touchmove', draw);
+canvas.addEventListener('touchstart', (e) => {
+    if (e.target === canvas) {
+        e.preventDefault();
+        startDrawing(e);
+    }
+}, { passive: false });
+canvas.addEventListener('touchmove', (e) => {
+    if (e.target === canvas) {
+        e.preventDefault();
+        draw(e);
+    }
+}, { passive: false });
 canvas.addEventListener('touchend', stopDrawing);
 
 // Fitur Hapus
