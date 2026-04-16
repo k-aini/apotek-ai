@@ -191,7 +191,13 @@ class RptLaboratoriumController extends Controller
     private function getData($request){
         $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
+        $filter_from    = $request->filter_from ?? 1;
         $produkArray    = [];
+        // ALL 1: NOT LIKE '' | RJ 2: NOT LIKE '%LRI%'' | RI 3: LIKE '%LRI%''
+        $filter = '';
+        if ($filter_from == 2 || $filter_from == 3) {
+            $filter = '%RI%';
+        }
 
         $data = DB::connection('sqlsrv_bill')
             ->table('KUNJUNGANPASIEN')
@@ -200,6 +206,7 @@ class RptLaboratoriumController extends Controller
             ->select('KPNO_TRANSAKSI', 'KPKD_PASIEN', 'KPTGL_PERIKSA', 'JENIS_KELAMIN')
             ->where('KPKD_POLY', 'PK018')
             ->where('FTBATAL', 0)
+            ->where('FTNO_TRANSAKSI', ($filter_from == 3? 'LIKE' : 'NOT LIKE'), $filter)
             ->whereBetween('KPTGL_PERIKSA', [$tgl_mulai, $tgl_selesai])
             ->get();
             
