@@ -1,6 +1,7 @@
 let tipe_peserta = 0;
 let id_unit = null;
 let drawing = false;
+let last_width = window.innerWidth;
 const canvas = document.getElementById('signature');
 const ctx = canvas.getContext('2d');
 
@@ -224,13 +225,20 @@ function resetFormAbsensi() {
 
 // Signature Function
 function resizeCanvas() {
+    const tempImage = canvas.toDataURL();
+
     const ratio = Math.max(window.devicePixelRatio || 1, 1);
     canvas.width = canvas.offsetWidth * ratio;
     canvas.height = canvas.offsetHeight * ratio;
-    ctx.scale(ratio, ratio);
+    // ctx.scale(ratio, ratio);
+
     ctx.strokeStyle = "#0D0D0D";
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
+
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
+    img.src = tempImage;
 }
 
 // Fungsi cek apakah canvas kosong
@@ -241,17 +249,26 @@ function isCanvasBlank(canvas) {
     return canvas.toDataURL() === blank.toDataURL();
 }
 
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
+window.addEventListener('resize', () => {
+    if (window.innerWidth !== last_width) {
+        last_width = window.innerWidth;
+        resizeCanvas();
+    }
+});
+// resizeCanvas();
 
 // Fungsi menggambar
 function getPos(e) {
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
     return {
-        x: clientX - rect.left,
-        y: clientY - rect.top
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY,
     };
 }
 

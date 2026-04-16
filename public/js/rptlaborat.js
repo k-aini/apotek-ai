@@ -11,12 +11,14 @@ $(function () {
 function previewData(){
     var tgl_mulai = $('#tgl_mulai').val();
     var tgl_selesai = $('#tgl_selesai').val();
+    var filter_from = $('#filter_from').val();
     $.ajax({
         type: "GET",
         url: base_url('rptlab/previewData'),
         data: {
-            "tgl_mulai": tgl_mulai
-            , "tgl_selesai": tgl_selesai
+            "tgl_mulai": tgl_mulai, 
+            "tgl_selesai": tgl_selesai,
+            "filter_from": filter_from,
         },
         success: function (obj) {
             $('.preview-data').html(obj);
