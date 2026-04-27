@@ -3,12 +3,12 @@
 
 
 
-    
-	
+
+
         <div class="card">
-                <div class="tab-content" id="pills-icontabContent">                      
+                <div class="tab-content" id="pills-icontabContent">
                     <div class="row">
-                            
+
                                 <div class="col-sm-6">
                                     <form name="form_add_apd" id="form_add_apd" autocomplete="off" method="POST" action="{{$url}}">
                                         <div class="card">
@@ -18,25 +18,43 @@
                                             <input type="hidden" name="tindakan_id" id="tindakan_id" value="{{ isset($data['tindakan_id']) ? $data['tindakan_id'] : '' }}">
                                             <input type="hidden" name="nama" id="nama" value="{{ isset($data['nama']) ? $data['nama'] : '' }}">
                                             <input type="hidden" name="unit_id" id="unit_id" value="{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}">
-                                           
+
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Tanggal</label>
                                                         <select class="form-control" name="tgl" id="tgl" required>
                                                             @php
-                                                                $today = date('d-m-Y');
-                                                                $yesterday = date('d-m-Y', strtotime('-1 day'));
-                                                                $twoDaysAgo = date('d-m-Y', strtotime('-2 days'));
+                                                                $unitId = $data['unit_id'] ?? null;
+                                                                $today = \Carbon\Carbon::today();
+                                                                if (in_array($unitId, [1, 70])) {
+                                                                    $start = $today->copy()->subDays(30);
+                                                                    $dates = [];
+                                                                    for ($d = $today->copy(); $d->gte($start); $d->subDay()) {
+                                                                        $dates[] = $d->copy();
+                                                                    }
+                                                                } else {
+                                                                    $dates = [
+                                                                        $today->copy(),
+                                                                        $today->copy()->subDay(),
+                                                                        $today->copy()->subDays(2),
+                                                                    ];
+                                                                }
                                                             @endphp
-                                                            <option value="{{ $today }}">{{ $today }} (Hari Ini)</option>
-                                                            <option value="{{ $yesterday }}">{{ $yesterday }} (Kemarin)</option>
-                                                            <option value="{{ $twoDaysAgo }}">{{ $twoDaysAgo }} (Dua Hari yang Lalu)</option>
+                                                            @foreach($dates as $i => $date)
+                                                            <option value="{{ $date->format('d-m-Y') }}">
+                                                                {{ $date->format('d-m-Y') }}
+                                                                @if($i === 0) (Hari Ini)
+                                                                @elseif($i === 1) (Kemarin)
+                                                                @elseif($i === 2) (Dua Hari yang Lalu)
+                                                                @endif
+                                                            </option>
+                                                            @endforeach
                                                         </select>
-                                                    </div>  
-                                                </div>     
+                                                    </div>
+                                                </div>
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">
-                                                        <label class="form-label">Waktu</label> 
+                                                        <label class="form-label">Waktu</label>
                                                         <input type="time" class="form-control time" name="waktu" id="waktu"  required />
                                                     </div>
                                                 </div>
@@ -46,14 +64,14 @@
                                                         <select name="petugas" id="petugas" name="petugas" class="form-select " required></select>
                                                         <input type="hidden" name="petugas_hidden" id="petugas_hidden" name="petugas" class="form-control"/>
                                                     </div>
-                                                </div>  
+                                                </div>
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Dokter/Parmed</label>
                                                         <input  class="form-control" type="text" name="jabatan" id="jabatan" value="{{ isset($data['jabatan']) ? $data['jabatan'] : '' }}" readonly required>
                                                         <input  class="form-control" type="hidden" name="jabatan_id" id="jabatan_id" value="{{ isset($data['jabatan_id']) ? $data['jabatan_id'] : '' }}" readonly>
                                                     </div>
-                                                </div>    
+                                                </div>
                                                 <div class="col-sm-12">
                                                     <div class="form-group mb-3">
                                                         <label class="form-label">Keterangan</label>
@@ -68,8 +86,8 @@
                                                                 <td style="width: 150px;">Jenis </td>
                                                                 <td style="width: 150px;">Detail </td>
                                                                 <td style="width: 100px;">status</td>
-                                                                <td style="display: none;">jenis_id</td> 
-                                                                <td style="display: none;">jenis_sub_id</td>   
+                                                                <td style="display: none;">jenis_id</td>
+                                                                <td style="display: none;">jenis_sub_id</td>
                                                             </tr>
                                                             @php
                                                                 $no = 1;
@@ -85,9 +103,9 @@
                                                                         <option value="100">Iya</option>
                                                                         <option value="0">Tidak</option>
                                                                     </select>
-                                                                </td>  
+                                                                </td>
                                                                 <td style="display: none;">{{ $val->jenis->id }}</td>
-                                                                <td style="display: none;">{{ $val->jenis_id_sub }}</td>   
+                                                                <td style="display: none;">{{ $val->jenis_id_sub }}</td>
                                                             </tr>
                                                             @php
                                                                 $no++;
@@ -95,7 +113,7 @@
                                                             @endforeach
                                                             @else
                                                             <tr>
-                                                                <td style="text-align: center;" colspan="7">Tidak Ada Data</td>    
+                                                                <td style="text-align: center;" colspan="7">Tidak Ada Data</td>
                                                             </tr>
                                                             @endif
                                                         </table>
@@ -115,7 +133,7 @@
                                     </form>
                                 </div>
                                 <div class="col-sm-6">
-                                    <div class="card"> 
+                                    <div class="card">
                                         <div class="mb-3 row g-3">
                                             <label class="col-sm-3 col-form-label text-sm-end">Bulan</label>
                                             <div class="col-xl-5 col-sm-9">
@@ -130,7 +148,7 @@
                                                             <th>Petugas</th>
                                                             <th>Keterangan</th>
                                                             <th>Nilai</th>
-                                                            
+
                                                             <th>Aksi</th>
                                                         </tr>
                                                     </thead>
@@ -140,8 +158,8 @@
                                                             <th>Petugas</th>
                                                             <th>Keterangan</th>
                                                             <th>Nilai</th>
-                                                            
-                                                            <th>ID</th>  
+
+                                                            <th>ID</th>
                                                         </tr>
                                                     </tfoot>
                                                     <tbody>
@@ -150,36 +168,36 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="col-md-12">
                                     <div style="height: 350px">
-                                    
+
                                         <div id="line-penilaian-unit" class="apex-charts">
-                                            
+
                                         </div>
                                     </div>
-                                </div>  
-                                
+                                </div>
+
                                 <div class="col-md-12">
                                     <div style="height: 350px">
-                                    
+
                                         <div id="line-penilaian-apd" class="apex-charts">
-                                            
+
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-12">
                                     <div style="height: 350px">
-                                    
+
                                         <div id="line-penilaian-tangan" class="apex-charts">
-                                            
+
                                         </div>
                                     </div>
-                                </div>   
-                    </div> 
-                </div>  
-        </div>           
-     
+                                </div>
+                    </div>
+                </div>
+        </div>
+
 
 
      <script>
@@ -194,7 +212,7 @@
         var minutes = addLeadingZero(now.getMinutes());
 
         // Set the value of the input field
-        document.getElementById('waktu').value = hours + ':' + minutes; 
+        document.getElementById('waktu').value = hours + ':' + minutes;
 
 
 
