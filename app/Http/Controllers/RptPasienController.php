@@ -10,18 +10,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Mpdf\Mpdf;
 
-class RptPasienController extends Controller 
+class RptPasienController extends Controller
 {
     //
     protected $message = 'Data berhasil di proses';
     protected $code = 200;
     protected $response = array();
-    
+
     public function __construct()
     {
         $this->middleware('auth');
     }
-    
+
     public function index(){
         $data_db = $this->getDataFktp();
         $data_poli = $this->getDataPoli();
@@ -57,7 +57,7 @@ class RptPasienController extends Controller
             "Klinik Setiabudi",
         ];
         $data_fktp = \Arr::sort(array_merge($data_db, $data_gathering_asklin));
-        
+
         return view('laporan.pasien.index', [
             'data'  => $data_fktp,
             'poli'  => $data_poli,
@@ -314,19 +314,19 @@ class RptPasienController extends Controller
         $tgl_mulai = \Carbon\Carbon::parse($request->bulan_mulai_keksh)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai = \Carbon\Carbon::parse($request->bulan_selesai_keksh)->endOfDay()->format('Y-m-d H:i:s');
 
-    
+
         $data = DB::connection('sqlsrv_bill')->select(DB::raw("
-            SELECT 
-                dbo.BPJS_SCREENING.FMNO_KARTU AS no_bpjs, 
-                dbo.BPJS_SCREENING.FMPASIEN_ID AS no_rm, 
-                dbo.BPJS_SCREENING.FMNO_RUJUKAN AS no_rujukan, 
-                dbo.POLIKLINIK.FMPKLINIKN AS nama_poli, 
-                dbo.BPJS_SCREENING.FMTGL_RUJUKAN AS tgl_rujukan, 
-                dbo.BPJS_SCREENING.DPJP, 
+            SELECT
+                dbo.BPJS_SCREENING.FMNO_KARTU AS no_bpjs,
+                dbo.BPJS_SCREENING.FMPASIEN_ID AS no_rm,
+                dbo.BPJS_SCREENING.FMNO_RUJUKAN AS no_rujukan,
+                dbo.POLIKLINIK.FMPKLINIKN AS nama_poli,
+                dbo.BPJS_SCREENING.FMTGL_RUJUKAN AS tgl_rujukan,
+                dbo.BPJS_SCREENING.DPJP,
                 dbo.BPJS_SCREENING.PPKRUJUK as no_faskes_perunjuk,
-                dbo.DOKTER.FMDDOKTERN AS nama_dokter, 
+                dbo.DOKTER.FMDDOKTERN AS nama_dokter,
                 dbo.BPJS_SCREENING.PPKRUJUK,
-                dbo.BPJS_SCREENING.PPKRUJUKN as faskes_perunjuk 
+                dbo.BPJS_SCREENING.PPKRUJUKN as faskes_perunjuk
             FROM dbo.BPJS_SCREENING
             INNER JOIN dbo.DOKTER ON dbo.BPJS_SCREENING.DPJP = dbo.DOKTER.FMKD_HAFIS
             INNER JOIN dbo.PASIEN ON dbo.BPJS_SCREENING.FMPASIEN_ID = dbo.PASIEN.KD_PASIEN
@@ -336,7 +336,7 @@ class RptPasienController extends Controller
             and dbo.BPJS_SCREENING.UTAMA=1
             order by dbo.BPJS_SCREENING.FMTGL_RUJUKAN
         "), [$tgl_mulai, $tgl_selesai]);
-    
+
         return $data;
     }
 
@@ -357,12 +357,12 @@ class RptPasienController extends Controller
         }
 
         $query = "
-            SELECT       s.SURAT_NOTRANS, s.SURAT_NORM, p.NAMAPASIEN, s.SURAT_USER, d.FMDNIP AS DOKTER_NIP, s.SURAT_JENIS, 
+            SELECT       s.SURAT_NOTRANS, s.SURAT_NORM, p.NAMAPASIEN, s.SURAT_USER, d.FMDNIP AS DOKTER_NIP, s.SURAT_JENIS,
                          CASE WHEN s.SURAT_JENIS = 1 THEN 'Rujuk Internal' WHEN s.SURAT_JENIS = 2 THEN 'Rujuk External' WHEN s.SURAT_JENIS = 3 THEN 'Rujuk Balik' WHEN s.SURAT_JENIS = 4 THEN 'Konsul Internal' ELSE 'Lainnya' END AS
-                          SURAT_JENIS_DESC, s.SURAT_TGL, s.SURAT_NOKELUAR, s.SURAT_NOKELUAR_D, CASE WHEN s.SURAT_JENIS = 1 AND CHARINDEX('\"dokter\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, 
-                         CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10, CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10) - CHARINDEX('\"dokter\":\"', s.SURAT_ISI) - 10) WHEN s.SURAT_JENIS = 2 AND 
-                         CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11, CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11) 
-                         - CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) - 11) WHEN s.SURAT_JENIS = 3 AND CHARINDEX('\"fktp\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8, CHARINDEX('\"', 
+                          SURAT_JENIS_DESC, s.SURAT_TGL, s.SURAT_NOKELUAR, s.SURAT_NOKELUAR_D, CASE WHEN s.SURAT_JENIS = 1 AND CHARINDEX('\"dokter\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI,
+                         CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10, CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10) - CHARINDEX('\"dokter\":\"', s.SURAT_ISI) - 10) WHEN s.SURAT_JENIS = 2 AND
+                         CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11, CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11)
+                         - CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) - 11) WHEN s.SURAT_JENIS = 3 AND CHARINDEX('\"fktp\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8, CHARINDEX('\"',
                          s.SURAT_ISI + '\"', CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8) - CHARINDEX('\"fktp\":\"', s.SURAT_ISI) - 8) ELSE 'Tidak Ada Detail' END AS detail, c.NAME AS CUSTOMER_NAME, kp.KPKD_POLY, k.FMPKLINIKN
                         FROM            EMR_RJ_SMG.dbo.t_surat AS s INNER JOIN
                          dbo.PASIEN AS p ON s.SURAT_NORM COLLATE SQL_Latin1_General_CP1_CI_AS = p.KD_PASIEN INNER JOIN
@@ -387,59 +387,59 @@ class RptPasienController extends Controller
         $unit_tindakan = $request->unit_tindakan;
         $tgl_mulai = $request->bln_mulai_tindakan;
         $tgl_selesai = $request->bln_selesai_tindakan;
-    
+
         // Start the query
         $query = "
-            SELECT 
-                FMPPRODUK_ID, 
-                FMPKLINIKN, 
-                FMPPRODUKN, 
-                FDTKD_UNIT, 
+            SELECT
+                FMPPRODUK_ID,
+                FMPKLINIKN,
+                FMPPRODUKN,
+                FDTKD_UNIT,
                 COUNT(FMPPRODUK_ID) AS jumlah_kunjungan
             FROM VW_LAPORAN_TINDAKAN
             WHERE tgl_kunjungan BETWEEN ? AND ?
         ";
-    
+
         $params = [$tgl_mulai, $tgl_selesai];
-    
+
         // Add unit filter if provided
         if (!empty($unit_tindakan)) {
             $query .= " AND FDTKD_UNIT = ?";
             $params[] = $unit_tindakan;
         }
-    
+
         $query .= "
-            GROUP BY 
+            GROUP BY
                 FMPKLINIKN,
-                FMPPRODUK_ID, 
-                FMPPRODUKN, 
+                FMPPRODUK_ID,
+                FMPPRODUKN,
                 FDTKD_UNIT
-            ORDER BY 
-                FMPKLINIKN, 
+            ORDER BY
+                FMPKLINIKN,
                 FMPPRODUKN
         ";
-    
-        $data = DB::connection('sqlsrv_bill')->select($query, $params); 
-    
+
+        $data = DB::connection('sqlsrv_bill')->select($query, $params);
+
         return $data;
     }
-    
+
 
     private function getDataPasienRj($request) {
         $unit_pasien_rj = $request->unit_pasien_rj;
         $jenis_pasien   = $request->jenis_pasien;
         $tgl_mulai      = $request->bln_mulai_rj;
         $tgl_selesai    = $request->bln_selesai_rj;
-        
+
         $query = "SELECT * FROM VW_KUNJUNGAN_PASIEN_RJ WHERE tgl_kunjungan BETWEEN ? AND ?";
         $params = [$tgl_mulai, $tgl_selesai];
-    
+
         // Filter berdasarkan unit pasien RJ (poli)
         if (!empty($unit_pasien_rj)) {
             $query .= " AND kd_poli = ?";
             $params[] = $unit_pasien_rj;
         }
-    
+
         // Filter berdasarkan jenis pasien
         if (!empty($jenis_pasien)) {
             switch ($jenis_pasien) {
@@ -456,20 +456,20 @@ class RptPasienController extends Controller
                     $query .= " AND Jenis_pasien = 'J002' or Jenis_pasien = 'JSTK01'";
                     break;
                 case 5:
-                    $query .= " AND Jenis_pasien <> 'B001' AND Jenis_pasien <> 'XXX05'"; 
+                    $query .= " AND Jenis_pasien <> 'B001' AND Jenis_pasien <> 'XXX05'";
                     break;
             }
         }
-    
+
         // Tambahkan ORDER BY agar query tetap terstruktur
         $query .= " ORDER BY tgl_kunjungan";
-    
+
         // Eksekusi query menggunakan parameterized query untuk mencegah SQL Injection
         $data = DB::connection('sqlsrv_bill')->select($query, $params);
-    
+
         return $data;
     }
-    
+
 
     private function getDataRujukRi($request) {
         $tgl_mulai = \Carbon\Carbon::parse($request->bulan_mulai_rujuk_ri)->startOfDay()->format('Y-m-d');
@@ -480,8 +480,8 @@ class RptPasienController extends Controller
 
         $query = "SELECT * FROM VW_RUJUK_RI WHERE DATE BETWEEN ? AND ?";
         $params = [$tgl_mulai, $tgl_selesai];
-    
-       
+
+
         if (!empty($sumber_data)) {
             if ($sumber_data == 'BRJ') {
                 $query .= " AND TRANS LIKE 'BRJ%'";
@@ -489,7 +489,7 @@ class RptPasienController extends Controller
                 $query .= " AND TRANS LIKE 'BGD%'";
             }
         }
-    
+
         // Tambahkan filter jenis_pasien_rujuk jika ada
         if (!empty($jenis_pasien_rujuk)) {
             if ($jenis_pasien_rujuk == 1) {
@@ -500,15 +500,15 @@ class RptPasienController extends Controller
                 $query .= " AND [Jenis_pasien] <> 'UMUM' AND [Jenis_pasien] <> 'BPJS KESEHATAN'";
             }
         }
-    
+
         $query .= " ORDER BY DATE";
 
         $data = DB::connection('sqlsrv_ri')->select(DB::raw($query), $params);
 
-    
+
         return $data;
     }
-    
+
     private function getDataFktp(){
         $data = DB::connection('sqlsrv_bill')
                 ->table('BPJS_SCREENING')
@@ -558,7 +558,7 @@ class RptPasienController extends Controller
                         ->where('BPJS_SEP.FMNOTRANSAKSI', $d->KPNO_TRANSAKSI)
                         ->orderBy('BPJS_SCREENING.FMTGL_RUJUKAN', 'DESC')
                         ->first();
-                
+
                 $ch_inap = DB::connection('sqlsrv_ri')
                             ->table('RE_ERM_SPRIN')
                             ->select('TRANS')
@@ -571,7 +571,7 @@ class RptPasienController extends Controller
                 else{
                     $status = 'RUJUK RAWAT JALAN';
                 }
-    
+
                 if($s_data){
                     $data[] = array(
                         'PASIEN_ID'     => $s_data->PASIEN_ID,
@@ -595,7 +595,7 @@ class RptPasienController extends Controller
                         ->where('BPJS_SCREENING.PPKRUJUKN', $fktp)
                         ->orderBy('BPJS_SCREENING.FMTGL_RUJUKAN', 'DESC')
                         ->first();
-    
+
                 $ch_inap = DB::connection('sqlsrv_ri')
                             ->table('RE_ERM_SPRIN')
                             ->select('TRANS')
@@ -622,7 +622,7 @@ class RptPasienController extends Controller
                 }
             }
         }
-        
+
 
         return $data;
     }
@@ -690,21 +690,21 @@ class RptPasienController extends Controller
                 d.FMDDOKTERN AS nama_dokter,
                 c.NAME AS nama_asuransi
             FROM dbo.ANTRIAN a
-            LEFT JOIN dbo.ANTRIADMISI an 
-                ON an.AKD_ANTRI = LEFT(a.NO_ANTRIAN, 1) 
-            AND an.ANO_URUT = CAST(SUBSTRING(a.NO_ANTRIAN, 3, LEN(a.NO_ANTRIAN)) AS INT) 
+            LEFT JOIN dbo.ANTRIADMISI an
+                ON an.AKD_ANTRI = LEFT(a.NO_ANTRIAN, 1)
+            AND an.ANO_URUT = CAST(SUBSTRING(a.NO_ANTRIAN, 3, LEN(a.NO_ANTRIAN)) AS INT)
             AND CONVERT(date, an.ATGL_PERIKSA) = CONVERT(date, a.TGL_PERIKSA)
-            LEFT JOIN dbo.ANTRIANAPOTIK ap 
+            LEFT JOIN dbo.ANTRIANAPOTIK ap
                 ON ap.NOTRANSAKSI = a.NO_TRANSAKSI
-            INNER JOIN dbo.POLIKLINIK p 
+            INNER JOIN dbo.POLIKLINIK p
                 ON a.KD_POLY = p.FMPKLINIK_ID
-            INNER JOIN dbo.PASIEN ps 
+            INNER JOIN dbo.PASIEN ps
                 ON a.KD_PASIEN = ps.KD_PASIEN
-            INNER JOIN dbo.KUNJUNGANPASIEN kp 
+            INNER JOIN dbo.KUNJUNGANPASIEN kp
                 ON a.NO_TRANSAKSI = kp.KPNO_TRANSAKSI
-            INNER JOIN dbo.DOKTER d 
+            INNER JOIN dbo.DOKTER d
                 ON kp.KPKD_DOKTER = d.FMDDOKTER_ID
-            INNER JOIN dbo.CUSTOMER c 
+            INNER JOIN dbo.CUSTOMER c
                 ON kp.KD_CUSTOMER = c.CUSID
             WHERE CONVERT(date, a.TGL_PERIKSA) BETWEEN :tgl_mulai AND :tgl_selesai
         ";
@@ -733,8 +733,8 @@ class RptPasienController extends Controller
         $poly        = $request->poliklinik;
 
         $sql = "
-                SELECT 
-                    CASE 
+                SELECT
+                    CASE
                         WHEN c.CUSID = 'J002' THEN 'JASA RAHARJA COB BPJS'
                         WHEN c.CUSID = 'JSTK01' THEN 'JASA RAHARJA COB BPJS TK'
                         WHEN c.CUSID = 'B001' THEN 'BPJS KESEHATAN'
@@ -744,38 +744,38 @@ class RptPasienController extends Controller
                         ELSE 'ASURANSI'
                     END AS ASURANSI,
                     p.FMPKLINIKN AS POLI,
-            
-                    SUM(CASE 
-                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('1','LAKI-LAKI','L') 
+
+                    SUM(CASE
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('1','LAKI-LAKI','L')
                         AND k.KPBARU = 1 THEN 1 ELSE 0 END) AS LAKI_BARU,
-            
-                    SUM(CASE 
-                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('1','LAKI-LAKI','L') 
+
+                    SUM(CASE
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('1','LAKI-LAKI','L')
                         AND k.KPBARU = 2 THEN 1 ELSE 0 END) AS LAKI_LAMA,
-            
-                    SUM(CASE 
-                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('2','PEREMPUAN','P') 
+
+                    SUM(CASE
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('2','PEREMPUAN','P')
                         AND k.KPBARU = 1 THEN 1 ELSE 0 END) AS PEREMPUAN_BARU,
-            
-                    SUM(CASE 
-                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('2','PEREMPUAN','P') 
+
+                    SUM(CASE
+                        WHEN LTRIM(RTRIM(CAST(ps.JENIS_KELAMIN AS VARCHAR(10)))) IN ('2','PEREMPUAN','P')
                         AND k.KPBARU = 2 THEN 1 ELSE 0 END) AS PEREMPUAN_LAMA,
-            
+
                     COUNT(*) AS TOTAL
-            
-                FROM 
+
+                FROM
                     dbo.TRANSAKSIPASIEN t
                     INNER JOIN dbo.KUNJUNGANPASIEN k ON t.FTNO_TRANSAKSI = k.KPNO_TRANSAKSI
                     INNER JOIN dbo.PASIEN ps ON k.KPKD_PASIEN = ps.KD_PASIEN
                     INNER JOIN dbo.POLIKLINIK p ON k.KPKD_POLY = p.FMPKLINIK_ID
                     INNER JOIN dbo.CUSTOMER c ON c.CUSID = k.KD_CUSTOMER
-            
-                WHERE 
+
+                WHERE
                     t.FTBATAL = 0
                     AND CONVERT(date, k.KPTGL_PERIKSA) BETWEEN :tgl_mulai AND :tgl_selesai
-            
-                GROUP BY 
-                    CASE 
+
+                GROUP BY
+                    CASE
                         WHEN c.CUSID = 'J002' THEN 'JASA RAHARJA COB BPJS'
                         WHEN c.CUSID = 'JSTK01' THEN 'JASA RAHARJA COB BPJS TK'
                         WHEN c.CUSID = 'B001' THEN 'BPJS KESEHATAN'
@@ -785,11 +785,11 @@ class RptPasienController extends Controller
                         ELSE 'ASURANSI'
                     END,
                     p.FMPKLINIKN
-            
-                ORDER BY 
+
+                ORDER BY
                     p.FMPKLINIKN, ASURANSI
             ";
-    
+
 
         if ($poly != '') {
             $sql .= " AND p.FMPKLINIK_ID = :poly ";
@@ -880,9 +880,6 @@ class RptPasienController extends Controller
             $params[]     = $kamar;
         }
 
-        // GROUP BY NoTransaksi: satu pasien bisa pindah kamar (PRWINO_URUT 0,1,2,...)
-        // Ambil TGL_MASUK paling awal, TGL_KELUAR paling akhir, KeluarRS dari RM1
-        // Gunakan PRWITGL_KELUAR (bukan TglPulang di RM1) sebagai tanggal keluar sensus
         $sql = "SELECT
                     b.PRWINO_TRANSAKSI                                                   AS TRANSAKSI_ID,
                     CAST(MIN(b.PRWITGL_MASUK)  AS DATE)                                  AS TGL_MASUK,
@@ -913,41 +910,41 @@ class RptPasienController extends Controller
         $current = \Carbon\Carbon::parse($tgl_mulai)->startOfDay();
         $end     = \Carbon\Carbon::parse($tgl_selesai)->startOfDay();
 
-        $tot_awal = $tot_masuk = $tot_hidup = $tot_le48 = $tot_gt48 = $tot_keluar = 0;
+        $tot_awal = $tot_masuk = $tot_hidup = $tot_le48 = $tot_gt48 = $tot_keluar = $tot_mati_sama = $tot_hidup_sama = 0;
 
         while ($current <= $end) {
             $date = $current->format('Y-m-d');
 
-            $pasien_awal = $pasien_masuk = $keluar_hidup = $mati_le48 = $mati_gt48 = 0;
+            $pasien_awal = $pasien_masuk = $keluar_hidup = $mati_le48 = $mati_gt48 = $mati_sama_hari = $hidup_sama_hari = 0;
 
             foreach ($raw as $p) {
                 $tgl_masuk  = is_string($p->TGL_MASUK)  ? $p->TGL_MASUK  : (string)$p->TGL_MASUK;
                 $tgl_keluar = is_null($p->TGL_KELUAR)   ? null : (is_string($p->TGL_KELUAR) ? $p->TGL_KELUAR : (string)$p->TGL_KELUAR);
 
-                // PASIEN AWAL: masuk sebelum hari ini & belum keluar / keluar hari ini atau setelah
+
                 if ($tgl_masuk < $date && ($tgl_keluar === null || $tgl_keluar >= $date)) {
                     $pasien_awal++;
                 }
 
-                // PASIEN MASUK: masuk tepat hari ini
                 if ($tgl_masuk === $date) {
                     $pasien_masuk++;
                 }
 
-                // PASIEN KELUAR: keluar tepat hari ini
                 if ($tgl_keluar !== null && $tgl_keluar === $date) {
                     $keluarrs = (int)$p->KELUARRS;
 
                     if (in_array($keluarrs, [1, 2, 4])) {
                         $keluar_hidup++;
+                        if ($tgl_masuk === $date) {
+                            $hidup_sama_hari++;
+                        }
                     } elseif ($keluarrs === 3) {
-                        // Hitung durasi rawat dalam jam
-                        // PRWIKPJAM_MASUK format DB: '1900-01-01 22:50:36.000' (ambil time saja)
-                        // PRWITGL_MASUK format DB: '2026-02-10 00:00:00.000' (ambil date saja)
+                        if ($tgl_masuk === $date) {
+                            $mati_sama_hari++;
+                        }
                         try {
                             $str_jam_masuk  = (string)$p->JAM_MASUK;
                             $str_jam_keluar = (string)$p->JAM_KELUAR;
-                            // Ambil bagian HH:mm:ss dari string datetime
                             $jam_masuk  = strlen($str_jam_masuk)  >= 19 ? substr($str_jam_masuk,  11, 8) : '00:00:00';
                             $jam_keluar = strlen($str_jam_keluar) >= 19 ? substr($str_jam_keluar, 11, 8) : '00:00:00';
                             $tgl_m      = substr((string)$p->DT_MASUK,  0, 10);
@@ -956,7 +953,7 @@ class RptPasienController extends Controller
                             $dt_keluar  = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $tgl_k . ' ' . $jam_keluar);
                             $hours      = abs($dt_masuk->diffInHours($dt_keluar));
                         } catch (\Throwable $ex) {
-                            $hours = 999; // jika gagal parse, anggap >= 48 jam
+                            $hours = 999;
                         }
                         ($hours <= 48) ? $mati_le48++ : $mati_gt48++;
                     }
@@ -966,23 +963,27 @@ class RptPasienController extends Controller
             $total_keluar = $keluar_hidup + $mati_le48 + $mati_gt48;
             $pasien_sisa  = ($pasien_awal + $pasien_masuk) - $total_keluar;
 
-            $tot_awal   += $pasien_awal;
-            $tot_masuk  += $pasien_masuk;
-            $tot_hidup  += $keluar_hidup;
-            $tot_le48   += $mati_le48;
-            $tot_gt48   += $mati_gt48;
-            $tot_keluar += $total_keluar;
+            $tot_awal     += $pasien_awal;
+            $tot_masuk    += $pasien_masuk;
+            $tot_hidup    += $keluar_hidup;
+            $tot_le48     += $mati_le48;
+            $tot_gt48     += $mati_gt48;
+            $tot_keluar     += $total_keluar;
+            $tot_mati_sama  += $mati_sama_hari;
+            $tot_hidup_sama += $hidup_sama_hari;
 
             $rows[] = [
-                'tanggal'      => $current->day,
-                'bulan'        => $bulan_indo[$current->month],
-                'pasien_awal'  => $pasien_awal,
-                'pasien_masuk' => $pasien_masuk,
-                'keluar_hidup' => $keluar_hidup,
-                'mati_le48'    => $mati_le48,
-                'mati_gt48'    => $mati_gt48,
-                'total_keluar' => $total_keluar,
-                'pasien_sisa'  => $pasien_sisa,
+                'tanggal'         => $current->day,
+                'bulan'           => $bulan_indo[$current->month],
+                'pasien_awal'     => $pasien_awal,
+                'pasien_masuk'    => $pasien_masuk,
+                'keluar_hidup'    => $keluar_hidup,
+                'mati_le48'       => $mati_le48,
+                'mati_gt48'       => $mati_gt48,
+                'total_keluar'    => $total_keluar,
+                'mati_sama_hari'  => $mati_sama_hari,
+                'hidup_sama_hari' => $hidup_sama_hari,
+                'pasien_sisa'     => $pasien_sisa,
             ];
 
             $current->addDay();
@@ -991,13 +992,15 @@ class RptPasienController extends Controller
         return [
             'rows'   => $rows,
             'totals' => [
-                'tot_awal'   => $tot_awal,
-                'tot_masuk'  => $tot_masuk,
-                'tot_hidup'  => $tot_hidup,
-                'tot_le48'   => $tot_le48,
-                'tot_gt48'   => $tot_gt48,
-                'tot_keluar' => $tot_keluar,
-                'tot_sisa'   => $tot_awal + $tot_masuk - $tot_keluar,
+                'tot_awal'      => $tot_awal,
+                'tot_masuk'     => $tot_masuk,
+                'tot_hidup'     => $tot_hidup,
+                'tot_le48'      => $tot_le48,
+                'tot_gt48'      => $tot_gt48,
+                'tot_keluar'    => $tot_keluar,
+                'tot_mati_sama'  => $tot_mati_sama,
+                'tot_hidup_sama' => $tot_hidup_sama,
+                'tot_sisa'       => $tot_awal + $tot_masuk - $tot_keluar,
             ],
         ];
     }
@@ -1049,9 +1052,9 @@ class RptPasienController extends Controller
 
         return $data;
     }
-    
-    
-    
-    
-    
+
+
+
+
+
 }
