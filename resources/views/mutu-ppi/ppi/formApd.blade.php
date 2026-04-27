@@ -20,19 +20,26 @@
                                             <input type="hidden" name="unit_id" id="unit_id" value="{{ isset($data['unit_id']) ? $data['unit_id'] : '' }}">
 
                                                 <div class="col-sm-12">
-                                                    <div class="form-group mb-3">
+                                                    <div class="mb-3 form-group">
                                                         <label class="form-label">Tanggal</label>
                                                         <select class="form-control" name="tgl" id="tgl" required>
                                                             @php
-                                                                $unitId = $data['unit_id'] ?? null;
-                                                                $today = \Carbon\Carbon::today();
-                                                                if (in_array($unitId, [1, 70])) {
+                                                                use Carbon\Carbon;
+
+                                                                $today = Carbon::today();
+
+                                                                if (isset($validasi) && $validasi == 1) {
+                                                                    // dari kemarin sampai 30 hari ke belakang
                                                                     $start = $today->copy()->subDays(30);
+                                                                    $end   = $today->copy()->subDay(); // kemarin
+
                                                                     $dates = [];
-                                                                    for ($d = $today->copy(); $d->gte($start); $d->subDay()) {
+                                                                    for ($d = $end->copy(); $d->gte($start); $d->subDay()) {
                                                                         $dates[] = $d->copy();
                                                                     }
+
                                                                 } else {
+                                                                    // default (3 hari terakhir)
                                                                     $dates = [
                                                                         $today->copy(),
                                                                         $today->copy()->subDay(),
@@ -40,46 +47,52 @@
                                                                     ];
                                                                 }
                                                             @endphp
-                                                            @foreach($dates as $i => $date)
-                                                            <option value="{{ $date->format('d-m-Y') }}">
-                                                                {{ $date->format('d-m-Y') }}
-                                                                @if($i === 0) (Hari Ini)
-                                                                @elseif($i === 1) (Kemarin)
-                                                                @elseif($i === 2) (Dua Hari yang Lalu)
-                                                                @endif
-                                                            </option>
+
+                                                            @foreach($dates as $date)
+                                                                <option value="{{ $date->format('d-m-Y') }}">
+                                                                    {{ $date->format('d-m-Y') }}
+
+                                                                    @if($date->isToday())
+                                                                        (Hari Ini)
+                                                                    @elseif($date->isYesterday())
+                                                                        (Kemarin)
+                                                                    @elseif($date->isSameDay(\Carbon\Carbon::today()->subDays(2)))
+                                                                        (Dua Hari yang Lalu)
+                                                                    @endif
+
+                                                                </option>
                                                             @endforeach
                                                         </select>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-12">
-                                                    <div class="form-group mb-3">
+                                                    <div class="mb-3 form-group">
                                                         <label class="form-label">Waktu</label>
                                                         <input type="time" class="form-control time" name="waktu" id="waktu"  required />
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-12">
-                                                    <div class="form-group mb-3">
+                                                    <div class="mb-3 form-group">
                                                         <label class="form-label">Petugas</label>
                                                         <select name="petugas" id="petugas" name="petugas" class="form-select " required></select>
                                                         <input type="hidden" name="petugas_hidden" id="petugas_hidden" name="petugas" class="form-control"/>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-12">
-                                                    <div class="form-group mb-3">
+                                                    <div class="mb-3 form-group">
                                                         <label class="form-label">Dokter/Parmed</label>
                                                         <input  class="form-control" type="text" name="jabatan" id="jabatan" value="{{ isset($data['jabatan']) ? $data['jabatan'] : '' }}" readonly required>
                                                         <input  class="form-control" type="hidden" name="jabatan_id" id="jabatan_id" value="{{ isset($data['jabatan_id']) ? $data['jabatan_id'] : '' }}" readonly>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-12">
-                                                    <div class="form-group mb-3">
+                                                    <div class="mb-3 form-group">
                                                         <label class="form-label">Keterangan</label>
                                                         <textarea rows="3" class="form-control" name="keterangan" id="keterangan">{{ isset($data['keterangan']) ? $data['keterangan'] : '' }}</textarea>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-12">
-                                                    <div class="table-responsive mt-3">
+                                                    <div class="mt-3 table-responsive">
                                                         <table id="table_id" class="table table-bordered" border="1" style="width: 100%;border-collapse: collapse;">
                                                             <tr  bgcolor='#808080'>
                                                                 <td style="width: 40px;">No.</td>
@@ -140,7 +153,7 @@
                                                 <input type="text" id="bulan_tahun" class="datepicker-here form-control digits" type="text" data-language="en" data-min-view="months" data-view="months" data-date-format="mm-yyyy" name="bulan_tahun" value="{{ date('m-Y') }}" required>
                                             </div>
                                         </div>
-                                        <div class="table-responsive mt-12">
+                                        <div class="mt-12 table-responsive">
                                             <table id="tableDetail" class="display">
                                                     <thead>
                                                         <tr>
