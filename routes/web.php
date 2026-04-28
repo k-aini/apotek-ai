@@ -877,6 +877,7 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertQty', [InputlogistikController::class, 'insertQty']);
         Route::middleware('can:Update')->post('/updateData', [InputlogistikController::class, 'updateData']);
         Route::middleware('can:Update')->post('/updateRak', [InputlogistikController::class, 'updateRak']);
+        Route::middleware('can:Update')->post('/pindahRak', [InputlogistikController::class, 'pindahRak']);
         
         Route::middleware('can:Delete')->post('/deleteData', [InputlogistikController::class, 'deleteData']);
     });
