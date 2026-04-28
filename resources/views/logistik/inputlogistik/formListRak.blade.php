@@ -4,24 +4,24 @@
         <table id="tableListRak" class="display">
             <thead>
                 <tr>
-
-                                <th>kode barang</th>
-                                <th>Nama Barang</th> 
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
                                 <th>Merk</th>
                                 <th>Qty</th>
-                                <th style="width: 100px;text-align: center;">Letak Rak</th>    
-
+                                <th style="width: 120px;text-align: center;">Letak Rak</th>
+                                <th style="width: 180px;text-align: center;">Pindah ke Rak</th>
+                                <th style="width: 80px;text-align: center;">Aksi</th>
                 </tr>
             </thead>
             <tfoot>
                 <tr>
-
-                                <th>kode barang</th>
-                                <th>Nama Barang</th> 
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
                                 <th>Merk</th>
-                                <th>Qty</th>                            
-                                <th>Letak Rak</th>      
-
+                                <th>Qty</th>
+                                <th>Letak Rak</th>
+                                <th>ID</th>
+                                <th>ID</th>
                 </tr>
             </tfoot>
             <tbody>

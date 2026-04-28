@@ -335,6 +335,54 @@ class InputlogistikController extends Controller
         }
     }
 
+    public function pindahRak(Request $request)
+    {
+        try {
+            if (!$request->ajax()) {
+                return redirect('');
+            }
+            $validator = Validator::make($request->all(), [
+                'brg_kode'   => 'required',
+                'old_rak_id' => 'required|exists:barang_rak,id',
+                'new_rak_id' => 'required|exists:barang_rak,id',
+            ]);
+
+            if ($validator->fails()) {
+                $this->code = 202;
+                return response()->json([
+                    'metadata' => [
+                        'message' => errorValidasi($validator->errors()),
+                        'code'    => $this->code,
+                    ],
+                ], $this->code);
+            }
+
+            DB::beginTransaction();
+            $updated = DB::table('logistik_masuk')
+                ->where('brgKode', $request->brg_kode)
+                ->where('rak_id', $request->old_rak_id)
+                ->where('qty_sisa', '>', 0)
+                ->update([
+                    'rak_id'     => $request->new_rak_id,
+                    'updated_by' => Auth::user()->username,
+                    'updated_at' => now(),
+                ]);
+            DB::commit();
+            $this->message = "Letak rak berhasil dipindahkan ({$updated} record)";
+            $this->code    = 200;
+        } catch (Exception $e) {
+            DB::rollBack();
+            $this->message = errorMessage($e->getMessage());
+            $this->code    = 202;
+        }
+
+        return response()->json([
+            'metadata' => [
+                'message' => $this->message,
+                'code'    => $this->code,
+            ],
+        ], $this->code);
+    }
 
     public function deleteData(Request $request)
     {
