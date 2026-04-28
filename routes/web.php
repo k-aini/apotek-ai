@@ -110,6 +110,7 @@ use App\Http\Controllers\PpiController;
 use App\Http\Controllers\RptPpiController;
 use App\Http\Controllers\RptLaboratoriumController;
 use App\Http\Controllers\RptRadController;
+use App\Http\Controllers\RptEklaimeController;
 
 
 use App\Http\Controllers\InputICDController;
@@ -154,6 +155,9 @@ use Illuminate\Support\Facades\Storage;
 Route::get('/', function () {
     return redirect('home');
 });
+
+
+
 
 Route::get('refresh', function (Request $request) {
     return response()->json(['message' => 'Halaman diperbarui.', 'status' => 200]);
@@ -2429,6 +2433,9 @@ Route::group([
         
     });
 
+
+    
+
 });
 
 Route::prefix('absensi-rapat')->group(function () {
@@ -2712,4 +2719,14 @@ Route::prefix('absensi-rapat')->group(function () {
             'response' => $peserta,
         ], $code);
     });
+});
+
+
+
+Route::prefix('rpteklaim')->controller(RptEklaimeController::class)->group(function () {
+    Route::get('/', 'index');        // Jadi: /rpteklaim
+    Route::get('/data', 'getData');  // Jadi: /rpteklaim/data
+    Route::post('/sync', 'syncData'); // Jadi: /rpteklaim/sync
+    Route::get('/get-missing', 'getMissingSep'); // Jadi: /rpteklaim/get-missing
+    Route::post('/check-single-sep', 'checkSingleSep');
 });

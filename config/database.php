@@ -171,6 +171,17 @@ return [
             'trust_server_certificate'=>'true',
         ],
 
+        'testing' => [
+            'driver' => 'sqlsrv',
+            'host' => env('TEST_DB_HOST'),
+            'port' => env('TEST_DB_PORT', '1433'),
+            'database' => env('TEST_DB_DATABASE'),
+            'username' => env('TEST_DB_USERNAME'),
+            'password' => env('TEST_DB_PASSWORD'),
+            'charset' => 'utf8',
+            'prefix' => '',
+        ],
+
     ],
 
     /*

@@ -21,7 +21,7 @@ use Mpdf\Mpdf;
 use Exception;
 use Session;
 use Yajra\DataTables\DataTables;
-use Illuminate\Support\Facades\Log; 
+use Illuminate\Support\Facades\Log;
 
 class MutuIndikatorController extends Controller
 {
@@ -40,9 +40,9 @@ class MutuIndikatorController extends Controller
             'Aktif',
             'Tidak',
         ];
-       
-       
-    } 
+
+
+    }
 
     public function index()
     {
@@ -57,13 +57,13 @@ class MutuIndikatorController extends Controller
 
         // $unit   = ($user->unit == 1 || $user->unit == 82) ? MutuUnit::all() : $user->unit;
         $jenis  = MutuJenis::all() ;
-        if($user->unit == 1 ||  $user->unit == 82 ){ 
+        if($user->unit == 1 ||  $user->unit == 82 ){
             $akses = 1;
         }
         else{
             $akses = 0;
         }
-        
+
         return view('mutu-ppi.mutu.index', [
             'unit'                  => $unit,
             'jenis'                 => $jenis,
@@ -73,7 +73,7 @@ class MutuIndikatorController extends Controller
     }
 
 
-   
+
     public function formAdd(Request $request)
     {
         if (!$request->ajax()) {
@@ -89,7 +89,7 @@ class MutuIndikatorController extends Controller
             'stat'                  => $this->stat,
             'jenis'                 => $jenis,
             'tipe'                  => $tipe,
-            'selected_units'        => [] 
+            'selected_units'        => []
         ]);
     }
 
@@ -114,7 +114,7 @@ class MutuIndikatorController extends Controller
             'data'                  => $data,
             'selected_units'        => $selected_units
         ]);
-    } 
+    }
 
 
     public function formIndikator(Request $request)
@@ -123,12 +123,12 @@ class MutuIndikatorController extends Controller
             return redirect('');
         }
         $user = Auth::user();
-      
-        
+
+
         $data2 = MutuIndikatorUnit::with(['indikator','unit','indikator.jenis'])
                             ->where('id', $request->id)->first();
 
-        $data = MutuIndikator::with(['jenis','mutuunit','tipe']) 
+        $data = MutuIndikator::with(['jenis','mutuunit','tipe'])
                             ->where('id', $data2->indikator_id)->first();
 
         return view('mutu-ppi.mutu.formIndikator', [
@@ -143,7 +143,7 @@ class MutuIndikatorController extends Controller
 
     public function formLaporan(Request $request)
     {
-        
+
         if (!$request->ajax()) {
             return redirect('');
         }
@@ -166,7 +166,7 @@ class MutuIndikatorController extends Controller
             '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
         ];
         $namaBulan = $bulanNames[$bulan] ?? $bulan;
-        $unit_id = $data->unit_id; 
+        $unit_id = $data->unit_id;
 
         $sensus = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
                     ->whereMonth('tgl_tran', $bulan)
@@ -176,7 +176,7 @@ class MutuIndikatorController extends Controller
                     })
                     ->get();
         $daysInMonth = cal_days_in_month(CAL_GREGORIAN, (int)$bulan, (int)$tahun);
-       
+
         $pemantauan = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
                                     ->whereYear('tgl_tran', $tahun)
                                     ->whereMonth('tgl_tran', $bulan)
@@ -191,7 +191,7 @@ class MutuIndikatorController extends Controller
         $aggregatedData = [];
             foreach ($pemantauan as $monthYear => $groupedData) {
                 $firstRecord = $groupedData->first(); // This should be an object
-            
+
                 if ($firstRecord && isset($firstRecord->indikator)) {
                     $aggregatedData[] = [
                         'month_year' => $monthYear,
@@ -201,7 +201,7 @@ class MutuIndikatorController extends Controller
                         'denumerator' => $groupedData->sum('denum'),
                     ];
                 }
-                
+
             }
           // dd($aggregatedData);
 
@@ -221,7 +221,7 @@ class MutuIndikatorController extends Controller
 
     public function formIndikatorvalidasi(Request $request)
     {
-        
+
         if (!$request->ajax()) {
             return redirect('');
         }
@@ -241,7 +241,7 @@ class MutuIndikatorController extends Controller
             '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
         ];
         $namaBulan = $bulanNames[$bulan] ?? $bulan;
-        $unit_id = $data->unit_id; 
+        $unit_id = $data->unit_id;
 
         $sensus = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
                     ->whereMonth('tgl_tran', $bulan)
@@ -259,13 +259,13 @@ class MutuIndikatorController extends Controller
                                     })
                                     ->get()
                                     ->groupBy(function($date) {
-                                        return Carbon::parse($date->tgl_tran)->format('F Y'); 
+                                        return Carbon::parse($date->tgl_tran)->format('F Y');
                                     });
 
         $aggregatedData = [];
             foreach ($pemantauan as $monthYear => $groupedData) {
                 $firstRecord = $groupedData->first(); // This should be an object
-            
+
                 if ($firstRecord && isset($firstRecord->indikator)) {
                     $aggregatedData[] = [
                         'month_year' => $monthYear,
@@ -275,7 +275,7 @@ class MutuIndikatorController extends Controller
                         'denumerator' => $groupedData->sum('denum'),
                     ];
                 }
-                
+
             }
 
         return view('mutu-ppi.mutu.formIndikatorvalidasi', [
@@ -312,8 +312,8 @@ class MutuIndikatorController extends Controller
         $namaBulan = $bulanNames[$bulan] ?? $bulan;
         $dataIndikator = MutuIndikator::with(['jenis','mutuunit', 'tipe','mutuunit.unit'])
         ->where('id', $data->indikator_id)->first();
-        
-        
+
+
         return view('mutu-ppi.mutu.formValidasiMutu', [
             'url'               => url('/indikator/insertDataValidasi'),
             'urlPrint'          => url('/indikator/printDataValidasi'),
@@ -331,12 +331,12 @@ class MutuIndikatorController extends Controller
         if (!$request->ajax()) {
             return redirect('');
         }
-        $data = MutuIndikatorUnit::selectRaw('*') 
-        ->with(['indikator','unit','indikator.jenis','laporan']) 
+        $data = MutuIndikatorUnit::selectRaw('*')
+        ->with(['indikator','unit','indikator.jenis','laporan'])
         ->where('id', $request->id)->first();
 
-    
-      
+
+
        //dd($data->nama);
 
         return view('mutu-ppi.mutu.formDokumenPendukung', [
@@ -346,7 +346,7 @@ class MutuIndikatorController extends Controller
         ]);
     }
 
-    public function formBatalKirim(Request $request) 
+    public function formBatalKirim(Request $request)
     {
         //dd($request->id);
         if (!$request->ajax()) {
@@ -361,7 +361,7 @@ class MutuIndikatorController extends Controller
         ]);
     }
 
-   
+
     public function printData(Request $request){
         //dd($request->idKirim);
         $data = MutuKirimIndikator::with(['jenis','mutuunit', 'tipe', 'indikator','user','unit'])
@@ -382,7 +382,7 @@ class MutuIndikatorController extends Controller
             '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
         ];
         $namaBulan = $bulanNames[$bulan] ?? $bulan;
-        $unit_id = $data->unit->id; 
+        $unit_id = $data->unit->id;
 
         $sensus = MutuTrnIndikator::with(['indikator', 'indikatorUnit', 'user'])
                     ->whereMonth('tgl_tran', $bulan)
@@ -406,7 +406,7 @@ class MutuIndikatorController extends Controller
         $aggregatedData = [];
             foreach ($pemantauan as $monthYear => $groupedData) {
                 $firstRecord = $groupedData->first(); // This should be an object
-            
+
                 if ($firstRecord && isset($firstRecord->indikator)) {
                     $aggregatedData[] = [
                         'month_year' => $monthYear,
@@ -416,7 +416,7 @@ class MutuIndikatorController extends Controller
                         'denumerator' => $groupedData->sum('denum'),
                     ];
                 }
-                
+
             }
 
         if (!$data) {
@@ -446,7 +446,7 @@ class MutuIndikatorController extends Controller
         $margin_right = 5;
         $margin_top = 25;
         $margin_bottom = 5;
-        $paper_type = 'Legal'; 
+        $paper_type = 'Legal';
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('mutu-ppi.mutu.formLaporan', [
@@ -485,8 +485,8 @@ class MutuIndikatorController extends Controller
         $dataIndikator = MutuIndikator::with(['jenis','mutuunit', 'tipe','mutuunit.unit'])
         ->where('id', $data->indikator_id)->first();
 
-        
-        
+
+
         $title = 'Invoice';
         $mpdf = new Mpdf([
             'tempDir' =>  storage_path('framework'),
@@ -511,7 +511,7 @@ class MutuIndikatorController extends Controller
         $margin_right = 5;
         $margin_top = 25;
         $margin_bottom = 5;
-        $paper_type = 'Legal'; 
+        $paper_type = 'Legal';
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('mutu-ppi.mutu.formValidasiMutu', [
@@ -525,7 +525,7 @@ class MutuIndikatorController extends Controller
         $mpdf->Output();
     }
 
-  
+
 
     public function mutuUnit($id, Request $request)
     {
@@ -559,8 +559,8 @@ class MutuIndikatorController extends Controller
             'data' => $data,
             'daysInMonth' => $daysInMonth,
             'bulan_tahun' => $bulan_tahun,
-            'month' => $month, 
-            'year' => $year,   
+            'month' => $month,
+            'year' => $year,
         ]);
     }
 
@@ -572,8 +572,8 @@ class MutuIndikatorController extends Controller
                 return redirect('');
             }
 
-            
-          
+
+
             $validator = Validator::make($request->all(), [
                 'nama_unit' => 'required',
                 'nama' => [
@@ -583,13 +583,13 @@ class MutuIndikatorController extends Controller
                             ->where('nama', $value)
                             //->where('unit_id', json_encode($request->nama_unit))
                             ;
-                        
+
                         if ($request->id) {
                             $query->where('id', '!=', $request->id);
                         }
-                        
+
                         $exists = $query->exists();
-            
+
                         if ($exists) {
                             $fail('Nama Indikator di unit sudah ada.');
                         }
@@ -598,7 +598,7 @@ class MutuIndikatorController extends Controller
                 'tipe_id' => 'required',
                 'periode_analisa' => 'required'
             ]);
-            
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -612,8 +612,8 @@ class MutuIndikatorController extends Controller
 
             DB::beginTransaction();
 
-            
-            
+
+
 
 
 
@@ -656,7 +656,7 @@ class MutuIndikatorController extends Controller
                     $indikatorUnit = MutuIndikatorUnit::where('indikator_id', $request->id)
                                                     ->where('unit_id', $unit_id)
                                                     ->first();
-                                                    
+
                     if ($indikatorUnit) {
                         $relatedRecords = MutuTrnIndikator::where('indikator_id', $indikatorUnit->id)->exists();
 
@@ -684,7 +684,7 @@ class MutuIndikatorController extends Controller
                 }
             } else {
                 $this->response = MutuIndikator::create([
-                    'unit'              =>json_encode($request->nama_unit),   
+                    'unit'              =>json_encode($request->nama_unit),
                     'jenis_id'          => $request->jenis_id,
                     'nama'              => $request->nama,
                     'tujuan'            => $request->tujuan,
@@ -721,7 +721,7 @@ class MutuIndikatorController extends Controller
                     $indikatorUnit = MutuIndikatorUnit::where('indikator_id', $this->response->id)
                                                     ->where('unit_id', $unit_id)
                                                     ->first();
-                                                    
+
                     if ($indikatorUnit) {
                         $relatedRecords = MutuTrnIndikator::where('indikator_id', $indikatorUnit->id)->exists();
 
@@ -748,7 +748,7 @@ class MutuIndikatorController extends Controller
                     }
                 }
             }
-                
+
 
 
             DB::commit();
@@ -777,8 +777,8 @@ class MutuIndikatorController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            
-            
+
+
             $tgl_ = $request->tgl_tran;
             // $parts = explode('-', $tgl_);
             // $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
@@ -787,7 +787,7 @@ class MutuIndikatorController extends Controller
             $frekuensi = $request->frekuensi;
 
             if ($frekuensi == 'Harian' || $frekuensi == 'Mingguan') {
-                $parts = explode('-', $tgl_);  
+                $parts = explode('-', $tgl_);
                 $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
                 $tgl = date_create_from_format('Y-m-d', $formattedTgl);
             } else {
@@ -799,7 +799,7 @@ class MutuIndikatorController extends Controller
                 $tgl = date_create_from_format('Y-m-d', $tgl_tran_simpan);
             }
 
-    
+
             // Validate the request data
             // $validator = Validator::make($request->all(), [
             //     'unit_id' => 'required',
@@ -808,7 +808,7 @@ class MutuIndikatorController extends Controller
             //         function ($attribute, $value, $fail) use ($request, $tgl, $frekuensi) {
             //             $query = DB::table('mutuTrnIndikator')
             //                 ->where('indikator_unit_id', $request->id_ind);
-    
+
             //             if ($frekuensi == 'Harian') {
             //                 $query->where('tgl_tran', $tgl);
             //             } elseif ($frekuensi == 'Mingguan') {
@@ -820,13 +820,13 @@ class MutuIndikatorController extends Controller
             //                 $month = $tgl->format('m');
             //                 $query->whereMonth('tgl_tran', $month);
             //             }
-    
+
             //             if ($request->idedit) {
             //                 $query->where('id', '!=', $request->idedit);
             //             }
-    
+
             //             $exists = $query->exists();
-    
+
             //             if ($exists) {
             //                 if ($frekuensi == 'Harian') {
             //                     $fail('Untuk tanggal tersebut sudah di input.');
@@ -847,31 +847,31 @@ class MutuIndikatorController extends Controller
                     function ($attribute, $value, $fail) use ($request, $tgl, $frekuensi) {
                         $query = DB::table('mutuTrnIndikator')
                             ->where('indikator_unit_id', $request->id_ind);
-            
+
                         if ($frekuensi == 'Harian') {
                             $query->whereDate('tgl_tran', $tgl);
                         } elseif ($frekuensi == 'Mingguan') {
                             // Get the week and year from the date
                             $weekOfYear = $tgl->format('W');
                             $year = $tgl->format('Y');
-            
+
                             $query->whereRaw('WEEK(tgl_tran, 1) = ?', [$weekOfYear])
                                   ->whereYear('tgl_tran', $year);
                         } elseif ($frekuensi == 'Bulanan') {
                             // Get the month and year from the date
                             $month = $tgl->format('m');
                             $year = $tgl->format('Y');
-            
+
                             $query->whereMonth('tgl_tran', $month)
                                   ->whereYear('tgl_tran', $year);
                         }
-            
+
                         if ($request->idedit) {
                             $query->where('id', '!=', $request->idedit);
                         }
-            
+
                         $exists = $query->exists();
-            
+
                         if ($exists) {
                             if ($frekuensi == 'Harian') {
                                 $fail('Untuk tanggal tersebut sudah diinput.');
@@ -885,8 +885,8 @@ class MutuIndikatorController extends Controller
                 ],
                 'tgl_tran' => 'required'
             ]);
-            
-    
+
+
             $cek = MutuIndikator::where('id', $request->id)->first();
             if ($cek->formula == 1) {
                 $validator->after(function ($validator) use ($request) {
@@ -895,7 +895,7 @@ class MutuIndikatorController extends Controller
                     }
                 });
             }
-    
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -907,8 +907,8 @@ class MutuIndikatorController extends Controller
                 ], 200);
             }
             //dd($cek->formula);
-           
-            $ukuran = trim($cek->ukuran); 
+
+            $ukuran = trim($cek->ukuran);
            if($cek->formula==1){
                 if($request->denum==0){
                     $hitung=0;
@@ -918,10 +918,10 @@ class MutuIndikatorController extends Controller
                     $hitung=($request->num/$request->denum)*100;
                     $denum=$request->denum;
                 }
-            
+
            }
            else{
-            $hitung=$request->num; 
+            $hitung=$request->num;
             $denum=0;
            }
             $status = 0;
@@ -940,19 +940,19 @@ class MutuIndikatorController extends Controller
 
             DB::beginTransaction();
             if($request->standar=='.00'){
-                
+
                 $standarValue=0;
 
             }else{
                 $standarValue = preg_replace('/[^0-9.]/', '', $request->standar);
                 $standarValue = rtrim(rtrim($standarValue, '0'), '.');
             }
-        
+
             if ($request->idedit) {
                 $this->response = MutuTrnIndikator::where('id', $request->idedit)->update([
-                    'tgl_tran'          =>$tgl, 
-                    'keterangan'        =>$request->keterangan, 
-                    'num'               =>$request->num, 
+                    'tgl_tran'          =>$tgl,
+                    'keterangan'        =>$request->keterangan,
+                    'num'               =>$request->num,
                     'denum'             =>$denum,
                     'hasil'             =>$hitung,
                     'status'            => $status,
@@ -962,15 +962,15 @@ class MutuIndikatorController extends Controller
             } else {
                 MutuTrnIndikator::create([
                     'indikator_unit_id' =>$request->id_ind,
-                    'indikator_id'      =>$request->id, 
-                    'tgl_tran'          =>$tgl, 
-                    'keterangan'        =>$request->keterangan, 
-                    'num'               =>$request->num, 
+                    'indikator_id'      =>$request->id,
+                    'tgl_tran'          =>$tgl,
+                    'keterangan'        =>$request->keterangan,
+                    'num'               =>$request->num,
                     'denum'             =>$denum,
                     'hasil'             =>$hitung,
-                    'status'            => $status, 
-                    'user_id'           =>Auth::user()->id, 
-                    'standar'           =>$standarValue, 
+                    'status'            => $status,
+                    'user_id'           =>Auth::user()->id,
+                    'standar'           =>$standarValue,
                     'created_by'        => Auth::user()->name,
                 ]);
             }
@@ -1001,13 +1001,13 @@ class MutuIndikatorController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-    
-            $tgl_ = $request->bulan_tahun_kirim; 
+
+            $tgl_ = $request->bulan_tahun_kirim;
             $parts = explode('-', $tgl_);
             $formattedTgl = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
             $tgl = date_create_from_format('Y-m-d', $formattedTgl);
-  
-        
+
+
             $validator = Validator::make($request->all(), [
                 'unit_id2'           => 'required',
                 'kepala'            => 'required',
@@ -1017,7 +1017,7 @@ class MutuIndikatorController extends Controller
                 'action'            => 'required',
                 'penanggungjawab'   => 'required',
             ]);
-    
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -1028,7 +1028,7 @@ class MutuIndikatorController extends Controller
                     'response' => $errors,
                 ], 200);
             }
-            
+
             $caridata = MutuIndikator::where('id', $request->id2)->first();
 
             if ($validator->fails()) {
@@ -1045,8 +1045,8 @@ class MutuIndikatorController extends Controller
 
             if ($caridata->frekuensi == 'Harian') {
                 $daysInMonth = Carbon::create($parts[2], $parts[1])->daysInMonth;
-                $allDaysChecked = true; 
-    
+                $allDaysChecked = true;
+
                 for ($day = 1; $day <= $daysInMonth; $day++) {
                     $cariharian = MutuTrnIndikator::where('indikator_id', $request->id2)
                         ->where('indikator_unit_id', $request->id_ind2)
@@ -1054,13 +1054,13 @@ class MutuIndikatorController extends Controller
                         ->whereMonth('tgl_tran', $parts[1])
                         ->whereYear('tgl_tran', $parts[2])
                         ->first();
-    
+
                     if (!$cariharian) {
                         $allDaysChecked = false;
-                        break; 
+                        break;
                     }
                 }
-    
+
                 if (!$allDaysChecked) {
                     return response()->json([
                         'metadata' => [
@@ -1078,7 +1078,7 @@ class MutuIndikatorController extends Controller
                     ->whereMonth('tgl_tran', $parts[1])
                     ->whereYear('tgl_tran', $parts[2])
                     ->first();
-    
+
                 if (!$caribulanan) {
                     return response()->json([
                         'metadata' => [
@@ -1088,9 +1088,9 @@ class MutuIndikatorController extends Controller
                         'response' => null,
                     ], 200);
                 }
-            }    
-            
-            
+            }
+
+
 
         $carilaporan = MutuKirimIndikator::where('indikator_id', $request->id2)
             ->where('indikator_unit_id', $request->id_ind2)
@@ -1108,9 +1108,9 @@ class MutuIndikatorController extends Controller
             ], 200);
         }
 
-            
+
             $cek=MutuTrnIndikator::where('id', $request->id2)->first();
-            
+
             $currentDate = Carbon::now();
             $currentYear = $currentDate->year;
             $currentMonth = $currentDate->month;
@@ -1118,15 +1118,15 @@ class MutuIndikatorController extends Controller
 
             // Determine if submission is late
             $inputMonth = (int)$parts[1];
-            $inputYear = (int)$parts[2]; 
+            $inputYear = (int)$parts[2];
             $ltelat = 0;
-            
+
 
 
             if ($currentYear == $inputYear && $currentMonth == $inputMonth + 1 && $currentDay > 4) {
                 $ltelat = 1;
             }
-           
+
             elseif ($currentYear == $inputYear && $currentMonth > $inputMonth + 1) {
                 $ltelat = 1;
             }
@@ -1151,26 +1151,26 @@ class MutuIndikatorController extends Controller
                 $num        =$cek->total_num;
                 $denum      =0;
             }
-          
+
             DB::beginTransaction();
-       
+
                 MutuKirimIndikator::create([
-                    
-                    'tanggal'           =>$tgl, 
+
+                    'tanggal'           =>$tgl,
                     'unit_id'           =>$request->unit_id2,
-                    'plann'             =>$request->plann, 
-                    'cek'               =>$request->check, 
-                    'action'            =>$request->action, 
-                    'do'                =>$request->do, 
+                    'plann'             =>$request->plann,
+                    'cek'               =>$request->check,
+                    'action'            =>$request->action,
+                    'do'                =>$request->do,
                     'masalah'           =>'-',
-                    'langkah'           =>'-', 
-                    'upaya'             =>'-', 
-                    'penanggungjawab'   =>$request->penanggungjawab, 
-                    'kepala'            =>$request->kepala, 
-                    'bulan'             =>$parts[1], 
+                    'langkah'           =>'-',
+                    'upaya'             =>'-',
+                    'penanggungjawab'   =>$request->penanggungjawab,
+                    'kepala'            =>$request->kepala,
+                    'bulan'             =>$parts[1],
                     'tahun'             =>$inputYear,
-                    'indikator_unit_id' =>$request->id_ind2, 
-                    'indikator_id'      =>$request->id2, 
+                    'indikator_unit_id' =>$request->id_ind2,
+                    'indikator_id'      =>$request->id2,
                     'jenis_id'          =>$request->jenis_id2,
                     'total_num'         =>$num,
                     'total_denum'       =>$denum,
@@ -1179,7 +1179,7 @@ class MutuIndikatorController extends Controller
                     'created_by'        => Auth::user()->name,
                 ]);
             // }
-                
+
                 $this->response = MutuTrnIndikator::where('indikator_unit_id', $request->id_ind2)
                                                     ->whereMonth('tgl_tran', $parts[1])
                                                     ->whereYear('tgl_tran', $parts[2])
@@ -1208,20 +1208,20 @@ class MutuIndikatorController extends Controller
 
     public function editKirimKaru(Request $request)
     {
-       //dd($request->all()); 
+       //dd($request->all());
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
-    
-        
+
+
             $validator = Validator::make($request->all(), [
                 'plan'              => 'required',
                 'cek'               => 'required',
                 'do'                => 'required',
                 'action'            => 'required',
             ]);
-    
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -1232,22 +1232,22 @@ class MutuIndikatorController extends Controller
                     'response' => $errors,
                 ], 200);
             }
-            
-          
+
+
             DB::beginTransaction();
             if (MutuKirimIndikator::where('id', $request->id)->exists()) {
                 MutuKirimIndikator::where('id', $request->id)
                     ->update([
-                        'plann'      => $request->plan, 
-                        'cek'        => $request->cek, 
-                        'action'     => $request->action, 
-                        'do'         => $request->do, 
+                        'plann'      => $request->plan,
+                        'cek'        => $request->cek,
+                        'action'     => $request->action,
+                        'do'         => $request->do,
                         'masalah'    => '-',
-                        'langkah'    => '-', 
-                        'upaya'      => '-', 
+                        'langkah'    => '-',
+                        'upaya'      => '-',
                         'updated_by' => Auth::user()->name,
                     ]);
-    
+
                 // If the update was successful
                 DB::commit();
                 $this->message = "Data berhasil disimpan";
@@ -1279,18 +1279,18 @@ class MutuIndikatorController extends Controller
 
     public function batalKirimPdca(Request $request)
     {
-      // dd($request->all()); 
+      // dd($request->all());
         try {
             if (!$request->ajax()) {
                 return redirect('');
             }
-    
-        
+
+
             $validator = Validator::make($request->all(), [
                 'id'              => 'required',
                 'id2'               => 'required',
             ]);
-    
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -1301,8 +1301,8 @@ class MutuIndikatorController extends Controller
                     'response' => $errors,
                 ], 200);
             }
-            
-          
+
+
             DB::beginTransaction();
             if (MutuKirimIndikator::where('id', $request->id)->exists()) {
                 MutuKirimIndikator::where('id', $request->id)
@@ -1310,7 +1310,7 @@ class MutuIndikatorController extends Controller
                         'validasi_pj'               => 0,
                         'updated_by' => Auth::user()->name,
                     ]);
-    
+
                 // If the update was successful
                 DB::commit();
                 $this->message = "Data berhasil disimpan";
@@ -1347,12 +1347,12 @@ class MutuIndikatorController extends Controller
                 return redirect('');
             }
 
-            
-          
+
+
             $validator = Validator::make($request->all(), [
                 'id'            => 'required',
             ]);
-            
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -1372,7 +1372,7 @@ class MutuIndikatorController extends Controller
                     'validasi_tgl'              => date('Y-m-d'),
                     'updated_by'                => Auth::user()->name,
                 ]);
-                
+
             DB::commit();
 
             $this->message = "Data berhasil disimpan";
@@ -1391,18 +1391,18 @@ class MutuIndikatorController extends Controller
             'response' => $this->response,
         ], 200);
     }
-    
+
 
     public function insertDokumenPendukung(Request $request)
     {
         try {
-            
+
 
             // Validator for multiple files
             $validator = Validator::make($request->all(), [
                 'dok_pendukung_by'  => 'required|string',
                 'bulan_tahun'       => 'required',
-                // 'document.*'       => 'file|mimes:pdf', 
+                // 'document.*'       => 'file|mimes:pdf',
                 'document.*'        => 'file|mimes:pdf,xls,xlsx',
                 'id'                => 'required',
             ]);
@@ -1423,7 +1423,7 @@ class MutuIndikatorController extends Controller
             $bulanTahun = $request->bulan_tahun;
             $date = Carbon::createFromFormat('m-Y', $bulanTahun);
             $monthTwoDigits = $date->format('m');
-            
+
             $laporan = MutuKirimIndikator::where('indikator_unit_id', $request->id)
                 ->whereMonth('tanggal', $date->month)
                 ->whereYear('tanggal', $date->year)
@@ -1442,6 +1442,8 @@ class MutuIndikatorController extends Controller
             }
 
             $existingDocuments = json_decode($laporan->dok_pendukung, true) ?? [];
+//             $raw = $laporan->getRawOriginal('dok_pendukung');
+// $existingDocuments = !empty($raw) ? json_decode($raw, true) : [];
 
             $newDocuments = [];
             if ($request->hasFile('document')) {
@@ -1455,7 +1457,7 @@ class MutuIndikatorController extends Controller
                 }
             }
             $allDocuments = array_merge($existingDocuments, $newDocuments);
-            $filePath = json_encode($allDocuments); 
+            $filePath = json_encode($allDocuments);
 
             $this->response = $laporan->update([
                 'dok_pendukung'    => $filePath,
@@ -1490,8 +1492,8 @@ class MutuIndikatorController extends Controller
                 return redirect('');
             }
 
-            
-          
+
+
             $validator = Validator::make($request->all(), [
                 'jus_val'           => 'required',
                 'met_val'           => 'required',
@@ -1502,7 +1504,7 @@ class MutuIndikatorController extends Controller
                 'sum_da'            => 'required',
                 'jum_denum'         => 'required'
             ]);
-            
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -1530,7 +1532,7 @@ class MutuIndikatorController extends Controller
                     'updated_by'        => Auth::user()->name,
                     'val_status'        => 1
                 ]);
-                
+
             DB::commit();
 
             $this->message = "Data berhasil disimpan";
@@ -1557,7 +1559,7 @@ class MutuIndikatorController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-  
+
             $validator = Validator::make($request->all(), [
                 'jus_val'           => 'required',
                 'met_val'           => 'required',
@@ -1568,7 +1570,7 @@ class MutuIndikatorController extends Controller
                 'sum_da'            => 'required',
                 'jum_denum'         => 'required'
             ]);
-            
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -1588,7 +1590,7 @@ class MutuIndikatorController extends Controller
                 'val_pj_at'                 => date('Y-m-d'),
                 'updated_by'                => Auth::user()->name,
             ]);
-                
+
             DB::commit();
 
             $this->message = "Data berhasil disimpan";
@@ -1608,7 +1610,7 @@ class MutuIndikatorController extends Controller
         ], 200);
     }
 
-    
+
     public function batalKirimKaru(Request $request)
     {
         //dd($request->all());
@@ -1616,12 +1618,12 @@ class MutuIndikatorController extends Controller
             if (!$request->ajax()) {
                 return redirect('');
             }
-            
+
 
             $validator = Validator::make($request->all(), [
                 'id'            => 'required',
             ]);
-            
+
             if ($validator->fails()) {
                 $errors = json_decode($validator->errors(), true);
                 return response()->json([
@@ -1643,7 +1645,7 @@ class MutuIndikatorController extends Controller
                 ->update([
                         'kirim'              =>0
                         ]);
-                
+
             DB::commit();
 
             $this->message = "Data berhasil disimpan";
@@ -1662,7 +1664,7 @@ class MutuIndikatorController extends Controller
             'response' => $this->response,
         ], 200);
     }
-    
+
 
     public function deleteData(Request $request)
     {
@@ -1762,9 +1764,9 @@ class MutuIndikatorController extends Controller
                 ]
             ]);
         }
-    } 
+    }
 
-    
+
     public function tableMain(Request $request)
     {
         if (!$request->ajax()) {
@@ -1778,18 +1780,18 @@ class MutuIndikatorController extends Controller
                 $data = '';
             }
             else{
-                $data = MutuIndikatorUnit::selectRaw('*') 
-                ->with(['indikator','unit','indikator.jenis','laporan']) 
+                $data = MutuIndikatorUnit::selectRaw('*')
+                ->with(['indikator','unit','indikator.jenis','laporan'])
                 ->where('unit_id', $request->unit_id);
             }
         }
         else {
-            $data = MutuIndikatorUnit::selectRaw('*') 
+            $data = MutuIndikatorUnit::selectRaw('*')
                 ->with(['indikator','unit','indikator.jenis','laporan'])
                 ->whereIn('unit_id', json_decode($user->unit_mutu, true));
         }
-        
-        return DataTables::of($data) 
+
+        return DataTables::of($data)
             ->addColumn('btn', function ($data) use ($request) {
                 $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
                     ->where('validasi_pj', 0)
@@ -1803,16 +1805,16 @@ class MutuIndikatorController extends Controller
                     ->orderBy('bulan', 'desc')
                     ->orderBy('tanggal', 'desc')
                     ->first();
-            
+
                 $btn = '<center><div class="btn-group btn-group-sm" role="group" aria-label="Button Group">';
-          
+
                 if ($laporan) {
                     $bulanNames = [
                         '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
                         '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
                         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
                     ];
-            
+
                     $bulan = $laporan->bulan;
                     $namaBulan = $bulanNames[$bulan] ?? $bulan;
                     if($laporan->kepala==Auth::user()->id||Auth::user()->unit == 1 || Auth::user()->unit == 82){
@@ -1822,7 +1824,7 @@ class MutuIndikatorController extends Controller
                         'data-action-url="indikator/formIndikatorvalidasi" ' .
                         'data-bs-target="#form-modal">' .
                         'Verifikasi Data</button>';
-                    }      
+                    }
                 }
 
                 if ($laporanValidasi) {
@@ -1831,7 +1833,7 @@ class MutuIndikatorController extends Controller
                         '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
                         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
                     ];
-            
+
                     $bulan = $laporanValidasi->bulan;
                     $namaBulan = $bulanNames[$bulan] ?? $bulan;
                     if($laporanValidasi->kepala==Auth::user()->id||Auth::user()->unit == 1 || Auth::user()->unit == 82){
@@ -1842,11 +1844,11 @@ class MutuIndikatorController extends Controller
                         'data-bs-target="#form-modal">' .
                         'Verifikasi Validasi</button>';
                     }
-                    
-                    
-                   
+
+
+
                 }
-               
+
                 $btn .= '<button class="btn btn-success btn-sm" data-bs-toggle="modal" ' .
                 'data-title="Dokumen Pendukung Data: ' . $data->indikator->nama . '" ' .
                 'data-post-id="' . $data->id . '" ' .
@@ -1854,7 +1856,7 @@ class MutuIndikatorController extends Controller
                 'data-bs-target="#form-modal">'.
                 '<i class="icofont icofont-cloud-upload"></i>'.
                 'Upload Dokumen Pendukung</button>';
-            
+
 
                  if (Auth::user()->unit == 1 || Auth::user()->unit == 82) {
                     $btn .= '<button class="btn btn-warning btn-sm" data-bs-toggle="modal" ' .
@@ -1870,18 +1872,18 @@ class MutuIndikatorController extends Controller
                             'data-post-id="' . $data->indikator->id . '" ' .
                             'data-action-url="indikator/formEdit" ' .
                             'data-bs-target="#form-modal">Edit</button>';
-                    
+
                     $btn .= '<a onclick="deleteData(\'' . $data->id . '\', \'' . $data->indikator->id . '\', \'' . $data->unit_id . '\');" ' .
                             'class="btn btn-danger btn-sm" style="color:white;">' .
                             '<i class="icofont icofont-trash"></i> Hapus</a>';
                 }
-               
-            
+
+
                 $btn .= '</div></center>';
-            
+
                 return $btn;
             })
-            
+
 
             ->addColumn('namalink', function ($data) {
                 $link = '<center>' .
@@ -1899,10 +1901,10 @@ class MutuIndikatorController extends Controller
                     return $link;
             })
 
-           
+
             // ->addColumn('ket', function ($data) {
-            //     $ket = 'Belum ada Laporan'; 
-                
+            //     $ket = 'Belum ada Laporan';
+
             //     // Fetch the latest laporan
             //     $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
             //         ->where('validasi_pj',1)
@@ -1913,11 +1915,11 @@ class MutuIndikatorController extends Controller
             //     $laporanLanjut = MutuKirimIndikator::where('indikator_unit_id', $data->id)
             //         ->where('validasi_pj',0)
             //         ->orderBy('tahun', 'desc')
-            //         ->orderBy('bulan', 'desc') 
-            //         ->orderBy('tanggal', 'desc') 
+            //         ->orderBy('bulan', 'desc')
+            //         ->orderBy('tanggal', 'desc')
             //         ->first();
-            
-             
+
+
 
             //     if ($laporan) {
             //         $bulanNames = [
@@ -1925,9 +1927,9 @@ class MutuIndikatorController extends Controller
             //             '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
             //             '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
             //         ];
-                
+
             //         $namaBulan = $bulanNames[$laporan->bulan] ?? $laporan->bulan;
-                
+
 
             //         $ket = '<center>' .
             //             '<div class="btn-group btn-group-sm" role="group" aria-label="Button Group">' .
@@ -1948,7 +1950,7 @@ class MutuIndikatorController extends Controller
             //             '</li>' ;
             //             if($laporanLanjut){
             //                 $namaBulan2 = $bulanNames[$laporanLanjut->bulan] ?? $laporanLanjut->bulan;
-                            
+
             //                 $ket .='<li>' .
             //                 '<a class="dropdown-item"' .
             //                 ' data-bs-toggle="modal"' .
@@ -1975,46 +1977,46 @@ class MutuIndikatorController extends Controller
             //             $documents = json_decode($laporan->dok_pendukung, true);
             //             $ket .= '<li>';
             //             foreach ($documents as $document) {
-            //                 $fileUrl = asset('storage/mutuPendukung/' . $document); 
-            //                 $ket .= '<a class="dropdown-item" href="' . $fileUrl . '" target="_blank">' . 
-            //                             'Download Dokumen (' . $document . ')' . 
-            //                         '</a><br>'; 
+            //                 $fileUrl = asset('storage/mutuPendukung/' . $document);
+            //                 $ket .= '<a class="dropdown-item" href="' . $fileUrl . '" target="_blank">' .
+            //                             'Download Dokumen (' . $document . ')' .
+            //                         '</a><br>';
             //             }
             //             $ket .= '</li>';
             //         }
-                    
+
             //         $ket .= '</ul>' .
             //             '</div>' .
             //             '</center>';
             //     }
-                
-            
+
+
             //     return $ket;
             // })
             ->addColumn('ket', function ($data) {
-                $ket = 'Belum ada Laporan'; 
-                
+                $ket = 'Belum ada Laporan';
+
                 $laporan = MutuKirimIndikator::where('indikator_unit_id', $data->id)
                     ->where('validasi_pj', 1)
                     ->orderBy('tahun', 'desc')
                     ->orderBy('bulan', 'desc')
                     ->orderBy('tanggal', 'desc')
                     ->first();
-            
+
                 $laporanLanjut = MutuKirimIndikator::where('indikator_unit_id', $data->id)
                     ->where('validasi_pj', 0)
                     ->orderBy('tahun', 'desc')
                     ->orderBy('bulan', 'desc')
                     ->orderBy('tanggal', 'desc')
                     ->first();
-            
+
                 if ($laporan) {
                     $bulanNames = [
                         '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
                         '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
                         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
                     ];
-            
+
                     $namaBulan = $bulanNames[$laporan->bulan] ?? $laporan->bulan;
                     $ket = '<center>' .
                         '<div class="btn-group btn-group-sm" role="group">' .
@@ -2026,7 +2028,7 @@ class MutuIndikatorController extends Controller
                             '<a class="dropdown-item" data-bs-toggle="modal" data-title="Laporan : ' . $namaBulan . '" data-post-id="' . $laporan->id . '" data-action-url="indikator/formLaporan" data-bs-target="#form-modal">' .
                             'Laporan (' . $namaBulan . ')' .
                             '</a>' .
-                        '</li>'. 
+                        '</li>'.
                         '<li>' .
                             '<a class="dropdown-item"' .
                             ' data-bs-toggle="modal"' .
@@ -2037,7 +2039,7 @@ class MutuIndikatorController extends Controller
                             'Validasi Mutu (' . $namaBulan . ')' .
                             '</a>' .
                         '</li>';
-            
+
                     if ($laporanLanjut) {
                         $namaBulan2 = $bulanNames[$laporanLanjut->bulan] ?? $laporanLanjut->bulan;
                         $ket .= '<li>' .
@@ -2046,7 +2048,7 @@ class MutuIndikatorController extends Controller
                             '</a>' .
                         '</li>';
                     }
-            
+
                     if ($laporan->dok_pendukung) {
                         $documents = json_decode($laporan->dok_pendukung, true);
                         if (is_array($documents)) {
@@ -2056,19 +2058,19 @@ class MutuIndikatorController extends Controller
                             }
                         }
                     }
-            
+
                     $ket .= '</ul></div></center>';
                 }
-            
+
                 return $ket;
             })
-            
-            
+
+
 
             ->rawColumns(['btn','namalink','ket'])
 
             ->make(true);
-    }  
+    }
 
 
 
@@ -2081,7 +2083,7 @@ class MutuIndikatorController extends Controller
         $month = $date->month;
         $year = $date->year;
 
-       
+
 
        $table = MutuTrnIndikator::where('MutuTrnIndikator.indikator_unit_id', $request->id)
             ->whereMonth('MutuTrnIndikator.tgl_tran', $month)
@@ -2089,7 +2091,7 @@ class MutuIndikatorController extends Controller
             ->with(['indikator', 'user','indikatorUnit'])
             ->get();
 
-    
+
 
 
         return DataTables::of($table)
@@ -2100,7 +2102,7 @@ class MutuIndikatorController extends Controller
                 else{
                     $hasil =$data->num;
                 }
-                
+
                 return number_format($hasil) . '%';
             })
 
@@ -2111,7 +2113,7 @@ class MutuIndikatorController extends Controller
                     $dataDate = Carbon::parse($data->tgl_tran);
                     $dataMonth = $dataDate->month;
                     $dataYear = $dataDate->year;
-               
+
                     if (Auth::user()->unit == 1||Auth::user()->unit == 82) {
                         if($data->kirim==0){
                             $btn = '<center>' .
@@ -2123,7 +2125,7 @@ class MutuIndikatorController extends Controller
                         else{
                             $btn ='';
                         }
-                        
+
                         if ($dataMonth == $currentMonth && $dataYear == $currentYear) {
                             $btn .= '<button class="btn btn-danger btn-sm btn-delete-detail">' .
                                     'Hapus' .
@@ -2145,7 +2147,7 @@ class MutuIndikatorController extends Controller
                             $btn ='';
                         }
                     }
-                    
+
                 return $btn;
             })
             ->rawColumns(['btn','hasil'])
@@ -2186,7 +2188,7 @@ class MutuIndikatorController extends Controller
             $indikator_id = $request->input('id');
             $id_ind = $request->input('id_ind');
             $bulanTahun = $request->input('bulan_tahun');
-            
+
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
                 throw new \Exception('Invalid date format.');
             }
@@ -2231,7 +2233,7 @@ class MutuIndikatorController extends Controller
                 ",
                 [$indikator_id,$id_ind, $date->month, $date->year]);
             }
-            
+
 
             return response()->json($data);
 
@@ -2247,11 +2249,11 @@ class MutuIndikatorController extends Controller
             $indikator_id = $request->input('id');
             $id_ind     = $request->input('id_ind');
             $bulanTahun = $request->input('bulan_tahun');
-    
+
             if (!preg_match('/^(0[1-9]|1[0-2])-\d{4}$/', $bulanTahun)) {
                 throw new \Exception('Invalid date format.');
             }
-    
+
             $date = Carbon::createFromFormat('m-Y', $bulanTahun);
             $cek  = MutuIndikator::selectRaw('*')
             ->where('id', $indikator_id)->first();
@@ -2292,22 +2294,22 @@ class MutuIndikatorController extends Controller
                 ORDER BY
                     bulan
             ", [$indikator_id,$id_ind, $date->year]);
-                
+
             }
-    
+
             return response()->json($data);
-    
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-    
 
-    
 
-   
 
-    
+
+
+
+
 }
 
-    
+
