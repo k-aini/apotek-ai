@@ -14,10 +14,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
 
-class RptGiziController extends Controller 
+class RptGiziController extends Controller
 {
     //
-    protected $message = 'Data berhasil di proses'; 
+    protected $message = 'Data berhasil di proses';
     protected $code = 200;
     protected $response = array();
 
@@ -34,30 +34,30 @@ class RptGiziController extends Controller
 
     public function comstock(){
         return view('laporan.gizi.comstock', [
-            
+
         ]);
     }
 
     public function ksmart(){
         return view('laporan.gizi.ks-mart', [
-            
+
         ]);
     }
 
     public function stock(){
         return view('laporan.gizi.stock', [
-            
+
         ]);
     }
     public function pembelian(){
-        return view('laporan.gizi.pembelian', [      
+        return view('laporan.gizi.pembelian', [
         ]);
     }
     public function hiskel(){
-        return view('laporan.gizi.hiskel', [      
+        return view('laporan.gizi.hiskel', [
         ]);
     }
-   
+
 
     public function previewData(Request $request){
         $data = $this->getData($request);
@@ -107,11 +107,11 @@ class RptGiziController extends Controller
                 $mutasi     =0;
             }
 
-            
+
         $jenis='';
         if ($request->jenis == 2) {
             $jenis = 'Basah';
-        } else if ($request->jenis == 3) { 
+        } else if ($request->jenis == 3) {
             $jenis = 'Kering';
         }
         else{
@@ -131,9 +131,9 @@ class RptGiziController extends Controller
 
     public function previewDataComstock(Request $request){
         $data = $this->getDataComstock($request);
-       
 
-            
+
+
         $waktu_makan='';
         if ($request->waktu_makan == 4) {
             $waktu_makan = 'Pagi-Siang-malam';
@@ -156,7 +156,7 @@ class RptGiziController extends Controller
         $jenis='';
         if ($request->jenis == 2) {
             $jenis = 'Basah-Buah-Frozen';
-        } else if ($request->jenis == 3) { 
+        } else if ($request->jenis == 3) {
             $jenis = 'Kering';
         }
         else{
@@ -192,6 +192,8 @@ class RptGiziController extends Controller
         $gizibahan = $request->gizibahan;
         return view('laporan.gizi.pdf-pembelian', [
             'data'              => $data,
+            'tgl_mulai'         =>$request->tgl_mulai,
+            'tgl_selesai'       =>$request->tgl_selesai,
             'gizibahan'         => $gizibahan
         ]);
     }
@@ -205,8 +207,8 @@ class RptGiziController extends Controller
             'tgl_selesai'       =>$request->tgl_selesai,
         ]);
     }
-  
-    
+
+
 
     public function printData(Request $request){
         $data = $this->getData($request);
@@ -237,7 +239,7 @@ class RptGiziController extends Controller
         $margin_right = 5;
         $margin_top = 25;
         $margin_bottom = 5;
-        $paper_type = 'Legal'; 
+        $paper_type = 'Legal';
 
         $mpdf->AddPage('L', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.rptgizi.pdf', [
@@ -305,10 +307,10 @@ class RptGiziController extends Controller
 
 
             $chunkSize = 1500;
-            $chunks = $data->chunk($chunkSize);   
+            $chunks = $data->chunk($chunkSize);
 
 
-            foreach ($chunks as $index => $chunk)  
+            foreach ($chunks as $index => $chunk)
             {
                 if ($index > 0) {
                     $mpdf->AddPage();
@@ -373,7 +375,7 @@ class RptGiziController extends Controller
         $paper_type = 'Legal';
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-     
+
         $waktu_makan='';
         if ($request->waktu_makan == 4) {
             $waktu_makan = 'Pagi-Siang-malam';
@@ -424,8 +426,8 @@ class RptGiziController extends Controller
         $paper_type = 'Legal';
 
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
-     
-        
+
+
         $mpdf->WriteHTML(view('laporan.gizi.pdf-ksmart', [
             'data'          => $data,
             'tgl_mulai'     =>$request->tgl_mulai,
@@ -521,6 +523,8 @@ class RptGiziController extends Controller
         $mpdf->WriteHTML(view('laporan.gizi.pdf-pembelian', [
             'data'              => $data,
             'gizibahan'         =>$gizibahan,
+            'tgl_mulai'         =>$request->tgl_mulai,
+            'tgl_selesai'       =>$request->tgl_selesai,
         ]));
 
         $mpdf->Output();
@@ -577,7 +581,7 @@ class RptGiziController extends Controller
         return $gizi;
     }
 
-    private function getDataInOut($request){ 
+    private function getDataInOut($request){
         if ($request->jenis == 2) {
             $jenis = '2,4,5';
         } else if($request->jenis == 3) {
@@ -586,23 +590,23 @@ class RptGiziController extends Controller
         else{
             $jenis = '2,3,4,5,6';
         }
-        
+
         if ($request->status==1){
 
-        
+
         $gizi = GiziBahanInput::select('*', 'tgl_beli as tanggal')
             ->whereRaw(" tgl_beli BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
+            ->whereRaw("gizibahan_id IN ($jenis)")
             ->with('jenis','supplier')
             ->orderBy('tanggal', 'asc')
-            ->get(); 
-            
+            ->get();
+
         }
         else if ($request->status==2)
         {
             $gizi = GiziBahanOut::select('*', 'tgl_keluar as tanggal')
             ->whereRaw(" tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
+            ->whereRaw("gizibahan_id IN ($jenis)")
             ->orderBy('tanggal', 'asc')
             ->get();
         }
@@ -610,18 +614,18 @@ class RptGiziController extends Controller
         {
             $gizi = GiziBahanRetur::select('*' ,'tgl_retur as tanggal')
             ->whereRaw(" tgl_retur BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
+            ->whereRaw("gizibahan_id IN ($jenis)")
             ->orderBy('tanggal', 'asc')
             ->get();
         }
-        else{           
+        else{
              $gizi = GiziBahanMusnah::select('*', 'tgl_musnah as tanggal')
             ->whereRaw(" tgl_musnah BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' AND validasi=1")
-            ->whereRaw("gizibahan_id IN ($jenis)") 
+            ->whereRaw("gizibahan_id IN ($jenis)")
             ->orderBy('tanggal', 'asc')
             ->get();
         }
-       
+
 
         return $gizi;
     }
@@ -633,18 +637,18 @@ class RptGiziController extends Controller
 
             $tgl_mulai = dateconvert($request->tgl_mulai);
             $tgl_mulai = Carbon::parse($tgl_mulai)->addDay()->format('Y-m-d');
-        
+
         if ($request->waktu_makan==4){
-            
-        
+
+
         $gizi = GiziComstock::select('*' )
             ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". $tgl_selesai ."'")
             ->orderBy('comstock_at', 'asc')
-            ->get(); 
-            
+            ->get();
+
         }
-        
-        else{           
+
+        else{
             if($request->waktu_makan==1){
                 $waktu='Pagi';
             }
@@ -656,26 +660,26 @@ class RptGiziController extends Controller
             }
              $gizi = GiziComstock::select('*')
             ->whereRaw(" comstock_at BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."'")
-            ->whereRaw("waktu_makan = '$waktu'") 
+            ->whereRaw("waktu_makan = '$waktu'")
             ->orderBy('comstock_at', 'asc')
             ->get();
         }
-       
+
 
         return $gizi;
     }
 
-    private function getDataKsmart($request){ 
+    private function getDataKsmart($request){
             $tgl_selesai1 = dateconvert($request->tgl_selesai);
             $tgl_selesai = Carbon::parse($tgl_selesai1)->addDay()->format('Y-m-d');
 
             $tgl_mulai1 = dateconvert($request->tgl_mulai);
             $tgl_mulai = Carbon::parse($tgl_mulai1)->subDay()->format('Y-m-d');
-        
+
             $gizi = GiziPermintaanKs::select('*' )
                 ->whereRaw(" tanggal BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". $tgl_selesai ."'")
                 ->orderBy('tanggal', 'asc')
-                ->get(); 
+                ->get();
             return $gizi;
     }
 
@@ -688,24 +692,29 @@ class RptGiziController extends Controller
         else{
             $jenis = '2,3,4,5,6';
         }
-        
+
         $gizi = GiziStock::select('*' )
-            ->whereRaw("gizibahan_id IN ($jenis)") 
+            ->whereRaw("gizibahan_id IN ($jenis)")
             ->with('GiziDetail')
             ->orderBy('nama', 'asc')
-            ->get(); 
-            
+            ->get();
+
         return $gizi;
     }
 
     private function getDataPembalian($request){
         $gizibahan = $request->gizibahan;
-    
+
         $gizi = GiziBahanInput::select('*')
-            ->where('gizibahan_sub_id', $gizibahan)
-            ->orderBy('tgl_beli', 'asc')
-            ->get(); 
-    
+
+        ->when(!empty($gizibahan), function ($q) use ($gizibahan) {
+                $q->where('gizibahan_sub_id', $gizibahan);
+            })
+            ->whereRaw("tgl_beli BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
+            ->orderBy('nama','asc')
+            ->orderBy('tgl_beli','asc')
+            ->get();
+
         return $gizi;
     }
 
@@ -719,14 +728,14 @@ class RptGiziController extends Controller
             ->whereRaw("tgl_keluar BETWEEN '". dateconvert($request->tgl_mulai) ."' AND '". dateconvert($request->tgl_selesai) ."' ")
             ->orderBy('nama','asc')
             ->orderBy('tgl_keluar','asc')
-            ->get(); 
+            ->get();
 
         return $gizi;
     }
 
-    
 
-    
 
-    
+
+
+
 }
