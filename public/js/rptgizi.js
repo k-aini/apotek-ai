@@ -9,7 +9,7 @@ $(function () {
             type: 'GET',
             dataType: 'json',
             delay: 500,
-            data: function (params) { 
+            data: function (params) {
                 var query = {
                     q: params.term,
                     page: params.page || 1,
@@ -35,7 +35,7 @@ $(function () {
     });
 
 
-    $(".btn-refresh").click(function () {  
+    $(".btn-refresh").click(function () {
         previewDataInOut();
         previewDataComstock();
         previewDataKsmart();
@@ -46,7 +46,7 @@ $(function () {
     $(".btn-preview").click(function () {
         previewData();
     });
-    $(".btn-preview-inOut").click(function () { 
+    $(".btn-preview-inOut").click(function () {
         previewDataInOut();
     });
 
@@ -58,36 +58,36 @@ $(function () {
     });
     $(".btn-preview-stock").click(function () {
         previewDataStock();
-    }); 
+    });
     $(".btn-preview-pembelian").click(function () {
         previewDataPembelian();
     });
     $(".btn-preview-hiskel").click(function () {
         previewDataHiskel();
-    }); 
-   
+    });
+
 
     $(".btn-print").click(function () {
-        
+
     });
     $(".btn-print-inOut").click(function () {
-        
+
     });
 
     $(".btn-print-comstock").click(function () {
-        
+
     });
     $(".btn-print-ksmart").click(function () {
-        
+
     });
     $(".btn-print-stock").click(function () {
-        
+
     });
     $(".btn-print-pembelian").click(function () {
-        
+
     });
     $(".btn-print-hiskel").click(function () {
-        
+
     });
 
     $('#tgl_mulai').on("selectDate", function (e) {
@@ -105,7 +105,7 @@ $(function () {
         var url = $(this).data('action-url');
         window.location.href = url;
       });
-      
+
     $('.btn-mutasi-inout').click(function() {
         var url = $(this).data('action-url');
         window.location.href = url;
@@ -175,10 +175,10 @@ function previewData(){
     var tgl_selesai = $('#tgl_selesai').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewData'), 
+        url: base_url('RptGizi/previewData'),
         data: {
             "tgl_mulai": tgl_mulai
-            , "tgl_selesai": tgl_selesai    
+            , "tgl_selesai": tgl_selesai
         },
         success: function (obj) {
             $('.preview-data').html(obj);
@@ -198,13 +198,13 @@ function previewDataInOut(){
     $('#loading-inout').show();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewDataInOut'),  
+        url: base_url('RptGizi/previewDataInOut'),
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
             ,"status"       : status
             , "unit"        : unit
-            , "jenis"       : jenis     
+            , "jenis"       : jenis
         },
         success: function (obj) {
             console.log(obj);
@@ -214,10 +214,10 @@ function previewDataInOut(){
             pharseError(event, errorThrown);
         },
          complete: function() {
-            
+
                 $('#loading-inout').hide();
             }
-        
+
     });
 }
 
@@ -228,12 +228,12 @@ function previewDataComstock(){
     var waktu_makan      =$('#waktu_makan').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewDataComstock'),  
+        url: base_url('RptGizi/previewDataComstock'),
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
             , "waktu_makan" : waktu_makan
-               
+
         },
         success: function (obj) {
             console.log(obj);
@@ -250,11 +250,11 @@ function previewDataKsmart(){
     var tgl_selesai = $('#tgl_selesai').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewDataKsmart'),  
+        url: base_url('RptGizi/previewDataKsmart'),
         data: {
             "tgl_mulai"     : tgl_mulai
             , "tgl_selesai" : tgl_selesai
-               
+
         },
         success: function (obj) {
             console.log(obj);
@@ -270,9 +270,9 @@ function previewDataStock(){
     var jenis      =$('#jenis').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewDataStock'),  
+        url: base_url('RptGizi/previewDataStock'),
         data: {
-            "jenis"       : jenis 
+            "jenis"       : jenis
         },
         success: function (obj) {
             console.log(obj);
@@ -286,11 +286,15 @@ function previewDataStock(){
 
 function previewDataPembelian(){
     var gizibahan      =$('#gizibahan').val();
+    var tgl_mulai       = $('#tgl_mulai').val();
+    var tgl_selesai     = $('#tgl_selesai').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewDataPembalian'),  
+        url: base_url('RptGizi/previewDataPembalian'),
         data: {
-            "gizibahan"       : gizibahan 
+            "gizibahan"       : gizibahan ,
+            "tgl_mulai"       : tgl_mulai,
+            "tgl_selesai"     : tgl_selesai
         },
         success: function (obj) {
             console.log(obj);
@@ -308,7 +312,7 @@ function previewDataHiskel(){
     var tgl_selesai     = $('#tgl_selesai').val();
     $.ajax({
         type: "GET",
-        url: base_url('RptGizi/previewDataHiskel'),  
+        url: base_url('RptGizi/previewDataHiskel'),
         data: {
             "gizibahan"         : gizibahan,
             "tgl_mulai"         : tgl_mulai,
