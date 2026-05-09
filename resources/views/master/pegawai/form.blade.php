@@ -21,7 +21,11 @@
         <div class="col-sm-12">
             <div class="form-group mb-3">
                 <label class="form-label">Nama Pegawai</label>
-                <select class="form-control" name="nama" id="nama" required></select>
+                <select class="form-control" name="nama" id="nama" required>
+                    @if(isset($data['nama']) && $data['nama'] != '')
+                    <option value="{{ $data['nama'] }}" selected="selected">{{ $data['nama'] }}</option>
+                    @endif
+                </select>
             </div> 
         </div>
         <div class="col-sm-12">
