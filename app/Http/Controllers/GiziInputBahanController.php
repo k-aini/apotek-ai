@@ -149,31 +149,74 @@ class GiziInputBahanController extends Controller
    
             if ($request->id) 
             {
+                $inputLama = GiziBahanInput::where('id', '=', $request->id)->first();
+                if (!$inputLama) {
+                    throw new Exception('Data tidak ditemukan');
+                }
+                if ($inputLama->validasi != 0) {
+                    throw new Exception('Data sudah divalidasi, tidak bisa diubah.');
+                }
           
                 $total=($request->harga)*($request->qty);
-                    $this->response = GiziBahanInput::where('id', '=', $request->id)->update([
-                        'qty'                   => $request->qty,
-                        'qty_sisa'              => $request->qty,
-                        'nama'                  => $request->nama,               
-                        'gizibahan_id'          => $request->gizibahan_id,
-                        'gizibahan_sub_id'      => $request->gizibahan_sub_id,
-                        'supplier_id'           => $request->supplier_id,
-                        'pembayaran'            => $request->pembayaran,
-                        'satuan'                => $request->satuan_id,
-                        'harga'                 => $harga,
-                        'total_harga'           => $request->total_harga,
-                        'keterangan'            => $request->keterangan,
-                        'tgl_beli'              => $formattedTglForDatabase,
-                        'updated_by'            => Auth::user()->username,
-                    ]);
+                $this->response = GiziBahanInput::where('id', '=', $request->id)->update([
+                    'qty'                   => $request->qty,
+                    'qty_sisa'              => $request->qty,
+                    'nama'                  => $request->nama,               
+                    'gizibahan_id'          => $request->gizibahan_id,
+                    'gizibahan_sub_id'      => $request->gizibahan_sub_id,
+                    'supplier_id'           => $request->supplier_id,
+                    'pembayaran'            => $request->pembayaran,
+                    'satuan'                => $request->satuan_id,
+                    'harga'                 => $harga,
+                    'total_harga'           => $request->total_harga,
+                    'keterangan'            => $request->keterangan,
+                    'tgl_beli'              => $formattedTglForDatabase,
+                    'updated_by'            => Auth::user()->username,
+                ]);
 
-                $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->first();
-                    $stockBlm = (($cek->stock_blmValidasi + $request->qty)-$request->qtylama);
-                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id)->update([
-                        'stock_blmValidasi'        => $stockBlm,
-                        'updated_by'               => Auth::user()->username, 
-                        'satuan_id'                => $request->satuan_id
-                    ]);
+                $oldSubId = $inputLama->gizibahan_sub_id;
+                $newSubId = $request->gizibahan_sub_id;
+                $qtyLama = $inputLama->qty;
+                $qtyNew = $request->qty;
+
+                if ($oldSubId != $newSubId) {
+                    // Kurangi stok barang lama
+                    $cekOld = GiziStock::where('gizibahan_sub_id', '=', $oldSubId)->first();
+                    if ($cekOld) {
+                        $cekOld->update([
+                            'stock_blmValidasi' => $cekOld->stock_blmValidasi - $qtyLama,
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    }
+                    
+                    // Tambahkan ke stok barang baru
+                    $cekNew = GiziStock::where('gizibahan_sub_id', '=', $newSubId)->first();
+                    if (!$cekNew) {
+                        GiziStock::create([
+                            'gizibahan_sub_id'   => $newSubId,
+                            'gizibahan_id'       => $request->gizibahan_id,
+                            'nama'               => $request->nama,
+                            'stock_blmValidasi'  => $qtyNew,
+                            'created_by'         => Auth::user()->username,
+                            'satuan_id'          => $request->satuan_id,
+                        ]);
+                    } else {
+                        $cekNew->update([
+                            'stock_blmValidasi' => $cekNew->stock_blmValidasi + $qtyNew,
+                            'updated_by'        => Auth::user()->username,
+                        ]);
+                    }
+                } else {
+                    // Barang sama, sesuaikan selisih
+                    $cek = GiziStock::where('gizibahan_sub_id', '=', $newSubId)->first();
+                    if ($cek) {
+                        $cek->update([
+                            'stock_blmValidasi' => $cek->stock_blmValidasi + $qtyNew - $qtyLama,
+                            'updated_by'        => Auth::user()->username,
+                            'satuan_id'         => $request->satuan_id,
+                        ]);
+                    }
+                }
             } 
                     else {
             
@@ -290,32 +333,81 @@ class GiziInputBahanController extends Controller
             }
             
             
-                
-                //dd($tgl,$request->id2,$request->gizibahan_sub_id2,$request->qty2);
-                $harga = $request->total_harga2/$request->qty2;
-                    $this->response = GiziBahanInput::where('id', '=', $request->id2)->update([
-                        'qty'                   => $request->qty2,
-                        'qty_sisa'              => $request->qty2,
-                        'nama'                  => $request->nama2,               
-                        'gizibahan_id'          => $request->gizibahan_id2,
-                        'gizibahan_sub_id'      => $request->gizibahan_sub_id2,
-                        'supplier_id'           => $request->supplier_id2,
-                        'pembayaran'            => $request->pembayaran2,
-                        'satuan'                => $request->satuan_id2,
-                        'harga'                 => $harga,
-                        'total_harga'           => $request->total_harga2,
-                        'keterangan'            => $request->keterangan2,
-                        'tgl_beli'              => $tgl,
-                        'updated_by'            => Auth::user()->username,
-                    ]);
+                $inputLama = GiziBahanInput::where('id', '=', $request->id2)->first();
+                if (!$inputLama) {
+                    throw new Exception('Data tidak ditemukan');
+                }
+                if ($inputLama->validasi != 1) {
+                    throw new Exception('Data belum divalidasi, tidak bisa diubah lewat menu ini.');
+                }
+                if (floatval($inputLama->qty) != floatval($inputLama->qty_sisa)) {
+                    throw new Exception('Data tidak dapat diubah karena sebagian barang sudah digunakan.');
+                }
 
-                $cek  =GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id2)->first();
-                    $stockBlm = (($cek->stock + $request->qty2)-$request->qtylama2);
-                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->gizibahan_sub_id2)->update([
-                        'stock'                     => $stockBlm,
-                        'stock_masuk'               => $cek->stock_masuk - $request->qty,
-                        'updated_by'                => Auth::user()->username, 
-                    ]);
+                $harga = $request->total_harga2/$request->qty2;
+                $this->response = GiziBahanInput::where('id', '=', $request->id2)->update([
+                    'qty'                   => $request->qty2,
+                    'qty_sisa'              => $request->qty2,
+                    'nama'                  => $request->nama2,               
+                    'gizibahan_id'          => $request->gizibahan_id2,
+                    'gizibahan_sub_id'      => $request->gizibahan_sub_id2,
+                    'supplier_id'           => $request->supplier_id2,
+                    'pembayaran'            => $request->pembayaran2,
+                    'satuan'                => $request->satuan_id2,
+                    'harga'                 => $harga,
+                    'total_harga'           => $request->total_harga2,
+                    'keterangan'            => $request->keterangan2,
+                    'tgl_beli'              => $tgl,
+                    'updated_by'            => Auth::user()->username,
+                ]);
+
+                $oldSubId = $inputLama->gizibahan_sub_id;
+                $newSubId = $request->gizibahan_sub_id2;
+                $qtyLama = $inputLama->qty;
+                $qtyNew = $request->qty2;
+
+                if ($oldSubId != $newSubId) {
+                    // Kurangi dari barang lama
+                    $cekOld = GiziStock::where('gizibahan_sub_id', '=', $oldSubId)->first();
+                    if ($cekOld) {
+                        $cekOld->update([
+                            'stock'       => $cekOld->stock - $qtyLama,
+                            'stock_masuk' => $cekOld->stock_masuk - $qtyLama,
+                            'updated_by'  => Auth::user()->username,
+                        ]);
+                    }
+
+                    // Tambahkan ke barang baru
+                    $cekNew = GiziStock::where('gizibahan_sub_id', '=', $newSubId)->first();
+                    if (!$cekNew) {
+                        GiziStock::create([
+                            'gizibahan_sub_id' => $newSubId,
+                            'gizibahan_id'     => $request->gizibahan_id2,
+                            'nama'             => $request->nama2,
+                            'stock'            => $qtyNew,
+                            'stock_masuk'      => $qtyNew,
+                            'created_by'       => Auth::user()->username,
+                            'satuan_id'        => $request->satuan_id2,
+                        ]);
+                    } else {
+                        $cekNew->update([
+                            'stock'       => $cekNew->stock + $qtyNew,
+                            'stock_masuk' => $cekNew->stock_masuk + $qtyNew,
+                            'updated_by'  => Auth::user()->username,
+                        ]);
+                    }
+                } else {
+                    // Barang sama, sesuaikan selisih
+                    $cek = GiziStock::where('gizibahan_sub_id', '=', $newSubId)->first();
+                    if ($cek) {
+                        $cek->update([
+                            'stock'       => $cek->stock + $qtyNew - $qtyLama,
+                            'stock_masuk' => $cek->stock_masuk + $qtyNew - $qtyLama,
+                            'updated_by'  => Auth::user()->username,
+                            'satuan_id'   => $request->satuan_id2,
+                        ]);
+                    }
+                }
 
                     
 
@@ -363,26 +455,22 @@ class GiziInputBahanController extends Controller
             }
             DB::beginTransaction();
            
-       
+            $input = GiziBahanInput::where('id', '=', $request->id)->first();
+            if (!$input) {
+                throw new Exception('Data tidak ditemukan');
+            }
+            if ($input->validasi != 0) {
+                throw new Exception('Data sudah divalidasi, tidak dapat dihapus lewat menu ini.');
+            }
 
-            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)
-                            ->first();
-                            //dd($request->qty);
-
-           if($cek->stock_masuk=0){
-            $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
-            $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->delete();
-           }
-           else{
-           
-            $stockBlm = ($cek->stock_blmValidasi - $request->qty);
-           // dd($stockBlm);
-                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
-                        'stock_blmValidasi'        => $stockBlm,
-                        'updated_by'               => Auth::user()->username,
-                    ]);
-
-           }
+            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->first();
+            if ($cek) {
+                $stockBlm = ($cek->stock_blmValidasi - $request->qty);
+                GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
+                    'stock_blmValidasi'        => $stockBlm,
+                    'updated_by'               => Auth::user()->username,
+                ]);
+            }
           
             $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
             
@@ -427,17 +515,25 @@ class GiziInputBahanController extends Controller
             }
             DB::beginTransaction();
            
-       
+            $input = GiziBahanInput::where('id', '=', $request->id)->first();
+            if (!$input) {
+                throw new Exception('Data tidak ditemukan');
+            }
+            if ($input->validasi != 1) {
+                throw new Exception('Data belum divalidasi, tidak dapat dihapus lewat menu ini.');
+            }
+            if (floatval($input->qty) != floatval($input->qty_sisa)) {
+                throw new Exception('Data tidak dapat dihapus karena sebagian barang sudah digunakan.');
+            }
 
-            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)
-                            ->first();
-            $stockBlm = ($cek->stock - $request->qty);
-            //dd($cek->stock,$request->qty);
-                    $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
-                        'stock'                     => $stockBlm,
-                        'stock_masuk'               =>$cek->stock_masuk - $request->qty,
-                        'updated_by'                => Auth::user()->username,
-                    ]);
+            $cek = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->first();
+            if ($cek) {
+                $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
+                    'stock'                     => $cek->stock - $request->qty,
+                    'stock_masuk'               => $cek->stock_masuk - $request->qty,
+                    'updated_by'                => Auth::user()->username,
+                ]);
+            }
           
             $this->response = GiziBahanInput::where('id', '=', $request->id)->delete();
             
@@ -484,6 +580,21 @@ class GiziInputBahanController extends Controller
             }
             DB::beginTransaction();
 
+            $datastockmasuk = GiziBahanInput::where('id', '=', $request->id)->first();
+            if (!$datastockmasuk) {
+                throw new Exception('Data tidak ditemukan');
+            }
+            if ($datastockmasuk->validasi == 1) {
+                $this->message = "Data sudah divalidasi sebelumnya";
+                DB::commit();
+                return response()->json([
+                    'metadata' => array(
+                        'message' => $this->message,
+                        'code' => $this->code,
+                    ),
+                    'response' => $this->response,
+                ], $this->code);
+            }
 
             //update validasi Gizi bahan masuk
             $this->response = GiziBahanInput::where('id', '=', $request->id)->update([
@@ -491,19 +602,15 @@ class GiziInputBahanController extends Controller
                 'updated_by'  => Auth::user()->username,
             ]);
    
-                 //cek stock di tabel stock bahan
-                    $datastockBlm = GiziStock::select('stock_masuk','stock_blmValidasi','stock')
-                    ->whereRaw(" gizibahan_sub_id  ='".$request->id2."'")
-                    ->first();
-                //cek stock di bahan masuk
-                    $datastockmasuk = GiziBahanInput::select('qty')
-                    ->whereRaw(" id  ='".$request->id."'")
-                    ->first(); 
+            //cek stock di tabel stock bahan
+            $datastockBlm = GiziStock::select('stock_masuk','stock_blmValidasi','stock')
+                ->whereRaw(" gizibahan_sub_id  ='".$request->id2."'")
+                ->first();
             
-                    $stockBlmVal = $datastockBlm->stock_blmValidasi - $datastockmasuk->qty;
-                    $stockmasuk  = $datastockBlm->stock_masuk+$datastockmasuk->qty;
-                    $stockbahan  = $datastockBlm->stock+$datastockmasuk->qty;
-        //dd($stockBlmVal,$stockmasuk);
+            $stockBlmVal = $datastockBlm->stock_blmValidasi - $datastockmasuk->qty;
+            $stockmasuk  = $datastockBlm->stock_masuk + $datastockmasuk->qty;
+            $stockbahan  = $datastockBlm->stock + $datastockmasuk->qty;
+
             $this->response = GiziStock::where('gizibahan_sub_id', '=', $request->id2)->update([
                 'stock_masuk'               => $stockmasuk,
                 'stock'                     => $stockbahan,

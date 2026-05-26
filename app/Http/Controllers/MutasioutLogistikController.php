@@ -158,7 +158,6 @@ class MutasioutLogistikController extends Controller
                                     
                                     ]);
                                     $pembelian->update(['qty_sisa' => $pembelian->qty_sisa - $jumlah_pemakaian]);
-                                    $cekStock->update(['stock' => $cekStock->stock - $jumlah_pemakaian]);
                                     $sisa_takaran -= $jumlah_pemakaian;
                                     if ($sisa_takaran <= 0) {
                                         break;
