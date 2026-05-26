@@ -19,6 +19,18 @@ $(function () {
             {"data": "unit.nama"},
             {"data": "indikator.nama"},
             {
+                "data": "bulan",
+                "render": function (data, type, row) {
+                    var monthNames = {
+                        "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
+                        "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
+                        "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
+                    };
+                    var bulan = monthNames[data] || data;
+                    return bulan + '-' + row.tahun;
+                }
+            },
+            {
                 "data": "tanggal",
                 "render": function (data, type, row) {
                     if (data) {
@@ -28,9 +40,9 @@ $(function () {
                 }
             },
             {"data": "btn"}
-        ],  
+        ],
         order: [
-            [0, "asc"],
+            [0, "desc"],
         ],
         ajax: {
             headers: {

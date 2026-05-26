@@ -273,6 +273,19 @@ class InputlogistikController extends Controller
                             
                         }
 
+            // Deduct old quantity if this shipment was already validated,
+            // because the update resets brgValidasi to 0.
+            $oldLogistikMasuk = Logistik_masuk::where('id', '=', $request->id_masuk)->first();
+            if ($oldLogistikMasuk && $oldLogistikMasuk->brgValidasi == 1) {
+                $datastocklama = Inputlogistik::where('brgId', '=', $request->brgId)->first();
+                if ($datastocklama) {
+                    $datastocklama->update([
+                        'brgStok' => max(0, $datastocklama->brgStok - $oldLogistikMasuk->qty),
+                        'qty'     => max(0, $datastocklama->qty - $oldLogistikMasuk->qty)
+                    ]);
+                }
+            }
+
             $this->response = Inputlogistik::where('brgId', '=', $request->brgId)->update([
                 'brgKode'                  => $request->brgKode,
                 'brgNama'                  => $request->brgNama,               
@@ -406,6 +419,16 @@ class InputlogistikController extends Controller
                 ], $this->code);
             }
             DB::beginTransaction();
+            $oldLogistikMasuk = Logistik_masuk::where('id', '=', $request->id)->first();
+            if ($oldLogistikMasuk && $oldLogistikMasuk->brgValidasi == 1) {
+                $datastocklama = Inputlogistik::where('brgKode', '=', $oldLogistikMasuk->brgKode)->first();
+                if ($datastocklama) {
+                    $datastocklama->update([
+                        'brgStok' => max(0, $datastocklama->brgStok - $oldLogistikMasuk->qty),
+                        'qty'     => max(0, $datastocklama->qty - $oldLogistikMasuk->qty)
+                    ]);
+                }
+            }
             $this->response = Logistik_masuk::where('id', '=', $request->id)->delete();
             $this->message = "Data berhasil dihapus";
             DB::commit();

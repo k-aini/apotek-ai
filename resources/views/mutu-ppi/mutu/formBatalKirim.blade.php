@@ -8,6 +8,7 @@
                                 <th>ID</th> 
                                 <th>Unit</th>
                                 <th>Nama Indikator</th>
+                                <th>Bulan - Tahun</th>
                                 <th>Tanggal Kirim</th>
                                 <th >Aksi</th>
                                 
@@ -19,6 +20,7 @@
                                 <th>ID</th> 
                                 <th>Unit</th>
                                 <th>Nama Indikator</th>
+                                <th>Bulan Mutu</th>
                                 <th>Tanggal Kirim</th>
                                 <th >Aksi</th>
 
