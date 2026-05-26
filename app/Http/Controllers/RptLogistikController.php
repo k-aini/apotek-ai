@@ -348,6 +348,16 @@ class RptLogistikController extends Controller
             SET @tgl_mulai   = CAST(:tgl_mulai AS DATE);
             SET @tgl_selesai = CAST(:tgl_selesai AS DATE);
 
+            WITH last_masuk AS (
+                SELECT 
+                    brgKode,
+                    brgHarga,
+                    brgSupp,
+                    rak_id,
+                    ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC, id DESC) as rn
+                FROM logistik_masuk
+                WHERE brgValidasi = 1
+            )
             SELECT 
                 MAX(bg.nama) AS nama_golongan,  -- Pakai MAX agar tidak ribet di GROUP BY
                 bg.id AS golongan,              -- Ini yang dipakai filter PHP
@@ -394,7 +404,7 @@ class RptLogistikController extends Controller
             LEFT JOIN barang_jenis bj ON bj.id = bl.brgJenis
             LEFT JOIN barang_golongan bg ON bg.id = bj.gol_id
 
-            LEFT JOIN logistik_masuk lm ON lm.brgKode = m.brgKode
+            LEFT JOIN last_masuk lm ON lm.brgKode = m.brgKode AND lm.rn = 1
             LEFT JOIN barang_supplier bs ON bs.id = lm.brgSupp
             LEFT JOIN barang_rak br ON br.id = lm.rak_id
 
