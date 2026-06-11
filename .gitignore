@@ -1,5 +1,6 @@
 /node_modules
 /public/hot
+/public/_storage
 /public/storage
 /storage/*.key
 /vendor
@@ -19,3 +20,4 @@ yarn-error.log
 public/files/penunjang/*
 !public/files/penunjang/index.html
 storage/framework/mpdf/ttfontdata/*
+/public/web.config*.rar

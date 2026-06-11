@@ -86,7 +86,7 @@ class ReferenceController extends Controller
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        ); 
+        );
         return json_encode($data);
     }
 
@@ -105,7 +105,7 @@ class ReferenceController extends Controller
 
     public function getLogistikUnit(Request $request)
     {
-        $d_arr = []; 
+        $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
         $limit = (isset($request->limit)) ? $request->limit : '5';
@@ -830,7 +830,7 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
-        $num_data = BarangKategori::select(['id']); 
+        $num_data = BarangKategori::select(['id']);
 
 
         if (isset($request->id) && $request->id) {
@@ -1257,7 +1257,7 @@ class ReferenceController extends Controller
         return json_encode($data);
     }
 
-    
+
 
     protected function pharseUnit($items)
     {
@@ -1331,7 +1331,7 @@ class ReferenceController extends Controller
         return json_encode($data);
     }
 
-    
+
 
     protected function pharseUnitPpi($items)
     {
@@ -1416,7 +1416,7 @@ class ReferenceController extends Controller
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
-        $offset = ($page - 1) * $limit; 
+        $offset = ($page - 1) * $limit;
 
         if($r == ''){
             $num_data = DB::table('ruangan')->select(['id']);
@@ -1603,7 +1603,7 @@ class ReferenceController extends Controller
         }
         return $res_array;
     }
-    
+
 
     public function getGolongan(Request $request)
     {
@@ -1635,7 +1635,7 @@ class ReferenceController extends Controller
                 });
             }
         }
-      
+
         $total_count = $query->count();
 
         $items = $query->orderBy('barang_golongan.nama', 'ASC')
@@ -1685,7 +1685,7 @@ class ReferenceController extends Controller
                     ->select('barang_golongan.*', 'barang_unit.nama as nama_unit')
                     ->where ('barang_unit.id','=',6);
 
-        $unituser = Auth::user()->unit; 
+        $unituser = Auth::user()->unit;
 
 
         if ($request->has('id') && $request->id) {
@@ -1697,7 +1697,7 @@ class ReferenceController extends Controller
                 });
             }
         }
-      
+
         $total_count = $query->count();
 
         $items = $query->orderBy('barang_golongan.nama', 'ASC')
@@ -1732,7 +1732,7 @@ class ReferenceController extends Controller
     }
 
 
-    public function getJenis(Request $request) 
+    public function getJenis(Request $request)
     {
         $d_arr = [];
         $incomplete_results = false;
@@ -1803,7 +1803,7 @@ class ReferenceController extends Controller
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
 
-        $offset = ($page - 1) * $limit; 
+        $offset = ($page - 1) * $limit;
 
 
         $num_data = Inputaset::select(['brgId'])->leftjoin('barang_unit', 'id', '=', 'brgUnit')->where('brgValidasi', '=', 1)->where('brgSudahMutasi', '=', 0);
@@ -1950,11 +1950,11 @@ class ReferenceController extends Controller
     //     $offset = ($page - 1) * $limit;
     //     $user = Auth::user();
     //     $group = Groups::where('id', $user->group_id)
-    //                 ->first();       
+    //                 ->first();
     //         $num_data = DB::table('vwBaranglogistik')
     //                     ->select(['brgId'])
     //                     ->where('qty_sisa', '>', 0)
-    //                     ->where('brgvalidasi','=',1 );       
+    //                     ->where('brgvalidasi','=',1 );
 
     //     if (isset($request->id) && $request->id) {
     //         $num_data->where('id_masuk', $request->id);
@@ -1965,7 +1965,7 @@ class ReferenceController extends Controller
     //     }
     //     $total_count = $num_data->count();
 
-       
+
     //     $row_data = DB::table('vwBaranglogistik')->select('*')
     //                 ->where('qty_sisa', '>', 0)
     //                 ->where('brgvalidasi','=',1 );
@@ -2048,8 +2048,8 @@ class ReferenceController extends Controller
             // Fetch data with join and filter
             $row_data = DB::table('baranglogistik')
                 ->select('baranglogistik.*', 'logistik_masuk.brgHarga as harga', 'logistik_masuk.rak_id', 'barang_rak.nama as rak_nama')
-                ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima, rak_id, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn 
-                                    FROM logistik_masuk) as logistik_masuk'), 
+                ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima, rak_id, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn
+                                    FROM logistik_masuk) as logistik_masuk'),
                         function ($join) {
                             $join->on('logistik_masuk.brgKode', '=', 'baranglogistik.brgKode')
                                     ->where('logistik_masuk.rn', '=', 1);
@@ -2106,7 +2106,7 @@ protected function pharseLogistikformutasi($items)
 
 
 
-    // public function getLogistikformutasi(Request $request) 
+    // public function getLogistikformutasi(Request $request)
     // {
     //     $d_arr = [];
     //     $incomplete_results = false;
@@ -2117,10 +2117,10 @@ protected function pharseLogistikformutasi($items)
     //     $offset = ($page - 1) * $limit;
     //     $user = Auth::user();
     //     $group = Groups::where('id', $user->group_id)->first();
-        
+
     //     $num_data = DB::table('baranglogistik')
     //                     ->select(['baranglogistik.brgId'])
-    //                     ->where('baranglogistik.brgStok', '>', 0);       
+    //                     ->where('baranglogistik.brgStok', '>', 0);
 
     //     if (isset($request->id) && $request->id) {
     //         $num_data->where('baranglogistik.brgId', $request->id);
@@ -2133,8 +2133,8 @@ protected function pharseLogistikformutasi($items)
 
     //     $row_data = DB::table('baranglogistik')
     //                     ->select('baranglogistik.*', 'logistik_masuk.brgHarga as harga','logistik_masuk.rak_id')
-    //                     ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima,rak_id, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn 
-    //                                         FROM logistik_masuk) as logistik_masuk'), 
+    //                     ->leftJoin(DB::raw('(SELECT brgKode, brgHarga, brgTanggalTerima,rak_id, ROW_NUMBER() OVER (PARTITION BY brgKode ORDER BY brgTanggalTerima DESC) as rn
+    //                                         FROM logistik_masuk) as logistik_masuk'),
     //                             function($join) {
     //                                 $join->on('logistik_masuk.brgKode', '=', 'baranglogistik.brgKode')
     //                                     ->where('logistik_masuk.rn', '=', 1); // Hanya ambil yang paling terbaru
@@ -2157,7 +2157,7 @@ protected function pharseLogistikformutasi($items)
     //         $d_arr = $this->pharseLogistikformutasi($items);
     //         $incomplete_results = true;
     //     }
-        
+
     //     $data = array(
     //         'total_count' => $total_count,
     //         'incomplete_results' => $incomplete_results,
@@ -2241,7 +2241,7 @@ protected function pharseLogistikformutasi($items)
                 $query->WhereRaw("LOWER(CAST(brgNama AS VARCHAR(MAX))) like '%" . strtolower($q) . "%'");
             });
         }
-        
+
 
         $row_data->orderBy('id', 'ASC');
         $row_data->offset($offset)->limit($limit);
@@ -2260,7 +2260,7 @@ protected function pharseLogistikformutasi($items)
         return json_encode($data);
     }
 
-    
+
     // cari barang mutasi in logistik
     protected function pharseLogistikperunit($items)
     {
@@ -2298,7 +2298,7 @@ protected function pharseLogistikformutasi($items)
         $num_data = DB::table('users')->select(['id']);
 
         if (isset($request->id) && $request->id) {
-            $num_data->where('id', $request->id); 
+            $num_data->where('id', $request->id);
         } else {
             // Apply search and unit filter
             $num_data->where(function ($query) use ($q, $unit_id) {
@@ -2368,20 +2368,21 @@ protected function pharseLogistikformutasi($items)
     }
 
 
+
+
     public function getUserMutu(Request $request)
     {
         $d_arr = [];
         $incomplete_results = false;
-        $q = $request->q ?? '';
-        $limit = $request->limit ?? 5;
-        $page = $request->page ?? 1;
-        $unit_id = $request->unit_id; // Retrieve the unit_id from the request
+
+        $q        = $request->q ?? '';
+        $limit    = $request->limit ?? 5;
+        $page     = $request->page ?? 1;
+        $unit_id  = $request->unit_id;
 
         $offset = ($page - 1) * $limit;
 
-        // Base query for counting total results
-        $num_data = DB::table('users')->select(['id'])
-                        ->where('is_active',1) ;
+        $num_data = DB::table('users')->select(['id'])->where('is_active', 1);
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -2400,9 +2401,7 @@ protected function pharseLogistikformutasi($items)
 
         $total_count = $num_data->count();
 
-        // Query to get the actual data
-        $row_data = DB::table('users')->select('*')
-        ->where('is_active',1);
+        $row_data = DB::table('users')->select('*')->where('is_active', 1);
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);
@@ -2426,16 +2425,14 @@ protected function pharseLogistikformutasi($items)
 
         if (count($items) > 0) {
             $d_arr = $this->pharseUserMutu($items);
-            $incomplete_results = count($items) < $total_count;
+            $incomplete_results = ($offset + $limit) < $total_count;
         }
 
-        $data = [
+        return response()->json([
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        ];
-
-        return json_encode($data);
+        ]);
     }
 
 
@@ -2455,7 +2452,7 @@ protected function pharseLogistikformutasi($items)
     }
 
 
-    public function getJenisRapat(Request $request) 
+    public function getJenisRapat(Request $request)
     {
         $d_arr = [];
         $incomplete_results = false;
@@ -2464,11 +2461,11 @@ protected function pharseLogistikformutasi($items)
         $page = (isset($request->page)) ? $request->page : '1';
 
         $offset = ($page - 1) * $limit;
-     
+
                     $num_data = DB::table('rapat_jenis')->select(['id']);
-                  
-               
-               
+
+
+
 
 
         if (isset($request->id) && $request->id) {
@@ -2479,7 +2476,7 @@ protected function pharseLogistikformutasi($items)
             });
         }
         $total_count = $num_data->count();
-        
+
         $row_data = DB::table('rapat_jenis')->select('*');
 
 
@@ -2562,7 +2559,7 @@ protected function pharseLogistikformutasi($items)
 
         $items = $row_data->get();
         if (count($items) > 0) {
-            $d_arr = $this->pharseGizibahan($items); 
+            $d_arr = $this->pharseGizibahan($items);
             $incomplete_results = true;
         }
         $data = array(
@@ -2665,11 +2662,11 @@ protected function pharseLogistikformutasi($items)
     //     $offset = ($page - 1) * $limit;
     //     $user = Auth::user();
     //     $group = Groups::where('id', $user->group_id)
-    //                 ->first();       
+    //                 ->first();
     //         $num_data = DB::table('VwGiziStock')
     //                     ->select('gizibahan_sub_id')
     //                     ->where('qty_sisa', '>', 0)
-    //                     ->where('validasi','=',1 );       
+    //                     ->where('validasi','=',1 );
 
     //     if (isset($request->id) && $request->id) {
     //         $num_data->where('gizibahan_sub_id', $request->id);
@@ -2680,7 +2677,7 @@ protected function pharseLogistikformutasi($items)
     //     }
     //     $total_count = $num_data->count();
 
-       
+
     //     $row_data = DB::table('VwGiziStock')->select('*')
     //                 ->where('qty_sisa', '>', 0)
     //                 ->where('validasi','=',1 );
@@ -2741,10 +2738,10 @@ protected function pharseLogistikformutasi($items)
         $offset = ($page - 1) * $limit;
         $user = Auth::user();
         $group = Groups::where('id', $user->group_id)
-                    ->first();       
+                    ->first();
             $num_data = DB::table('gizi_stock')
                         ->select('id')
-                        ->where('stock', '>', 0);       
+                        ->where('stock', '>', 0);
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -2755,7 +2752,7 @@ protected function pharseLogistikformutasi($items)
         }
         $total_count = $num_data->count();
 
-       
+
         $row_data = DB::table('gizi_stock')->select('*')
                     ->where('stock', '>', 0);
 
@@ -2891,7 +2888,7 @@ protected function pharseLogistikformutasi($items)
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'")
                     ->whereRaw("unit=7");
             });
-            
+
         }
         $total_count = $num_data->count();
         $row_data = DB::table('users')->select('*')
@@ -2906,7 +2903,7 @@ protected function pharseLogistikformutasi($items)
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'")
                     ->whereRaw("unit=7");
             });
-            
+
         }
 
         $row_data->orderBy('name', 'ASC');
@@ -2940,7 +2937,7 @@ protected function pharseLogistikformutasi($items)
     }
 
 
-   
+
 
     public function getAsetTrouble(Request $request)
     {
@@ -2955,7 +2952,7 @@ protected function pharseLogistikformutasi($items)
 
         if($user->unit== 1 ){
             $num_data = DB::table('vwTrackData')
-                ->where(function ($query) 
+                ->where(function ($query)
                 {
                     $query->where('lbBrgNama', 'like', '%CPU%')
                         ->orWhere('lbBrgNama', 'like', 'monitor%')
@@ -2973,7 +2970,7 @@ protected function pharseLogistikformutasi($items)
         } else {
             $num_data = DB::table('vwTrackData')
                 ->where ('lbUnit',$user->unit)
-                ->where(function ($query) 
+                ->where(function ($query)
                 {
                     $query->where('lbBrgNama', 'like', '%CPU%')
                         ->orWhere('lbBrgNama', 'like', 'monitor%')
@@ -3006,7 +3003,7 @@ protected function pharseLogistikformutasi($items)
         if($user->unit== 1 )
         {
             $row_data = DB::table('vwTrackData')
-                ->where(function ($query) 
+                ->where(function ($query)
                 {
                     $query->where('lbBrgNama', 'like', '%CPU%')
                         ->orWhere('lbBrgNama', 'like', 'monitor%')
@@ -3024,7 +3021,7 @@ protected function pharseLogistikformutasi($items)
         else{
             $row_data = DB::table('vwTrackData')
                 ->where ('lbUnit',$user->unit)
-                ->where(function ($query) 
+                ->where(function ($query)
                 {
                     $query->where('lbBrgNama', 'like', '%CPU%')
                         ->orWhere('lbBrgNama', 'like', 'monitor%')
@@ -3040,10 +3037,10 @@ protected function pharseLogistikformutasi($items)
                 });
         }
 
-        if ($request->has('id')) 
+        if ($request->has('id'))
         {
             $row_data->where('brgId', $request->id);
-        } 
+        }
         else {
             if($user->unit== 1 ){
                 $row_data->where(function ($query) use ($q) {
@@ -3136,10 +3133,10 @@ protected function pharseLogistikformutasi($items)
                 ->where ('is_atem',2);
         }
 
-        if ($request->has('id')) 
+        if ($request->has('id'))
         {
             $row_data->where('brgId', $request->id);
-        } 
+        }
         else {
             if($user->unit== 1 ){
                 $row_data->where(function ($query) use ($q) {
@@ -3252,7 +3249,7 @@ protected function pharseLogistikformutasi($items)
         }
         return $res_array;
     }
-    
+
 
     public function getPegawai(Request $request)
     {
@@ -3276,11 +3273,11 @@ protected function pharseLogistikformutasi($items)
                 $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
             });
-            
+
         }
         $total_count = $num_data->count();
         $row_data = DB::table('pegawai')->select('*');
-                   
+
 
         if (isset($request->id) && $request->id) {
             $row_data->where('nama', $request->id);
@@ -3289,12 +3286,12 @@ protected function pharseLogistikformutasi($items)
                 $query->whereRaw("lower(nama) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(id) like '%" . strtolower($q) . "%'");
             });
-            
+
         }
 
         $row_data->orderBy('nama', 'ASC');
         $row_data->offset($offset)->limit($limit);
-        
+
 
         $items = $row_data->get();
         if (count($items) > 0) {
@@ -3383,7 +3380,7 @@ protected function pharseLogistikformutasi($items)
         }
         return $res_array;
     }
-    
+
 
 
     public function getGiziPermintaan(Request $request)
@@ -3433,7 +3430,7 @@ protected function pharseLogistikformutasi($items)
 
         return json_encode($data);
 
-            
+
     }
 
     protected function pharsegetGiziPermintaan($items)
@@ -3450,7 +3447,7 @@ protected function pharseLogistikformutasi($items)
         }
         return $res_array;
     }
-  
+
 
     public function getPermintaanERM(Request $request)
 
@@ -3482,7 +3479,7 @@ protected function pharseLogistikformutasi($items)
             $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
                 ->orWhereRaw("lower(PASIEN) like '%" . strtolower($q) . "%'");
         });
-            
+
         $total_count = $num_data->count();
 
         $row_data = DB::connection('sqlsrv_ri')
@@ -3496,7 +3493,7 @@ protected function pharseLogistikformutasi($items)
         )
         ->where('RE_ERM_REQ_LABRAD.IS_LABORAT', '=', 0);
         // ->whereIn('RE_ERM_REQ_LABRAD.STATUS', ['1']);
-                   
+
         $row_data->where(function ($query) use ($q) {
             $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
                 ->orWhereRaw("lower(PASIEN) like '%" . strtolower($q) . "%'");
@@ -3504,7 +3501,7 @@ protected function pharseLogistikformutasi($items)
 
         $row_data->orderBy('ORDER_LABRAD_ID', 'ASC');
         $row_data->offset($offset)->limit($limit);
-        
+
 
         $items = $row_data->get();
         if (count($items) > 0) {
@@ -3569,7 +3566,7 @@ protected function pharseLogistikformutasi($items)
                 $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(PRODUK) like '%" . strtolower($q) . "%'");
             });
-            
+
         }
         $total_count = $num_data->count();
         $row_data = DB::connection('sqlsrv_ri')
@@ -3583,7 +3580,7 @@ protected function pharseLogistikformutasi($items)
         ->where('RE_ERM_REQ_LABRAD_DETAIL.TRANS', '=', $ID)
         // ->where('RE_ERM_REQ_LABRAD_DETAIL.STATUS', '=', 1)
         ->where('RE_ERM_REQ_LABRAD_DETAIL.IS_LABORAT', '=', 0);
-                   
+
 
         if (isset($request->id) && $request->id) {
             $row_data->where('KODE_PRODUK', $request->id);
@@ -3592,12 +3589,12 @@ protected function pharseLogistikformutasi($items)
                 $query->whereRaw("lower(TRANS) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(PRODUK) like '%" . strtolower($q) . "%'");
             });
-            
+
         }
 
         $row_data->orderBy('ORDER_ID', 'ASC');
         $row_data->offset($offset)->limit($limit);
-        
+
 
         $items = $row_data->get();
         if (count($items) > 0) {
@@ -3644,14 +3641,14 @@ protected function pharseLogistikformutasi($items)
             ->join('PASIEN', 'PASIEN.KD_PASIEN', '=', 'TRANSAKSIPASIEN.FTKD_PASIEN')
             // ->leftjoin('RAD_HASIL', 'TRANSAKSIPASIEN.FTNO_TRANSAKSI', '=', 'RAD_HASIL.MRHNO_TRANSAKSI')
             ->select('FDTNO_TRANSAKSI', 'FDTNOMER',
-                    'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI', 
+                    'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI',
                     'FDTKD_UNIT', 'FDTTGL_BERLAKU', 'FTNO_TRANSAKSI',
                     'FTKD_PASIEN', 'FKUNCI', 'KD_PASIEN',
                     'NAMAPASIEN', 'TGL_LAHIR', 'ALAMAT'
                     )
             ->groupBy(
                 'FDTNO_TRANSAKSI', 'FDTNOMER',
-                'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI', 
+                'FDTTGL_TRANSAKSI', 'FDTKD_PRODUK', 'FDTKDPRODUKN', 'FDTJENISTRANSAKSI',
                 'FDTKD_UNIT', 'FDTTGL_BERLAKU', 'FTNO_TRANSAKSI',
                 'FTKD_PASIEN', 'FKUNCI', 'KD_PASIEN',
                 'NAMAPASIEN', 'TGL_LAHIR', 'ALAMAT'
@@ -3665,7 +3662,7 @@ protected function pharseLogistikformutasi($items)
                 \Carbon\Carbon::parse($tgl)->addDay()->endOfDay()->format('Y-m-d H:i:s')
             ])
             ->where('FDTJENISTRANSAKSI', '=', 'DB');
-                   
+
 
         if (isset($request->FDTNO_TRANSAKSI) && $request->FDTNO_TRANSAKSI) {
             $row_data->where('FDTNO_TRANSAKSI', $request->FDTNO_TRANSAKSI);
@@ -3674,12 +3671,12 @@ protected function pharseLogistikformutasi($items)
                 $query->whereRaw("lower(NAMAPASIEN) like '%" . strtolower($q) . "%'")
                     ->orWhereRaw("lower(KD_PASIEN) like '%" . strtolower($q) . "%'");
             });
-            
+
         }
 
         $row_data->orderBy('FDTNO_TRANSAKSI', 'DESC');
         $row_data->offset($offset)->limit($limit);
-        
+
         $total_count = $row_data->count();
         $items = $row_data->get();
         if (count($items) > 0) {
@@ -3729,17 +3726,17 @@ protected function pharseLogistikformutasi($items)
             $apiUrl1 = 'http://53.2.0.8:8042/studies';
             $username = 'KSHSEMARANG';
             $password = 'Ksh3sm12g';
-    
+
             $credentials = base64_encode($username . ':' . $password);
-    
+
             $ch = curl_init($apiUrl1);
 
-    
+
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Authorization: Basic ' . $credentials,
             ));
-    
+
             $response = curl_exec($ch);
             $res = json_decode($response, true);
 
@@ -3747,7 +3744,7 @@ protected function pharseLogistikformutasi($items)
             $study = [];
             foreach ($res as $key => $r) {
                 $ch1= curl_init('http://53.2.0.8:8042/studies/'.$r);
-    
+
                 curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
                     'Authorization: Basic ' . $credentials,
@@ -3755,7 +3752,7 @@ protected function pharseLogistikformutasi($items)
 
                 $response1 = curl_exec($ch1);
                 $res1 = json_decode($response1, true);
-                array_push($study, $res1);    
+                array_push($study, $res1);
             }
 
         $row_data = collect($study);
@@ -3768,11 +3765,11 @@ protected function pharseLogistikformutasi($items)
                     return (stripos($item['PatientMainDicomTags']['PatientName'], $q) !== false) || (stripos($item['MainDicomTags']['StudyDescription'], $q) !== false);
                 });
             }
-            
+
             $row_data = $row_data->sortByDesc(function ($item) {
                 return $item['MainDicomTags']['StudyDate'];
             })->splice($offset, $limit);
-            
+
             $total_count = $row_data->count();
             $items = $row_data->values()->all();
             if (count($items) > 0) {
@@ -3784,8 +3781,8 @@ protected function pharseLogistikformutasi($items)
                 'incomplete_results'    => $incomplete_results,
                 'results'               => $d_arr,
             );
-        
-        
+
+
         return json_encode($data);
     }
 
@@ -3817,16 +3814,16 @@ protected function pharseLogistikformutasi($items)
         $apiUrl1 = 'http://53.2.0.8:8042/series';
             $username = 'KSHSEMARANG';
             $password = 'Ksh3sm12g';
-    
+
             $credentials = base64_encode($username . ':' . $password);
-    
+
             $ch = curl_init($apiUrl1);
-    
+
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
                 'Authorization: Basic ' . $credentials,
             ));
-    
+
             $response = curl_exec($ch);
             $res = json_decode($response, true);
 
@@ -3834,7 +3831,7 @@ protected function pharseLogistikformutasi($items)
             $series = [];
             foreach ($res as $key => $r) {
                 $ch1= curl_init('http://53.2.0.8:8042/series/'.$r);
-    
+
                 curl_setopt($ch1, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch1, CURLOPT_HTTPHEADER, array(
                     'Authorization: Basic ' . $credentials,
@@ -3842,7 +3839,7 @@ protected function pharseLogistikformutasi($items)
 
                 $response1 = curl_exec($ch1);
                 $res1 = json_decode($response1, true);
-                array_push($series, $res1);    
+                array_push($series, $res1);
             }
 
         $row_data = collect($series);
@@ -3855,11 +3852,11 @@ protected function pharseLogistikformutasi($items)
                     return ((stripos($item['MainDicomTags']['SeriesDescription'], $q) !== false || stripos($item['MainDicomTags']['StationName'], $q) !== false)) && $item['ParentStudy'] == $where;
                 });
             }
-            
+
             $row_data = $row_data->sortByDesc(function ($item) {
                 return $item['MainDicomTags']['SeriesDate'];
             })->splice($offset, $limit);
-            
+
             $total_count = $row_data->count();
             $items = $row_data->values()->all();
             if (count($items) > 0) {
@@ -3878,7 +3875,7 @@ protected function pharseLogistikformutasi($items)
                 'incomplete_results'    => false,
                 'results'               => [],
             );
-        }   
+        }
 
         return json_encode($data);
     }
@@ -3897,7 +3894,7 @@ protected function pharseLogistikformutasi($items)
         return $res_array;
     }
 
-    
+
 
     public function getAlat(Request $request)
     {
@@ -3943,7 +3940,7 @@ protected function pharseLogistikformutasi($items)
             'incomplete_results'    => $incomplete_results,
             'results'               => $d_arr,
         );
-        
+
         return json_encode($data);
     }
 
@@ -3959,7 +3956,7 @@ protected function pharseLogistikformutasi($items)
             );
         }
         return $res_array;
-        
+
     }
 
     public function getLinenBahan(Request $request)
@@ -4026,7 +4023,7 @@ protected function pharseLogistikformutasi($items)
         }
         return $res_array;
     }
-    
+
 
 
     public function getLinenJenis(Request $request)
@@ -4064,7 +4061,7 @@ protected function pharseLogistikformutasi($items)
             });
         }
 
-        $row_data->orderBy('jenis_nama_sub', 'ASC'); 
+        $row_data->orderBy('jenis_nama_sub', 'ASC');
         $row_data->offset($offset)->limit($limit);
 
         $items = $row_data->get();
@@ -4157,7 +4154,7 @@ protected function pharseLogistikformutasi($items)
     //                         ->where('qty', '>', 0)
     //                         ->where('status',1);
     //     }
-        
+
 
     //     if (isset($request->id) && $request->id) {
     //         $row_data->where('id', $request->id)
@@ -4270,7 +4267,7 @@ protected function pharseLogistikformutasi($items)
                 'ukuran' => $value->ukuran,
                 'nama' => $value->jenis_nama_sub,
                 'harga'         =>$value->harga,
-                'qty' => $value->qty, 
+                'qty' => $value->qty,
                 'text' => $text,
             );
         }
@@ -4339,7 +4336,7 @@ protected function pharseLogistikformutasi($items)
             $d_arr = $this->pharseLinenJenisStock($items);
             $incomplete_results = true;
         }
-        
+
         $data = array(
             'total_count'           => $total_count,
             'incomplete_results'    => $incomplete_results,
@@ -4366,7 +4363,7 @@ protected function pharseLogistikformutasi($items)
                 'ukuran' => $value->ukuran,
                 'nama' => $value->jenis_nama_sub,
                 'harga'         =>$value->harga,
-                'qty' => $value->qty, 
+                'qty' => $value->qty,
                 'text' => $text,
             );
         }
@@ -4449,7 +4446,7 @@ protected function pharseLogistikformutasi($items)
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
 
-        $jenis_mesin = $request->input('jenis', ''); 
+        $jenis_mesin = $request->input('jenis', '');
 
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
@@ -4519,7 +4516,7 @@ protected function pharseLogistikformutasi($items)
         }
         return $res_array;
     }
-  
+
   public function getTemplateRadiologi(Request $request)
     {
 
@@ -4581,10 +4578,10 @@ protected function pharseLogistikformutasi($items)
             return $res_array;
         }
 
-    
+
     public function getPpiJenis(Request $request)
     {
-        
+
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
@@ -4718,18 +4715,18 @@ protected function pharseLogistikformutasi($items)
 
 
     public function getPpiTindakan(Request $request){
-        
+
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
-    
+
         $offset = ($page - 1) * $limit;
-    
+
             $num_data = PpiTindakan::select(['id']);
             $num_data->where('aktif', 1);
-    
+
             if (isset($request->id) && $request->id) {
                 $num_data->where('id', $request->id);
             } else {
@@ -4741,7 +4738,7 @@ protected function pharseLogistikformutasi($items)
             $total_count = $num_data->count();
             $row_data = PpiTindakan::select('*');
             $row_data->where('aktif', 1);
-    
+
             if (isset($request->id) && $request->id) {
                 $row_data->where('id', $request->id);
             } else {
@@ -4750,10 +4747,10 @@ protected function pharseLogistikformutasi($items)
                         ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
                 });
             }
-    
+
             $row_data->orderBy('id', 'ASC');
             $row_data->offset($offset)->limit($limit);
-    
+
             $items = $row_data->get();
             if (count($items) > 0) {
                 $d_arr = $this->pharsePpiTindakan($items);
@@ -4764,10 +4761,10 @@ protected function pharseLogistikformutasi($items)
                 'incomplete_results' => $incomplete_results,
                 'results' => $d_arr,
             );
-    
+
             return json_encode($data);
     }
-    
+
     protected function pharsePpiTindakan($items)
         {
             $res_array = [];
@@ -4801,7 +4798,7 @@ protected function pharseLogistikformutasi($items)
                     ->orWhereRaw("lower(tindakan_nama_sub) like '%" . strtolower($q) . "%'");
             });
         }
-        
+
         $total_count = $num_data->count();
 
         $row_data = PpiTindakanSub::with('jenis')
@@ -4842,7 +4839,7 @@ protected function pharseLogistikformutasi($items)
         return json_encode($data);
     }
 
-        
+
     protected function pharsePpiTindakanSub($items)
     {
                 $res_array = [];
@@ -4861,17 +4858,17 @@ protected function pharseLogistikformutasi($items)
 
     public function getPpiPetugas(Request $request)
     {
-        
+
                 $d_arr = [];
                 $incomplete_results = false;
                 $q = (isset($request->q)) ? $request->q : '';
                 $limit =  (isset($request->limit)) ? $request->limit : '5';
                 $page = (isset($request->page)) ? $request->page : '1';
-            
+
                 $offset = ($page - 1) * $limit;
-            
+
                     $num_data = Pegawai::select(['id']);
-            
+
                     if (isset($request->id) && $request->id) {
                         $num_data->where('nama', $request->id);
                     } else {
@@ -4883,7 +4880,7 @@ protected function pharseLogistikformutasi($items)
                     $total_count = $num_data->count();
                     $row_data = Pegawai::with(['pegawaijenis'])
                                                 ->select('*');
-            
+
                     if (isset($request->id) && $request->id) {
                         $row_data->where('nama', $request->id);
                     } else {
@@ -4892,10 +4889,10 @@ protected function pharseLogistikformutasi($items)
                                 ->orWhereRaw("lower(nama) like '%" . strtolower($q) . "%'");
                         });
                     }
-            
+
                     $row_data->orderBy('id', 'ASC');
                     $row_data->offset($offset)->limit($limit);
-            
+
                     $items = $row_data->get();
                     if (count($items) > 0) {
                         $d_arr = $this->pharsePpiPetugas($items);
@@ -4906,10 +4903,10 @@ protected function pharseLogistikformutasi($items)
                         'incomplete_results' => $incomplete_results,
                         'results' => $d_arr,
                     );
-            
+
                     return json_encode($data);
     }
-            
+
     protected function pharsePpiPetugas($items)
     {
                     $res_array = [];
@@ -4981,7 +4978,7 @@ protected function pharseLogistikformutasi($items)
         return json_encode($data);
     }
 
-        
+
     protected function pharsePpiTindakanKepatuhan($items)
     {
                 $res_array = [];
@@ -5047,7 +5044,7 @@ protected function pharseLogistikformutasi($items)
         return json_encode($data);
     }
 
-    
+
 
     protected function pharseUnitMutu($items)
     {
@@ -5063,7 +5060,7 @@ protected function pharseLogistikformutasi($items)
     }
     public function getIndikator(Request $request)
     {
-        
+
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
@@ -5127,7 +5124,7 @@ protected function pharseLogistikformutasi($items)
     }
     public function getIndikatorJenis(Request $request)
     {
-        
+
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
@@ -5192,13 +5189,13 @@ protected function pharseLogistikformutasi($items)
 
     public function getMutuUnit(Request $request)
     {
-        
+
         $d_arr = [];
         $incomplete_results = false;
         $q = (isset($request->q)) ? $request->q : '';
         $limit =  (isset($request->limit)) ? $request->limit : '5';
         $page = (isset($request->page)) ? $request->page : '1';
-        
+
         $offset = ($page - 1) * $limit;
 
             $num_data = MutuUnit::select(['id']);
@@ -5256,7 +5253,7 @@ protected function pharseLogistikformutasi($items)
 
             $row_data->orderBy('id', 'ASC');
             $row_data->offset($offset)->limit($limit);
-            
+
             $items = $row_data->get();
             if (count($items) > 0) {
                 $d_arr = $this->pharseMutuUnit($items);
@@ -5441,7 +5438,7 @@ protected function pharseLogistikformutasi($items)
         }
 
         if ($request->filled('id')) {
-            $query->where('TbSdm.Nik', $request->id); 
+            $query->where('TbSdm.Nik', $request->id);
         } else {
             $query->where(function ($query) use ($q) {
                 $query->whereRaw("lower(TbSdm.Nik) like ?", ["%" . strtolower($q) . "%"])
@@ -5452,7 +5449,7 @@ protected function pharseLogistikformutasi($items)
 
         $total_count = $query->count();
 
-        $items = $query->select('TbSdm.Nik', 'TbSdm.Nama', 'TbSdm.Alamat', 'TbSdmTelepon.TLPNoTlp') 
+        $items = $query->select('TbSdm.Nik', 'TbSdm.Nama', 'TbSdm.Alamat', 'TbSdmTelepon.TLPNoTlp')
                     ->orderBy('TbSdm.Nama', 'ASC')
                     ->offset($offset)
                     ->limit($limit)
@@ -5467,7 +5464,7 @@ protected function pharseLogistikformutasi($items)
             'total_count' => $total_count,
             'incomplete_results' => $incomplete_results,
             'results' => $d_arr,
-        ]); 
+        ]);
     }
 
     protected function pharseMitra($items)
@@ -5478,7 +5475,7 @@ protected function pharseLogistikformutasi($items)
                 'id'     => $value->Nama,
                 'nik'   => $value->Nik,
                 'alamat' => $value->Alamat,
-                'notlp'  => $value->TLPNoTlp, 
+                'notlp'  => $value->TLPNoTlp,
                 'text'   => $value->Nik . ' - ' . $value->Nama,
             );
         }

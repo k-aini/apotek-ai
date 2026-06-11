@@ -155,6 +155,23 @@ return [
             'encrypt'=>'false',
             'trust_server_sertificate'=>'true',
         ],
+
+        'sqlsrv_doc_bill' => [
+            'driver' => 'sqlsrv',
+            'url' => env('DATABASE_URL'),
+            'host' => env('DOC_BILL_DB_HOST', 'localhost'),
+            'port' => env('DOC_BILL_DB_PORT', '1433'),
+            'database' => env('DOC_BILL_DB_DATABASE', 'forge'),
+            'username' => env('DOC_BILL_DB_USERNAME', 'forge'),
+            'password' => env('DOC_BILL_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            // 'collation' => 'utf8_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'encrypt'=>'false',
+            'trust_server_sertificate'=>'true',
+        ],
+
         'sqlsrv_hrd' => [
             'driver' => 'sqlsrv',
             'url' => env('DATABASE_URL'),
@@ -169,6 +186,17 @@ return [
             'prefix_indexes' => true,
             'encrypt'=>'false',
             'trust_server_certificate'=>'true',
+        ],
+
+        'testing' => [
+            'driver' => 'sqlsrv',
+            'host' => env('TEST_DB_HOST'),
+            'port' => env('TEST_DB_PORT', '1433'),
+            'database' => env('TEST_DB_DATABASE'),
+            'username' => env('TEST_DB_USERNAME'),
+            'password' => env('TEST_DB_PASSWORD'),
+            'charset' => 'utf8',
+            'prefix' => '',
         ],
 
     ],
