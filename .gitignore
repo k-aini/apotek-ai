@@ -20,4 +20,4 @@ yarn-error.log
 public/files/penunjang/*
 !public/files/penunjang/index.html
 storage/framework/mpdf/ttfontdata/*
-/public/web.config
+/public/web.config*.rar

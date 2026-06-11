@@ -124,6 +124,10 @@ use App\Http\Controllers\ErmRadiologyController;
 use App\Http\Controllers\TemplateRadiologyController;
 use App\Http\Controllers\MenuJualController;
 
+use App\Http\Controllers\BillingCustomerController;
+use App\Http\Controllers\BillingRawatJalanController;
+use App\Http\Controllers\BillingFarmasiController;
+
 
 
 use App\Models\Pasien;
@@ -2731,3 +2735,61 @@ Route::prefix('rpteklaim')->controller(RptEklaimeController::class)->group(funct
     Route::get('/get-missing', 'getMissingSep'); // Jadi: /rpteklaim/get-missing
     Route::post('/check-single-sep', 'checkSingleSep');
 });
+
+
+// Route untuk modul Billing Customer
+    Route::group([
+        'prefix' => 'billing-customer',
+    ], function () {
+        Route::get('/',                [BillingCustomerController::class, 'index']);
+        Route::post('/tableMain',      [BillingCustomerController::class, 'tableMain']);
+        Route::get('/formAdd',         [BillingCustomerController::class, 'formAdd']);
+        Route::get('/formEdit',        [BillingCustomerController::class, 'formEdit']);
+        //Route::middleware('can:Insert')->post('/insertData', [BillingCustomerController::class, 'insertData']);
+        //Route::middleware('can:Update')->post('/updateData', [BillingCustomerController::class, 'updateData']);
+        //Route::middleware('can:Delete')->post('/deleteData', [BillingCustomerController::class, 'deleteData']);
+
+        // Sesudah (sementara, untuk testing)
+        Route::post('/insertData', [BillingCustomerController::class, 'insertData']);
+        Route::post('/updateData', [BillingCustomerController::class, 'updateData']);
+        Route::post('/deleteData', [BillingCustomerController::class, 'deleteData']);
+    });
+
+
+   
+
+    Route::prefix('billing-rawat-jalan')->group(function () {
+        Route::get('/',                    [BillingRawatJalanController::class, 'index']);
+        Route::post('/tableMain',          [BillingRawatJalanController::class, 'tableMain']);
+    
+        // Ubah Customer
+        Route::get('/formUbahCustomer',    [BillingRawatJalanController::class, 'formUbahCustomer']);
+        Route::post('/updateCustomer',     [BillingRawatJalanController::class, 'updateCustomer']);
+    
+        // Ubah Tanggal
+        Route::get('/formUbahTanggal',     [BillingRawatJalanController::class, 'formUbahTanggal']);
+        Route::post('/updateTanggal',      [BillingRawatJalanController::class, 'updateTanggal']);
+    
+        // Hapus Transaksi (NEW)
+        Route::get('/formHapusTransaksi',  [BillingRawatJalanController::class, 'formHapusTransaksi']);
+        Route::post('/deleteData',         [BillingRawatJalanController::class, 'deleteData']);
+    });
+ 
+
+
+    Route::group([
+        'prefix' => 'billing-farmasi',
+    ], function () {
+        Route::get('/',                          [BillingFarmasiController::class, 'index']);
+        Route::post('/tableMain',                [BillingFarmasiController::class, 'tableMain']);
+        Route::get('/formUbahKelompokPasien',    [BillingFarmasiController::class, 'formUbahKelompokPasien']);
+        Route::post('/updateKelompokPasien',     [BillingFarmasiController::class, 'updateKelompokPasien']);
+    });
+ 
+ 
+
+
+   
+ 
+    
+ 
