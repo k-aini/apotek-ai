@@ -127,6 +127,7 @@ use App\Http\Controllers\MenuJualController;
 use App\Http\Controllers\BillingCustomerController;
 use App\Http\Controllers\BillingRawatJalanController;
 use App\Http\Controllers\BillingFarmasiController;
+use App\Http\Controllers\BillingOkController;
 
 
 
@@ -2773,6 +2774,13 @@ Route::prefix('rpteklaim')->controller(RptEklaimeController::class)->group(funct
         // Hapus Transaksi (NEW)
         Route::get('/formHapusTransaksi',  [BillingRawatJalanController::class, 'formHapusTransaksi']);
         Route::post('/deleteData',         [BillingRawatJalanController::class, 'deleteData']);
+    });
+
+    // Route Billing OK (Transfer BOK)
+    Route::prefix('billing-ok')->group(function () {
+        Route::get('/',                [BillingOkController::class, 'index']);
+        Route::post('/tableMain',      [BillingOkController::class, 'tableMain']);
+        Route::post('/batalTransfer',  [BillingOkController::class, 'batalTransfer']);
     });
  
 
