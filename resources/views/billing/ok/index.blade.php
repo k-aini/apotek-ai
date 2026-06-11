@@ -57,6 +57,7 @@
                                 <th style="width:140px;text-align:center;">Aksi</th>
                             </tr>
                         </thead>
+                        <tbody></tbody>
                         <tfoot>
                             <tr>
                                 <th>No. Transaksi</th>
@@ -69,7 +70,7 @@
                                 <th>Aksi</th>
                             </tr>
                         </tfoot>
-                        <tbody></tbody>
+                        
                     </table>
                 </div>
 
