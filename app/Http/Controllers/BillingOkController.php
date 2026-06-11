@@ -40,21 +40,16 @@ class BillingOkController extends Controller
 
         $table = DB::connection('sqlsrv_bill')
             ->table('TRANSAKSIPASIEN as a')
-            ->leftJoin('PASIEN as b',     'a.FTKD_PASIEN',  '=', 'b.KD_PASIEN')
-            ->leftJoin('CUSTOMER as c',   'a.FTKD_CUSTOMER','=', 'c.CUSID')
+            ->leftJoin('PASIEN as b', 'a.FTKD_PASIEN', '=', 'b.KD_PASIEN')
             ->select([
                 'a.FTNO_TRANSAKSI',
                 'a.FTKD_PASIEN',
                 'b.NAMAPASIEN',
                 'b.alamat',
                 'a.FTTGL_TRANSAKSI',
-                'a.FTKD_CUSTOMER',
-                'c.NAME as customer_name',
-                'a.FTKD_POLI',
+                'a.FTKD_UNIT',
                 'a.FKUNCI',
-                'a.FTTOTAL',
-                'a.FTDISCOUNT',
-                'a.FTPAYMENT',
+                'a.USERRS',
             ])
             ->whereRaw("a.FTNO_TRANSAKSI like '%bok%'")
             ->where('a.FKUNCI', 1);
@@ -80,16 +75,6 @@ class BillingOkController extends Controller
                     ? Carbon::parse($row->FTTGL_TRANSAKSI)->format('d/m/Y')
                     : '-';
             })
-            ->addColumn('customer_label', function ($row) {
-                if ($row->FTKD_CUSTOMER) {
-                    return '<span class="badge badge-info">' . $row->FTKD_CUSTOMER . '</span>'
-                         . ' ' . ($row->customer_name ?? '');
-                }
-                return '<span class="text-muted">-</span>';
-            })
-            ->addColumn('total_fmt', function ($row) {
-                return number_format($row->FTTOTAL ?? 0, 0, ',', '.');
-            })
             ->addColumn('btn', function ($row) {
                 $btn =
                     '<center>' .
@@ -105,7 +90,7 @@ class BillingOkController extends Controller
                     '</center>';
                 return $btn;
             })
-            ->rawColumns(['customer_label', 'btn'])
+            ->rawColumns(['btn'])
             ->make(true);
     }
 

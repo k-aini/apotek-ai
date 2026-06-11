@@ -52,9 +52,8 @@
                                 <th style="text-align:center;">Nama Pasien</th>
                                 <th style="text-align:center;">Alamat</th>
                                 <th style="text-align:center;">Tgl Transaksi</th>
-                                <th style="text-align:center;">Kode Poli</th>
-                                <th style="text-align:center;">Customer</th>
-                                <th style="text-align:center;">Total</th>
+                                <th style="text-align:center;">Unit</th>
+                                <th style="text-align:center;">User</th>
                                 <th style="width:140px;text-align:center;">Aksi</th>
                             </tr>
                         </thead>
@@ -65,9 +64,8 @@
                                 <th>Nama Pasien</th>
                                 <th>Alamat</th>
                                 <th>Tgl Transaksi</th>
-                                <th>Kode Poli</th>
-                                <th>Customer</th>
-                                <th>Total</th>
+                                <th>Unit</th>
+                                <th>User</th>
                                 <th>Aksi</th>
                             </tr>
                         </tfoot>
