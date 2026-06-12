@@ -2423,7 +2423,8 @@ Route::group([
         Route::get('/previewData', [RptLaboratoriumController::class, 'previewData']);
         Route::get('/printData', [RptLaboratoriumController::class, 'printData']);
         Route::get('/cetakDataGDT', [RptLaboratoriumController::class, 'cetakDataGDT']);
-        
+        Route::get('/previewDataWaktuTunggu', [RptLaboratoriumController::class, 'previewDataWaktuTunggu']);
+
     });
 
     Route::group([
