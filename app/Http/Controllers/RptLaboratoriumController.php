@@ -188,6 +188,62 @@ class RptLaboratoriumController extends Controller
             ->make(true);
     }
 
+    public function previewDataWaktuTunggu(Request $request){
+        $data = $this->getDataWaktuTunggu($request);
+        return view('laporan.laborat.preview-waktutunggu', [
+            'request' => $request,
+            'data'    => $data,
+        ]);
+    }
+
+    private function getDataWaktuTunggu($request){
+        $tgl_mulai   = Carbon::parse($request->tgl_mulai_wt)->startOfDay()->format('Y-m-d H:i:s');
+        $tgl_selesai = Carbon::parse($request->tgl_selesai_wt)->endOfDay()->format('Y-m-d H:i:s');
+        $filter_asal = $request->filter_asal_wt ?? '0';
+
+        $query = DB::connection('sqlsrv_bill')
+            ->table('LAB_HASIL')
+            ->join('TRANSAKSIPASIEN', 'MLHNO_TRANSAKSI', '=', 'FTNO_TRANSAKSI')
+            ->join('PASIEN', 'FTKD_PASIEN', '=', 'KD_PASIEN')
+            ->join('KUNJUNGANPASIEN', 'MLHNO_TRANSAKSI', '=', 'KPNO_TRANSAKSI')
+            ->select(
+                'MLHNO_TRANSAKSI',
+                'FTKD_PASIEN',
+                'NAMAPASIEN',
+                DB::raw("CAST(FTTGL_TRANSAKSI AS DATE)                                      AS TGL_TRANSAKSI"),
+                DB::raw("CONVERT(varchar(5), KPJAM_MASUK, 108)                              AS JAM_MULAI"),
+                DB::raw("
+                    CASE
+                        WHEN ISDATE(FTUPDATE_VALIDASI) = 1
+                        THEN CONVERT(varchar(5), CONVERT(datetime, FTUPDATE_VALIDASI), 108)
+                        ELSE NULL
+                    END AS JAM_SELESAI
+                "),
+                DB::raw("
+                    CASE
+                        WHEN ISDATE(FTUPDATE_VALIDASI) = 1 AND KPJAM_MASUK IS NOT NULL
+                        THEN DATEDIFF(MINUTE,
+                            CAST(CONVERT(varchar(10), FTTGL_TRANSAKSI, 120) + ' ' + CONVERT(varchar(8), KPJAM_MASUK, 108) AS datetime),
+                            CONVERT(datetime, FTUPDATE_VALIDASI)
+                        )
+                        ELSE NULL
+                    END AS MENIT_TUNGGU
+                ")
+            )
+            ->whereBetween('FTTGL_TRANSAKSI', [$tgl_mulai, $tgl_selesai])
+            ->where('FTBATAL', 0);
+
+        if ($filter_asal === 'rj') {
+            $query->where('MLHNO_TRANSAKSI', 'LIKE', 'LRJ%');
+        } elseif ($filter_asal === 'ri') {
+            $query->where('MLHNO_TRANSAKSI', 'LIKE', 'LRI%');
+        } elseif ($filter_asal === 'bpl') {
+            $query->where('MLHNO_TRANSAKSI', 'LIKE', 'BPL%');
+        }
+
+        return $query->orderBy('FTTGL_TRANSAKSI', 'ASC')->get();
+    }
+
     private function getData($request){
         $tgl_mulai      = Carbon::parse($request->tgl_mulai)->startOfDay()->format('Y-m-d H:i:s');
         $tgl_selesai    = Carbon::parse($request->tgl_selesai)->endOfDay()->format('Y-m-d H:i:s');
