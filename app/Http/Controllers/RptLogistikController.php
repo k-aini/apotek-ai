@@ -9,6 +9,8 @@ use App\Models\Logistik_keluar_detail;
 use App\Models\Logistik_masuk;
 use App\Models\Rptlogistik;
 use App\Models\Rptlogistik_mutasi;
+use App\Models\HiasanPemberian;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mpdf\Mpdf;
@@ -60,6 +62,21 @@ class RptLogistikController extends Controller
     }
     public function hisKeluar(){
         return view('laporan.rptlogistik.his-keluar', []);
+    }
+
+    public function previewTrackingHiasan(Request $request){
+        $tgl_mulai   = Carbon::parse($request->tgl_mulai_hiasan)->startOfDay();
+        $tgl_selesai = Carbon::parse($request->tgl_selesai_hiasan)->endOfDay();
+
+        $data = HiasanPemberian::with('user')
+            ->whereBetween('tgl_pemberian', [$tgl_mulai, $tgl_selesai])
+            ->orderBy('tgl_pemberian', 'ASC')
+            ->get();
+
+        return view('laporan.rptlogistik.preview-hiasan', [
+            'request' => $request,
+            'data'    => $data,
+        ]);
     }
    
 

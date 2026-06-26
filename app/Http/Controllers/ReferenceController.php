@@ -37,6 +37,44 @@ use function PHPUnit\Framework\returnSelf;
 class ReferenceController extends Controller
 {
     //
+    public function getBarangHiasan(Request $request)
+    {
+        $d_arr = [];
+        $q     = $request->get('q', '');
+        $limit = $request->get('limit', 10);
+        $page  = $request->get('page', 1);
+        $offset = ($page - 1) * $limit;
+
+        $query = DB::table('baranglogistik')
+            ->join('barang_golongan', 'barang_golongan.id', '=', 'baranglogistik.brgGol')
+            ->select('baranglogistik.brgId', 'baranglogistik.brgKode', 'baranglogistik.brgNama')
+            ->where('baranglogistik.brgGol', 35);
+
+        if (!empty($q)) {
+            $query->where(function ($sub) use ($q) {
+                $sub->whereRaw("lower(baranglogistik.brgNama) like ?", ['%' . strtolower($q) . '%'])
+                    ->orWhereRaw("lower(baranglogistik.brgKode) like ?", ['%' . strtolower($q) . '%']);
+            });
+        }
+
+        if ($request->has('id') && $request->id) {
+            $query->where('baranglogistik.brgId', $request->id);
+        }
+
+        $total_count = $query->count();
+        $items = $query->orderBy('baranglogistik.brgNama', 'ASC')->offset($offset)->limit($limit)->get();
+
+        foreach ($items as $v) {
+            $d_arr[] = ['id' => $v->brgId, 'kode' => $v->brgKode, 'text' => $v->brgKode . ' - ' . $v->brgNama];
+        }
+
+        return response()->json([
+            'total_count'        => $total_count,
+            'incomplete_results' => false,
+            'results'            => $d_arr,
+        ]);
+    }
+
     public function getLogistik(Request $request)
     {
 
@@ -1683,7 +1721,10 @@ class ReferenceController extends Controller
         $query = DB::table('barang_golongan')
                     ->join('barang_unit', 'barang_unit.id', '=', 'barang_golongan.created_unit')
                     ->select('barang_golongan.*', 'barang_unit.nama as nama_unit')
-                    ->where ('barang_unit.id','=',6);
+                    ->where(function($q) {
+                        $q->where('barang_unit.id', 6)
+                          ->orWhere('barang_golongan.id', 35);
+                    });
 
         $unituser = Auth::user()->unit;
 
