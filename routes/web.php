@@ -54,6 +54,7 @@ use App\Http\Controllers\InputlogistikController;
 use App\Http\Controllers\PermintaanLogistikController;
 use App\Http\Controllers\LogistikPakaiController;
 use App\Http\Controllers\RptLogistikController;
+use App\Http\Controllers\HiasanPemberianController;
 
 use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\PesanMakananController;
@@ -344,6 +345,7 @@ Route::group([
         Route::get('/getRuangan', [ReferenceController::class, 'getRuangan']);
         Route::get('/getGolongan', [ReferenceController::class, 'getGolongan']);
         Route::get('/getRptGolongan', [ReferenceController::class, 'getRptGolongan']);
+        Route::get('/getBarangHiasan', [ReferenceController::class, 'getBarangHiasan']);
         // Route::get('/getGolongan', function (Request $request) {
         //     return getGolongan($request->kat_id);
         // });
@@ -646,6 +648,15 @@ Route::group([
         Route::middleware('can:Insert')->post('/insertDataRak', [BarangSatuanController::class, 'insertDataRak']);
         Route::middleware('can:Update')->post('/updateDataRak', [BarangSatuanController::class, 'updateDataRak']);
         Route::middleware('can:Delete')->post('/deleteDataRak', [BarangSatuanController::class, 'deleteDataRak']);
+        
+        Route::post('/tableMainPaket', [BarangSatuanController::class, 'tableMainPaket']);
+        Route::get('/formAddPaket', [BarangSatuanController::class, 'formAddPaket']);
+        Route::get('/formEditPaket', [BarangSatuanController::class, 'formEditPaket']);
+        Route::middleware('can:Insert')->post('/insertDataPaket', [BarangSatuanController::class, 'insertDataPaket']);
+        Route::middleware('can:Update')->post('/updateDataPaket', [BarangSatuanController::class, 'updateDataPaket']);
+        Route::middleware('can:Update')->post('/toggleStatusPaket', [BarangSatuanController::class, 'toggleStatusPaket']);
+        Route::middleware('can:Delete')->post('/deleteDataPaket', [BarangSatuanController::class, 'deleteDataPaket']);
+        Route::get('/getBarangLogistik', [BarangSatuanController::class, 'getBarangLogistik']);
     });
 
     // Route untuk modul barang-kategori
@@ -1112,6 +1123,16 @@ Route::group([
         Route::get('/printDataHisMasuk', [RptLogistikController::class, 'printDataHisMasuk']);
         Route::get('/printDataHisKeluar', [RptLogistikController::class, 'printDataHisKeluar']);
         Route::get('/printDataStockKeu', [RptLogistikController::class, 'printDataStockKeu']);
+        Route::get('/previewTrackingHiasan', [RptLogistikController::class, 'previewTrackingHiasan']);
+    });
+
+    Route::group([
+        'prefix' => 'hiasan-pemberian',
+    ], function () {
+        Route::get('/', [HiasanPemberianController::class, 'index']);
+        Route::post('/tableMain', [HiasanPemberianController::class, 'tableMain']);
+        Route::post('/store', [HiasanPemberianController::class, 'store']);
+        Route::post('/delete', [HiasanPemberianController::class, 'delete']);
     });
 
 

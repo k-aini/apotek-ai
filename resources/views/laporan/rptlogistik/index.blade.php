@@ -16,6 +16,7 @@
                     <button class="btn btn-warning btn-his-keluar" data-title="Histori Keluar"  data-action-url="{{ url('Rptlogistik/hisKeluar') }}" >History Keluar </button>
                     <button class="btn btn-success btn-bhp" data-title="BHP Logistik"  data-action-url="{{ url('Rptlogistik/bhp_pakai') }}" >Laporan BHP </button>
                     
+                    <button class="btn btn-secondary btn-tracking-hiasan" data-action-url="{{ url('Rptlogistik') }}">Tracking Hiasan</button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
 
@@ -40,9 +41,33 @@
                     </div>
 
                     <div class="col-sm-12 mt-5 preview-data table-responsive">
-                    </div> 
+                    </div>
                 </div>
             </form>
+
+            {{-- TRACKING HIASAN --}}
+            <div id="section-tracking-hiasan" style="display:none; margin-top:20px;">
+                <hr>
+                <h6>Tracking Hiasan / Asesoris ke Pasien</h6>
+                <div class="row">
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <label>Filter Tanggal</label>
+                            <div class="input-group mb-3">
+                                <input class="form-control calendar" type="text" id="tgl_mulai_hiasan" value="{{ date('d-m-Y') }}">
+                                <span class="input-group-text">S/D</span>
+                                <input class="form-control calendar" type="text" id="tgl_selesai_hiasan" value="{{ date('d-m-Y') }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12">
+                        <button type="button" class="btn btn-light btn-preview-hiasan">Preview</button>
+                        <button type="button" class="btn btn-success btn-excel-hiasan">Download Excel</button>
+                    </div>
+                    <div class="col-sm-12 mt-4 preview-data-hiasan table-responsive"></div>
+                </div>
+            </div>
+
             </div>
         </div>
     </div>
@@ -53,4 +78,33 @@
 <script src="{{ asset('/theme/cuba/assets/js/excel/FileSaver.min.js') }}"></script>
 <script src="{{ asset('/theme/cuba/assets/js/excel/xlsx.full.min.js') }}"></script>
 <script src="{{  asset('/js/rptlogistik.js?v='.rand(1,999)) }}"></script>
-@endpush 
+<script>
+$(function () {
+    $('.btn-tracking-hiasan').click(function () {
+        $('#section-tracking-hiasan').toggle();
+    });
+
+    $('.btn-preview-hiasan').click(function () {
+        $.ajax({
+            type: 'GET',
+            url: base_url('Rptlogistik/previewTrackingHiasan'),
+            data: {
+                tgl_mulai_hiasan:  $('#tgl_mulai_hiasan').val(),
+                tgl_selesai_hiasan: $('#tgl_selesai_hiasan').val(),
+            },
+            success: function (obj) { $('.preview-data-hiasan').html(obj); },
+            error:   function (e, t, err) { pharseError(e, err); },
+        });
+    });
+
+    $('.btn-excel-hiasan').click(function () {
+        var table = document.getElementById('tbl-hiasan');
+        if (!table) { alert('Preview dulu sebelum download.'); return; }
+        var wb  = XLSX.utils.book_new();
+        var ws  = XLSX.utils.table_to_sheet(table);
+        XLSX.utils.book_append_sheet(wb, ws, 'Tracking Hiasan');
+        XLSX.writeFile(wb, 'Tracking_Hiasan_Pasien.xlsx');
+    });
+});
+</script>
+@endpush
