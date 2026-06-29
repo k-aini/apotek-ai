@@ -1007,6 +1007,10 @@ Route::group([
         Route::post('/tableDetail', [MutasioutLogistikController::class, 'tableDetail']);
         Route::get('/formMutasiAwal', [MutasioutLogistikController::class, 'formMutasiAwal']);
         Route::get('/formMutasiOut', [MutasioutLogistikController::class, 'formMutasiOut']);
+        Route::get('/formMutasiPaket', [MutasioutLogistikController::class, 'formMutasiPaket']);
+        Route::get('/getPaketForMutasi', [MutasioutLogistikController::class, 'getPaketForMutasi']);
+        Route::get('/getDetailPaketStock', [MutasioutLogistikController::class, 'getDetailPaketStock']);
+        Route::post('/insertMutasiPaket', [MutasioutLogistikController::class, 'insertMutasiPaket']);
         Route::get('/formListBarang', [MutasioutLogistikController::class, 'formListBarang']);
         Route::get('/printData', [MutasioutLogistikController::class, 'printData']);
         Route::middleware('can:Insert')->post('/insertData', [MutasioutLogistikController::class, 'insertData']);
@@ -1123,7 +1127,7 @@ Route::group([
         Route::get('/printDataHisMasuk', [RptLogistikController::class, 'printDataHisMasuk']);
         Route::get('/printDataHisKeluar', [RptLogistikController::class, 'printDataHisKeluar']);
         Route::get('/printDataStockKeu', [RptLogistikController::class, 'printDataStockKeu']);
-        Route::get('/previewTrackingHiasan', [RptLogistikController::class, 'previewTrackingHiasan']);
+        Route::get('/previewTrackingPaket', [RptLogistikController::class, 'previewTrackingPaket']);
     });
 
     Route::group([

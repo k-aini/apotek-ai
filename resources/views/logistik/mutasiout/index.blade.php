@@ -14,6 +14,9 @@
                     <button class="btn btn-primary" data-bs-toggle="modal" data-title="Mutasi Barang" data-post-id="" data-action-url="mutasioutLogistik/formMutasiOut" data-bs-target="#form-modal">
                         Mutasi Barang
                     </button>
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-title="Mutasi Paket RI" data-post-id="" data-action-url="mutasioutLogistik/formMutasiPaket" data-bs-target="#form-modal">
+                        Mutasi Paket RI
+                    </button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                     <button class="btn btn-info" data-bs-toggle="modal" data-title="List Barang Per Unit" data-action-url="mutasioutLogistik/formListBarang" data-bs-target="#form-modal">
                         List Barang

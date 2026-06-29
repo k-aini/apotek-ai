@@ -1255,8 +1255,13 @@ class ReferenceController extends Controller
         $offset = ($page - 1) * $limit;
 
 
+        $is_ri = (isset($request->is_ri)) ? $request->is_ri : '';
+
         $num_data = DB::table('barang_unit')->select(['id']);
 
+        if ($is_ri) {
+            $num_data->whereNotNull('id_kamar_ri')->where('id_kamar_ri', '!=', '');
+        }
 
         if (isset($request->id) && $request->id) {
             $num_data->where('id', $request->id);
@@ -1268,6 +1273,10 @@ class ReferenceController extends Controller
         }
         $total_count = $num_data->count();
         $row_data = DB::table('barang_unit')->select('*');
+
+        if ($is_ri) {
+            $row_data->whereNotNull('id_kamar_ri')->where('id_kamar_ri', '!=', '');
+        }
 
         if (isset($request->id) && $request->id) {
             $row_data->where('id', $request->id);

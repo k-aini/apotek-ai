@@ -16,7 +16,7 @@
                     <button class="btn btn-warning btn-his-keluar" data-title="Histori Keluar"  data-action-url="{{ url('Rptlogistik/hisKeluar') }}" >History Keluar </button>
                     <button class="btn btn-success btn-bhp" data-title="BHP Logistik"  data-action-url="{{ url('Rptlogistik/bhp_pakai') }}" >Laporan BHP </button>
                     
-                    <button class="btn btn-secondary btn-tracking-hiasan" data-action-url="{{ url('Rptlogistik') }}">Tracking Hiasan</button>
+                    <button class="btn btn-secondary btn-tracking-paket">Tracking Pemberian Paket</button>
                     <button class="btn btn-light btn-refresh">Refresh</button>
                 </div>
 
@@ -45,26 +45,26 @@
                 </div>
             </form>
 
-            {{-- TRACKING HIASAN --}}
-            <div id="section-tracking-hiasan" style="display:none; margin-top:20px;">
+            {{-- TRACKING PEMBERIAN PAKET --}}
+            <div id="section-tracking-paket" style="display:none; margin-top:20px;">
                 <hr>
-                <h6>Tracking Hiasan / Asesoris ke Pasien</h6>
+                <h6>Tracking Pemberian Paket ke Pasien</h6>
                 <div class="row">
                     <div class="col-sm-5">
                         <div class="form-group">
                             <label>Filter Tanggal</label>
                             <div class="input-group mb-3">
-                                <input class="form-control calendar" type="text" id="tgl_mulai_hiasan" value="{{ date('d-m-Y') }}">
+                                <input class="form-control calendar" type="text" id="tgl_mulai_paket" value="{{ date('d-m-Y') }}">
                                 <span class="input-group-text">S/D</span>
-                                <input class="form-control calendar" type="text" id="tgl_selesai_hiasan" value="{{ date('d-m-Y') }}">
+                                <input class="form-control calendar" type="text" id="tgl_selesai_paket" value="{{ date('d-m-Y') }}">
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-12">
-                        <button type="button" class="btn btn-light btn-preview-hiasan">Preview</button>
-                        <button type="button" class="btn btn-success btn-excel-hiasan">Download Excel</button>
+                        <button type="button" class="btn btn-light btn-preview-paket">Preview</button>
+                        <button type="button" class="btn btn-success btn-excel-paket">Download Excel</button>
                     </div>
-                    <div class="col-sm-12 mt-4 preview-data-hiasan table-responsive"></div>
+                    <div class="col-sm-12 mt-4 preview-data-paket table-responsive"></div>
                 </div>
             </div>
 
@@ -80,30 +80,37 @@
 <script src="{{  asset('/js/rptlogistik.js?v='.rand(1,999)) }}"></script>
 <script>
 $(function () {
-    $('.btn-tracking-hiasan').click(function () {
-        $('#section-tracking-hiasan').toggle();
+    $('.btn-tracking-paket').click(function () {
+        var isVisible = $('#section-tracking-paket').is(':visible');
+        if (isVisible) {
+            $('#section-tracking-paket').hide();
+            $('#form_print').show();
+        } else {
+            $('#form_print').hide();
+            $('#section-tracking-paket').show();
+        }
     });
 
-    $('.btn-preview-hiasan').click(function () {
+    $('.btn-preview-paket').click(function () {
         $.ajax({
             type: 'GET',
-            url: base_url('Rptlogistik/previewTrackingHiasan'),
+            url: base_url('Rptlogistik/previewTrackingPaket'),
             data: {
-                tgl_mulai_hiasan:  $('#tgl_mulai_hiasan').val(),
-                tgl_selesai_hiasan: $('#tgl_selesai_hiasan').val(),
+                tgl_mulai_paket:  $('#tgl_mulai_paket').val(),
+                tgl_selesai_paket: $('#tgl_selesai_paket').val(),
             },
-            success: function (obj) { $('.preview-data-hiasan').html(obj); },
+            success: function (obj) { $('.preview-data-paket').html(obj); },
             error:   function (e, t, err) { pharseError(e, err); },
         });
     });
 
-    $('.btn-excel-hiasan').click(function () {
-        var table = document.getElementById('tbl-hiasan');
+    $('.btn-excel-paket').click(function () {
+        var table = document.getElementById('tbl-tracking-paket');
         if (!table) { alert('Preview dulu sebelum download.'); return; }
         var wb  = XLSX.utils.book_new();
         var ws  = XLSX.utils.table_to_sheet(table);
-        XLSX.utils.book_append_sheet(wb, ws, 'Tracking Hiasan');
-        XLSX.writeFile(wb, 'Tracking_Hiasan_Pasien.xlsx');
+        XLSX.utils.book_append_sheet(wb, ws, 'Tracking Paket');
+        XLSX.writeFile(wb, 'Tracking_Pemberian_Paket.xlsx');
     });
 });
 </script>

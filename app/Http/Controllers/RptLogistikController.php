@@ -64,18 +64,30 @@ class RptLogistikController extends Controller
         return view('laporan.rptlogistik.his-keluar', []);
     }
 
-    public function previewTrackingHiasan(Request $request){
-        $tgl_mulai   = Carbon::parse($request->tgl_mulai_hiasan)->startOfDay();
-        $tgl_selesai = Carbon::parse($request->tgl_selesai_hiasan)->endOfDay();
+    public function previewTrackingPaket(Request $request){
+        $tgl_mulai   = Carbon::parse($request->tgl_mulai_paket)->startOfDay();
+        $tgl_selesai = Carbon::parse($request->tgl_selesai_paket)->endOfDay();
 
-        $data = HiasanPemberian::with('user')
-            ->whereBetween('tgl_pemberian', [$tgl_mulai, $tgl_selesai])
-            ->orderBy('tgl_pemberian', 'ASC')
+        $data = DB::table('logistik_pemakaian_pasien AS h')
+            ->join('logistik_pakets AS p', 'h.logistik_paket_id', '=', 'p.id')
+            ->join('logistik_pemakaian_detail AS d', 'd.pemakaian_id', '=', 'h.id')
+            ->join('baranglogistik AS b', 'd.brgKode', '=', 'b.brgKode')
+            ->select(
+                'h.id', 'h.created_at', 'h.no_rawat', 'h.nama_pasien',
+                'h.asuransi', 'h.ruangan', 'h.qty_paket', 'h.catatan', 'h.created_by',
+                'p.nama_paket',
+                'd.brgKode', 'd.qty_pakai', 'd.harga_satuan', 'd.total_harga',
+                'b.brgNama', 'b.brgSatuan'
+            )
+            ->whereBetween('h.created_at', [$tgl_mulai, $tgl_selesai])
+            ->orderBy('h.created_at', 'DESC')
+            ->orderBy('h.id')
             ->get();
 
-        return view('laporan.rptlogistik.preview-hiasan', [
-            'request' => $request,
-            'data'    => $data,
+        return view('laporan.rptlogistik.preview-paket', [
+            'data'        => $data,
+            'tgl_mulai'   => $request->tgl_mulai_paket,
+            'tgl_selesai' => $request->tgl_selesai_paket,
         ]);
     }
    
