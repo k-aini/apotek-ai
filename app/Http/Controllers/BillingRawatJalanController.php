@@ -81,13 +81,29 @@ class BillingRawatJalanController extends Controller
                 ], 200);
             }
 
-            // Update KD_CUSTOMER di KUNJUNGANPASIEN
+            // 1. Update KD_CUSTOMER di KUNJUNGANPASIEN
             $affected = DB::connection('sqlsrv_bill')
                 ->table('KUNJUNGANPASIEN')
                 ->where('KPNO_TRANSAKSI', $request->no_transaksi)
                 ->update([
                     'KD_CUSTOMER' => $request->kd_customer ?: null,
                 ]);
+
+            // 2. Cek ketersediaan data di KARTUPIUTANG
+            $kartuPiutang = DB::connection('sqlsrv_bill')
+                ->table('KARTUPIUTANG')
+                ->where('FKPBUKTI_ID', $request->no_transaksi)
+                ->first();
+
+            // 3. Jika data ada, lakukan Update FKPKD_CUSTOMER
+            if ($kartuPiutang) {
+                DB::connection('sqlsrv_bill')
+                    ->table('KARTUPIUTANG')
+                    ->where('FKPBUKTI_ID', $request->no_transaksi)
+                    ->update([
+                        'FKPKD_CUSTOMER' => $request->kd_customer ?: null,
+                    ]);
+            }
 
             $this->response = $affected;
             $this->message  = 'Customer berhasil diubah';

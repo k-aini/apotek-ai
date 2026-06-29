@@ -100,6 +100,12 @@
                 <input type="number" class="form-control" name="norek" id="norek" value="{{ isset($data['NOREK']) ? ($data['NOREK']) : '' }}" />
             </div>
         </div>
+        <div class="col-sm-6">
+            <div class="form-group mb-3">
+                <label class="form-label">PIC / Penanggung Jawab</label>
+                <input type="text" class="form-control" name="pic" id="pic" value="{{ isset($data['PIC']) ? ($data['PIC']) : '' }}" />
+            </div>
+        </div>
         
 
     <div class="form-group">

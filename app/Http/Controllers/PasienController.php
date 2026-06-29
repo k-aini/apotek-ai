@@ -350,6 +350,7 @@ class PasienController extends Controller
                 'ALAMAT3'       => isset($alamat[2]) ? $alamat[2] : null,
                 'BANK'          => $request->bank,
                 'NOREK'         => $request->norek,
+                'PIC'           => $request->pic,
                // 'CREATED_AT'    => now(), 
                 'CREATED_BY'    => Auth::user()->name
             ]);
@@ -410,6 +411,7 @@ class PasienController extends Controller
                 'TIPE'        => $request->tipe,
                 'BANK'        => $request->bank,
                 'NOREK'       => $request->norek,
+                'PIC'           => $request->pic,
                 // 'UPDATED_AT'  => now(),
                 'UPDATED_BY'  => Auth::user()->name
             ]);

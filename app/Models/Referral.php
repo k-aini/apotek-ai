@@ -23,6 +23,7 @@ class Referral extends Model
       ,'ALAMAT3'
       ,'BANK'
       ,'NOREK'
+      ,'PIC'
       ,'CREATED_AT'
       ,'CREATED_BY'
       ,'UPDATED_AT'
