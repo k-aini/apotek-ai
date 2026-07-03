@@ -414,7 +414,7 @@ class RptPpiController extends Controller
             $parameters[] = $unit_apd;
         }
     
-        $query .= " GROUP BY dbo.ppiTrnNilai.tindakan_nama, dbo.pegawai.nama, dbo.ppiTrnNilai.tanggal";
+        $query .= " GROUP BY dbo.ppiTrnNilai.tindakan_nama, dbo.pegawai.nama, dbo.ppiTrnNilai.tanggal ORDER BY dbo.ppiTrnNilai.tanggal ASC";
     
         $data = DB::select($query, $parameters);
     

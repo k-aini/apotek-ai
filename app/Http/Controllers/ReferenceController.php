@@ -5481,7 +5481,7 @@ protected function pharseLogistikformutasi($items)
 
         $query = DB::connection('sqlsrv_hrd')
                     ->table('TbSdm')
-                    ->join('TbSdmTelepon', 'TbSdm.Nik', '=', 'TbSdmTelepon.TLPNik');
+                    ->leftJoin('TbSdmTelepon', 'TbSdm.Nik', '=', 'TbSdmTelepon.TLPNik');
 
         if (!empty($existingNik)) {
             $query->whereNotIn('TbSdm.Nik', $existingNik);

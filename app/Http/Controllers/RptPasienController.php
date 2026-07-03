@@ -76,6 +76,7 @@ class RptPasienController extends Controller
         $data = $this->getDataDariKsh($request);
         return view('laporan.pasien.pdf-dari-Ksh', [
             'data' => $data,
+            'request' => $request,
         ]);
     }
 
@@ -223,6 +224,7 @@ class RptPasienController extends Controller
         $mpdf->AddPage('P', '', '', '', '', $margin_left, $margin_right, $margin_top, $margin_bottom, 5, 5, '', '', '', '', '', '', '', '', '', $paper_type);
         $mpdf->WriteHTML(view('laporan.pasien.pdf-dari-Ksh', [
             'data' => $data,
+            'request' => $request,
         ]));
 
         $mpdf->Output();
@@ -363,13 +365,16 @@ class RptPasienController extends Controller
                          CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10, CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10) - CHARINDEX('\"dokter\":\"', s.SURAT_ISI) - 10) WHEN s.SURAT_JENIS = 2 AND
                          CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11, CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) + 11)
                          - CHARINDEX('\"kpd_sre\":\"', s.SURAT_ISI) - 11) WHEN s.SURAT_JENIS = 3 AND CHARINDEX('\"fktp\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8, CHARINDEX('\"',
-                         s.SURAT_ISI + '\"', CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8) - CHARINDEX('\"fktp\":\"', s.SURAT_ISI) - 8) ELSE 'Tidak Ada Detail' END AS detail, c.NAME AS CUSTOMER_NAME, kp.KPKD_POLY, k.FMPKLINIKN
+                         s.SURAT_ISI + '\"', CHARINDEX('\"fktp\":\"', s.SURAT_ISI) + 8) - CHARINDEX('\"fktp\":\"', s.SURAT_ISI) - 8) ELSE 'Tidak Ada Detail' END AS detail, c.NAME AS CUSTOMER_NAME, kp.KPKD_POLY, k.FMPKLINIKN,
+                         ISNULL(dbill.NAMADOKTER, d.FMDDOKTERN) AS DOKTER_ASAL,
+                         CASE WHEN s.SURAT_JENIS = 4 AND CHARINDEX('\"dokter\":\"', s.SURAT_ISI) > 0 THEN SUBSTRING(s.SURAT_ISI, CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10, CHARINDEX('\"', s.SURAT_ISI + '\"', CHARINDEX('\"dokter\":\"', s.SURAT_ISI) + 10) - CHARINDEX('\"dokter\":\"', s.SURAT_ISI) - 10) ELSE '' END AS TUJUAN_DOKTER
                         FROM            EMR_RJ_SMG.dbo.t_surat AS s INNER JOIN
                          dbo.PASIEN AS p ON s.SURAT_NORM COLLATE SQL_Latin1_General_CP1_CI_AS = p.KD_PASIEN INNER JOIN
                          dbo.DOKTER AS d ON s.SURAT_USER COLLATE SQL_Latin1_General_CP1_CI_AS = d.FMDNIP INNER JOIN
                          dbo.KUNJUNGANPASIEN AS kp ON kp.KPNO_TRANSAKSI = s.SURAT_NOTRANS COLLATE SQL_Latin1_General_CP1_CI_AS INNER JOIN
                          dbo.CUSTOMER AS c ON kp.KD_CUSTOMER = c.CUSID INNER JOIN
-                         dbo.POLIKLINIK AS k ON kp.KPKD_POLY = k.FMPKLINIK_ID
+                         dbo.POLIKLINIK AS k ON kp.KPKD_POLY = k.FMPKLINIK_ID LEFT JOIN
+                         USER_EMR_SMG.dbo.dokter_bill AS dbill ON s.SURAT_USER COLLATE SQL_Latin1_General_CP1_CI_AS = dbill.IDDOKTERBIL COLLATE SQL_Latin1_General_CP1_CI_AS
             WHERE s.SURAT_TGL BETWEEN ? AND ?
             $jenisRujukanCondition
             ORDER BY s.SURAT_TGL
