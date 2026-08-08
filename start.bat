@@ -8,5 +8,5 @@ echo ============================================
 echo.
 echo [Ctrl+C] untuk stop
 echo.
-python main.py
+"%LOCALAPPDATA%\Programs\Python\Python313\python.exe" main.py
 pause
